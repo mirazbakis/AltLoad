@@ -8,7 +8,8 @@
 #   sign-pack.sh <pack_dir> <input.ipa> <new-bundle-id> <output.ipa>
 #
 # Env:
-#   P12_PASSWORD       .p12 password (default 1; "1!" is also tried)
+#   P12_PASSWORD       .p12 password to try after the pack's own password.txt
+#                      (default 1; "1!" is also tried)
 #   KEYCHAIN_PASSWORD  password for the throwaway keychain
 #
 # Prints "STATUS=valid|revoked|expired|unverified" as its last line. Revoked and
@@ -53,13 +54,24 @@ fi
 
 OPENSSL="$(brew --prefix openssl@3 2>/dev/null)/bin/openssl"
 
-# Import the .p12 into a keychain. Tries the password as given and with a trailing
-# "!". macOS can't read .p12 files written with OpenSSL 3's default encryption, so
-# if a direct import fails, re-export it in the legacy format first. On success
+# The pack's password.txt comes first: its first non-empty line, and the part after
+# a "label:" if it has one. Then P12_PASSWORD, as given and with a trailing "!".
+PASSWORDS=()
+if [ -f "$PACK_DIR/password.txt" ]; then
+  LINE="$(tr -d '\r' < "$PACK_DIR/password.txt" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | awk 'NF && !seen {print; seen=1}')"
+  if [ -n "$LINE" ]; then
+    PASSWORDS+=( "$LINE" )
+    case "$LINE" in *:*) PASSWORDS+=( "$(printf '%s' "${LINE#*:}" | sed -e 's/^[[:space:]]*//')" ) ;; esac
+  fi
+fi
+PASSWORDS+=( "$P12_PASSWORD" "${P12_PASSWORD}!" )
+
+# Import the .p12 into a keychain, trying each password in turn. macOS can't read
+# .p12 files written with OpenSSL 3's default encryption, so if a direct import fails, re-export it in the legacy format first. On success
 # SIGN_P12/SIGN_PW name the file and password that worked, for rcodesign.
 import_identity() {
   local kc="$1" pw tmp="$TMP/legacy-$NAME"
-  for pw in "$P12_PASSWORD" "${P12_PASSWORD}!"; do
+  for pw in "${PASSWORDS[@]}"; do
     if security import "$P12" -P "$pw" -A -t cert -f pkcs12 -k "$kc"; then
       SIGN_P12="$P12"; SIGN_PW="$pw"; return 0
     fi
