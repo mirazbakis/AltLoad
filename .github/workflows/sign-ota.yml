@@ -12,7 +12,7 @@ name: Sign IPAs & Deploy OTA
 #   <N>.mobileprovision   the ad-hoc provisioning profile (its registered UDIDs)
 #
 # Ad-hoc signing: a device can only install a slot if its UDID is in that slot's
-# profile. The .p12 password is read from the pack's password.txt, then P12_PASSWORD.
+# profile. The default .p12 password is "1" (override with the P12_PASSWORD secret).
 #
 # Pages source must be set to "GitHub Actions":
 #   Settings -> Pages -> Build and deployment -> Source: GitHub Actions
