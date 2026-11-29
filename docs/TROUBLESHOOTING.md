@@ -61,7 +61,7 @@ Trust your Apple ID in **Settings › General › VPN & Device Management**. If 
 
 ## Mobile data
 
-AltLoad tries more routes without Wi-Fi than it used to, but a pairing file made on the iPhone may still only connect on Wi-Fi. A combined pairing file made on a computer (iloader, for example) has a second route: import it in Tools › Pair.
+Without Wi-Fi, iOS only lets AltLoad connect in Airplane Mode. Follow AltLoad's steps: turn Airplane Mode on with LocalDevVPN connected, wait for it to connect, then turn mobile data back on. Wi-Fi needs none of this.
 
 ## altpair
 

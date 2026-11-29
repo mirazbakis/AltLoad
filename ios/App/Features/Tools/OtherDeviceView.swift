@@ -48,10 +48,12 @@ struct OtherDeviceView: View {
                         GuideStep(number: 3, text: "Scroll down and tap **Pair with AltLoad**")
                     }
                 }
+                GlassActionButton(title: "Cancel") { pairing.cancel() }
             case .showPin(let pin) where pairing.forAnotherDevice:
                 VStack(spacing: 18) {
                     Text("Enter this code on the other iPhone").font(.headline)
                     GlassCodeView(code: pin)
+                    GlassActionButton(title: "Cancel") { pairing.cancel() }
                 }
             case .failed(let message) where pairing.forAnotherDevice:
                 GlassCard(tint: Aurora.danger) {
@@ -72,7 +74,7 @@ struct OtherDeviceView: View {
             VStack(spacing: 10) {
                 SectionLabel(title: "iPhone")
                 if store.others.isEmpty {
-                    Text("Pair the other iPhone first. Both need the same Wi-Fi, and it needs iOS 27 with Developer Mode on.")
+                    Text("Pair the other iPhone first. It needs iOS 27 with Developer Mode on, and the same Wi-Fi as this iPhone, or this iPhone's Personal Hotspot.")
                         .font(.footnote)
                         .foregroundStyle(Aurora.secondaryText)
                         .frame(maxWidth: .infinity, alignment: .leading)

@@ -129,7 +129,8 @@ struct PairView: View {
                     }
                 }
                 locationGuidance
-                footnote("If **Pair with AltLoad** doesn't show up, close the app and try again.")
+                footnote("If **Pair with AltLoad** doesn't show up, leave that Settings screen and open it again.")
+                GlassActionButton(title: "Cancel") { controller.cancel() }
             }
 
         case .showPin(let pin):
@@ -138,6 +139,7 @@ struct PairView: View {
                     .font(.headline)
                 GlassCodeView(code: pin)
                 ProgressView()
+                GlassActionButton(title: "Cancel") { controller.cancel() }
             }
 
         case .success(let saved):

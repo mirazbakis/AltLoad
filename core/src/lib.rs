@@ -9,6 +9,7 @@ mod announce;
 mod install;
 
 pub use announce::altload_set_loopback_announce;
+pub use install::{altload_drop_tunnel, altload_keep_tunnel, altload_tunnel_is_kept};
 
 /// Stack for the thread that drives a call's top-level future. The FFI entry points
 /// are called on GCD queue threads, whose 512 KB stack is too small for the tunnel
@@ -22,7 +23,11 @@ unsafe impl<T> Send for AssertSend<T> {}
 /// `rt.block_on(make())`, but on a fresh thread with a large stack. The caller waits.
 /// It takes a closure so the future is also made there: it is held by value, and an
 /// install's is big enough to overflow the caller's stack just by being passed along.
-pub(crate) fn block_on<F: std::future::Future>(rt: &tokio::runtime::Runtime, make: impl FnOnce() -> F) -> F::Output {
+/// A panic in it comes back as an error, since unwinding into Swift would end the app.
+pub(crate) fn block_on<T, F>(rt: &tokio::runtime::Runtime, make: impl FnOnce() -> F) -> Result<T, String>
+where
+    F: std::future::Future<Output = Result<T, String>>,
+{
     let make = AssertSend(make);
     let out = std::thread::scope(|s| {
         std::thread::Builder::new()
@@ -32,13 +37,18 @@ pub(crate) fn block_on<F: std::future::Future>(rt: &tokio::runtime::Runtime, mak
                 let make = make;
                 AssertSend(rt.block_on((make.0)()))
             })
-            .expect("failed to start driver thread")
-            .join()
+            .map(|thread| thread.join())
     });
     match out {
-        Ok(v) => v.0,
-        Err(panic) => std::panic::resume_unwind(panic),
+        Ok(Ok(v)) => v.0,
+        Ok(Err(panic)) => Err(format!("AltLoad hit an internal error ({}).", panic_message(&panic))),
+        Err(e) => Err(format!("Couldn't start a thread: {e}")),
     }
+}
+
+fn panic_message(panic: &(dyn std::any::Any + Send)) -> String {
+    let text = panic.downcast_ref::<&str>().map(|s| s.to_string());
+    text.or_else(|| panic.downcast_ref::<String>().cloned()).unwrap_or_else(|| "unknown".into())
 }
 
 // The install API, for Rust callers that link this crate as an rlib (altpair/installer).
@@ -202,6 +212,26 @@ fn plain_listener(addr: SocketAddr) -> std::io::Result<TcpListener> {
     }
 }
 
+const CODE_REQUEST_LIMIT: std::time::Duration = std::time::Duration::from_secs(45);
+const CODE_ENTRY_LIMIT: std::time::Duration = std::time::Duration::from_secs(5 * 60);
+
+static PAIRING_IDENTITY: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+static PAIRING_CANCEL: tokio::sync::Notify = tokio::sync::Notify::const_new();
+
+/// The identifier the next `altload_run_host` pairs as, instead of the one every
+/// AltLoad shares. NULL or "" goes back to that one.
+#[no_mangle]
+pub unsafe extern "C" fn altload_set_pairing_identity(identifier: *const c_char) {
+    let identifier = opt_str(identifier, "");
+    *PAIRING_IDENTITY.lock().unwrap() = Some(identifier).filter(|s| !s.is_empty());
+}
+
+/// Ends a running `altload_run_host`, which then fails with "Cancelled.".
+#[no_mangle]
+pub extern "C" fn altload_cancel_host() {
+    PAIRING_CANCEL.notify_waiters();
+}
+
 struct Paired {
     name: String,
     model: String,
@@ -233,6 +263,11 @@ async fn run(
     // Host identity. A production app should persist both the pairing file and
     // `host_info.alt_irk` so already-paired devices keep working.
     let mut pairing_file = RpPairingFile::generate(&name);
+    // The identifier comes from the name, so every AltLoad would pair as the same host,
+    // and pairing someone else's iPhone would replace what their own AltLoad saved.
+    if let Some(identifier) = PAIRING_IDENTITY.lock().unwrap().take() {
+        pairing_file.identifier = identifier;
+    }
     let host_info = PairableHostInfo::generate(&name, &model);
     let host_alt_irk = host_info.alt_irk;
     let service_identifier = pairing_file.identifier.clone();
@@ -247,31 +282,53 @@ async fn run(
         port,
         txt: host_info.mdns_txt_records(&service_identifier),
     });
-    let (stream, _peer) = match &announcement {
-        Some(a) => tokio::select! {
-            accepted = listener.accept() => accepted,
-            _ = a.keep_announcing() => unreachable!(),
-        },
-        None => listener.accept().await,
-    }
-    .map_err(|e| format!("accept failed: {e}"))?;
+    let accepted = async {
+        match &announcement {
+            Some(a) => tokio::select! {
+                accepted = listener.accept() => accepted,
+                never = a.keep_announcing() => match never {},
+            },
+            None => listener.accept().await,
+        }
+    };
+    let cancel = PAIRING_CANCEL.notified();
+    tokio::pin!(cancel);
+    let accepted = tokio::select! {
+        accepted = accepted => Some(accepted),
+        _ = &mut cancel => None,
+    };
     if let Some(a) = &announcement {
         a.withdraw();
     }
+    let (stream, _peer) = accepted.ok_or("Cancelled.")?.map_err(|e| format!("accept failed: {e}"))?;
 
     let socket = RpPairingSocket::new_device(stream);
     let mut host = PairableHost::new(socket, host_info);
 
-    let peer = host
-        .accept(&mut pairing_file, move |pin| async move {
-            if let Some(cb) = cbs.pin {
-                if let Ok(c) = CString::new(pin) {
-                    cb(c.as_ptr(), cbs.ctx);
-                }
+    // idevice waits on the device without a limit, so a device that stalls would hold
+    // the pairing for good.
+    let code_shown = std::sync::Arc::new(tokio::sync::Notify::new());
+    let shown = code_shown.clone();
+    let conversation = host.accept(&mut pairing_file, move |pin| async move {
+        if let Some(cb) = cbs.pin {
+            if let Ok(c) = CString::new(pin) {
+                cb(c.as_ptr(), cbs.ctx);
             }
-        })
-        .await
-        .map_err(|e| format!("pairing failed: {e}"))?;
+        }
+        shown.notify_one();
+    });
+    let too_slow = async {
+        if tokio::time::timeout(CODE_REQUEST_LIMIT, code_shown.notified()).await.is_err() {
+            return "The device connected but didn't ask for a code. Try again.";
+        }
+        tokio::time::sleep(CODE_ENTRY_LIMIT).await;
+        "The code wasn't entered in time. Try again."
+    };
+    let peer = tokio::select! {
+        done = conversation => done.map_err(|e| format!("pairing failed: {e}"))?,
+        why = too_slow => return Err(why.to_string()),
+        _ = &mut cancel => return Err("Cancelled.".into()),
+    };
 
     pairing_file
         .write_to_file(&out_path)

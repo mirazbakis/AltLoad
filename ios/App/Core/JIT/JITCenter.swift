@@ -165,6 +165,7 @@ final class JITCenter: ObservableObject {
         guard let pairing = PairingStore.shared.selfPairing else { throw DeviceOps.OpError.noPairing }
         guard LocalDevVPN.isActive else { throw DeviceOps.OpError.vpnOff }
         let ddi = try await DeveloperDiskImage.ensureDownloaded(progress: progress)
+        try await MobileDataLink.shared.ensure(pairingPath: pairing.fileURL.path, interactive: true)
         return JITSession.Target(
             pairingPath: pairing.fileURL.path,
             endpoints: await RemotePairingPort.endpoints(),

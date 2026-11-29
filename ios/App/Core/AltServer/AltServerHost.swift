@@ -283,7 +283,7 @@ final class AltServerHost: ObservableObject {
         if let active = begin["activeProfiles"] as? [String] { op["activeProfiles"] = active }
 
         let reporter = ProgressReporter(session: session)
-        try await DeviceOps.run(op) { stage, fraction in
+        try await DeviceOps.run(op, interactive: false) { stage, fraction in
             AltServerHost.shared.activity?.stage = stage
             if let fraction {
                 AltServerHost.shared.activity?.fraction = 0.15 + fraction * 0.85
@@ -296,7 +296,7 @@ final class AltServerHost: ObservableObject {
 
     private func runDeviceOp(_ op: [String: Any], title: String) async throws {
         activity = Activity(title: title, stage: String(localized: "Opening device link…"), fraction: nil)
-        try await DeviceOps.run(op) { stage, fraction in
+        try await DeviceOps.run(op, interactive: false) { stage, fraction in
             AltServerHost.shared.activity?.stage = stage
             AltServerHost.shared.activity?.fraction = fraction
         }

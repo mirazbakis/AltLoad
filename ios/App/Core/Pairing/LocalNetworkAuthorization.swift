@@ -1,11 +1,15 @@
 import Foundation
 import Network
+import UIKit
 
 @MainActor
 final class LocalNetworkAuthorization {
     private var browser: NWBrowser?
     private var listener: NWListener?
     private var continuation: CheckedContinuation<Bool, Never>?
+
+    /// kDNSServiceErr_PolicyDenied
+    nonisolated private static let policyDenied: Int32 = -65570
 
     private let probeType = "_altloadprobe._tcp"
 
@@ -33,6 +37,10 @@ final class LocalNetworkAuthorization {
                 if case .failed = state {
                     MainActor.assumeIsolated { self?.finish(false) }
                 }
+                // A refused permission shows up as waiting, not failing.
+                if case .waiting(.dns(let code)) = state, code == Self.policyDenied {
+                    MainActor.assumeIsolated { self?.checkDenied() }
+                }
             }
             self.listener = listener
 
@@ -40,6 +48,10 @@ final class LocalNetworkAuthorization {
             browser.stateUpdateHandler = { [weak self] state in
                 if case .failed = state {
                     MainActor.assumeIsolated { self?.finish(false) }
+                }
+                // A refused permission shows up as waiting, not failing.
+                if case .waiting(.dns(let code)) = state, code == Self.policyDenied {
+                    MainActor.assumeIsolated { self?.checkDenied() }
                 }
             }
             browser.browseResultsChangedHandler = { [weak self] results, _ in
@@ -54,6 +66,22 @@ final class LocalNetworkAuthorization {
 
             DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self] in
                 MainActor.assumeIsolated { self?.finish(false) }
+            }
+        }
+    }
+
+    /// iOS refuses while its question is still on screen, when AltLoad isn't active, so
+    /// only a refusal that lasts with AltLoad in front counts.
+    private func checkDenied() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            while continuation != nil {
+                if UIApplication.shared.applicationState == .active,
+                   case .waiting(.dns(let code))? = browser?.state, code == Self.policyDenied {
+                    finish(false)
+                    return
+                }
+                try? await Task.sleep(for: .seconds(1))
             }
         }
     }

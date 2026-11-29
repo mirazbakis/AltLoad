@@ -16,8 +16,49 @@ final class KeepAlive: NSObject {
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
     private var audioRunning = false
+    /// Asked for, whether or not it's playing: a call or AirPods connecting stops it.
+    private var audioWanted = false
+    private var observers: [NSObjectProtocol] = []
+
+    private func watchForStops() {
+        guard observers.isEmpty else { return }
+        let names: [Notification.Name] = [
+            AVAudioSession.interruptionNotification,
+            AVAudioSession.mediaServicesWereResetNotification,
+            AVAudioSession.routeChangeNotification,
+            .AVAudioEngineConfigurationChange,
+        ]
+        observers = names.map { name in
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.restartIfStopped() }
+            }
+        }
+    }
+
+    private func restartIfStopped() {
+        Task { @MainActor in
+            // The session can't start again until the interruption is really over.
+            for _ in 0..<10 {
+                try? await Task.sleep(for: .milliseconds(500))
+                guard audioWanted else { return }
+                if engine.isRunning && player.isPlaying { return }
+                haltAudio()
+                startAudio()
+                if audioRunning { return }
+            }
+        }
+    }
+
+    private func haltAudio() {
+        player.stop()
+        engine.stop()
+        if player.engine != nil { engine.detach(player) }
+        audioRunning = false
+    }
 
     func startAudio() {
+        audioWanted = true
+        watchForStops()
         guard !audioRunning else { return }
         do {
             let session = AVAudioSession.sharedInstance()
@@ -30,7 +71,7 @@ final class KeepAlive: NSObject {
             // own output, so the sample rate is real (the old code read the
             // output node before activation and got a 0 Hz format, so the buffer
             // never allocated and nothing played).
-            engine.attach(player)
+            if player.engine == nil { engine.attach(player) }
             let format = engine.mainMixerNode.outputFormat(forBus: 0)
             guard format.sampleRate > 0 else { audioRunning = false; return }
             engine.connect(player, to: engine.mainMixerNode, format: format)
@@ -66,12 +107,12 @@ final class KeepAlive: NSObject {
     }
 
     func stopAudio() {
+        audioWanted = false
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        observers = []
         guard audioRunning else { return }
-        player.stop()
-        engine.stop()
-        engine.detach(player)
+        haltAudio()
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
-        audioRunning = false
     }
 
     // MARK: - Location

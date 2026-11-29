@@ -9,6 +9,7 @@ struct InstallFlowView: View {
 
     @ObservedObject private var controller = InstallController.shared
     @ObservedObject private var pairings = PairingStore.shared
+    @ObservedObject private var mobileData = MobileDataLink.shared
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var email = InstallController.shared.flowAppleID ?? AppleIDStore.email
@@ -58,6 +59,9 @@ struct InstallFlowView: View {
             }
         }
         .interactiveDismissDisabled()
+        .sheet(isPresented: Binding(get: { mobileData.step != nil }, set: { _ in })) {
+            MobileDataSheet().auroraTheme()
+        }
         .fullScreenCover(item: $controller.twoFactor) { prompt in
             TwoFactorSheet(prompt: prompt) { controller.respond($0) }
                 .auroraTheme()

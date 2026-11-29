@@ -325,13 +325,14 @@ pub unsafe extern "C" fn altload_debug_close(session: *mut AltLoadDebugSession) 
     let session = Box::from_raw(session);
     let inner = session.inner.lock().ok().and_then(|mut g| g.take());
     if let Some(mut inner) = inner {
-        crate::block_on(&session.rt, || async {
+        let _ = crate::block_on(&session.rt, || async {
             // An app left running needs pausing first; one already detached just
             // answers with an error, which is fine.
             let _ = inner.debug.send_raw(&[0x03]).await;
             let _ = tokio::time::timeout(Duration::from_secs(2), inner.debug.read_response()).await;
             let _ = inner.debug.send_raw(&packet("D")).await;
             let _ = tokio::time::timeout(Duration::from_secs(2), inner.debug.read_response()).await;
+            Ok::<(), String>(())
         });
         let _guard = session.rt.enter();
         drop(inner);

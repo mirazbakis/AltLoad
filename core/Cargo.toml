@@ -17,6 +17,7 @@ idevice = { version = "0.1.61", default-features = false, features = [
   "tunnel_tcp_stack",
   # The lockdown route, for pairing files made with a computer.
   "core_device_proxy",
+  "heartbeat",
   "afc",
   "installation_proxy",
   "misagent",

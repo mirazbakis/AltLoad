@@ -70,6 +70,7 @@ mod upload;
 
 pub use account::{altload_account_session_run, altload_string_free};
 pub use refresh::altload_renew_profiles_run;
+pub use tunnel::{altload_drop_tunnel, altload_keep_tunnel, altload_tunnel_is_kept};
 use bundle::*;
 use extensions::*;
 use prompts::*;
@@ -154,6 +155,7 @@ pub struct AltLoadInstallSession {
     team_id: Mutex<Option<String>>,
     /// JSON about the last successful install, for `altload_install_session_details`.
     details: Mutex<Option<String>>,
+    private_folder: Mutex<Option<PathBuf>>,
 }
 
 // MARK: - Helpers
@@ -310,6 +312,7 @@ pub extern "C" fn altload_install_session_new() -> *mut AltLoadInstallSession {
         responder: Mutex::new(None),
         cancelled: AtomicBool::new(false),
         team_id: Mutex::new(None),
+        private_folder: Mutex::new(None),
         details: Mutex::new(None),
     }))
 }
@@ -326,6 +329,20 @@ pub unsafe extern "C" fn altload_install_session_set_team(
     }
     let team = opt(team_id, "");
     *(*session).team_id.lock().unwrap() = if team.is_empty() { None } else { Some(team) };
+}
+
+/// Keeps the next install's signing key and anisette identity in this folder instead
+/// of AltLoad's own, for someone else's Apple ID. NULL or "" for AltLoad's own.
+#[no_mangle]
+pub unsafe extern "C" fn altload_install_session_set_private_folder(
+    session: *mut AltLoadInstallSession,
+    path: *const c_char,
+) {
+    if session.is_null() {
+        return;
+    }
+    let path = opt(path, "");
+    *(*session).private_folder.lock().unwrap() = (!path.is_empty()).then(|| PathBuf::from(path));
 }
 
 /// JSON about the last successful install on this session:
@@ -373,6 +390,7 @@ pub unsafe extern "C" fn altload_install_session_run(
     session.cancelled.store(false, Ordering::SeqCst);
     *session.details.lock().unwrap() = None;
     let team_id = session.team_id.lock().unwrap().clone();
+    let private = session.private_folder.lock().unwrap().clone();
 
     let cbs = Callbacks {
         progress: progress_cb,
@@ -391,13 +409,13 @@ pub unsafe extern "C" fn altload_install_session_run(
         }
     };
 
-    let result = crate::block_on(&rt, || run_install(
-        cfg,
-        team_id,
-        cbs,
-        Arc::new(AsyncMutex::new(rx)),
-        &session.cancelled,
-    ));
+    let result = crate::block_on(&rt, || async {
+        let run = run_install(cfg, team_id, cbs, Arc::new(AsyncMutex::new(rx)), &session.cancelled);
+        match private {
+            Some(dir) => PRIVATE_FOLDER.scope(dir, Box::pin(run)).await,
+            None => Box::pin(run).await,
+        }
+    });
     *session.responder.lock().unwrap() = None;
 
     match result {
@@ -656,6 +674,9 @@ async fn sign_and_install(
     cbs.progress("Signing…", 0.0);
     if cfg.extensions == ExtensionsMode::Remove {
         remove_extensions(&app_dir)?;
+    } else {
+        // isideload neither renames nor signs these, and iOS refuses the whole app.
+        remove_extensionkit(&app_dir)?;
     }
     let signed_dir = if cfg.extensions == ExtensionsMode::MainProfile {
         let storage = FileStorage::new("signing", Some("AltLoad"));
