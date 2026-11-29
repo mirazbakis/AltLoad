@@ -103,3 +103,35 @@ fn device_op() {
         altload_string_free(out);
     });
 }
+
+#[test]
+fn keep_tunnel() {
+    on_a_small_stack(|| unsafe {
+        let mut error = std::ptr::null_mut();
+        assert_eq!(altload_keep_tunnel(&config(), &mut error), 1);
+        altload_string_free(error);
+        assert!(!altload_tunnel_is_kept(config().pairing_file_path));
+        altload_drop_tunnel();
+    });
+}
+
+/// A pairing nobody answers has to end when it's cancelled, and the next one has to start.
+#[test]
+fn pairing_can_be_cancelled() {
+    for _ in 0..2 {
+        let waiting = std::thread::spawn(|| unsafe {
+            let c = |s: &str| CString::new(s).unwrap();
+            let (bind, name, model, out) = (c("127.0.0.1"), c("AltLoad"), c("Mac17,7"), c("/nonexistent/x.plist"));
+            let mut result: AltLoadResult = std::mem::zeroed();
+            let code = altload_run_host(
+                bind.as_ptr(), 0, name.as_ptr(), model.as_ptr(), out.as_ptr(), None, None, std::ptr::null_mut(), &mut result,
+            );
+            let error = CStr::from_ptr(result.error).to_string_lossy().into_owned();
+            altload_result_free(&mut result);
+            (code, error)
+        });
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        altload_cancel_host();
+        assert_eq!(waiting.join().unwrap(), (1, "Cancelled.".to_string()));
+    }
+}

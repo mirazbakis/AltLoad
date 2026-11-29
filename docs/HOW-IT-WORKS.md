@@ -209,15 +209,14 @@ The request protocol and the script functions are the ones the [StikDebug](https
 
 ## Reaching the iPhone without Wi-Fi
 
-Installs go through LocalDevVPN to remotepairingd, which then opens a second port for the tunnel. Without Wi-Fi the connection to that second port can stall, so `core/src/install/tunnel.rs` does two more things:
+On mobile data without Wi-Fi, iOS refuses new connections to remotepairingd. In Airplane Mode it takes them, and a tunnel opened then keeps working once mobile data is back. `MobileDataLink.swift` walks the user through that once and has the core keep the tunnel (`altload_keep_tunnel` in `core/src/install/tunnel.rs`), on a runtime of its own so it outlives the call. Later calls reuse it while it answers; it's dropped when Wi-Fi comes back. Automatic refreshes can't ask, so they wait for Wi-Fi.
 
-- The second connection is raced: the VPN's address first, and after 2.5 s the iPhone's own addresses beside it.
-- When the pairing file also holds a lockdown record (iloader and other computer tools write one), and the RemotePairing route fails, it tries lockdownd on its fixed port and opens the tunnel through CoreDeviceProxy.
+A pairing file with a lockdown record (from a computer) is a second route below iOS 26.4. From 26.4 lockdownd hangs up on connections through a loopback VPN.
 
 Pairing without Wi-Fi announces the pairing host to the iPhone's own Bonjour responder at 127.0.0.1:5353 (`core/src/announce.rs`). It needs neither a network nor the multicast entitlement.
 
 > [!WARNING]
-> The announcement is tested against macOS's Bonjour responder. None of this has been **tested on an iPhone without Wi-Fi yet**.
+> The announcement is tested against macOS's Bonjour responder. None of this has been **tested on an iPhone yet**.
 
 ## Renewing in place
 

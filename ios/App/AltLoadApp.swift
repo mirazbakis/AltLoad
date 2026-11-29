@@ -29,6 +29,7 @@ struct RootView: View {
     @StateObject private var install = InstallController.shared
     @StateObject private var updates = UpdateChecker.shared
     @StateObject private var jit = JITCenter.shared
+    @ObservedObject private var mobileData = MobileDataLink.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @AppStorage("welcome.seen") private var welcomeSeen = false
@@ -62,6 +63,12 @@ struct RootView: View {
         .fullScreenCover(item: $install.flow) { target in
             InstallFlowView(target: target) { RootView.openPair(tab: $tab) }
                 .auroraTheme()
+        }
+        .background {
+            Color.clear
+                .sheet(isPresented: Binding(get: { mobileData.step != nil && install.flow == nil }, set: { _ in })) {
+                    MobileDataSheet().auroraTheme()
+                }
         }
         .onOpenURL { url in
             guard url.scheme == "altload" else { return }

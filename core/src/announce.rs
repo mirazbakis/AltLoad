@@ -115,7 +115,7 @@ impl Announcement {
 
     /// Announces every couple of seconds until dropped. A responder that starts
     /// looking later still hears it.
-    pub(crate) async fn keep_announcing(&self) {
+    pub(crate) async fn keep_announcing(&self) -> std::convert::Infallible {
         loop {
             let _ = self.send(TTL);
             tokio::time::sleep(Duration::from_secs(2)).await;

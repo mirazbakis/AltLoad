@@ -33,7 +33,10 @@ enum RemotePairingPort {
     /// advertisements whose auth tag doesn't match the pairing file.
     @MainActor
     static func endpoints(host: String = LocalDevVPN.targetIP) async -> [SelfEndpoint] {
-        let found = await RemotePairingBrowser().run(timeout: 2.5, settle: 0.4)
+        let everyone = await RemotePairingBrowser().run(timeout: 2.5, settle: 0.4)
+        // Other iPhones on the network advertise it too; only this one's is of use here.
+        let mine = NetworkStatus.ownAddresses
+        let found = everyone.filter { !mine.isDisjoint(with: $0.hosts) }
         var result: [SelfEndpoint] = []
         var seen = Set<Int>()
         func add(_ port: Int, identifier: String? = nil, authTag: String? = nil) {
@@ -78,7 +81,7 @@ private final class RemotePairingBrowser: NSObject, NetServiceBrowserDelegate, N
 
     private var settle: TimeInterval?
 
-    /// With `settle`, ends that long after the first answer instead of at the timeout.
+    /// With `settle`, ends that long after this iPhone's own answer instead of at the timeout.
     func run(timeout: TimeInterval, settle: TimeInterval? = nil) async -> [RemotePairingService] {
         await withCheckedContinuation { continuation in
             self.continuation = continuation
@@ -124,7 +127,7 @@ private final class RemotePairingBrowser: NSObject, NetServiceBrowserDelegate, N
                 authTag = txt["authTag"].flatMap { String(data: $0, encoding: .utf8) }
             }
             found.append(RemotePairingService(port: sender.port, identifier: identifier, authTag: authTag, hosts: hosts))
-            if found.count == 1, let settle {
+            if let settle, !NetworkStatus.ownAddresses.isDisjoint(with: hosts) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + settle) { [weak self] in self?.finish() }
             }
         }

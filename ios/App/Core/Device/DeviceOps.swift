@@ -29,11 +29,13 @@ enum DeviceOps {
     static func run(
         _ request: [String: Any],
         on queue: DispatchQueue = DeviceOps.queue,
+        interactive: Bool = true,
         progress: @escaping @MainActor (String, Double?) -> Void = { _, _ in }
     ) async throws -> Any {
         let pairingPath: String? = await MainActor.run { PairingStore.shared.selfPairing?.fileURL.path }
         guard let pairingPath else { throw OpError.noPairing }
         guard LocalDevVPN.isActive else { throw OpError.vpnOff }
+        try await MobileDataLink.shared.ensure(pairingPath: pairingPath, interactive: interactive)
 
         let endpoints = await RemotePairingPort.endpoints()
         // Never take AltLoad's own provisioning profile off the device: AltStore's
@@ -91,8 +93,8 @@ enum DeviceOps {
         var id: String { bundleID }
     }
 
-    static func listApps(progress: @escaping @MainActor (String, Double?) -> Void = { _, _ in }) async throws -> [DeviceApp] {
-        let result = try await run(["op": "list_apps"], progress: progress)
+    static func listApps(interactive: Bool = true, progress: @escaping @MainActor (String, Double?) -> Void = { _, _ in }) async throws -> [DeviceApp] {
+        let result = try await run(["op": "list_apps"], interactive: interactive, progress: progress)
         let rows = result as? [[String: Any]] ?? []
         return rows.map {
             DeviceApp(
@@ -143,6 +145,12 @@ enum PairingDestination {
         return nil
     }
 
+    /// StikDebug (and StosDebug) read pairingFile.plist, and delete the other name unread.
+    private static func isStikDebug(_ bundleID: String) -> Bool {
+        let id = bundleID.lowercased()
+        return id.contains("stikdebug") || id.contains("stikjit") || id.contains("stosdebug") || id.hasPrefix("com.stik.")
+    }
+
     private static func isHusk(_ bundleID: String) -> Bool {
         let id = bundleID.lowercased()
         return id == "com.husk.app" || id.hasPrefix("com.husk.app.")
@@ -189,7 +197,8 @@ enum PairingDestination {
         }
 
         guard let home = sideStoreHome(for: bundleID) else {
-            try await put(record, as: isHusk(bundleID) || stikJIT ? "Documents/StikJIT/pairingFile.plist" : idevice)
+            try await put(record, as: isHusk(bundleID) || stikJIT ? "Documents/StikJIT/pairingFile.plist"
+                          : isStikDebug(bundleID) ? "Documents/pairingFile.plist" : idevice)
             return
         }
 

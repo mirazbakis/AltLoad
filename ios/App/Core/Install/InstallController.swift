@@ -292,6 +292,7 @@ final class InstallController: ObservableObject {
     }
 
     private init() {
+        Self.clearFriendFiles()
         if let data = UserDefaults.standard.data(forKey: appsKey),
            let saved = try? JSONDecoder().decode([InstalledApp].self, from: data) {
             apps = saved
@@ -370,7 +371,7 @@ final class InstallController: ObservableObject {
         if presence[store] == nil { presence[store] = .checking }
 
         if PairingStore.shared.selfPairing != nil, LocalDevVPN.isActive,
-           let deviceApps = try? await DeviceOps.listApps() {
+           let deviceApps = try? await DeviceOps.listApps(interactive: false) {
             if let app = deviceApps.first(where: { StoreApp.matching(bundleID: $0.bundleID) == store }) {
                 presence[store] = .installed(version: app.version)
             } else {
@@ -458,6 +459,14 @@ final class InstallController: ObservableObject {
         phase = .idle
         flow = nil
         otherDevice = nil
+        Self.clearFriendFiles()
+    }
+
+    /// Signing files of other people's Apple IDs, kept only while their install is open.
+    private static let friendFolder = FileManager.default.temporaryDirectory.appendingPathComponent("friend-signing", isDirectory: true)
+
+    static func clearFriendFiles() {
+        try? FileManager.default.removeItem(at: friendFolder)
     }
 
     // MARK: - Install
@@ -603,6 +612,15 @@ final class InstallController: ObservableObject {
                 phase = .needsVPN
                 return
             }
+            do {
+                try await MobileDataLink.shared.ensure(pairingPath: pairing.fileURL.path, interactive: !quiet)
+            } catch MobileDataLink.LinkError.cancelled {
+                phase = .idle
+                return
+            } catch {
+                phase = .failed(error.localizedDescription)
+                return
+            }
             enter(.link)
             phase = .working(String(localized: "Connecting to this device…"), nil)
             switch await renew(existing, credentials: credentials, pairingPath: pairing.fileURL.path) {
@@ -672,6 +690,18 @@ final class InstallController: ObservableObject {
         if other != nil && endpoints.isEmpty {
             phase = .failed(String(localized: "Couldn't find the other iPhone. Keep it unlocked and on the same Wi-Fi as this one, or type its IP address, then try again."))
             return
+        }
+
+        if other == nil {
+            do {
+                try await MobileDataLink.shared.ensure(pairingPath: pairing.fileURL.path, interactive: !quiet)
+            } catch MobileDataLink.LinkError.cancelled {
+                phase = .idle
+                return
+            } catch {
+                phase = .failed(error.localizedDescription)
+                return
+            }
         }
 
         // 3. Rust does the rest.
@@ -914,6 +944,12 @@ final class InstallController: ObservableObject {
         AppLog.shared.info(.install, "Team: \(teamID ?? "automatic") · entitlements: \(capabilities.isEmpty ? "none" : capabilities) · extensions mode \(extensionsMode)")
         if let teamID {
             teamID.withCString { altload_install_session_set_team(session, $0) }
+        }
+        // A friend's signing key isn't left on this iPhone.
+        if otherDevice != nil, !AppleIDStore.accounts.contains(where: { $0.caseInsensitiveCompare(credentials.email) == .orderedSame }) {
+            let folder = Self.friendFolder.appendingPathComponent(credentials.email.lowercased().filter { $0.isLetter || $0.isNumber }, isDirectory: true)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            folder.path.withCString { altload_install_session_set_private_folder(session, $0) }
         }
 
         let outcome: Outcome = await withCheckedContinuation { continuation in
