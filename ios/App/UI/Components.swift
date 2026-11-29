@@ -161,8 +161,23 @@ struct IconTile: View {
         Image(systemName: symbol)
             .font(.system(size: size * 0.62, weight: .semibold))
             .symbolRenderingMode(.hierarchical)
-            .foregroundStyle(tint.mix(with: .white, by: 0.3))
+            .foregroundStyle(tint.lightened(by: 0.3))
             .frame(width: size, height: size)
+    }
+}
+
+private extension Color {
+    /// Mixes in white. Before iOS 18, which added `mix`, it does the same in sRGB.
+    func lightened(by amount: CGFloat) -> Color {
+        if #available(iOS 18, *) {
+            return mix(with: .white, by: Double(amount))
+        }
+        let base = UIColor(self)
+        return Color(uiColor: UIColor { traits in
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            guard base.resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a) else { return base }
+            return UIColor(red: r + (1 - r) * amount, green: g + (1 - g) * amount, blue: b + (1 - b) * amount, alpha: a)
+        })
     }
 }
 

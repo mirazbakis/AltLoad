@@ -37,7 +37,7 @@
         <a class="btn solid" href="install.html">Install AltLoad</a>
         <a class="btn" href="#how">See how it works</a>
       </div>
-      <div class="facts"><span>Free</span><span>Public code</span><span>iOS 18 or later</span><span id="verWrap" hidden>Version <span id="ver"></span></span></div>
+      <div class="facts"><span>Free</span><span>Public code</span><span>iOS 27 or later</span><span id="verWrap" hidden>Version <span id="ver"></span></span></div>
     </div>
     <div class="stage" aria-hidden="true">
       <div class="phone"><img src="assets/app-picker.jpg" alt="" width="589" height="1280"></div>
@@ -58,7 +58,7 @@
     <div class="wrap">
       <h2>Three steps. One phone.</h2>
       <ol class="steps">
-        <li><h3>Pair it with itself</h3><p>AltLoad shows a code. You type it in Settings, once. On iOS 18 to 26, import a pairing file instead.</p></li>
+        <li><h3>Pair it with itself</h3><p>AltLoad shows a code. You type it in Settings, once.</p></li>
         <li><h3>Turn on LocalDevVPN</h3><p>A free App Store app that gives the iPhone a route back to itself.</p></li>
         <li><h3>Pick an app and install</h3><p>AltLoad downloads it, signs it with your Apple ID and puts it on your Home Screen.</p></li>
       </ol>
@@ -88,7 +88,7 @@
         <table>
           <thead><tr><th></th><th>With a computer</th><th>Shared certificates</th><th class="us">AltLoad</th></tr></thead>
           <tbody>
-            <tr><th>Computer needed</th><td>Every week</td><td>No</td><td class="us">No. Once on iOS 18 to 26</td></tr>
+            <tr><th>Computer needed</th><td>Every week</td><td>No</td><td class="us">No</td></tr>
             <tr><th>Who signs your apps</th><td>You</td><td>Someone else</td><td class="us">You</td></tr>
             <tr><th>Others can revoke them</th><td>No</td><td>Yes, any time</td><td class="us">No</td></tr>
             <tr><th>Weekly refresh</th><td>On the same network</td><td>–</td><td class="us">On the iPhone</td></tr>
@@ -118,12 +118,12 @@
   <section id="faq" class="line">
     <div class="wrap faq">
       <h2>Questions</h2>
-      <details><summary>Which iOS versions work?</summary><p>iOS 18 and later. On iOS 27 and later, AltLoad pairs the iPhone with itself, with no computer. On iOS 18 to 26, make a remote pairing file once on a computer with <a href="https://github.com/nab138/iloader">iloader</a> or <a href="https://github.com/jkcoxson/idevice_pair">idevice_pair</a>, then import it in Tools › Pair. iOS 17 and earlier aren't supported.</p></details>
+      <details><summary>Which iOS versions work?</summary><p>iOS 27 and later, with no computer. iOS 17.4 to 26 also works with an imported pairing file: make it once on a computer with <a href="https://github.com/nab138/iloader">iloader</a> or <a href="https://github.com/jkcoxson/idevice_pair">idevice_pair</a>, then import it in Tools › Pair. From iOS 26.4 it has to be a remote pairing file. iOS 17.3 and earlier aren't supported.</p></details>
       <details><summary>Do I have to do this every week?</summary><p>No. With a free Apple ID, signed apps last 7 days, and AltLoad refreshes them and itself before they run out. With a paid developer account they last a year.</p></details>
       <details><summary>Where did Apple ID Install go?</summary><p>It's off for now. It needed Open Minis, which has been removed from the App Store. Use Direct Install to get AltLoad; everything AltLoad installs after that is still signed with your own Apple ID.</p></details>
       <details><summary>Is my Apple ID safe?</summary><p>You type it into AltLoad on your iPhone, and it goes to Apple only. Nothing is stored on a server.</p></details>
       <details><summary>Tapping Install does nothing.</summary><p>Open this site in Safari, accept the Terms and add the DNS profile first. If that copy still won't install, its certificate may be revoked: try another one.</p></details>
-      <details><summary>"Pair with AltLoad" isn't in Settings.</summary><p>It needs iOS 27 or later; on iOS 18 to 26, import a pairing file instead. Developer Mode has to be on. Keep AltLoad open, leave Settings › Privacy &amp; Security › Developer Mode, and open it again.</p></details>
+      <details><summary>"Pair with AltLoad" isn't in Settings.</summary><p>It needs iOS 27 or later; on iOS 17.4 to 26, import a pairing file instead. Developer Mode has to be on. Keep AltLoad open, leave Settings › Privacy &amp; Security › Developer Mode, and open it again.</p></details>
       <details><summary>It installed but won't open.</summary><p>Trust it in Settings › General › VPN &amp; Device Management. If it still closes right away, that copy's certificate was revoked. Delete it and install another.</p></details>
       <details><summary>Sign-in fails inside AltLoad.</summary><p>Keep Settings › Anisette on Automatic. If it keeps failing, tap Reset Anisette Data and try again a few minutes later.</p></details>
       <details><summary>"Not enough available App IDs".</summary><p>A free Apple ID gets 10 a week. Set App Extensions to use the main profile or remove them, and check Tools › App IDs to see when the next one frees up.</p></details>

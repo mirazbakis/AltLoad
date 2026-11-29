@@ -8,7 +8,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release)](https://github.com/mirazbakis/AltLoad/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total)](https://github.com/mirazbakis/AltLoad/releases)
-[![iOS](https://img.shields.io/badge/iOS-18%2B-blue)](#prérequis)
+[![iOS](https://img.shields.io/badge/iOS-17.4%2B-blue)](#prérequis)
 [![Stars](https://img.shields.io/github/stars/mirazbakis/AltLoad)](https://github.com/mirazbakis/AltLoad/stargazers)
 
 [Installer](https://altload.org/) · [Télécharger l'IPA](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [Ajouter la source](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [Versions](https://github.com/mirazbakis/AltLoad/releases)
@@ -26,7 +26,7 @@ L'installation hors App Store (sideloading) demande en général soit un ordinat
 
 | | Avec un ordinateur | Avec un certificat partagé | Avec AltLoad |
 | :-- | :-- | :-- | :-- |
-| Nécessite un ordinateur | Oui, pour l'installation et chaque renouvellement | Généralement seulement pour la configuration | Non sous iOS 27. Un fichier de jumelage sous iOS 18 à 26 |
+| Nécessite un ordinateur | Oui, pour l'installation et chaque renouvellement | Généralement seulement pour la configuration | Non sous iOS 27. Un fichier de jumelage sous iOS 17.4 à 26 |
 | Peut être révoqué sans préavis | Non | Oui, par Apple ou par le propriétaire du certificat | Non. Le certificat vous appartient |
 | Renouvellement hebdomadaire | Ordinateur sur le même réseau | Non lié à votre identifiant Apple | Sur l'iPhone |
 | JIT | Nécessite un outil sur ordinateur | Ne fait pas partie du certificat | Intégré |
@@ -34,13 +34,14 @@ L'installation hors App Store (sideloading) demande en général soit un ordinat
 
 ## Prérequis
 
-AltLoad fonctionne sous iOS 18 et versions ultérieures. Avant iOS 27, il faut importer un fichier de jumelage.
+AltLoad nécessite iOS 27 ou une version ultérieure pour fonctionner sans ordinateur. Il fonctionne aussi sous iOS 17.4 à 26 avec un fichier de jumelage importé.
 
 | iOS | Installation et signature | Jumelage |
 | :-- | :-- | :-- |
 | **27 et versions ultérieures** | Pris en charge | Sur l'iPhone, sans ordinateur |
-| **18 à 26** | Pris en charge | Importer un fichier de jumelage distant créé une fois sur un ordinateur avec [iloader](https://github.com/nab138/iloader) ou [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
-| **17 et antérieures** | Non pris en charge | Non pris en charge |
+| **26.4 à 26.x** | Pris en charge | Importer un fichier de jumelage distant créé une fois sur un ordinateur avec [iloader](https://github.com/nab138/iloader) ou [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
+| **17.4 à 26.3** | Pris en charge | Importer un fichier de jumelage créé une fois sur un ordinateur avec l'un de ces outils |
+| **17.3 et antérieures** | Non pris en charge | Non pris en charge |
 
 Vous avez aussi besoin de :
 

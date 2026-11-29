@@ -8,7 +8,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release)](https://github.com/mirazbakis/AltLoad/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total)](https://github.com/mirazbakis/AltLoad/releases)
-[![iOS](https://img.shields.io/badge/iOS-18%2B-blue)](#系统要求)
+[![iOS](https://img.shields.io/badge/iOS-17.4%2B-blue)](#系统要求)
 [![Stars](https://img.shields.io/github/stars/mirazbakis/AltLoad)](https://github.com/mirazbakis/AltLoad/stargazers)
 
 [安装](https://altload.org/) · [下载 IPA](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [添加源](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [发布版本](https://github.com/mirazbakis/AltLoad/releases)
@@ -26,7 +26,7 @@
 
 | | 使用电脑 | 使用共享证书 | 使用 AltLoad |
 | :-- | :-- | :-- | :-- |
-| 需要电脑 | 是，安装和每次刷新都需要 | 通常只在设置时需要 | iOS 27 上不需要。iOS 18 至 26 需要一个配对文件 |
+| 需要电脑 | 是，安装和每次刷新都需要 | 通常只在设置时需要 | iOS 27 上不需要。iOS 17.4 至 26 需要一个配对文件 |
 | 可能被无预警吊销 | 否 | 是，由 Apple 或证书所有者吊销 | 否。证书属于你 |
 | 每周刷新 | 电脑需与其处于同一网络 | 与你的 Apple ID 无关 | 在 iPhone 上完成 |
 | JIT | 需要电脑端工具 | 不属于证书的功能 | 内置 |
@@ -34,13 +34,14 @@
 
 ## 系统要求
 
-AltLoad 支持 iOS 18 及更高版本。iOS 27 之前的版本需要导入配对文件。
+无需电脑使用 AltLoad 需要 iOS 27 或更高版本。iOS 17.4 至 26 导入配对文件后也可使用。
 
 | iOS | 安装与签名 | 配对 |
 | :-- | :-- | :-- |
 | **27 及更高版本** | 支持 | 在 iPhone 上完成，无需电脑 |
-| **18 至 26** | 支持 | 导入一次性在电脑上用 [iloader](https://github.com/nab138/iloader) 或 [idevice_pair](https://github.com/jkcoxson/idevice_pair) 制作的远程配对文件 |
-| **17 及更早版本** | 不支持 | 不支持 |
+| **26.4 至 26.x** | 支持 | 导入一次性在电脑上用 [iloader](https://github.com/nab138/iloader) 或 [idevice_pair](https://github.com/jkcoxson/idevice_pair) 制作的远程配对文件 |
+| **17.4 至 26.3** | 支持 | 导入一次性在电脑上用上述任一工具制作的配对文件 |
+| **17.3 及更早版本** | 不支持 | 不支持 |
 
 你还需要：
 

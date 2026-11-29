@@ -1,6 +1,6 @@
 # AltLoad
 
-App (iOS 18+, on-device pairing on iOS 27+) that signs and installs AltStore, SideStore and LiveContainer on the iPhone itself. SwiftUI front end, Rust core (pairing, tunnel, Apple ID sign-in, signing, installing) linked as a static library through a C FFI.
+App (iOS 17.4+, on-device pairing on iOS 27+) that signs and installs AltStore, SideStore and LiveContainer on the iPhone itself. SwiftUI front end, Rust core (pairing, tunnel, Apple ID sign-in, signing, installing) linked as a static library through a C FFI.
 
 ## Layout
 
@@ -34,7 +34,7 @@ xcodebuild -project AltLoad.xcodeproj -scheme AltLoad -sdk iphonesimulator \
 ## Conventions
 
 - Bundle ID `com.mirazbakis.altload` (widgets: `com.mirazbakis.altload.widgets`). Version and build number live in `project.yml` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`); `ALTLOAD_PRERELEASE` ("beta 1", or empty) is shown after the version in About.
-- Deployment target is iOS 18.0 (also `IPHONEOS_DEPLOYMENT_TARGET` in `scripts/build-rust.sh`). Guard iOS 26/27 APIs with `#available`; on-device pairing is gated by `PairingController.canPairOnDevice`, and older versions import a pairing file instead.
+- Deployment target is iOS 17.4 (also `IPHONEOS_DEPLOYMENT_TARGET` in `scripts/build-rust.sh`). Guard iOS 18/26/27 APIs with `#available`; on-device pairing is gated by `PairingController.canPairOnDevice`, and older versions import a pairing file instead.
 - Commits are authored as the owner's own git identity. No co-author or "Generated with" trailers on commits or PRs.
 - The owner pushes through GitHub Desktop; there are no GitHub credentials in the shell.
 - CI (`.github/workflows/build.yml`) runs only when started by hand. See the `release` skill. `sign-ota.yml` re-signs every cert pack and deploys `site/` (on push, release and weekly); `sign-ipa.yml` signs any IPA with one pack into an artifact.

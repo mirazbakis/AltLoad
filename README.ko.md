@@ -8,7 +8,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release)](https://github.com/mirazbakis/AltLoad/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total)](https://github.com/mirazbakis/AltLoad/releases)
-[![iOS](https://img.shields.io/badge/iOS-18%2B-blue)](#요구-사항)
+[![iOS](https://img.shields.io/badge/iOS-17.4%2B-blue)](#요구-사항)
 [![Stars](https://img.shields.io/github/stars/mirazbakis/AltLoad)](https://github.com/mirazbakis/AltLoad/stargazers)
 
 [설치](https://altload.org/) · [IPA 다운로드](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [소스 추가](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [릴리스](https://github.com/mirazbakis/AltLoad/releases)
@@ -26,7 +26,7 @@
 
 | | 컴퓨터 사용 | 공유 인증서 사용 | AltLoad 사용 |
 | :-- | :-- | :-- | :-- |
-| 컴퓨터 필요 여부 | 설치와 매번의 새로 고침에 필요 | 보통 설정할 때만 필요 | iOS 27에서는 불필요. iOS 18~26에서는 페어링 파일 1개 필요 |
+| 컴퓨터 필요 여부 | 설치와 매번의 새로 고침에 필요 | 보통 설정할 때만 필요 | iOS 27에서는 불필요. iOS 17.4~26에서는 페어링 파일 1개 필요 |
 | 예고 없이 폐기될 수 있는지 | 아니요 | 예. Apple 또는 인증서 소유자가 폐기 가능 | 아니요. 인증서는 사용자 본인의 것입니다 |
 | 주간 새로 고침 | 같은 네트워크의 컴퓨터 | Apple ID와 무관 | iPhone에서 수행 |
 | JIT | 컴퓨터 쪽 도구 필요 | 인증서에 포함되지 않음 | 내장 |
@@ -34,13 +34,14 @@
 
 ## 요구 사항
 
-AltLoad는 iOS 18 이상에서 작동합니다. iOS 27 미만에서는 페어링 파일을 가져와야 합니다.
+컴퓨터 없이 사용하려면 iOS 27 이상이 필요합니다. iOS 17.4~26에서도 페어링 파일을 가져오면 작동합니다.
 
 | iOS | 설치 및 서명 | 페어링 |
 | :-- | :-- | :-- |
 | **27 이상** | 지원 | iPhone에서 컴퓨터 없이 수행 |
-| **18~26** | 지원 | 컴퓨터에서 [iloader](https://github.com/nab138/iloader) 또는 [idevice_pair](https://github.com/jkcoxson/idevice_pair)로 한 번 만든 원격 페어링 파일을 가져오기 |
-| **17 이하** | 미지원 | 미지원 |
+| **26.4~26.x** | 지원 | 컴퓨터에서 [iloader](https://github.com/nab138/iloader) 또는 [idevice_pair](https://github.com/jkcoxson/idevice_pair)로 한 번 만든 원격 페어링 파일을 가져오기 |
+| **17.4~26.3** | 지원 | 두 도구 중 하나로 컴퓨터에서 한 번 만든 페어링 파일을 가져오기 |
+| **17.3 이하** | 미지원 | 미지원 |
 
 추가로 필요한 것:
 

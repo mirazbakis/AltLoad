@@ -8,7 +8,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release)](https://github.com/mirazbakis/AltLoad/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total)](https://github.com/mirazbakis/AltLoad/releases)
-[![iOS](https://img.shields.io/badge/iOS-18%2B-blue)](#требования)
+[![iOS](https://img.shields.io/badge/iOS-17.4%2B-blue)](#требования)
 [![Stars](https://img.shields.io/github/stars/mirazbakis/AltLoad)](https://github.com/mirazbakis/AltLoad/stargazers)
 
 [Установить](https://altload.org/) · [Скачать IPA](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [Добавить источник](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [Релизы](https://github.com/mirazbakis/AltLoad/releases)
@@ -26,7 +26,7 @@
 
 | | С компьютером | С общим сертификатом | С AltLoad |
 | :-- | :-- | :-- | :-- |
-| Нужен компьютер | Да, для установки и каждого обновления | Обычно только для настройки | Нет в iOS 27. Один файл сопряжения в iOS 18–26 |
+| Нужен компьютер | Да, для установки и каждого обновления | Обычно только для настройки | Нет в iOS 27. Один файл сопряжения в iOS 17.4–26 |
 | Может быть отозван без предупреждения | Нет | Да, Apple или владельцем сертификата | Нет. Сертификат ваш |
 | Еженедельное обновление | Компьютер в той же сети | Не привязано к вашему Apple ID | На iPhone |
 | JIT | Нужен инструмент на компьютере | Не входит в сертификат | Встроен |
@@ -34,13 +34,14 @@
 
 ## Требования
 
-AltLoad работает на iOS 18 и новее. До iOS 27 нужно импортировать файл сопряжения.
+Для работы без компьютера AltLoad нужна iOS 27 или новее. AltLoad также работает на iOS 17.4–26 с импортированным файлом сопряжения.
 
 | iOS | Установка и подпись | Сопряжение |
 | :-- | :-- | :-- |
 | **27 и новее** | Поддерживается | На iPhone, без компьютера |
-| **18–26** | Поддерживается | Импорт удаленного файла сопряжения, созданного один раз на компьютере с помощью [iloader](https://github.com/nab138/iloader) или [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
-| **17 и ниже** | Не поддерживается | Не поддерживается |
+| **26.4–26.x** | Поддерживается | Импорт удаленного файла сопряжения, созданного один раз на компьютере с помощью [iloader](https://github.com/nab138/iloader) или [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
+| **17.4–26.3** | Поддерживается | Импорт файла сопряжения, созданного один раз на компьютере одним из этих инструментов |
+| **17.3 и ниже** | Не поддерживается | Не поддерживается |
 
 Также понадобятся:
 

@@ -2,7 +2,7 @@ name: AltLoad
 options:
   bundleIdPrefix: com.mirazbakis
   deploymentTarget:
-    iOS: "18.0"
+    iOS: "17.4"
   createIntermediateGroups: true
 
 settings:

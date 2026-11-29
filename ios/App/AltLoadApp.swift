@@ -46,18 +46,7 @@ struct RootView: View {
     }
 
     private var tabs: some View {
-        TabView(selection: $tab) {
-            Tab(String(localized: "Install"), systemImage: "tray.and.arrow.down.fill", value: AppTab.install) {
-                InstallView(selectedTab: $tab)
-            }
-            Tab(String(localized: "Tools"), systemImage: "wrench.and.screwdriver.fill", value: AppTab.tools) {
-                ToolsView()
-            }
-            .badge(expiringSoon)
-            Tab(String(localized: "About"), systemImage: "info", value: AppTab.about) {
-                AboutView()
-            }
-        }
+        tabView
         .minimizingTabBarOnScroll()
         // Installs and refreshes run full screen over whichever tab started them.
         .fullScreenCover(item: $install.flow) { target in
@@ -137,6 +126,38 @@ struct RootView: View {
             Button("Later", role: .cancel) { updates.dismiss() }
         } message: {
             Text("AltLoad \(updates.available ?? "") is available. You have \(updates.currentVersion).")
+        }
+    }
+
+    /// `Tab` came with iOS 18, so iOS 17 gets the same tabs the older way.
+    @ViewBuilder
+    private var tabView: some View {
+        if #available(iOS 18, *) {
+            TabView(selection: $tab) {
+                Tab(String(localized: "Install"), systemImage: "tray.and.arrow.down.fill", value: AppTab.install) {
+                    InstallView(selectedTab: $tab)
+                }
+                Tab(String(localized: "Tools"), systemImage: "wrench.and.screwdriver.fill", value: AppTab.tools) {
+                    ToolsView()
+                }
+                .badge(expiringSoon)
+                Tab(String(localized: "About"), systemImage: "info", value: AppTab.about) {
+                    AboutView()
+                }
+            }
+        } else {
+            TabView(selection: $tab) {
+                InstallView(selectedTab: $tab)
+                    .tabItem { Label(String(localized: "Install"), systemImage: "tray.and.arrow.down.fill") }
+                    .tag(AppTab.install)
+                ToolsView()
+                    .tabItem { Label(String(localized: "Tools"), systemImage: "wrench.and.screwdriver.fill") }
+                    .badge(expiringSoon)
+                    .tag(AppTab.tools)
+                AboutView()
+                    .tabItem { Label(String(localized: "About"), systemImage: "info") }
+                    .tag(AppTab.about)
+            }
         }
     }
 
