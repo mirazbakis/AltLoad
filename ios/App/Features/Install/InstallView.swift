@@ -1,6 +1,15 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// A link to install from, typed in or handed over by altload://install?url=….
+@MainActor
+final class InstallLink: ObservableObject {
+    static let shared = InstallLink()
+    @Published var text = ""
+    @Published var isPresented = false
+    private init() {}
+}
+
 /// Pick a store (AltStore, AltStore Beta, SideStore or SideStore + LC), see whether
 /// it's really on this iPhone, and install, update or refresh it. The install
 /// itself runs in InstallFlowView.
@@ -8,14 +17,15 @@ struct InstallView: View {
     @Binding var selectedTab: AppTab
     @StateObject private var controller = InstallController.shared
     @StateObject private var pairings = PairingStore.shared
-    @ObservedObject private var entitlements = EntitlementSettings.shared
     @ObservedObject private var autoRefresh = AutoRefresh.shared
     @ObservedObject private var sources = AppSources.shared
     @State private var sourceError: String?
     @AppStorage(StoreApp.defaultsKey) private var selectedRaw = StoreApp.altstore.rawValue
     @State private var showImporter = false
     @State private var showSources = false
+    @State private var showPicker = false
     @State private var importError: String?
+    @ObservedObject private var link = InstallLink.shared
     @State private var vpnActive = LocalDevVPN.isActive
     @Environment(\.scenePhase) private var scenePhase
 
@@ -24,70 +34,39 @@ struct InstallView: View {
     var body: some View {
         NavigationStack {
             AuroraScreen {
-                storeMenu
-
                 hero
 
-                if pairings.selfPairing == nil {
-                    GlassCard(tint: Aurora.danger) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Label(String(localized: "Pair this iPhone first"), systemImage: "link.badge.plus")
-                                .font(.headline)
-                            Text("AltLoad needs this iPhone's pairing file to talk to it, the way a computer would.")
-                                .font(.subheadline)
-                                .foregroundStyle(Aurora.secondaryText)
-                        }
-                    }
-                    GlassActionButton(title: "Go to Pair", systemImage: "antenna.radiowaves.left.and.right", prominent: true) {
-                        RootView.openPair(tab: $selectedTab)
-                    }
-                } else {
-                    GlassActionButton(title: LocalizedStringKey(primaryTitle), systemImage: primarySymbol, prominent: true) {
-                        controller.begin(.store(store))
-                    }
+                setup
+
+                if let download = sources.download, download.appID.hasPrefix("https://") {
+                    GlassProgressBar(value: download.fraction)
                 }
 
                 if store.isSideStore, controller.releases[store] == nil, controller.catalogErrors[store] != nil {
                     repositoryDownCard
                 }
 
-                VStack(spacing: 10) {
-                    SectionLabel(title: "Setup", trailing: String(localized: "\(readyCount) of 4 ready"))
-                    checklist
-                }
-
                 if !controller.apps.isEmpty {
                     yourApps
                 }
-
-                Text("AltLoad signs \(store.name) with your Apple ID and installs it straight onto this iPhone. With a free Apple ID it lasts 7 days, and AltLoad reminds you the day before.")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Aurora.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 8)
+            }
+            .refreshable {
+                await controller.loadCatalogs()
+                await controller.checkDevice(store)
             }
             .navigationTitle(String(localized: "Install"))
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button(String(localized: "Check for Updates"), systemImage: "arrow.clockwise") {
-                            Task {
-                                await controller.loadCatalogs()
-                                await controller.checkDevice(store)
-                            }
-                        }
-                        .disabled(controller.isBusy)
-                        Button(String(localized: "Install IPA from Files…"), systemImage: "doc.badge.plus") {
-                            showImporter = true
-                        }
-                        .disabled(pairings.selfPairing == nil || controller.isBusy)
-                        Button(String(localized: "Sources"), systemImage: "square.stack.3d.down.right") {
-                            showSources = true
-                        }
+                        Button(String(localized: "IPA from Files"), systemImage: "folder") { showImporter = true }
+                        Button(String(localized: "IPA from Link"), systemImage: "link") { link.isPresented = true }
+                        Divider()
+                        Button(String(localized: "Sources"), systemImage: "square.stack.3d.down.right") { showSources = true }
                     } label: {
-                        Label(String(localized: "More"), systemImage: "ellipsis")
+                        Label(String(localized: "Add"), systemImage: "plus")
                     }
+                    .disabled(controller.isBusy || sources.download != nil)
                 }
             }
             .settingsButton()
@@ -105,6 +84,10 @@ struct InstallView: View {
                 Task { await controller.checkDevice(store) }
             }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.ipa, .zip, .data]) { result in
+                guard pairings.selfPairing != nil else {
+                    importError = String(localized: "Pair this iPhone first.")
+                    return
+                }
                 switch result {
                 case .success(let url):
                     do {
@@ -121,6 +104,15 @@ struct InstallView: View {
             } message: {
                 Text(sourceError ?? "")
             }
+            .alert(String(localized: "Install from a link"), isPresented: $link.isPresented) {
+                TextField("https://…/App.ipa", text: $link.text)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button(String(localized: "Install")) { installFromLink() }
+                Button(String(localized: "Cancel"), role: .cancel) { link.text = "" }
+            } message: {
+                Text("Only use links you trust.")
+            }
             .alert(String(localized: "Couldn't import the IPA"), isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
                 Button(String(localized: "OK")) { importError = nil }
             } message: {
@@ -132,62 +124,97 @@ struct InstallView: View {
 
     // MARK: - Store picker
 
-    /// One dropdown for every store, grouped by family.
-    private var storeMenu: some View {
-        Menu {
-            Section(String(localized: "AltStore")) {
-                menuItem(.altstore, title: String(localized: "AltStore"))
-                menuItem(.altstoreBeta, title: String(localized: "AltStore Beta"))
-            }
-            Section(String(localized: "SideStore")) {
-                menuItem(.sidestore, title: String(localized: "SideStore"))
-                menuItem(.sidestoreNightly, title: String(localized: "SideStore Nightly"))
-            }
-            Section(String(localized: "SideStore + LiveContainer")) {
-                menuItem(.sidestoreLC, title: String(localized: "SideStore + LC"))
-                menuItem(.sidestoreLCNightly, title: String(localized: "SideStore + LC Nightly"))
-            }
-            Section(String(localized: "Emulators")) {
-                menuItem(.husk, title: String(localized: "Husk"))
-                menuItem(.utm, title: String(localized: "UTM"))
-                menuItem(.melonx, title: String(localized: "MeloNX"))
-                menuItem(.madeira, title: String(localized: "Madeira"))
-            }
-        } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Store")
-                        .font(.caption)
-                        .foregroundStyle(Aurora.secondaryText)
-                    Text(store.name)
-                        .font(.headline)
-                        .foregroundStyle(Aurora.frost)
+    // MARK: - Setup
+
+    private var setupDone: Int {
+        [pairings.selfPairing != nil, vpnActive, !AppleIDStore.email.isEmpty].filter { $0 }.count
+    }
+
+    /// How far setup is. Each step opens where it's done.
+    private var setup: some View {
+        GlassCard {
+            VStack(spacing: 14) {
+                HStack {
+                    Text("Setup").font(.headline).foregroundStyle(Aurora.frost)
+                    Spacer()
+                    Text(setupDone == 3 ? String(localized: "Ready") : String(localized: "\(setupDone) of 3"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(setupDone == 3 ? Aurora.success : Aurora.secondaryText)
+                        .contentTransition(.numericText())
                 }
-                Spacer(minLength: 0)
+                GlassProgressBar(value: Double(setupDone) / 3)
+                HStack(spacing: 0) {
+                    setupStep(String(localized: "Pair"), done: pairings.selfPairing != nil) { RootView.openPair(tab: $selectedTab) }
+                    setupStep(String(localized: "VPN"), done: vpnActive) { LocalDevVPN.turnOn() }
+                    setupStep(String(localized: "Apple ID"), done: !AppleIDStore.email.isEmpty) {
+                        if pairings.selfPairing != nil { controller.begin(.store(store)) }
+                    }
+                }
+            }
+        }
+        .animation(.spring(duration: 0.4), value: setupDone)
+    }
+
+    private func setupStep(_ title: String, done: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(done ? Aurora.success : Aurora.secondaryText)
+                Text(title)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(done ? Aurora.frost : Aurora.secondaryText)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(done)
+        .accessibilityValue(done ? String(localized: "Done") : String(localized: "Not done"))
+    }
+
+    /// The picked app as a field; tapping it opens the list.
+    private var storeField: some View {
+        Button { showPicker = true } label: {
+            HStack(spacing: 10) {
+                Text(store.name)
+                    .font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(Aurora.frost)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Aurora.secondaryText)
             }
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .cardSurface(radius: 18)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: selectedRaw)
+        .accessibilityLabel(String(localized: "App"))
+        .accessibilityValue(store.name)
+        .sheet(isPresented: $showPicker) {
+            StorePicker(selectedRaw: $selectedRaw)
+                .auroraTheme()
+                .presentationBackground(Aurora.night)
+                .presentationDragIndicator(.visible)
+        }
     }
 
-    private func menuItem(_ option: StoreApp, title: String) -> some View {
-        Button {
-            selectedRaw = option.rawValue
-        } label: {
-            if option == store {
-                Label(title, systemImage: "checkmark")
-            } else if controller.isOnDevice(option) && !option.isNightly {
-                Label(title, systemImage: "iphone")
-            } else {
-                Text(title)
-            }
+    private func installFromLink() {
+        guard pairings.selfPairing != nil else {
+            importError = String(localized: "Pair this iPhone first.")
+            return
+        }
+        guard let url = AppSources.normalize(link.text) else {
+            importError = String(localized: "Enter an https link to an .ipa file.")
+            return
+        }
+        link.text = ""
+        Task {
+            do { controller.begin(.ipa(try await sources.downloadIPA(from: url))) } catch { importError = error.localizedDescription }
         }
     }
 
@@ -224,96 +251,62 @@ struct InstallView: View {
 
     // MARK: - Hero
 
+    /// The picked app, its state in a few words, and the one thing to do next.
     private var hero: some View {
-        GlassCard(padding: 22) {
-          VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 18) {
-                AppIconView(url: controller.releases[store]?.iconURL ?? store.defaultIconURL, symbol: store.fallbackSymbol, size: 84)
-                    .shadow(color: .black.opacity(0.5), radius: 14, y: 8)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(store.name)
-                        .font(.title2.bold())
-                        .foregroundStyle(Aurora.frost)
-                    Text(store.tagline)
-                        .font(.footnote)
-                        .foregroundStyle(Aurora.mist)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(versionLine)
-                        .font(.caption)
-                        .foregroundStyle(Aurora.secondaryText)
-                        .lineLimit(2)
+        VStack(spacing: 0) {
+            AppIconView(url: controller.releases[store]?.iconURL ?? store.defaultIconURL, symbol: store.fallbackSymbol, size: 120)
+                .id(store)
+                .transition(.blurReplace)
+            Text(status)
+                .font(.subheadline)
+                .foregroundStyle(statusColor)
+                .multilineTextAlignment(.center)
+                .padding(.top, 14)
+            storeField
+                .padding(.top, 22)
+            Group {
+                if pairings.selfPairing == nil {
+                    GlassActionButton(title: "Pair This iPhone", systemImage: "antenna.radiowaves.left.and.right", prominent: true) { RootView.openPair(tab: $selectedTab) }
+                } else {
+                    GlassActionButton(title: LocalizedStringKey(primaryTitle), systemImage: primarySymbol, prominent: true) { controller.begin(.store(store)) }
                 }
-                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { chips }
-                VStack(alignment: .leading, spacing: 8) { chips }
-            }
-            .padding(.top, 16)
-          }
+            .padding(.top, 12)
         }
-        .id(store)
-        .transition(.blurReplace)
-    }
-
-    @ViewBuilder
-    private var chips: some View {
-        statusChip
-        if !entitlements.enabled.isEmpty {
-            GlassChip(text: entitlements.enabled.count == 1 ? String(localized: "1 entitlement") : String(localized: "\(entitlements.enabled.count) entitlements"),
-                      systemImage: "checkmark.shield.fill", tint: Aurora.sky)
-        }
-    }
-
-    private var versionLine: String {
-        if let release = controller.releases[store] {
-            var line = store.isNightly ? String(localized: "Nightly build") : String(localized: "Latest \(release.version)")
-            if let date = release.date.flatMap(Self.parseDate) {
-                line += String(localized: " · \(date.formatted(date: .abbreviated, time: .omitted))")
-            }
-            if let min = release.minOSVersion { line += String(localized: " · iOS \(min)+") }
-            return line
-        }
-        return controller.catalogErrors[store] ?? String(localized: "Checking the \(store.name) source…")
+        .padding(.top, 28)
+        .padding(.bottom, 14)
     }
 
     /// What's really on the iPhone, from the device check, next to AltLoad's record.
-    @ViewBuilder
-    private var statusChip: some View {
+    private var status: String {
         let record = controller.installed(store)
         switch controller.presence[store.base] {
-        case .checking where record == nil:
-            GlassChip(text: String(localized: "Checking this iPhone…"), systemImage: "magnifyingglass")
-        case .missing:
-            if record != nil {
-                GlassChip(text: String(localized: "Not on this iPhone any more"), systemImage: "exclamationmark.triangle.fill", tint: Aurora.danger)
-            } else {
-                GlassChip(text: String(localized: "Not installed"), systemImage: "circle.dashed")
-            }
-        case .installed(let version) where record == nil:
-            GlassChip(text: version.map { String(localized: "On this iPhone · \($0), not signed by AltLoad") } ?? String(localized: "On this iPhone, not signed by AltLoad"),
-                      systemImage: "checkmark.circle", tint: Aurora.sky)
+        case .missing where record != nil:
+            return String(localized: "Deleted from this iPhone")
+        case .installed where record == nil:
+            return String(localized: "Installed, not signed by AltLoad")
         default:
-            if let record {
-                if record.isExpired {
-                    GlassChip(text: String(localized: "Expired, refresh to reopen"), systemImage: "exclamationmark.triangle.fill", tint: Aurora.danger)
-                } else if let days = record.daysLeft {
-                    GlassChip(text: days == 1 ? String(localized: "Installed \(record.version) · 1 day left") : String(localized: "Installed \(record.version) · \(days) days left"), systemImage: "checkmark.seal.fill", tint: Aurora.success)
-                } else {
-                    GlassChip(text: String(localized: "Installed \(record.version)"), systemImage: "checkmark.seal.fill", tint: Aurora.success)
-                }
-            } else {
-                GlassChip(text: String(localized: "Not installed"), systemImage: "circle.dashed")
-            }
+            break
         }
+        if let record {
+            if record.isExpired { return String(localized: "Expired") }
+            guard let days = record.daysLeft else { return String(localized: "Installed") }
+            return days == 1 ? String(localized: "1 day left") : String(localized: "\(days) days left")
+        }
+        if let release = controller.releases[store] {
+            return store.isNightly ? String(localized: "Nightly build") : String(localized: "Version \(release.version)")
+        }
+        return controller.catalogErrors[store] == nil ? " " : String(localized: "Source unavailable")
+    }
+
+    private var statusColor: Color {
+        controller.installed(store)?.isExpired == true ? Aurora.danger : Aurora.secondaryText
     }
 
     private var primaryTitle: String {
         let latest = controller.releases[store]?.version ?? ""
-        guard controller.isOnDevice(store) else { return store.isNightly ? String(localized: "Install \(store.name)") : String(localized: "Install \(store.name) \(latest)") }
-        return controller.updateAvailable(store) ? String(localized: "Update to \(latest)") : String(localized: "Refresh \(store.name)")
+        guard controller.isOnDevice(store) else { return String(localized: "Install") }
+        return controller.updateAvailable(store) ? String(localized: "Update to \(latest)") : String(localized: "Refresh")
     }
 
     private var primarySymbol: String {
@@ -340,11 +333,6 @@ struct InstallView: View {
                         }
                     }
             }
-            Text("Long-press an app to stop AltLoad tracking it. Delete it from the Home Screen to uninstall.")
-                .font(.caption)
-                .foregroundStyle(Aurora.secondaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 4)
         }
     }
 
@@ -380,77 +368,8 @@ struct InstallView: View {
     }
 
     private func appDetail(_ app: InstalledApp) -> String {
-        if autoRefresh.revoked.contains(app.bundleID) {
-            return String(localized: "Version \(app.version) · Certificate revoked, needs signing again")
-        }
-        if app.store == nil && app.refreshTarget == nil {
-            return String(localized: "Version \(app.version) · Pick the IPA again to refresh")
-        }
-        guard let expiration = app.expiration else { return String(localized: "Version \(app.version)") }
-        let when = expiration.formatted(.relative(presentation: .named))
-        return app.isExpired ? String(localized: "Version \(app.version) · Expired \(when)") : String(localized: "Version \(app.version) · Expires \(when)")
-    }
-
-    // MARK: - Checklist
-
-    private var checklist: some View {
-        GlassCard {
-            VStack(alignment: .leading, spacing: 14) {
-                StatusRow(
-                    title: "Pairing file",
-                    detail: pairings.selfPairing.map { String(localized: "\($0.displayName), saved \($0.date.formatted(.relative(presentation: .named)))") }
-                        ?? String(localized: "Create one in Tools › Pair"),
-                    state: pairings.selfPairing == nil ? .attention : .done)
-                StatusRow(
-                    title: "LocalDevVPN",
-                    detail: vpnActive ? String(localized: "Connected, reaching this iPhone at \(LocalDevVPN.targetIP)")
-                        : (LocalDevVPN.isInstalled ? String(localized: "Installed but off. AltLoad will ask you to turn it on") : String(localized: "Needed for installs. It's free on the App Store")),
-                    state: vpnActive ? .done : .pending)
-                StatusRow(
-                    title: "Apple ID",
-                    detail: AppleIDStore.email.isEmpty ? String(localized: "You'll sign in when you install") : AppleIDStore.email,
-                    state: AppleIDStore.email.isEmpty ? .pending : .done)
-                StatusRow(
-                    title: LocalizedStringKey(store.name),
-                    detail: storeDetail,
-                    state: storeState)
-            }
-        }
-    }
-
-    private var storeState: StatusRow.Status {
-        guard controller.isOnDevice(store) else {
-            return controller.installed(store) == nil ? .pending : .attention
-        }
-        return controller.installed(store)?.isExpired == true ? .attention : .done
-    }
-
-    private var readyCount: Int {
-        var n = 0
-        if pairings.selfPairing != nil { n += 1 }
-        if vpnActive { n += 1 }
-        if !AppleIDStore.email.isEmpty { n += 1 }
-        if storeState == .done { n += 1 }
-        return n
-    }
-
-    private var storeDetail: String {
-        let record = controller.installed(store)
-        guard controller.isOnDevice(store) else {
-            return record == nil ? String(localized: "Not installed yet") : String(localized: "Deleted from this iPhone. Install it again")
-        }
-        guard let record else {
-            return String(localized: "On this iPhone. Refresh once so AltLoad can keep it signed")
-        }
-        return String(localized: "\(controller.installedVersion(store) ?? record.version), installed \(record.installedAt.formatted(.relative(presentation: .named)))")
-    }
-
-    private static func parseDate(_ s: String) -> Date? {
-        let iso = ISO8601DateFormatter()
-        if let d = iso.date(from: s) { return d }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: String(s.prefix(10)))
+        if autoRefresh.revoked.contains(app.bundleID) { return String(localized: "Certificate revoked") }
+        if app.store == nil && app.refreshTarget == nil { return String(localized: "Add the IPA again to refresh") }
+        return String(localized: "Version \(app.version)")
     }
 }

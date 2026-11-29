@@ -61,12 +61,16 @@ mod device;
 mod extensions;
 mod jit;
 mod prompts;
+mod refresh;
 mod sign_in;
 mod storage;
 mod teams;
 mod tunnel;
+mod upload;
 
 pub use account::{altload_account_session_run, altload_string_free};
+pub use refresh::altload_renew_profiles_run;
+pub use tunnel::{altload_drop_tunnel, altload_keep_tunnel, altload_tunnel_is_kept};
 use bundle::*;
 use extensions::*;
 use prompts::*;
@@ -74,6 +78,7 @@ use sign_in::*;
 use storage::*;
 use teams::*;
 use tunnel::*;
+use upload::install_signed;
 
 // MARK: - C types
 
@@ -150,6 +155,7 @@ pub struct AltLoadInstallSession {
     team_id: Mutex<Option<String>>,
     /// JSON about the last successful install, for `altload_install_session_details`.
     details: Mutex<Option<String>>,
+    private_folder: Mutex<Option<PathBuf>>,
 }
 
 // MARK: - Helpers
@@ -306,6 +312,7 @@ pub extern "C" fn altload_install_session_new() -> *mut AltLoadInstallSession {
         responder: Mutex::new(None),
         cancelled: AtomicBool::new(false),
         team_id: Mutex::new(None),
+        private_folder: Mutex::new(None),
         details: Mutex::new(None),
     }))
 }
@@ -322,6 +329,20 @@ pub unsafe extern "C" fn altload_install_session_set_team(
     }
     let team = opt(team_id, "");
     *(*session).team_id.lock().unwrap() = if team.is_empty() { None } else { Some(team) };
+}
+
+/// Keeps the next install's signing key and anisette identity in this folder instead
+/// of AltLoad's own, for someone else's Apple ID. NULL or "" for AltLoad's own.
+#[no_mangle]
+pub unsafe extern "C" fn altload_install_session_set_private_folder(
+    session: *mut AltLoadInstallSession,
+    path: *const c_char,
+) {
+    if session.is_null() {
+        return;
+    }
+    let path = opt(path, "");
+    *(*session).private_folder.lock().unwrap() = (!path.is_empty()).then(|| PathBuf::from(path));
 }
 
 /// JSON about the last successful install on this session:
@@ -369,6 +390,7 @@ pub unsafe extern "C" fn altload_install_session_run(
     session.cancelled.store(false, Ordering::SeqCst);
     *session.details.lock().unwrap() = None;
     let team_id = session.team_id.lock().unwrap().clone();
+    let private = session.private_folder.lock().unwrap().clone();
 
     let cbs = Callbacks {
         progress: progress_cb,
@@ -387,13 +409,13 @@ pub unsafe extern "C" fn altload_install_session_run(
         }
     };
 
-    let result = crate::block_on(&rt, run_install(
-        cfg,
-        team_id,
-        cbs,
-        Arc::new(AsyncMutex::new(rx)),
-        &session.cancelled,
-    ));
+    let result = crate::block_on(&rt, || async {
+        let run = run_install(cfg, team_id, cbs, Arc::new(AsyncMutex::new(rx)), &session.cancelled);
+        match private {
+            Some(dir) => PRIVATE_FOLDER.scope(dir, Box::pin(run)).await,
+            None => Box::pin(run).await,
+        }
+    });
     *session.responder.lock().unwrap() = None;
 
     match result {
@@ -499,15 +521,39 @@ async fn run_install(
     let mut work_dir: Option<PathBuf> = None;
 
     let result = async {
-        // 1. Apple ID first, so a sign-in problem shows up straight away instead of
-        // after the device link, and 2FA is done before anything touches the device.
+        // 1. Apple ID and the tunnel to this device, at the same time. A sign-in
+        // problem is still reported first and straight away.
         cbs.progress("Signing in to Apple…", -1.0);
-        let dev_session = sign_in(&cfg.apple_id, &cfg.password, &cfg.anisette_url, cbs, replies.clone()).await?;
+        let started = std::time::Instant::now();
+        let link = async { (open_tunnel(&cfg).await, std::time::Instant::now()) };
+        let signing_in = sign_in(&cfg.apple_id, &cfg.password, &cfg.anisette_url, cbs, replies.clone());
+        let mut link = std::pin::pin!(link);
+        let mut opened = None;
+        let mut signing_in = std::pin::pin!(signing_in);
+        let dev_session = loop {
+            tokio::select! {
+                session = &mut signing_in => break session?,
+                done = &mut link, if opened.is_none() => opened = Some(done),
+            }
+        };
         check()?;
 
-        // 2. Tunnel to this device.
+        // 2. A tunnel that sat idle through a two-factor prompt may be gone, and one
+        // that failed early may have been waiting for LocalDevVPN.
         cbs.progress("Connecting to this device…", -1.0);
-        let (mut adapter, mut handshake) = open_tunnel(&cfg).await?;
+        let (opened, at) = match opened {
+            Some(done) => done,
+            None => link.await,
+        };
+        let fresh = at.elapsed() < Duration::from_secs(20);
+        let (mut adapter, mut handshake) = match opened {
+            Ok(tunnel) if fresh => tunnel,
+            Err(e) if fresh || started.elapsed() < Duration::from_secs(20) => return Err(e),
+            stale => {
+                drop(stale);
+                open_tunnel(&cfg).await?
+            }
+        };
         let udid = handshake
             .properties
             .get("UniqueDeviceID")
@@ -628,6 +674,9 @@ async fn sign_and_install(
     cbs.progress("Signing…", 0.0);
     if cfg.extensions == ExtensionsMode::Remove {
         remove_extensions(&app_dir)?;
+    } else {
+        // isideload neither renames nor signs these, and iOS refuses the whole app.
+        remove_extensionkit(&app_dir)?;
     }
     let signed_dir = if cfg.extensions == ExtensionsMode::MainProfile {
         let storage = FileStorage::new("signing", Some("AltLoad"));
@@ -662,9 +711,7 @@ async fn sign_and_install(
 
     // 6. AFC upload + installation_proxy, through the tunnel.
     cbs.progress("Installing…", 0.0);
-    isideload::sideload::install::install_app_rsd(adapter, handshake, &signed_dir, move |p: u64| {
-        cbs.progress("Installing…", (p as f64 / 100.0).clamp(0.0, 1.0));
-    })
+    install_signed(adapter, handshake, &signed_dir, |f| cbs.progress("Installing…", f.clamp(0.0, 1.0)))
     .await
     .map_err(|e| err("Install failed", e))?;
 

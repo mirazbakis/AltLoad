@@ -15,6 +15,9 @@ idevice = { version = "0.1.61", default-features = false, features = [
   "remote_pairing",
   "rsd",
   "tunnel_tcp_stack",
+  # The lockdown route, for pairing files made with a computer.
+  "core_device_proxy",
+  "heartbeat",
   "afc",
   "installation_proxy",
   "misagent",
@@ -35,6 +38,7 @@ rootcause = "0.12.0"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "fs", "time", "sync"] }
 serde_json = "1"
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 plist = "1.8"
 # The same versions isideload uses, to seal AltStore Beta's pairing file the way it seals AltStore's.
 aes-gcm = "0.11.1"
@@ -45,6 +49,9 @@ zip = { version = "8.3", default-features = false, features = ["deflate"] }
 # it would pull in D-Bus (C code, no session bus in a phone shell), so it is left out.
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 isideload = { version = "0.4.6", default-features = false, features = ["install", "keyring-storage", "tokio-mt"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
 
 # isideload pulls idevice from crates.io; pin both to the same recent git revision so
 # the tunnel types we build (AdapterHandle / RsdHandshake) are the ones it accepts.

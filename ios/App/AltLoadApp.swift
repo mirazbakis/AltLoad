@@ -29,6 +29,7 @@ struct RootView: View {
     @StateObject private var install = InstallController.shared
     @StateObject private var updates = UpdateChecker.shared
     @StateObject private var jit = JITCenter.shared
+    @ObservedObject private var mobileData = MobileDataLink.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @AppStorage("welcome.seen") private var welcomeSeen = false
@@ -63,10 +64,24 @@ struct RootView: View {
             InstallFlowView(target: target) { RootView.openPair(tab: $tab) }
                 .auroraTheme()
         }
+        .background {
+            Color.clear
+                .sheet(isPresented: Binding(get: { mobileData.step != nil && install.flow == nil }, set: { _ in })) {
+                    MobileDataSheet().auroraTheme()
+                }
+        }
         .onOpenURL { url in
             guard url.scheme == "altload" else { return }
             // altload://enable-jit asks for a JIT session; AltLoad confirms first.
             if jit.handle(url: url) { return }
+            // altload://install?url=https://…/App.ipa: shown for review before anything downloads.
+            if url.host() == "install", let link = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "url" })?.value {
+                tab = .install
+                InstallLink.shared.text = link
+                InstallLink.shared.isPresented = true
+                return
+            }
             // LocalDevVPN returns here via altload:// after switching the VPN on.
             install.resumeWhenVPNReady()
         }

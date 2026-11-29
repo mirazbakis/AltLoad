@@ -29,11 +29,13 @@ enum DeviceOps {
     static func run(
         _ request: [String: Any],
         on queue: DispatchQueue = DeviceOps.queue,
+        interactive: Bool = true,
         progress: @escaping @MainActor (String, Double?) -> Void = { _, _ in }
     ) async throws -> Any {
         let pairingPath: String? = await MainActor.run { PairingStore.shared.selfPairing?.fileURL.path }
         guard let pairingPath else { throw OpError.noPairing }
         guard LocalDevVPN.isActive else { throw OpError.vpnOff }
+        try await MobileDataLink.shared.ensure(pairingPath: pairingPath, interactive: interactive)
 
         let endpoints = await RemotePairingPort.endpoints()
         // Never take AltLoad's own provisioning profile off the device: AltStore's
@@ -86,11 +88,13 @@ enum DeviceOps {
         let version: String
         let fileSharing: Bool
         let debuggable: Bool
+        /// When its provisioning profile runs out, if one is on the device.
+        var expires: Date? = nil
         var id: String { bundleID }
     }
 
-    static func listApps(progress: @escaping @MainActor (String, Double?) -> Void = { _, _ in }) async throws -> [DeviceApp] {
-        let result = try await run(["op": "list_apps"], progress: progress)
+    static func listApps(interactive: Bool = true, progress: @escaping @MainActor (String, Double?) -> Void = { _, _ in }) async throws -> [DeviceApp] {
+        let result = try await run(["op": "list_apps"], interactive: interactive, progress: progress)
         let rows = result as? [[String: Any]] ?? []
         return rows.map {
             DeviceApp(
@@ -98,7 +102,8 @@ enum DeviceOps {
                 name: ($0["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? ($0["bundleId"] as? String ?? "App"),
                 version: $0["version"] as? String ?? "",
                 fileSharing: $0["fileSharing"] as? Bool ?? false,
-                debuggable: $0["debuggable"] as? Bool ?? false)
+                debuggable: $0["debuggable"] as? Bool ?? false,
+                expires: ($0["expires"] as? Double).flatMap { $0 > 0 ? Date(timeIntervalSince1970: $0) : nil })
         }
     }
 
@@ -138,6 +143,12 @@ enum PairingDestination {
         if id.hasPrefix("com.kdt.livecontainer") { return "Documents/SideStore/" }
         if id.hasPrefix("com.mirazbakis.catalyst") || id.hasPrefix("com.sidestore.sidestore") { return "" }
         return nil
+    }
+
+    /// StikDebug (and StosDebug) read pairingFile.plist, and delete the other name unread.
+    private static func isStikDebug(_ bundleID: String) -> Bool {
+        let id = bundleID.lowercased()
+        return id.contains("stikdebug") || id.contains("stikjit") || id.contains("stosdebug") || id.hasPrefix("com.stik.")
     }
 
     private static func isHusk(_ bundleID: String) -> Bool {
@@ -186,7 +197,8 @@ enum PairingDestination {
         }
 
         guard let home = sideStoreHome(for: bundleID) else {
-            try await put(record, as: isHusk(bundleID) || stikJIT ? "Documents/StikJIT/pairingFile.plist" : idevice)
+            try await put(record, as: isHusk(bundleID) || stikJIT ? "Documents/StikJIT/pairingFile.plist"
+                          : isStikDebug(bundleID) ? "Documents/pairingFile.plist" : idevice)
             return
         }
 

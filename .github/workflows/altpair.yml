@@ -1,11 +1,10 @@
 name: Build altpair
 
-# Builds altpair from the altpair submodule (github.com/mirazbakis/AltPair):
-# altpair/installer, the static Linux installer that runs in Open Minis
-# on the iPhone, and altpair.wasm (altpair/pair). Runs by hand
-# (Actions › Build altpair › Run workflow) and when a release is published; on a
-# release the four files are attached to it, so install.sh finds them under
-# releases/latest/download.
+# Builds altpair from the altpair submodule (github.com/mirazbakis/AltPair): one
+# static Linux program, for ARM64 shells (Open Minis, ViSH) and for i686 (iSH).
+# Runs by hand (Actions › Build altpair › Run workflow) and when a release is
+# published; on a release the files are attached to it, so install.sh finds them
+# under releases/latest/download.
 #
 # A release made by another workflow with the workflow token doesn't fire the
 # "release" event, so build.yml starts this one with the release's tag instead.
@@ -28,30 +27,45 @@ permissions:
 
 jobs:
   altpair:
-    runs-on: ubuntu-24.04-arm
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            name: altpair-aarch64
+            arch: ARM aarch64
+            cc: musl-gcc
+          - runner: ubuntu-24.04
+            target: i686-unknown-linux-musl
+            name: altpair-i686
+            arch: Intel (i386|80386|i686)
+            cc: gcc -m32
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: true
 
-      # musl-tools gives musl-gcc for ring's C and assembly code; nothing else
-      # in the tree builds C on Linux.
+      # A C compiler for ring's C and assembly code; nothing else in the tree
+      # builds C on Linux.
       - name: Install tools
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends musl-tools file
+          if [[ "$(uname -m)" == x86_64 ]]; then sudo apt-get install -y --no-install-recommends gcc-multilib; fi
           if ! command -v rustup >/dev/null; then
             curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
             echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
             export PATH="$HOME/.cargo/bin:$PATH"
           fi
-          rustup target add aarch64-unknown-linux-musl
+          rustup target add ${{ matrix.target }}
 
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: altpair/installer
+          key: ${{ matrix.target }}
 
       - name: Test
         working-directory: altpair/installer
@@ -61,35 +75,32 @@ jobs:
         working-directory: altpair/installer
         env:
           RUSTFLAGS: -C target-feature=+crt-static
-          CC_aarch64_unknown_linux_musl: musl-gcc
-        run: cargo build --target aarch64-unknown-linux-musl --release --locked
+          CC_aarch64_unknown_linux_musl: ${{ matrix.cc }}
+          CC_i686_unknown_linux_musl: ${{ matrix.cc }}
+        run: cargo build --target ${{ matrix.target }} --release --locked
 
       - name: Check and package
+        env:
+          NAME: ${{ matrix.name }}
+          ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          BIN=altpair/installer/target/aarch64-unknown-linux-musl/release/altpair
+          BIN=altpair/installer/target/${{ matrix.target }}/release/altpair
           INFO="$(file -b "$BIN")"
           echo "$INFO"
-          case "$INFO" in
-            *ARM\ aarch64*) ;;
-            *) echo "::error::altpair is not an aarch64 binary"; exit 1 ;;
-          esac
-          case "$INFO" in
-            *"statically linked"* | *"static-pie linked"*) ;;
-            *) echo "::error::altpair is not statically linked"; exit 1 ;;
-          esac
+          grep -Eq "$ARCH" <<<"$INFO" || { echo "::error::altpair is for the wrong CPU"; exit 1; }
+          grep -Eq "statically linked|static-pie linked" <<<"$INFO" || { echo "::error::altpair is not statically linked"; exit 1; }
           "$BIN" --version
-          cp "$BIN" altpair-aarch64
-          sha256sum altpair-aarch64 > altpair-aarch64.sha256
-          cat altpair-aarch64.sha256
+          cp "$BIN" "$NAME"
+          sha256sum "$NAME" | tee "$NAME.sha256"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: altpair-aarch64
+          name: ${{ matrix.name }}
           path: |
-            altpair-aarch64
-            altpair-aarch64.sha256
+            ${{ matrix.name }}
+            ${{ matrix.name }}.sha256
           if-no-files-found: error
           retention-days: 90
 
@@ -98,54 +109,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: gh release upload "$TAG" altpair-aarch64 altpair-aarch64.sha256 --clobber --repo "$GITHUB_REPOSITORY"
-
-  altpair-wasm:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: true
-
-      - name: Install tools
-        run: rustup target add wasm32-wasip1
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: altpair/pair
-
-      - name: Build
-        run: bash altpair/pair/build.sh
-
-      # Takes altpair.wasm from wherever build.sh left it (its own folder or
-      # cargo's release output).
-      - name: Package
-        run: |
-          set -euo pipefail
-          WASM="$(find altpair/pair -name 'altpair.wasm' | grep -v '/deps/' | head -n 1)"
-          if [[ -z "$WASM" ]]; then
-            echo "::error::build.sh did not produce altpair.wasm"; exit 1
-          fi
-          echo "Using $WASM"
-          if [[ "$WASM" != "altpair.wasm" ]]; then cp "$WASM" altpair.wasm; fi
-          sha256sum altpair.wasm > altpair.wasm.sha256
-          cat altpair.wasm.sha256
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: altpair-wasm
-          path: |
-            altpair.wasm
-            altpair.wasm.sha256
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Attach to release
-        if: github.event_name == 'release' || inputs.tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: gh release upload "$TAG" altpair.wasm altpair.wasm.sha256 --clobber --repo "$GITHUB_REPOSITORY"
+          NAME: ${{ matrix.name }}
+        run: gh release upload "$TAG" "$NAME" "$NAME.sha256" --clobber --repo "$GITHUB_REPOSITORY"

@@ -40,6 +40,15 @@ pub(super) fn remove_extensions(app: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Deletes only ExtensionKit extensions (the Extensions folder), so the app installs.
+pub(super) fn remove_extensionkit(app: &Path) -> Result<(), String> {
+    let dir = app.join("Extensions");
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).map_err(|e| err("Couldn't remove Extensions", e))?;
+    }
+    Ok(())
+}
+
 /// isideload's `sign_app`, except only the main app gets an App ID and every
 /// extension is signed with the main app's profile and entitlements.
 #[allow(clippy::too_many_arguments)]

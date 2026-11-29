@@ -3,390 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AltLoad</title>
+<title>AltLoad: sideload on your iPhone, without a computer</title>
 <link rel="canonical" href="https://altload.org/">
-<meta name="description" content="AltLoad pairs, signs and installs AltStore, SideStore and LiveContainer on your iPhone, with your own Apple ID. No computer.">
-<meta property="og:title" content="AltLoad">
-<meta property="og:description" content="Your iPhone is the computer now. Sideload AltStore, SideStore and LiveContainer without a Mac or PC.">
+<meta name="description" content="AltLoad pairs, signs and installs AltStore, SideStore, LiveContainer and your own IPAs on the iPhone itself. No computer.">
+<meta property="og:title" content="AltLoad: sideload on your iPhone, without a computer">
+<meta property="og:description" content="AltLoad pairs, signs and installs AltStore, SideStore, LiveContainer and your own IPAs on the iPhone itself. No computer.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://altload.org/AltLoad.png">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="AltLoad.png">
 <link rel="apple-touch-icon" href="AltLoad.png">
-<style>
-  :root{
-    --bg:#000;
-    --bg-2:#000;
-    --card:#0a0a0a;
-    --card-hi:#101010;
-    --edge:rgba(255,255,255,.1);
-    --edge-hi:rgba(255,255,255,.28);
-    --ink:#fff;
-    --ink-2:rgba(255,255,255,.66);
-    --ink-3:rgba(255,255,255,.42);
-    /* The one accent: a mint that leans blue. Used for small marks only. */
-    --mint:#86ead8;
-    --blue:#9fd4ff;
-    --grad:linear-gradient(100deg,#86ead8 0%,#9fd4ff 100%);
-    --btn:#fff;
-    --btn-ink:#000;
-    --sans:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
-    color-scheme:dark;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{background:var(--bg);scroll-behavior:smooth}
-  body{font-family:var(--sans);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip;background:#000}
-  a{color:inherit}
-  img{display:block}
-  .wrap{width:min(1080px,100% - 40px);margin-inline:auto}
-  @media (max-width:560px){.wrap{width:calc(100% - 32px)}}
-
-  /* ---- nav ---- */
-  .nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
-    background:rgba(0,0,0,.78);border-bottom:1px solid var(--edge)}
-  .nav .wrap{display:flex;align-items:center;gap:10px;height:60px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;text-decoration:none}
-  .brand img{width:30px;height:30px;border-radius:8px}
-  .nav nav{margin-left:auto;display:flex;align-items:center;gap:4px}
-  .nav nav a{padding:8px 12px;border-radius:99px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none}
-  .nav nav a:hover{color:var(--ink);background:var(--card)}
-  .nav .go{color:var(--btn-ink);background:var(--btn);padding-inline:16px}
-  .nav .go:hover{color:var(--btn-ink);background:var(--btn);opacity:.86}
-  /* all three links stay visible; tighter spacing on narrow screens so they fit at 320px */
-  @media (max-width:420px){
-    .nav nav{gap:2px}
-    .nav nav a{padding:7px 9px;font-size:13.5px}
-    .nav .go{padding-inline:13px}
-    .brand{gap:8px;font-size:16px}
-    .brand img{width:26px;height:26px}
-  }
-  @media (max-width:380px){.brand{font-size:0}}
-  #install,#faq{scroll-margin-top:60px}
-
-  /* ---- hero: headline on the left, a device showing the real app on the right ---- */
-  .hero{padding:72px 0 88px;border-bottom:1px solid var(--edge)}
-  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
-  .hero-copy .kicker{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:99px;border:1px solid var(--edge-hi);font-size:13px;font-weight:650;color:var(--ink-2)}
-  .hero-copy .kicker i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
-  .stage-title{font-size:clamp(40px,5vw,66px);font-weight:800;letter-spacing:-.05em;line-height:1.02;margin-top:22px}
-  .stage-title span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero-sub{color:var(--ink-2);font-size:clamp(16.5px,1.6vw,19px);max-width:480px;margin-top:22px}
-  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-  .btn-solid{color:var(--btn-ink);background:var(--btn)}
-  .btn-solid:hover{opacity:.88}
-  .hero .meta{justify-content:flex-start;margin-top:30px}
-
-  .device{justify-self:center;width:min(290px,100%);aspect-ratio:290/596;position:relative;padding:9px;border-radius:50px;background:#000;
-    border:1px solid rgba(255,255,255,.22);box-shadow:0 0 0 5px #0b0b0b,0 0 0 6px rgba(255,255,255,.09),0 40px 60px -30px rgba(0,0,0,.9)}
-  .dscreen{position:relative;height:100%;border-radius:41px;overflow:hidden;background:#05060a;display:flex;flex-direction:column;container-type:inline-size}
-  .disl{position:absolute;z-index:2;top:10px;left:50%;width:84px;height:25px;margin-left:-42px;border-radius:99px;background:#000}
-  .dshot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-  @media (max-width:899px){
-    .hero{padding:44px 0 64px}
-    .hero .wrap{grid-template-columns:1fr;gap:48px}
-    .hero-copy{text-align:center;display:flex;flex-direction:column;align-items:center}
-    .hero .meta,.cta{justify-content:center}
-  }
-
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 24px;border-radius:99px;
-    font:700 16px var(--sans);text-decoration:none;cursor:pointer;border:1px solid transparent;transition:filter .15s,transform .15s,border-color .15s,box-shadow .15s}
-  .btn svg{width:19px;height:19px}
-  .btn:active{transform:scale(.98)}
-  .btn-line{color:var(--ink);background:transparent;border-color:var(--edge-hi)}
-  .btn-line:hover{border-color:#fff}
-  .btn[aria-disabled="true"]{opacity:.35;cursor:not-allowed}
-  .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:26px;font-size:14px;color:var(--ink-3)}
-  .meta b{color:var(--ink-2);font-weight:650}
-
-  /* ---- sections ---- */
-  section{padding:88px 0}
-  @media (max-width:560px){section{padding:64px 0}}
-  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
-  h2{font-size:clamp(30px,4.4vw,46px);font-weight:760;letter-spacing:-.04em;line-height:1.06;margin-top:12px}
-  .lede{color:var(--ink-2);font-size:18px;max-width:620px;margin-top:14px}
-
-  /* ---- how it works ---- */
-  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px;counter-reset:s}
-  @media (max-width:820px){.how{grid-template-columns:1fr}}
-  .how li{list-style:none;counter-increment:s;padding:28px;border-radius:22px;border:1px solid var(--edge)}
-  .how li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--edge-hi);font-size:13px;font-weight:750;color:var(--mint);margin-bottom:18px}
-  .how h3{font-size:19px;font-weight:720;letter-spacing:-.02em}
-  .how p{color:var(--ink-2);font-size:15px;margin-top:6px}
-
-  /* ---- install ---- */
-  .install{border-block:1px solid var(--edge)}
-  #apple-id,#direct{scroll-margin-top:76px}
-  .direct-go{margin-top:6px}
-  .sub-h{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-
-  /* the two routes compared, each with a jump link */
-  .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:32px}
-  @media (max-width:720px){.pick{grid-template-columns:1fr}}
-  .pk{display:flex;flex-direction:column;gap:14px;padding:22px 24px;border-radius:22px;border:1px solid var(--edge)}
-  .pk-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
-  .pk h3{font-size:19px;font-weight:720;letter-spacing:-.02em}
-  .pk-t{font-size:13.5px;font-weight:650;color:var(--ink-3)}
-  .pk ul{list-style:none;display:grid;gap:8px;font-size:14.5px;color:var(--ink-2)}
-  .pk li{display:flex;align-items:flex-start;gap:10px}
-  .pk li svg{width:15px;height:15px;flex:none;margin-top:4px;color:var(--ink-3)}
-  .pk li.plus svg{color:var(--mint)}
-  .pk-go{align-self:flex-start;margin-top:auto;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 16px;border-radius:99px;
-    font-size:13.5px;font-weight:700;text-decoration:none;color:var(--ink);border:1px solid var(--edge-hi);transition:border-color .15s}
-  .pk-go:hover{border-color:#fff}
-  .pk-go svg{width:14px;height:14px}
-
-  /* before you start: what to have ready */
-  .pre{margin-top:44px}
-  .pre-list{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:18px}
-  @media (max-width:900px){.pre-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:359px){.pre-list{grid-template-columns:1fr;gap:20px}}
-  .pre-list li{display:flex;flex-direction:column;gap:3px;min-width:0}
-  .pre-list svg{width:22px;height:22px;margin-bottom:8px}
-  .pre-list b{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
-  .pre-list span,.pre-list details{font-size:14px;color:var(--ink-2)}
-  .pre-list summary{list-style:none;cursor:pointer;width:max-content;max-width:100%;font-weight:650;color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge-hi);text-underline-offset:3px}
-  .pre-list summary::-webkit-details-marker{display:none}
-  .pre-list details p{margin-top:6px}
-  /* only for desktop visitors: the page is meant to be opened on the iPhone */
-  .desk{display:none}
-  @media (hover:hover) and (min-width:900px){
-    .desk{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:24px;padding-top:20px;border-top:1px solid var(--edge);font-size:14.5px;color:var(--ink-2)}
-  }
-  .desk code{font:500 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);user-select:all;-webkit-user-select:all}
-
-  .agree{display:flex;align-items:center;gap:12px;margin-top:32px;padding:16px 20px;border-radius:20px;cursor:pointer;
-    border:1px solid var(--edge);font-weight:600;transition:border-color .2s,box-shadow .2s}
-  .agree input{width:22px;height:22px;accent-color:#86ead8;flex:none}
-  .agree a{color:var(--ink);font-weight:700;text-underline-offset:3px}
-  .agree.nudge{border-color:var(--mint);box-shadow:0 0 0 4px rgba(134,234,216,.14)}
-
-  .copies{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
-  .copy{display:flex;flex-direction:column;gap:16px;padding:18px;border-radius:20px;background:var(--card-hi);border:1px solid var(--edge);transition:border-color .15s}
-  .copy:hover{border-color:var(--edge-hi)}
-  .copy .head{display:flex;align-items:flex-start;gap:14px}
-  .copy img{width:56px;height:56px;border-radius:14px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
-  .copy .t{min-width:0}
-  /* App id is the label; it varies in length, so let it wrap on the dots and
-     keep the type size steady so no card stands out. */
-  .copy .n{font-weight:720;font-size:16px;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;word-break:break-word}
-  .copy .v{font-size:14px;color:var(--ink-3);margin-top:2px}
-  .get{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:auto;border-radius:99px;font-size:15.5px;font-weight:750;
-    text-decoration:none;color:var(--btn-ink);background:var(--btn);transition:opacity .15s,transform .15s}
-  .get svg{width:18px;height:18px}
-  .get:hover{opacity:.88}
-  .get:active{transform:scale(.98)}
-  .get[aria-disabled="true"]{opacity:.3;cursor:not-allowed}
-  .copy.empty{grid-column:1/-1;align-items:center;color:var(--ink-2);padding:28px}
-  .notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;font-size:14px;color:var(--ink-2);
-    background:rgba(255,255,255,.04);border:1px solid var(--edge)}
-  .notice svg{width:17px;height:17px;flex:none;color:var(--ink);margin-top:2px}
-  @media (max-width:420px){.copy{padding:16px}}
-
-  /* ---- install methods ---- */
-  .method{margin-top:24px;border-radius:24px;padding:32px;border:1px solid var(--edge)}
-  .method-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 16px}
-  .method-head .mh{flex:1 1 320px;min-width:0}
-  .method-head h3{font-size:clamp(21px,3vw,26px);font-weight:760;letter-spacing:-.03em;line-height:1.15}
-  .method-head h3 small{font-size:.62em;font-weight:700;letter-spacing:0;color:var(--ink-3);white-space:nowrap}
-  .method-head p{color:var(--ink-2);font-size:15.5px;margin-top:8px;max-width:600px}
-  .tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:99px;font-size:12.5px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
-  .tag svg{width:13px;height:13px}
-  .tag-new{color:var(--mint);border:1px solid rgba(134,234,216,.45)}
-  .tag-dns,.tag-alt{color:var(--ink-2);border:1px solid var(--edge-hi)}
-  /* The recommended route is the only card with an accent edge. */
-  .method.prime{border-color:rgba(134,234,216,.4)}
-
-  /* steps: Apple ID Install is a checklist (.stp, ticked off as you go); Direct Install
-     uses the same layout with a plain number (.dstp) */
-  .prog{display:flex;align-items:center;gap:12px;margin-top:26px;font-size:13px;font-weight:650;color:var(--ink-3)}
-  .prog-bar{flex:1;height:3px;border-radius:3px;background:var(--edge);overflow:hidden}
-  .prog-bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--mint);transition:width .3s}
-  .steps,.dsteps{list-style:none;margin-top:16px;display:grid;gap:12px}
-  .dsteps{margin-top:24px}
-  .stp,.dstp{border:1px solid var(--edge);border-radius:20px;background:var(--card);transition:border-color .2s,background .2s}
-  .stp-top{display:flex;align-items:flex-start;gap:14px;padding:18px 20px}
-  .tick,.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--edge-hi)}
-  .tick{cursor:pointer;color:transparent;background:transparent;transition:background .15s,border-color .15s,color .15s}
-  .tick svg{width:14px;height:14px}
-  .tick:hover{border-color:#fff}
-  .num{font-size:13px;font-weight:750;color:var(--mint)}
-  .stp-h{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding-top:1px}
-  .idx{font:600 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mint)}
-  .stp-h h4{font-size:17.5px;font-weight:720;letter-spacing:-.02em}
-  .where{font-size:13.5px;color:var(--ink-3)}
-  .why{flex-basis:100%;font-size:14px;color:var(--ink-3);margin-top:2px}
-  .getapp{flex:none;height:32px;padding:0 14px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:700;text-decoration:none;color:#000;background:#fff;white-space:nowrap}
-  .getapp:hover{opacity:.88}
-  .getapp[aria-disabled="true"]{opacity:.35;cursor:not-allowed}
-  .count{flex:none;margin-top:5px;font-size:13px;font-weight:700;color:var(--ink-3);white-space:nowrap}
-  .stp-body{padding:0 20px 20px 62px;display:grid;gap:16px}
-  .stp-main{display:grid;gap:14px;min-width:0;align-content:start}
-  .stp-body p,.stp-body li{color:var(--ink-2);font-size:15px}
-  .stp-body b{color:var(--ink);font-weight:650}
-  .flow{margin-left:18px;display:grid;gap:4px}
-  .credit{font-size:12.5px !important;color:var(--ink-3) !important}
-  .stp.done{background:transparent}
-  .stp.done .tick{color:#000;background:var(--mint);border-color:var(--mint)}
-  .stp.done .stp-body,.stp.done .getapp,.stp.done .why{display:none}
-  .stp.done h4{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
-  /* text on the left, "What you'll see" on the right; the fixes run underneath both */
-  @media (min-width:900px){
-    .stp-body.duo{grid-template-columns:minmax(0,1fr) 220px;column-gap:32px;row-gap:18px}
-    .duo .trouble{grid-column:1/-1}
-  }
-  @media (max-width:560px){
-    .stp-top{flex-wrap:wrap;padding:16px}
-    .stp-h{flex-basis:calc(100% - 42px)}
-    .getapp,.count{margin:4px 0 0 42px}
-    .stp-body{padding:0 16px 18px}
-  }
-
-  /* "What you'll see": simplified drawings of the iOS screen for each step */
-  .shot{width:220px;max-width:100%;display:grid;gap:8px;align-content:start}
-  .shot-cap{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-  .scr{padding:14px 12px;border-radius:22px;background:#0c0c0e;border:1px solid var(--edge);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
-  .scr-back{font-size:11px;color:var(--ink-3)}
-  .scr-t{font-size:16px;font-weight:750;letter-spacing:-.02em;margin:3px 2px 10px}
-  .grp-h{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:12px 4px 5px}
-  .grp{border-radius:12px;background:#1b1b1d;overflow:hidden}
-  .grp + .grp{margin-top:10px}
-  .row{display:flex;align-items:center;gap:8px;min-height:34px;padding:7px 10px}
-  .row + .row{border-top:1px solid rgba(255,255,255,.07)}
-  .row small{display:block;font-size:10.5px;color:var(--ink-3)}
-  .row.hi{border-radius:12px;box-shadow:inset 0 0 0 1px rgba(134,234,216,.55)}
-  .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--mint)}
-  .chev{margin-left:auto;color:var(--ink-3)}
-  .tog{position:relative;flex:none;margin-left:auto;width:30px;height:18px;border-radius:99px;background:var(--mint)}
-  .tog::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#fff}
-  .trust{flex:none;margin-left:auto;padding:3px 10px;border-radius:99px;background:#fff;color:#000;font-size:11px;font-weight:700}
-  .tile{display:grid;gap:2px;padding:12px 14px;border-radius:18px;background:#060606;border:1px solid var(--edge);
-    font:500 11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e6e6e6;overflow-wrap:anywhere}
-  .tile b{font-size:24px;font-weight:600;letter-spacing:.06em;line-height:1.2;color:#fff}
-  .tile small{font:600 10.5px var(--sans);color:var(--ink-3)}
-  .tile .ok{color:var(--mint)}
-
-  /* "If this doesn't work": a few concrete fixes per step */
-  .trouble{border-top:1px solid var(--edge);padding-top:14px}
-  .trouble summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:var(--ink-2)}
-  .trouble summary::-webkit-details-marker{display:none}
-  .trouble summary::before{content:"+";width:12px;color:var(--ink-3);font-size:17px;line-height:1}
-  .trouble[open] summary::before{content:"–"}
-  .trouble summary:hover{color:var(--ink)}
-  .trouble ul{list-style:none;display:grid;gap:12px;margin-top:14px}
-  .trouble li{font-size:14px !important;padding-left:14px;border-left:1px solid var(--edge-hi)}
-  .trouble li b{display:block}
-
-  /* a terminal line with its own Copy */
-  .term{border-radius:14px;background:#060606;border:1px solid var(--edge);overflow:hidden}
-  .cmd{display:flex;align-items:flex-start;gap:10px;padding:11px 10px 11px 14px}
-  .cmd + .cmd{border-top:1px solid rgba(255,255,255,.06)}
-  .cmd code{flex:1;min-width:0;font:500 13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#f2f2f2;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
-  .cmd code::before{content:"$ ";color:var(--mint);user-select:none;-webkit-user-select:none}
-  .cp{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;cursor:pointer;
-    font:650 13px var(--sans);color:var(--ink);background:transparent;border:1px solid var(--edge);transition:background .15s,border-color .15s,color .15s}
-  .cp svg{width:14px;height:14px}
-  .cp:hover{border-color:var(--edge-hi)}
-  .cp.done{color:#000;background:#fff;border-color:transparent}
-  .cp[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
-  .fine{font-size:13px;color:var(--ink-3);margin-top:20px}
-  .fine a{color:var(--ink-2)}
-
-  /* already sideloading: two plain columns split by a hairline */
-  .alts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:24px}
-  .alt{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
-  .alt + .alt{padding-left:28px;border-left:1px solid var(--edge)}
-  .alt h4{font-size:17.5px;font-weight:720;letter-spacing:-.02em}
-  .alt p{color:var(--ink-2);font-size:15px}
-  .alt .src-url{font-size:13px;color:var(--ink-3);overflow-wrap:anywhere}
-  .src-url code{color:var(--ink-2);user-select:all}
-  .src-row{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
-  @media (max-width:760px){
-    .alts{grid-template-columns:1fr}
-    .alt + .alt{padding:28px 0 0;border-left:0;border-top:1px solid var(--edge)}
-  }
-  @media (max-width:520px){.src-row{grid-template-columns:1fr}}
-  @media (max-width:560px){.method{padding:22px 16px;border-radius:20px}}
-  @media (max-width:420px){
-    .cmd{flex-direction:column;gap:8px}
-    .cp{align-self:flex-end}
-  }
-  @media (prefers-reduced-motion:reduce){.pk-go,.dstp{transition:none}}
-
-  /* ---- features ---- */
-  .feats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:40px}
-  @media (max-width:720px){.feats{grid-template-columns:1fr}}
-  .feat{padding:28px;border-radius:22px;border:1px solid var(--edge);transition:border-color .2s}
-  .feat:hover{border-color:var(--edge-hi)}
-  .feat svg{width:40px;height:40px;padding:9px;border-radius:12px;border:1px solid var(--edge-hi);color:var(--mint);flex:none}
-  .feat h3{font-size:19px;font-weight:720;letter-spacing:-.025em;margin-top:20px}
-  .feat p{color:var(--ink-2);font-size:15.5px;line-height:1.55;margin-top:8px}
-  .feat.wide{grid-column:1/-1;display:flex;gap:20px;align-items:center}
-  .feat.wide h3{margin-top:0}
-  .feat.wide{padding:26px 28px}
-  @media (max-width:720px){.feat.wide{flex-direction:column;align-items:flex-start}}
-
-  /* ---- faq ---- */
-  .faq{max-width:760px}
-  .faq details{border-bottom:1px solid var(--edge)}
-  .faq details:first-of-type{border-top:1px solid var(--edge);margin-top:32px}
-  .faq summary{list-style:none;cursor:pointer;padding:22px 0;font-weight:700;font-size:17px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:16px;transition:color .15s}
-  .faq summary:hover{color:var(--ink-2)}
-  .faq summary::-webkit-details-marker{display:none}
-  .faq summary::after{content:"+";flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge-hi);color:var(--ink-2);font-size:17px;line-height:1}
-  .faq details[open] summary::after{content:"–"}
-  .faq p{color:var(--ink-2);padding:0 44px 24px 0;font-size:15.5px;line-height:1.6}
-
-  footer{border-top:1px solid var(--edge);padding:30px 0 46px;font-size:13.5px;color:var(--ink-3)}
-  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
-  footer a{color:var(--ink-2);text-decoration:none}
-  footer a:hover{color:var(--ink)}
-  footer span{margin-left:auto}
-  @media (max-width:640px){footer span{margin-left:0;flex-basis:100%}}
-  /* ---- install section polish ---- */
-  .pk{position:relative;background:linear-gradient(180deg,#0d0d0d,#050505 70%);transition:border-color .2s,transform .2s}
-  .pk:hover{border-color:var(--edge-hi);transform:translateY(-2px)}
-  .pk:first-child{border-color:rgba(134,234,216,.35)}
-  .pk:first-child::before{content:"Recommended";position:absolute;top:-11px;left:22px;height:22px;padding:0 10px;border-radius:99px;
-    display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#000;background:var(--mint)}
-  .pk:first-child .pk-go{background:#fff;color:#000;border-color:#fff}
-  .pk h3{font-size:21px}
-  .pre-list li{padding:16px;border-radius:18px;border:1px solid var(--edge);background:var(--card)}
-  .agree{background:var(--card)}
-  .method{background:linear-gradient(180deg,#0b0b0b,#000 260px)}
-  .prog-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08)}
-  .prog-bar i{border-radius:6px}
-  #progText{color:var(--ink-2);font-variant-numeric:tabular-nums}
-  .stp{transition:border-color .2s,background .2s}
-  .stp:not(.done):hover{border-color:var(--edge-hi)}
-  .tick{width:30px;height:30px}
-  .idx{display:inline-grid;place-items:center;height:20px;padding:0 7px;border-radius:99px;border:1px solid rgba(134,234,216,.35);font-size:11.5px}
-  .stp-h .where{font-size:12px;font-weight:650;color:var(--ink-3);padding:2px 8px;border-radius:99px;border:1px solid var(--edge)}
-  /* commands read like a terminal window and scroll sideways instead of breaking mid-word */
-  .term{background:#050505;border-color:var(--edge-hi)}
-  .term::before{content:"";display:block;height:28px;border-bottom:1px solid rgba(255,255,255,.07);
-    background:radial-gradient(circle at 16px 14px,#3a3a3a 4px,transparent 4.5px),radial-gradient(circle at 30px 14px,#3a3a3a 4px,transparent 4.5px),radial-gradient(circle at 44px 14px,#3a3a3a 4px,transparent 4.5px)}
-  /* wide screens: one line per command, scrolling sideways; phones keep them wrapped so they can be read */
-  @media (min-width:700px){
-    .cmd{align-items:center}
-    .cmd code{white-space:pre;overflow-x:auto;overflow-wrap:normal;scrollbar-width:none;
-      -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
-    .cmd code::-webkit-scrollbar{display:none}
-  }
-  @media (max-width:699px){
-    .cmd{align-items:flex-start}
-    .tick{width:36px;height:36px}
-    .trouble summary,.pre-list summary{padding:10px 0;min-height:44px}
-    .agree{min-height:56px}
-  }
-  @media (max-width:420px){.cmd{align-items:stretch}.cmd .cp{align-self:flex-end}}
-  .scr{background:linear-gradient(180deg,#111114,#09090b)}
-  .copy{background:linear-gradient(180deg,#121212,#0a0a0a)}
-  .copy:hover{transform:translateY(-2px)}
-  .copy{transition:border-color .15s,transform .15s}
-  @media (prefers-reduced-motion:reduce){.pk:hover,.copy:hover{transform:none}}
-  .more-ways{margin-top:22px;display:flex;justify-content:center}
-  .more-ways .btn{white-space:normal;text-align:center}
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
@@ -394,121 +21,120 @@
   <div class="wrap">
     <a class="brand" href="./"><img src="AltLoad.png" alt="">AltLoad</a>
     <nav>
-      <a class="go" href="install.html">Install</a>
+      <a href="./#faq">Help</a>
       <a href="https://github.com/mirazbakis/AltLoad">GitHub</a>
-      <a href="#faq">Troubleshoot</a>
+      <a class="go" href="install.html">Install</a>
     </nav>
   </div>
 </header>
 
 <main>
-  <section class="hero" id="top">
+  <section class="hero">
     <div class="wrap">
-      <div class="hero-copy">
-        <span class="kicker"><i></i>No computer needed</span>
-        <h1 class="stage-title">Your iPhone is<br><span>the computer now.</span></h1>
-        <p class="hero-sub">AltLoad pairs, signs and installs AltStore, SideStore and LiveContainer, all on the phone, with your own Apple ID.</p>
-        <div class="cta">
-          <a class="btn btn-solid" href="install.html">Install AltLoad</a>
-          <a class="btn btn-line" href="#faq">Troubleshoot</a>
-        </div>
-        <div class="meta"><span>Version <b id="ver">–</b></span><span><b>iOS 27</b> or later</span><span><b>Free</b> Apple ID works</span></div>
+      <h1>Your iPhone is<br><span>the computer now.</span></h1>
+      <p class="lede">AltLoad pairs, signs and installs your apps on the phone. No cable, no Mac, no PC.</p>
+      <div class="cta">
+        <a class="btn solid" href="install.html">Install AltLoad</a>
+        <a class="btn" href="#how">See how it works</a>
       </div>
-
-      <div class="device" aria-hidden="true">
-        <div class="dscreen">
-          <img class="dshot" src="assets/app-install.jpg" alt="" width="588" height="1280" decoding="async">
-          <div class="disl"></div>
-        </div>
-      </div>
+      <div class="facts"><span>Free</span><span>Public code</span><span>iOS 27 or later</span><span id="verWrap" hidden>Version <span id="ver"></span></span></div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="phone"><img src="assets/app-picker.jpg" alt="" width="589" height="1280"></div>
+      <div class="phone main"><img src="assets/app-home.jpg" alt="" width="589" height="1280"></div>
+      <div class="phone"><img src="assets/app-tools.jpg" alt="" width="589" height="1280"></div>
     </div>
   </section>
 
   <section>
+    <div class="wrap center">
+      <h2>Everything you'd plug in for.</h2>
+      <p class="lede">Stores, emulators, or any IPA from Files, a link or a source.</p>
+      <ul class="apps"><li><img src="assets/icon-altstore.png" alt="" width="64" height="64" loading="lazy">AltStore</li><li><img src="assets/icon-sidestore.png" alt="" width="64" height="64" loading="lazy">SideStore</li><li><img src="assets/icon-livecontainer.png" alt="" width="64" height="64" loading="lazy">LiveContainer</li><li><img src="assets/icon-utm.png" alt="" width="64" height="64" loading="lazy">UTM</li><li><img src="assets/icon-melonx.png" alt="" width="64" height="64" loading="lazy">MeloNX</li><li><img src="assets/icon-husk.png" alt="" width="64" height="64" loading="lazy">Husk</li><li><img src="assets/icon-madeira.png" alt="" width="64" height="64" loading="lazy">Madeira</li></ul>
+    </div>
+  </section>
+
+  <section id="how" class="line">
     <div class="wrap">
-      <div class="eyebrow">How it works</div>
-      <h2>Three steps, all on the phone.</h2>
-      <ol class="how">
-        <li><h3>Install AltLoad</h3><p>Sign it with your own Apple ID from three free apps, or add the DNS profile and tap a signed install.</p></li>
-        <li><h3>Pair it with itself</h3><p>Tools › Pair shows a code in your Dynamic Island. Type it into Settings › Developer.</p></li>
-        <li><h3>Pick a store</h3><p>Turn on LocalDevVPN, choose AltStore, SideStore or LiveContainer, sign in, done.</p></li>
+      <h2>Three steps. One phone.</h2>
+      <ol class="steps">
+        <li><h3>Pair it with itself</h3><p>AltLoad shows a code. You type it in Settings, once.</p></li>
+        <li><h3>Turn on LocalDevVPN</h3><p>A free App Store app that gives the iPhone a route back to itself.</p></li>
+        <li><h3>Pick an app and install</h3><p>AltLoad downloads it, signs it with your Apple ID and puts it on your Home Screen.</p></li>
       </ol>
     </div>
   </section>
 
-  <section class="install" id="install">
+  <section class="line">
     <div class="wrap">
-      <div class="eyebrow">Install</div>
-      <h2>Get AltLoad.</h2>
-      <p class="lede">Open this page in Safari on the iPhone or iPad you're setting up, then pick a way in.</p>
-
-      <!-- The two routes side by side, each linking to its steps. -->
-      <div class="pick">
-        <div class="pk">
-          <div class="pk-h"><h3>Apple ID Install</h3><span class="pk-t">About 10 minutes</span></div>
-          <ul>
-            <li class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Signed by you, with any Apple ID</li>
-            <li class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Can't be revoked by anyone else</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>Re-sign every 7 days with a free Apple ID (AltLoad reminds you)</li>
-          </ul>
-          <a class="pk-go" href="apple-id.html">Start Apple ID Install<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
-        </div>
-        <div class="pk">
-          <div class="pk-h"><h3>Direct Install</h3><span class="pk-t">About 2 minutes</span></div>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>Shared certificate</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>May stop working without notice</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>Needs a DNS profile</li>
-          </ul>
-          <a class="pk-go" href="direct.html">Start Direct Install<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
-        </div>
-      </div>
-
-      <p class="more-ways"><a class="btn btn-line" href="install.html#other">Already sideloading? Add the source or get the IPA<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></p>
-    </div>
-  </section>
-
-  <section id="features">
-    <div class="wrap">
-      <div class="eyebrow">Features</div>
-      <h2>Everything a computer did, on the phone.</h2>
-      <div class="feats">
-        <div class="feat">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-          <h3>Every store</h3><p>AltStore Classic and Beta, SideStore, SideStore + LiveContainer, stable or nightly. Or any IPA from Files.</p>
-        </div>
-        <div class="feat">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
-          <h3>Keeps itself signed</h3><p>An AltServer runs on the iPhone, so AltStore refreshes your apps. AltLoad reminds you the day before anything expires.</p>
-        </div>
-        <div class="feat">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>
-          <h3>App ID friendly</h3><p>Keep extensions, sign them with the main profile, or strip them. See every App ID and when it frees up in Tools.</p>
-        </div>
-        <div class="feat">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
-          <h3>Developer tools</h3><p>JIT for emulators, location simulation, entitlements, certificates, and pairing files for SideStore and StikDebug.</p>
-        </div>
-        <div class="feat wide">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <div><h3>Your Apple ID stays yours</h3><p>The password goes to Apple and nowhere else. A remembered one lives in this iPhone's Keychain and never syncs. No accounts, no analytics.</p></div>
-        </div>
+      <h2>Built to stay installed.</h2>
+      <div class="bento">
+        <div class="big rise"><h3>Renews without reinstalling</h3><p>Apps get a fresh profile in place. Nothing to download, and your data stays put.</p><div class="num">0<small>MB downloaded</small></div></div>
+        <div class="big rise"><h3>Paid accounts, first class</h3><p>AltLoad picks your paid team by itself, and those apps last a year instead of a week.</p><div class="num">365<small>days per signing</small></div></div>
+        <div class="rise"><h3>Refreshes itself</h3><p>Apps about to expire are refreshed automatically.</p></div>
+        <div class="rise"><h3>JIT built in</h3><p>Open emulators at full speed, also from Shortcuts.</p></div>
+        <div class="rise"><h3>Set up a friend</h3><p>Install on another iPhone from yours, over Wi-Fi.</p></div>
+        <div class="rise"><h3>Any IPA</h3><p>From Files, a pasted link, or AltStore sources.</p></div>
+        <div class="rise"><h3>Your certificate</h3><p>See it, revoke it, or export it as a .p12.</p></div>
+        <div class="rise"><h3>Any location</h3><p>Drop a pin, save places, or drive a GPX route.</p></div>
       </div>
     </div>
   </section>
 
-  <section id="faq">
+  <section class="line">
+    <div class="wrap">
+      <h2>The old ways, and AltLoad.</h2>
+      <div class="cmp">
+        <table>
+          <thead><tr><th></th><th>With a computer</th><th>Shared certificates</th><th class="us">AltLoad</th></tr></thead>
+          <tbody>
+            <tr><th>Computer needed</th><td>Every week</td><td>No</td><td class="us">No</td></tr>
+            <tr><th>Who signs your apps</th><td>You</td><td>Someone else</td><td class="us">You</td></tr>
+            <tr><th>Others can revoke them</th><td>No</td><td>Yes, any time</td><td class="us">No</td></tr>
+            <tr><th>Weekly refresh</th><td>On the same network</td><td>–</td><td class="us">On the iPhone</td></tr>
+            <tr><th>Price</th><td>Free</td><td>Varies</td><td class="us">Free</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="line">
+    <div class="wrap split">
+      <div>
+        <h2>Your Apple ID stays yours.</h2>
+        <ul>
+          <li>Your password goes from the iPhone to Apple, and nowhere else.</li>
+          <li>A remembered one stays in this iPhone's Keychain and never syncs.</li>
+          <li>No account to make and no analytics.</li>
+          <li>The code is public, so anyone can check.</li>
+        </ul>
+        <span class="ok">altload.org and github.com/mirazbakis/AltLoad are the only official sources. Don't sign in to a copy from anywhere else.</span>
+      </div>
+      <div class="phone" aria-hidden="true"><img src="assets/app-tools.jpg" alt="" width="589" height="1280" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section id="faq" class="line">
     <div class="wrap faq">
-      <div class="eyebrow">Troubleshoot</div>
       <h2>Questions</h2>
-      <details><summary>Which install should I pick?</summary><p>Apple ID Install. It takes about 10 minutes and signs AltLoad with your own account, so there is no shared certificate for anyone else to revoke. Direct Install takes about 2 minutes and needs a DNS profile, but it only works while one of its shared certificates is still valid.</p></details>
-      <details><summary>Do I have to do this every week?</summary><p>No. With a free Apple ID, signed apps last 7 days. Once AltLoad is installed, it refreshes itself and the stores it installed, and reminds you the day before anything expires. AltLoad itself is refreshed from inside the app.</p></details>
-      <details><summary>Is my Apple ID safe?</summary><p>Your password goes from your iPhone to Apple only, typed into AltLoad's own open-source installer. Nothing is stored on a server, and AltLoad never sees it; a remembered one stays in your iPhone's Keychain.</p></details>
-      <details><summary>Tapping Install does nothing.</summary><p>That's Direct Install: open this page in Safari, accept the Terms and add the DNS profile first. If a signed install still won't install, its certificate may be revoked. Pick another one, or use Apple ID Install.</p></details>
-      <details><summary>"Pair with AltLoad" isn't in Settings.</summary><p>Developer Mode has to be on, rootshell needs Local Network access, and both must be on Wi-Fi. Run the two rootshell lines again, then reopen Settings › Privacy &amp; Security › Developer Mode.</p></details>
-      <details><summary>It installed but won't open.</summary><p>Trust it in Settings › General › VPN &amp; Device Management. If it still closes right away, that install's certificate was revoked. Delete it and pick another signed install.</p></details>
+      <details><summary>Do I have to do this every week?</summary><p>No. With a free Apple ID, signed apps last 7 days, and AltLoad refreshes them and itself before they run out. With a paid developer account they last a year.</p></details>
+      <details><summary>Where did Apple ID Install go?</summary><p>It's off for now. It needed Open Minis, which has been removed from the App Store. Use Direct Install to get AltLoad; everything AltLoad installs after that is still signed with your own Apple ID.</p></details>
+      <details><summary>Is my Apple ID safe?</summary><p>You type it into AltLoad on your iPhone, and it goes to Apple only. Nothing is stored on a server.</p></details>
+      <details><summary>Tapping Install does nothing.</summary><p>Open this site in Safari, accept the Terms and add the DNS profile first. If that copy still won't install, its certificate may be revoked: try another one.</p></details>
+      <details><summary>"Pair with AltLoad" isn't in Settings.</summary><p>Developer Mode has to be on. Keep AltLoad open, leave Settings › Privacy &amp; Security › Developer Mode, and open it again.</p></details>
+      <details><summary>It installed but won't open.</summary><p>Trust it in Settings › General › VPN &amp; Device Management. If it still closes right away, that copy's certificate was revoked. Delete it and install another.</p></details>
       <details><summary>Sign-in fails inside AltLoad.</summary><p>Keep Settings › Anisette on Automatic. If it keeps failing, tap Reset Anisette Data and try again a few minutes later.</p></details>
-      <details><summary>"Not enough available App IDs".</summary><p>A free Apple ID gets 10 a week. Set App Extensions to Keep, Use Main Profile or Remove Extensions before installing, and check Tools › App IDs to see when the next one frees up.</p></details>    </div>
+      <details><summary>"Not enough available App IDs".</summary><p>A free Apple ID gets 10 a week. Set App Extensions to use the main profile or remove them, and check Tools › App IDs to see when the next one frees up.</p></details>
+    </div>
+  </section>
+
+  <section class="line center">
+    <div class="wrap">
+      <h2>Unplug.</h2>
+      <p class="lede">Open altload.org in Safari on the iPhone you're setting up.</p>
+      <div class="cta"><a class="btn solid" href="install.html">Install AltLoad</a></div>
+    </div>
   </section>
 </main>
 
@@ -522,121 +148,14 @@
 </footer>
 
 <script>
-(function(){
-  var list = document.getElementById('copies');
-  var countEl = document.getElementById('count');
-  var verEl = document.getElementById('ver');
-  var tos = document.getElementById('tos');
-  var tosRow = document.getElementById('tosRow');
-  var KEY = 'altload-terms';
-
-  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function num(slug){ var m=/(\d+)$/.exec(slug||''); return m ? parseInt(m[1],10) : 0; }
-
-  // Every install link unlocks once the Terms box is ticked.
-  function gate(){
-    if(!tos) return;
-    var state = tos.checked ? 'false' : 'true';
-    [].forEach.call(document.querySelectorAll('.gated, .get'), function(a){ a.setAttribute('aria-disabled', state); });
-  }
-  if(tos) try{ tos.checked = localStorage.getItem(KEY)==='1'; }catch(e){}
-  if(tos) tos.addEventListener('change', function(){
-    try{ tos.checked ? localStorage.setItem(KEY,'1') : localStorage.removeItem(KEY); }catch(e){}
-    gate();
-  });
-  document.addEventListener('click', function(e){
-    var a = e.target.closest && e.target.closest('.gated, .get');
-    if(!a || !tos || tos.checked) return;
-    e.preventDefault();
-    tosRow.scrollIntoView({behavior:'smooth', block:'center'});
-    tosRow.classList.add('nudge');
-    setTimeout(function(){ tosRow.classList.remove('nudge'); }, 900);
-  });
-
-  // Copy buttons: each copies the <code> beside it (terminal lines and the page link).
-  function copyOldWay(t){
-    return new Promise(function(ok, no){
-      var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly','');
-      a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(a); a.select();
-      try{ document.execCommand('copy') ? ok() : no(); }catch(e){ no(e); } document.body.removeChild(a);
-    });
-  }
-  // The tap itself allows the old way, which answers at once. The clipboard API
-  // can wait on a permission prompt, so it is only the fallback.
-  function copyText(t){
-    return copyOldWay(t).catch(function(){
-      if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
-      throw new Error('copy');
-    });
-  }
-  document.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('.cp');
-    if(!b || b.getAttribute('aria-disabled') === 'true') return;
-    var label = b.querySelector('span');
-    copyText(b.parentNode.querySelector('code').textContent).then(function(){
-      b.classList.add('done'); label.textContent = 'Copied';
-      clearTimeout(b._t); b._t = setTimeout(function(){ b.classList.remove('done'); label.textContent = 'Copy'; }, 1600);
-    }, function(){ label.textContent = 'Select it'; });
-  });
-
-  // The checklist remembers what's done, since each step happens in another app.
-  // The Apple ID Install checklist (on apple-id.html).
-  if(document.getElementById('steps')) (function(){
-  var STEPS = 'altload-steps';
-  var stepEls = [].slice.call(document.querySelectorAll('.stp'));
-  var done = {};
-  try{ done = JSON.parse(localStorage.getItem(STEPS) || '{}') || {}; }catch(e){}
-  function paintSteps(){
-    var n = 0;
-    stepEls.forEach(function(li){
-      var on = !!done[li.dataset.step]; if(on) n++;
-      li.classList.toggle('done', on);
-      li.querySelector('.tick').setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    document.getElementById('progFill').style.width = (n / stepEls.length * 100) + '%';
-    document.getElementById('progText').textContent = n === stepEls.length ? 'All done' : n + ' of ' + stepEls.length + ' done';
-  }
-  document.getElementById('steps').addEventListener('click', function(e){
-    var t = e.target.closest && e.target.closest('.tick');
-    if(!t) return;
-    var k = t.closest('.stp').dataset.step;
-    if(done[k]) delete done[k]; else done[k] = 1;
-    try{ localStorage.setItem(STEPS, JSON.stringify(done)); }catch(e){}
-    paintSteps();
-  });
-  paintSteps();
-  })();
-
-  // Every signed install, always shown.
-  function render(slots){
-    if(!list) return;
-    if(!slots.length){
-      list.innerHTML = '<li class="copy empty">No signed installs right now. Download the IPA instead.</li>';
-      return;
-    }
-    if(countEl) countEl.textContent = slots.length + ' available';
-    list.innerHTML = slots.map(function(s, i){
-      return '<li class="copy"><div class="head"><img src="' + esc(s.iconUrl || 'AltLoad.png') + '" alt="">'
-        + '<div class="t"><div class="n">' + esc(s.bundleId || ('Signed Install ' + (i + 1))).replace(/\./g, '.<wbr>') + '</div>'
-        + '<div class="v">AltLoad' + (s.version ? ' · v' + esc(s.version) : '') + '</div></div></div>'
-        + '<a class="get" href="' + esc(s.installUrl) + '">'
-        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Install</a></li>';
-    }).join('');
-    gate();
-  }
-
-  fetch('installs/index.json', {cache:'no-store'})
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(d){
-      var slots = ((d && d.slots) || []).slice().sort(function(a,b){ return num(a.slug) - num(b.slug); });
-      if(verEl && slots.length && slots[0].version) verEl.textContent = slots[0].version;
-      render(slots);
-    })
-    .catch(function(){ render([]); });
-
-  gate();
-})();
+fetch('installs/index.json', {cache:'no-store'})
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(d){
+    var v = d && d.slots && d.slots[0] && d.slots[0].version;
+    if(!v) return;
+    document.getElementById('ver').textContent = v;
+    document.getElementById('verWrap').hidden = false;
+  }).catch(function(){});
 </script>
 </body>
 </html>

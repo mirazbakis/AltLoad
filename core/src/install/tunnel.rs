@@ -2,18 +2,140 @@
 
 use super::*;
 
+use idevice::core_device_proxy::CoreDeviceProxy;
+use idevice::heartbeat::HeartbeatClient;
+use idevice::pairing_file::PairingFile;
+use idevice::provider::TcpProvider;
+use idevice::IdeviceService;
+
 pub(super) async fn open_tunnel(cfg: &Config) -> Result<(AdapterHandle, RsdHandshake), String> {
     open_tunnel_to(&cfg.pairing_file_path, &cfg.host_name, &cfg.endpoints).await
+}
+
+type Tunnel = (AdapterHandle, RsdHandshake);
+
+/// The tunnel kept open for mobile data (`altload_keep_tunnel`), with the pairing file
+/// it was opened with.
+static KEPT: AsyncMutex<Option<(String, Tunnel)>> = AsyncMutex::const_new(None);
+
+/// Where the kept tunnel's background work runs. Each call has a runtime of its own,
+/// which would take the tunnel down with it.
+fn kept_runtime() -> Result<&'static tokio::runtime::Runtime, String> {
+    static RT: std::sync::OnceLock<Option<tokio::runtime::Runtime>> = std::sync::OnceLock::new();
+    RT.get_or_init(|| {
+        tokio::runtime::Builder::new_multi_thread().worker_threads(2).thread_stack_size(8 * 1024 * 1024).enable_all().build().ok()
+    })
+    .as_ref()
+    .ok_or_else(|| "failed to start runtime".to_string())
+}
+
+/// True when a new connection still gets through the tunnel.
+async fn answers((adapter, handshake): &Tunnel) -> bool {
+    let Some(service) = handshake.services.values().next() else { return false };
+    let mut adapter = adapter.clone();
+    matches!(tokio::time::timeout(Duration::from_secs(4), adapter.connect(service.port)).await, Ok(Ok(_)))
+}
+
+/// The kept tunnel, if it was opened with this pairing file and still answers.
+async fn kept(pairing_file_path: &str) -> Option<Tunnel> {
+    let mut slot = KEPT.lock().await;
+    let (path, tunnel) = slot.as_ref()?;
+    if path != pairing_file_path {
+        return None;
+    }
+    if answers(tunnel).await {
+        return Some(tunnel.clone());
+    }
+    *slot = None;
+    None
+}
+
+/// Opens a tunnel (from config, as `altload_device_run` does) that later calls reuse
+/// until `altload_drop_tunnel` or until it stops answering. On mobile data iOS only
+/// takes new ones in Airplane Mode, but one opened then lives on. Blocking.
+/// Returns 0, or 1 with an error message in `*out_error`.
+#[no_mangle]
+pub unsafe extern "C" fn altload_keep_tunnel(config: *const AltLoadInstallConfig, out_error: *mut *mut c_char) -> i32 {
+    if config.is_null() || out_error.is_null() {
+        return 2;
+    }
+    *out_error = ptr::null_mut();
+    init_once();
+    let target = device::device_target(&*config);
+    let result = target.and_then(|(pairing, host_name, endpoints)| {
+        let rt = kept_runtime()?;
+        crate::block_on(rt, || async move {
+            *KEPT.lock().await = None;
+            let path = pairing.clone();
+            // Spawned, so its connections belong to the runtime that stays.
+            let tunnel = rt
+                .spawn(async move { open_new_tunnel(&pairing, &host_name, &endpoints).await })
+                .await
+                .map_err(|e| err("AltLoad hit an internal error", e))??;
+            *KEPT.lock().await = Some((path, tunnel));
+            Ok(())
+        })
+    });
+    match result {
+        Ok(()) => 0,
+        Err(e) => {
+            *out_error = cstr(e);
+            1
+        }
+    }
+}
+
+/// True when a kept tunnel opened with this pairing file still answers. Blocking (4 s at most).
+#[no_mangle]
+pub unsafe extern "C" fn altload_tunnel_is_kept(pairing_file_path: *const c_char) -> bool {
+    let path = opt(pairing_file_path, "");
+    let Ok(rt) = kept_runtime() else { return false };
+    crate::block_on(rt, || async { Ok(kept(&path).await.is_some()) }).unwrap_or(false)
+}
+
+/// Closes the kept tunnel once nothing uses it.
+#[no_mangle]
+pub extern "C" fn altload_drop_tunnel() {
+    if let Ok(rt) = kept_runtime() {
+        let _ = crate::block_on(rt, || async {
+            *KEPT.lock().await = None;
+            Ok(())
+        });
+    }
 }
 
 pub(super) async fn open_tunnel_to(
     pairing_file_path: &str,
     host_name: &str,
     endpoints: &[Endpoint],
+) -> Result<Tunnel, String> {
+    if let Some(tunnel) = kept(pairing_file_path).await {
+        return Ok(tunnel);
+    }
+    open_new_tunnel(pairing_file_path, host_name, endpoints).await
+}
+
+async fn open_new_tunnel(
+    pairing_file_path: &str,
+    host_name: &str,
+    endpoints: &[Endpoint],
 ) -> Result<(AdapterHandle, RsdHandshake), String> {
-    let mut rpf = RpPairingFile::read_from_file(pairing_file_path)
+    let bytes = tokio::fs::read(pairing_file_path)
         .await
         .map_err(|e| err("Couldn't read the pairing file", e))?;
+    // A file made with a computer can also (or only) hold a lockdown record.
+    let lockdown = PairingFile::from_bytes(&bytes).ok();
+    let mut rpf = match RpPairingFile::from_bytes(&bytes) {
+        Ok(rpf) => rpf,
+        Err(e) => {
+            let (Some(record), Some(ep)) = (&lockdown, endpoints.first()) else {
+                return Err(err("Couldn't read the pairing file", e));
+            };
+            return connect_lockdown(&ep.host, record, host_name)
+                .await
+                .map_err(|e| format!("Couldn't open a tunnel to this device ({e}).\n\n{TUNNEL_STEPS}"));
+        }
+    };
 
     // Try advertisements that prove they belong to the paired device first.
     let mut endpoints = endpoints.to_vec();
@@ -38,6 +160,7 @@ pub(super) async fn open_tunnel_to(
     let mut last_error = String::new();
     let mut reached_service = false;
     let mut scanned = false;
+    let mut lockdown_error = String::new();
     for attempt in 1..=ATTEMPTS {
         for ep in &endpoints {
             match connect_endpoint(ep, host_name, &mut rpf).await {
@@ -45,6 +168,11 @@ pub(super) async fn open_tunnel_to(
                 Err(e) => {
                     // A rejected pairing file won't fix itself; stop right away.
                     if e.contains("no longer accepts the pairing file") {
+                        if let Some(record) = &lockdown {
+                            if let Ok(tunnel) = connect_lockdown(&ep.host, record, host_name).await {
+                                return Ok(tunnel);
+                            }
+                        }
                         return Err(format!("Couldn't open a tunnel to this device ({e}).\n\n{REPAIR_STEPS}"));
                     }
                     reached_service |= past_pair_verify(&e);
@@ -54,6 +182,15 @@ pub(super) async fn open_tunnel_to(
                         last_error = format!("{}:{}: {e}", ep.host, ep.port);
                     }
                 }
+            }
+        }
+
+        // Below iOS 26.4 lockdownd answers on its one fixed port, with no second
+        // connection that could stall.
+        if let (Some(record), Some(first)) = (&lockdown, endpoints.first()) {
+            match connect_lockdown(&first.host, record, host_name).await {
+                Ok(tunnel) => return Ok(tunnel),
+                Err(e) => lockdown_error = format!("; lockdown: {e}"),
             }
         }
 
@@ -86,7 +223,7 @@ pub(super) async fn open_tunnel_to(
         }
     }
     Err(format!(
-        "Couldn't open a tunnel to this device after {ATTEMPTS} tries ({last_error}).\n\n{TUNNEL_STEPS}"
+        "Couldn't open a tunnel to this device after {ATTEMPTS} tries ({last_error}{lockdown_error}).\n\n{TUNNEL_STEPS}"
     ))
 }
 
@@ -94,16 +231,16 @@ pub(super) async fn open_tunnel_to(
 const TUNNEL_STEPS: &str = "Try these in order:\n\
     1. Turn LocalDevVPN off and on again, then try again.\n\
     2. Turn off any other VPN, proxy or DNS-filter app.\n\
-    3. Connect to Wi-Fi. On mobile data the tunnel often can't connect.\n\
-    4. Check that Developer Mode is on (Settings › Privacy & Security).\n\
-    5. Close AltLoad from the app switcher and open it again.\n\
-    6. If it still fails, create a new pairing file in the Pair tab.";
+    3. Check that Developer Mode is on (Settings › Privacy & Security).\n\
+    4. Close AltLoad from the app switcher and open it again.\n\
+    5. If it still fails, create a new pairing file in the Pair tab.\n\
+    6. On mobile data, AltLoad has to connect in Airplane Mode first. Start again and follow its steps.";
 
 /// What to try when the iPhone rejects the pairing file.
 const REPAIR_STEPS: &str = "Try these in order:\n\
     1. Create a new pairing file in the Pair tab.\n\
     2. If Pair with AltLoad doesn't show up, restart the iPhone and try again.\n\
-    3. Or make one with altpair.wasm --repair in rootshell and import it.";
+    3. Or make one on a computer (iloader, for example) and import it.";
 
 /// Where a scan last found remotepairingd. Kept until AltLoad quits.
 static SCANNED_PORT: Mutex<Option<u16>> = Mutex::new(None);
@@ -237,6 +374,50 @@ pub(super) async fn connect_endpoint(
         Ok(result) => result,
         Err(_) => Err("tunnel setup timed out".into()),
     }
+}
+
+/// The tunnel through lockdownd and CoreDeviceProxy, with a computer-made pairing
+/// record. iOS allows it over the network once "EnableWifiDebugging" was set over
+/// USB, which iloader and Xcode do. From iOS 26.4 lockdownd hangs up on connections
+/// that come through a loopback VPN, so there it only fails, at once.
+async fn connect_lockdown(
+    host: &str,
+    record: &PairingFile,
+    host_name: &str,
+) -> Result<(AdapterHandle, RsdHandshake), String> {
+    let addr = host.parse().map_err(|e| err("address", e))?;
+    let _turn = tokio::time::timeout(HANDSHAKE_WAIT, HANDSHAKE.lock())
+        .await
+        .map_err(|_| "timed out waiting for another connection to this device".to_string())?;
+    let connect = async {
+        let provider = TcpProvider {
+            addr,
+            scope_id: None,
+            pairing_file: record.clone(),
+            label: host_name.to_string(),
+        };
+        // iOS closes what's opened this way unless its heartbeat is answered.
+        let mut heartbeat = HeartbeatClient::connect(&provider).await.map_err(|e| err("lockdown", e))?;
+        tokio::spawn(async move {
+            let mut interval = 15;
+            while let Ok(next) = heartbeat.get_marco(interval).await {
+                interval = next + 5;
+                if heartbeat.send_polo().await.is_err() {
+                    break;
+                }
+            }
+        });
+        let proxy = CoreDeviceProxy::connect(&provider).await.map_err(|e| err("lockdown", e))?;
+        let rsd_port = proxy.tunnel_info().server_rsd_port;
+        let adapter = proxy.create_software_tunnel().map_err(|e| err("lockdown tunnel", e))?;
+        let mut adapter = adapter.to_async_handle();
+        let stream = adapter.connect(rsd_port).await.map_err(|e| err("RSD connect", e))?;
+        let handshake = RsdHandshake::new(stream).await.map_err(|e| err("RSD handshake", e))?;
+        Ok((adapter, handshake))
+    };
+    tokio::time::timeout(Duration::from_secs(20), connect)
+        .await
+        .unwrap_or_else(|_| Err("timed out".into()))
 }
 
 async fn connect_endpoint_locked(

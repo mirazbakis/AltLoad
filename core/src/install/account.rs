@@ -7,6 +7,8 @@ use super::*;
 /// `request_json`:
 ///   {"op":"overview"}                          list certificates, App IDs, devices
 ///   {"op":"revoke","serials":["ABC…", …]}      revoke those certificates, then list
+///   {"op":"export","path":"/…/x.p12","exportPassword":"…"}
+///       write AltLoad's signing certificate and its key to a .p12, then list
 /// Either can carry "teamId"; without it, or when that team is gone, the first
 /// team is used. The overview names the team used, lists every team, and has a
 /// "teamNote" when it fell back to the first.
@@ -53,7 +55,7 @@ pub unsafe extern "C" fn altload_account_session_run(
         Ok(rt) => rt,
         Err(e) => return fail(format!("failed to start runtime: {e}")),
     };
-    let result = crate::block_on(&rt, run_account(
+    let result = crate::block_on(&rt, || run_account(
         apple_id,
         password,
         anisette,
@@ -116,6 +118,15 @@ pub(super) async fn run_account(
         }
     }
 
+    if request.get("op").and_then(|v| v.as_str()) == Some("export") {
+        let path = request.get("path").and_then(|v| v.as_str()).ok_or("missing path")?;
+        let secret = request.get("exportPassword").and_then(|v| v.as_str()).unwrap_or_default();
+        cbs.progress("Exporting your certificate…", -1.0);
+        let p12 = export_certificate(&mut dev, &team, &apple_id).await?.as_p12(secret).await;
+        std::fs::write(path, p12.map_err(|e| err("Couldn't make the .p12", e))?)
+            .map_err(|e| err("Couldn't write the .p12", e))?;
+    }
+
     check()?;
     cbs.progress("Loading your account…", -1.0);
     let mut overview = account_overview(&mut dev, &team).await?;
@@ -125,6 +136,44 @@ pub(super) async fn run_account(
         overview["teamNote"] = serde_json::Value::String(note);
     }
     Ok(overview)
+}
+
+/// AltLoad's certificate on this team, with the key on this device. Never asks Apple
+/// for a new one: without a certificate that matches the key there's nothing to export.
+async fn export_certificate(
+    dev: &mut DeveloperSession,
+    team: &DeveloperTeam,
+    apple_id: &str,
+) -> Result<CertificateIdentity, String> {
+    use sha2::{Digest, Sha256};
+    const NONE: &str = "AltLoad has no certificate on this team yet. Install or refresh an app first.";
+    let storage = FileStorage::new("signing", Some("AltLoad"));
+    let account: String = crate::hex(&Sha256::digest(apple_id.as_bytes()));
+    let key = storage
+        .retrieve_data(&format!("{account}/key"))
+        .map_err(|e| err("Couldn't read the signing key", e))?
+        .ok_or(NONE)?;
+    let modulus = rsa_modulus(&key).ok_or("The signing key on this device couldn't be read.")?;
+    let machine = dev
+        .list_ios_certs(team)
+        .await
+        .map_err(|e| err("Couldn't list certificates", e))?
+        .into_iter()
+        .filter(|c| c.machine_id.is_some())
+        .find(|c| c.cert_content.as_ref().and_then(|der| rsa_modulus(der.as_ref())) == Some(modulus))
+        .and_then(|c| c.machine_name)
+        .ok_or(NONE)?;
+    let never_revoke = MaxCertsBehavior::Prompt(|_| async { Ok::<Option<Vec<String>>, rootcause::Report>(None) });
+    CertificateIdentity::retrieve(&machine, apple_id, dev, team, &storage, &never_revoke)
+        .await
+        .map_err(|e| err("Couldn't load the certificate", e))
+}
+
+/// The 2048-bit modulus in a DER RSA key or certificate (both hold it the same way).
+fn rsa_modulus(der: &[u8]) -> Option<&[u8]> {
+    const HEAD: [u8; 5] = [0x02, 0x82, 0x01, 0x01, 0x00];
+    let at = der.windows(HEAD.len()).position(|w| w == HEAD)? + HEAD.len();
+    der.get(at..at + 256)
 }
 
 pub(super) fn unix(date: Option<plist::Date>) -> i64 {
@@ -195,4 +244,24 @@ pub(super) async fn account_overview(
         "appIds": app_ids,
         "devices": devices,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::rsa_modulus;
+
+    #[test]
+    fn a_key_and_its_certificate_share_a_modulus() {
+        let modulus = [7u8; 256];
+        let wrap = |before: &[u8]| {
+            let mut der = before.to_vec();
+            der.extend([0x02, 0x82, 0x01, 0x01, 0x00]);
+            der.extend(modulus);
+            der
+        };
+        assert_eq!(rsa_modulus(&wrap(b"key")), Some(&modulus[..]));
+        assert_eq!(rsa_modulus(&wrap(b"certificate")), rsa_modulus(&wrap(b"key")));
+        assert_eq!(rsa_modulus(b"nothing"), None);
+        assert_eq!(rsa_modulus(&wrap(b"")[..200]), None);
+    }
 }

@@ -42,8 +42,21 @@ impl NoKeychain {
     }
 }
 
+tokio::task_local! {
+    /// Where a run keeps its signing files instead, for an Apple ID that isn't the
+    /// user's own. The caller deletes it afterwards.
+    pub(super) static PRIVATE_FOLDER: PathBuf;
+}
+
 impl FileStorage {
     pub(super) fn new(sub: &str, legacy_service: Option<&str>) -> Self {
+        // The sign-in pause still counts for every run.
+        if sub != "signin" {
+            if let Ok(dir) = PRIVATE_FOLDER.try_with(|root| root.join(sub)) {
+                let _ = std::fs::create_dir_all(&dir);
+                return Self { dir, legacy: None };
+            }
+        }
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
         let dir = PathBuf::from(home).join(STATE_DIR).join(sub);
         let _ = std::fs::create_dir_all(&dir);

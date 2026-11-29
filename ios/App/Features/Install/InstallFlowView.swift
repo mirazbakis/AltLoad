@@ -9,6 +9,7 @@ struct InstallFlowView: View {
 
     @ObservedObject private var controller = InstallController.shared
     @ObservedObject private var pairings = PairingStore.shared
+    @ObservedObject private var mobileData = MobileDataLink.shared
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var email = InstallController.shared.flowAppleID ?? AppleIDStore.email
@@ -58,6 +59,9 @@ struct InstallFlowView: View {
             }
         }
         .interactiveDismissDisabled()
+        .sheet(isPresented: Binding(get: { mobileData.step != nil }, set: { _ in })) {
+            MobileDataSheet().auroraTheme()
+        }
         .fullScreenCover(item: $controller.twoFactor) { prompt in
             TwoFactorSheet(prompt: prompt) { controller.respond($0) }
                 .auroraTheme()
@@ -146,7 +150,7 @@ struct InstallFlowView: View {
     private var step: some View {
         switch controller.phase {
         case .idle:
-            if pairings.selfPairing == nil {
+            if pairings.selfPairing == nil && controller.otherDevice == nil {
                 GlassCard(tint: Aurora.danger) {
                     VStack(alignment: .leading, spacing: 6) {
                         Label(String(localized: "Pair this iPhone first"), systemImage: "link.badge.plus")
@@ -201,7 +205,7 @@ struct InstallFlowView: View {
                                 .foregroundStyle(Aurora.success)
                         }
                         if let expiration = app.expiration {
-                            Text("Signed until \(expiration.formatted(date: .abbreviated, time: .shortened)). AltLoad reminds you the day before.")
+                            Text("Signed until \(expiration.formatted(date: .abbreviated, time: .shortened)). AltLoad reminds you before then.")
                                 .font(.subheadline)
                                 .foregroundStyle(Aurora.secondaryText)
                         }

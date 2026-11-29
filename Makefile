@@ -5,7 +5,7 @@
 #   make project    AltLoad.xcodeproj from project.yml
 #   make sim        build for the iOS Simulator
 #   make ipa        unsigned Release IPA in build/AltLoad.ipa (ad-hoc signed, like the release workflow)
-#   make altpair    altpair.wasm and the altpair installer
+#   make altpair    the altpair installer
 #   make clean      remove build output
 
 BUILD   := build
@@ -20,7 +20,6 @@ all: ipa
 
 test:
 	cd core && cargo test
-	cd altpair/pair && cargo test
 	cd altpair/installer && cargo test
 
 rust:
@@ -48,7 +47,6 @@ ipa: rust project
 	@echo "IPA: $(IPA)"
 
 altpair:
-	cd altpair/pair && cargo build --release --target wasm32-wasip1
 	cd altpair/installer && cargo build --release
 
 clean:
