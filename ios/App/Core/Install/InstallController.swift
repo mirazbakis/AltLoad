@@ -421,6 +421,7 @@ final class InstallController: ObservableObject {
     func begin(_ target: InstallTarget, on device: SavedPairing? = nil) {
         guard !isBusy else { return }
         otherDevice = device
+        otherHost = ""
         flowAppleID = apps.first { $0.refreshTarget == target }?.appleID
         pending = nil
         phase = .idle
@@ -464,6 +465,11 @@ final class InstallController: ObservableObject {
     /// Signs and installs the flow's target with this Apple ID.
     func install(with credentials: AppleIDCredentials, remember: Bool) {
         guard !isBusy, let target = flow else { return }
+        // A friend's Apple ID isn't saved here or made the default.
+        if otherDevice != nil {
+            Task { await run(credentials, target: target) }
+            return
+        }
         AppleIDStore.email = credentials.email
         if remember {
             AppleIDStore.savePassword(credentials.password, for: credentials.email)
@@ -471,6 +477,28 @@ final class InstallController: ObservableObject {
             AppleIDStore.deletePassword(for: credentials.email)
         }
         Task { await run(credentials, target: target) }
+    }
+
+    /// Installs on someone else's iPhone with the Apple ID typed for it. This iPhone's
+    /// saved accounts aren't touched. `host` is its Wi-Fi address, or empty to look for it.
+    func install(_ store: StoreApp, on device: SavedPairing, host: String, port: Int, credentials: AppleIDCredentials) {
+        guard !isBusy else { return }
+        begin(.store(store), on: device)
+        otherHost = host
+        otherPort = port
+        Task { await run(credentials, target: .store(store)) }
+    }
+
+    private var otherHost = ""
+    private var otherPort = RemotePairingPort.usualPorts[0]
+
+    /// The address typed for the other iPhone first, then whatever Bonjour finds.
+    private func otherEndpoints() async -> [SelfEndpoint] {
+        var list = otherHost.isEmpty ? [] : [SelfEndpoint(host: otherHost, port: otherPort)]
+        let found = await RemotePairingPort.nearby()
+        // With an address, only that iPhone's own advertisements count.
+        list += otherHost.isEmpty ? found : found.filter { $0.host == otherHost && $0.port != otherPort }
+        return list
     }
 
     /// Back to the sign-in step of the current flow.
@@ -640,9 +668,9 @@ final class InstallController: ObservableObject {
             phase = .needsVPN
             return
         }
-        let endpoints = other == nil ? await RemotePairingPort.endpoints() : await RemotePairingPort.nearby()
+        let endpoints = other == nil ? await RemotePairingPort.endpoints() : await otherEndpoints()
         if other != nil && endpoints.isEmpty {
-            phase = .failed(String(localized: "Couldn't find the other iPhone. Keep it unlocked and on the same Wi-Fi as this one, then try again."))
+            phase = .failed(String(localized: "Couldn't find the other iPhone. Keep it unlocked and on the same Wi-Fi as this one, or type its IP address, then try again."))
             return
         }
 
