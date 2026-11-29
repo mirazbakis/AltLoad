@@ -8,7 +8,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release)](https://github.com/mirazbakis/AltLoad/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total)](https://github.com/mirazbakis/AltLoad/releases)
-[![iOS](https://img.shields.io/badge/iOS-18%2B-blue)](#requirements)
+[![iOS](https://img.shields.io/badge/iOS-17.4%2B-blue)](#requirements)
 [![Stars](https://img.shields.io/github/stars/mirazbakis/AltLoad)](https://github.com/mirazbakis/AltLoad/stargazers)
 
 [Install](https://altload.org/) · [Download the IPA](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [Add the source](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [Releases](https://github.com/mirazbakis/AltLoad/releases)
@@ -26,7 +26,7 @@ Sideloading usually needs either a computer that signs your apps and refreshes t
 
 | | With a computer | With a shared certificate | With AltLoad |
 | :-- | :-- | :-- | :-- |
-| Needs a computer | Yes, for install and every refresh | Usually only to set up | No on iOS 27. One pairing file on iOS 18 to 26 |
+| Needs a computer | Yes, for install and every refresh | Usually only to set up | No on iOS 27. One pairing file on iOS 17.4 to 26 |
 | Can be revoked without notice | No | Yes, by Apple or the certificate's owner | No. The certificate is yours |
 | Weekly refresh | Computer on the same network | Not tied to your Apple ID | On the iPhone |
 | JIT | Needs a computer-side tool | Not part of the certificate | Built in |
@@ -34,13 +34,14 @@ Sideloading usually needs either a computer that signs your apps and refreshes t
 
 ## Requirements
 
-AltLoad works on iOS 18 and later. Before iOS 27, it needs an imported pairing file.
+AltLoad needs iOS 27 or later to work without a computer. It also works on iOS 17.4 to 26 with an imported pairing file.
 
 | iOS | Installing and signing | Pairing |
 | :-- | :-- | :-- |
 | **27 and later** | Supported | On the iPhone, with no computer |
-| **18 to 26** | Supported | Import a remote pairing file made once on a computer with [iloader](https://github.com/nab138/iloader) or [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
-| **17 and earlier** | Not supported | Not supported |
+| **26.4 to 26.x** | Supported | Import a remote pairing file made once on a computer with [iloader](https://github.com/nab138/iloader) or [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
+| **17.4 to 26.3** | Supported | Import a pairing file made once on a computer with either tool |
+| **17.3 and earlier** | Not supported | Not supported |
 
 You also need:
 
@@ -58,7 +59,7 @@ You also need:
 | **AltStore or SideStore** | You already run one | [Add the source](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) and get updates there |
 | **Your own signer** | You sign IPAs yourself | Download `AltLoad.ipa` from [Releases](https://github.com/mirazbakis/AltLoad/releases) |
 
-**2. Pair your iPhone.** On iOS 27 and later, open **Tools › Pair** in AltLoad, then go to **Settings › Privacy & Security › Developer Mode › Pair with AltLoad** and enter the code. On iOS 18 to 26, tap **Import Pairing File** in **Tools › Pair** and choose the file you made on a computer.
+**2. Pair your iPhone.** On iOS 27 and later, open **Tools › Pair** in AltLoad, then go to **Settings › Privacy & Security › Developer Mode › Pair with AltLoad** and enter the code. On iOS 17.4 to 26, tap **Import Pairing File** in **Tools › Pair** and choose the file you made on a computer.
 
 **3. Install a store.** Turn on LocalDevVPN, choose a store on the **Install** tab and sign in.
 

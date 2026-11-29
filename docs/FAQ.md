@@ -6,7 +6,7 @@ Your password goes to Apple only. AltLoad keeps it in the iPhone's Keychain if y
 
 ### Do I need a computer?
 
-On iOS 27 and later, no. AltLoad pairs the iPhone with itself. On iOS 18 to 26, you make one pairing file on a computer with [iloader](https://github.com/nab138/iloader) or [idevice_pair](https://github.com/jkcoxson/idevice_pair) and import it in **Tools › Pair**. After that, everything happens on the iPhone.
+On iOS 27 and later, no. AltLoad pairs the iPhone with itself. On iOS 17.4 to 26, you make one pairing file on a computer with [iloader](https://github.com/nab138/iloader) or [idevice_pair](https://github.com/jkcoxson/idevice_pair) and import it in **Tools › Pair**. From iOS 26.4 it has to be a remote pairing file. After that, everything happens on the iPhone.
 
 ### Why does it need LocalDevVPN?
 

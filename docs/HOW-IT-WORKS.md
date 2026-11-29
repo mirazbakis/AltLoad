@@ -6,7 +6,7 @@ This document describes each stage of the install, with the protocol, the librar
 
 | Layer | What | Where |
 |---|---|---|
-| UI | SwiftUI, Liquid Glass on iOS 26+ (`glassEffect` buttons, `GlassEffectContainer`) with a material fallback on iOS 18–25, `TabView` with `Tab`, midnight gradient background | `ios/App/` |
+| UI | SwiftUI, Liquid Glass on iOS 26+ (`glassEffect` buttons, `GlassEffectContainer`) with a material fallback on iOS 17.4–25, `TabView` with `Tab` (`tabItem` on iOS 17), midnight gradient background | `ios/App/` |
 | Live Activity | ActivityKit + a WidgetKit extension that shows the pairing code in the Dynamic Island and on the Lock Screen | `ios/App/Core/Pairing/PairingLiveActivity.swift`, `ios/Shared/`, `ios/Widgets/` |
 | Orchestration | `InstallController` (download, discovery, FFI session, prompts, expiry reminder), `PairingController` (pairing host) | `ios/App/Core/Install/InstallController.swift`, `ios/App/Core/Pairing/PairingController.swift` |
 | FFI | A C header plus a Rust static library packaged as `AltLoadFFI.xcframework` | `core/include/altload.h`, `core/src/*.rs` |
@@ -30,7 +30,7 @@ iOS 27 lets a device pair wirelessly with a host that advertises `_remotepairing
 
 **Dynamic Island.** iOS only lets an app start a Live Activity while it's in the foreground, so `PairingLiveActivity` starts one when the user taps Pair, in a "waiting" state. When `pinCallback` fires, by then from the background, the activity is updated with the code, so it shows in the Dynamic Island (or on the Lock Screen on iPhones without one) while Settings is open. It ends a few seconds after pairing succeeds or fails. The views live in the `AltLoadWidgets` extension (`ios/Widgets/`), and `PairingActivityAttributes` (`ios/Shared/`) is compiled into both targets.
 
-**Below iOS 27** there is no RPPairing host mode, so the iPhone can't pair with AltLoad. AltLoad still runs from iOS 18: the Pair screen offers **Import Pairing File** instead, `PairingStore.importForThisDevice` copies a pairing file made on a computer into `Documents/Pairings` and marks it as this device's, and everything from step 2 on works the same.
+**Below iOS 27** there is no RPPairing host mode, so the iPhone can't pair with AltLoad. AltLoad still runs from iOS 17.4, the first with the CoreDeviceProxy service the lockdown route uses: the Pair screen offers **Import Pairing File** instead, `PairingStore.importForThisDevice` copies a pairing file made on a computer into `Documents/Pairings` and marks it as this device's, and everything from step 2 on works the same.
 
 ## 2. Tunnel to this iPhone (Install, step 1)
 
@@ -132,7 +132,7 @@ void    altload_install_session_cancel(session);
 
 ## Known limitations
 
-- On-device pairing needs iOS 27+ (RPPairing host mode) and Wi-Fi. iOS 18–26 needs a pairing file made on a computer. LocalDevVPN has to be on during installs.
+- On-device pairing needs iOS 27+ (RPPairing host mode) and Wi-Fi. iOS 17.4–26 needs a pairing file made on a computer. LocalDevVPN has to be on during installs.
 - The widget extension takes a second App ID when AltLoad itself is sideloaded with a free Apple ID.
 - Free Apple IDs are limited to 3 sideloaded apps, 10 App IDs per 7 days, and 7-day signatures.
 - The anisette server is a third party. Self-host one if you'd rather not depend on it.
