@@ -8,6 +8,7 @@ pack, each signed and labelled with the app id taken from its own profile.
 signing/
   certs/<N>/*.p12                signing certificate + private key   (one folder per cert)
   certs/<N>/*.mobileprovision    ad-hoc provisioning profile (sets the app id)
+  certs/<N>/password.txt         password of the .p12
   scripts/sign-pack.sh           sign one IPA with one pack (keychain, identity, rcodesign fallback)
   scripts/resign.sh              re-sign + rewrite bundle id
   scripts/build-manifest.sh      per slot: copy IPA + write manifest.plist + meta.txt
@@ -48,9 +49,8 @@ optional new bundle id. It signs the IPA with that pack and uploads `app.ipa` an
 1. **Pages source must be GitHub Actions.**
    Settings → Pages → Build and deployment → **Source: GitHub Actions**. (If it is
    currently "Deploy from a branch", switch it, or the deploy step fails.)
-2. **Password.** The `.p12` password defaults to `1`. To change it, set a repo
-   secret `P12_PASSWORD` (Settings → Secrets and variables → Actions). All packs use
-   the same password.
+2. **Password.** Each pack's `password.txt` holds its `.p12` password. If that's missing
+   or doesn't work, the repo secret `P12_PASSWORD` is tried (default `1`).
 3. Push, then run the workflow.
 
 ## Note on committed keys
