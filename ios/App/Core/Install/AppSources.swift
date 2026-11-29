@@ -183,6 +183,34 @@ final class AppSources: ObservableObject {
         return destination
     }
 
+    /// Downloads an IPA from a pasted link into the cache.
+    func downloadIPA(from url: URL) async throws -> URL {
+        guard download == nil else { throw SourceError.busy }
+        download = (url.absoluteString, 0)
+        defer { download = nil }
+        AppLog.shared.info(.install, "Downloading an IPA from \(url.host ?? "a link")")
+        let id = url.absoluteString
+        let observer = DownloadProgressObserver { fraction in
+            Task { @MainActor in
+                if AppSources.shared.download?.appID == id { AppSources.shared.download = (id, fraction) }
+            }
+        }
+        let (temp, response) = try await URLSession.shared.download(from: url, delegate: observer)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw SourceError.http(http.statusCode)
+        }
+        guard Self.looksLikeZip(temp) else {
+            try? FileManager.default.removeItem(at: temp)
+            throw SourceError.notAnIPA
+        }
+        let suggested = response.suggestedFilename ?? url.lastPathComponent
+        let base = Self.fileSafe((suggested as NSString).deletingPathExtension)
+        let destination = StoreCatalog.cacheDirectory.appendingPathComponent("Imported-\(base.isEmpty ? "App" : base).ipa")
+        try? FileManager.default.removeItem(at: destination)
+        try FileManager.default.moveItem(at: temp, to: destination)
+        return destination
+    }
+
     // MARK: - Helpers
 
     /// Accepts an https link, a link without a scheme, or an altstore:// / sidestore://

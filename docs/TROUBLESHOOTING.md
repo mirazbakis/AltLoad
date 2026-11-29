@@ -59,23 +59,15 @@ See [Sources](SOURCES.md) for how sources work.
 
 Trust your Apple ID in **Settings › General › VPN & Device Management**. If it still closes, the signature may have expired: refresh it in AltLoad.
 
-## Installing AltLoad with an Apple ID (rootshell and Open Minis)
+## Mobile data
 
-### `wasm: command not found`
+Without Wi-Fi, iOS only lets AltLoad connect in Airplane Mode. Follow AltLoad's steps: turn Airplane Mode on with LocalDevVPN connected, wait for it to connect, then turn mobile data back on. Wi-Fi needs none of this.
 
-rootshell can't pipe into a `.wasm` program. Save `ifconfig en0` to a file and read it with `<`, as the steps on [altload.org](https://altload.org/apple-id.html) show.
-
-### It stays at "Reading ifconfig from stdin..."
-
-Older copies of the pairing tool wait for rootshell to finish sending `if.txt`, which doesn't always happen. Press Ctrl-C, download the tool again with the `curl` line, and run it again: it now reads `if.txt` by itself. Or skip the file and give the address directly: `./altpair.wasm --ip A.B.C.D` (your Wi-Fi address from Settings › Wi-Fi › ⓘ).
+## altpair
 
 ### **Pair with AltLoad** doesn't appear
 
-Check Developer Mode is on and the iPhone is on Wi-Fi. The pairing tool needs rootshell 1.0.16-177 or later.
-
-### `Protocol not available (os error 92)`
-
-Your copy of the installer is older than the fix for Open Minis. Run the install line again: it downloads the latest one.
+Check Developer Mode is on, leave the Developer Mode screen and open it again while altpair waits. If the shell app was closed in the background, run `altpair --repair`.
 
 ### "LocalDevVPN isn't connected"
 

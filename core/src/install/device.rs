@@ -96,7 +96,7 @@ pub unsafe extern "C" fn altload_device_run(
         Err(e) => return fail(format!("failed to start runtime: {e}")),
     };
 
-    match crate::block_on(&rt, run(pairing, host_name, endpoints, request, cbs)) {
+    match crate::block_on(&rt, || run(pairing, host_name, endpoints, request, cbs)) {
         Ok(json) => {
             *out_json = cstr(json.to_string());
             0
@@ -225,6 +225,14 @@ async fn run(
                 .get_apps(Some("User"), None)
                 .await
                 .map_err(|e| err("Couldn't list apps", e))?;
+            // When each app stops opening. Extra detail: the list works without it.
+            let mut expires: HashMap<String, i64> = HashMap::new();
+            if let Ok(mut mis) = misagent(&mut adapter, &mut handshake).await {
+                for p in mis.copy_all().await.unwrap_or_default().into_iter().filter_map(Profile::parse) {
+                    let latest = expires.entry(p.bundle_id).or_insert(0);
+                    *latest = (*latest).max(p.expires);
+                }
+            }
             let mut list: Vec<serde_json::Value> = apps
                 .into_iter()
                 .map(|(bundle_id, info)| {
@@ -247,6 +255,7 @@ async fn run(
                         "version": s("CFBundleShortVersionString"),
                         "fileSharing": b("UIFileSharingEnabled"),
                         "debuggable": debuggable,
+                        "expires": expires.get(&bundle_id).copied().unwrap_or(0),
                     })
                 })
                 .collect();
@@ -338,8 +347,8 @@ async fn install_unpacked(
     }
 
     cbs.progress("Installing…", 0.0);
-    let install = isideload::sideload::install::install_app_rsd(adapter, handshake, app_dir, move |p: u64| {
-        cbs.progress("Installing…", (p as f64 / 100.0).clamp(0.0, 1.0));
+    let install = super::install_signed(adapter, handshake, app_dir, |f| {
+        cbs.progress("Installing…", f.clamp(0.0, 1.0));
     })
     .await
     .map_err(|e| err("Install failed", e));
@@ -413,18 +422,24 @@ fn bundle_profiles(app: &Path) -> Vec<Profile> {
 
 // MARK: - Provisioning profiles (misagent)
 
-struct Profile {
-    data: Vec<u8>,
-    uuid: String,
+pub(super) struct Profile {
+    pub(super) data: Vec<u8>,
+    pub(super) uuid: String,
     /// application-identifier without the team prefix, e.g. "com.x.TEAMID".
-    bundle_id: String,
+    pub(super) bundle_id: String,
     /// LocalProvision: made for a free Apple ID.
-    free: bool,
-    expires: i64,
+    pub(super) free: bool,
+    pub(super) expires: i64,
+    pub(super) team_id: String,
+    /// DeveloperCertificates, DER.
+    pub(super) certificates: Vec<Vec<u8>>,
+    /// The UDIDs it's for.
+    pub(super) devices: Vec<String>,
+    pub(super) entitlements: plist::Dictionary,
 }
 
 impl Profile {
-    fn parse(data: Vec<u8>) -> Option<Self> {
+    pub(super) fn parse(data: Vec<u8>) -> Option<Self> {
         let find = |needle: &[u8]| data.windows(needle.len()).position(|w| w == needle);
         let start = find(b"<?xml")?;
         let end = find(b"</plist>")? + b"</plist>".len();
@@ -444,11 +459,25 @@ impl Profile {
             .and_then(|d| SystemTime::from(d).duration_since(UNIX_EPOCH).ok())
             .map(|d| d.as_secs() as i64)
             .unwrap_or(0);
-        Some(Self { data, uuid, bundle_id, free, expires })
+        let array = |key: &str| dict.get(key).and_then(|v| v.as_array()).cloned().unwrap_or_default();
+        let strings = |key: &str| -> Vec<String> {
+            array(key).iter().filter_map(|v| v.as_string().map(str::to_string)).collect()
+        };
+        Some(Self {
+            uuid,
+            bundle_id,
+            free,
+            expires,
+            team_id: strings("TeamIdentifier").into_iter().next().unwrap_or_default(),
+            certificates: array("DeveloperCertificates").iter().filter_map(|v| v.as_data().map(<[u8]>::to_vec)).collect(),
+            devices: strings("ProvisionedDevices"),
+            entitlements: dict.get("Entitlements").and_then(|v| v.as_dictionary()).cloned().unwrap_or_default(),
+            data,
+        })
     }
 }
 
-async fn misagent(adapter: &mut AdapterHandle, handshake: &mut RsdHandshake) -> Result<MisagentClient, String> {
+pub(super) async fn misagent(adapter: &mut AdapterHandle, handshake: &mut RsdHandshake) -> Result<MisagentClient, String> {
     MisagentClient::connect_rsd(adapter, handshake)
         .await
         .map_err(|e| err("Couldn't reach misagent", e))

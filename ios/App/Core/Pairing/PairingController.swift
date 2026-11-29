@@ -80,6 +80,11 @@ final class PairingController: ObservableObject {
         set { bgTaskObject = newValue }
     }
     private var pairingStarted = false
+    /// Pairing someone else's iPhone: its file is kept apart from this iPhone's.
+    private(set) var forAnotherDevice = false
+    private var cancelRequested = false
+    /// No Wi-Fi: the core announces to this iPhone itself instead of NetService.
+    private var loopback = false
     private var taskFinished = false
 
     var isRunning: Bool {
@@ -107,8 +112,15 @@ final class PairingController: ObservableObject {
 
     // MARK: - iPhone / iPad
 
-    func start() {
+    func start(forAnotherDevice other: Bool = false) {
         guard Self.canPairOnDevice, !isRunning else { return }
+        forAnotherDevice = other
+        loopback = !other && !NetworkStatus.hasLocalNetwork
+        altload_set_loopback_announce(loopback)
+        // A friend's iPhone gets a host of its own, so the one their AltLoad uses is left alone.
+        altload_set_pairing_identity(other ? UUID().uuidString.lowercased() : nil)
+        cancelRequested = false
+        if loopback { AppLog.shared.info(.pairing, "No Wi-Fi, announcing to this iPhone directly") }
         phase = .waiting
 
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
@@ -129,6 +141,7 @@ final class PairingController: ObservableObject {
                 phase = .failed(Self.localNetworkMessage)
                 return
             }
+            guard !cancelRequested else { return }
             if #available(iOS 26, *) { submitBackgroundTask() }
         }
     }
@@ -149,6 +162,19 @@ final class PairingController: ObservableObject {
         phase = .idle
     }
 
+    /// Ends a pairing that's waiting or stuck, at any point.
+    func cancel() {
+        guard isRunning else { return }
+        cancelRequested = true
+        if pairingStarted {
+            altload_cancel_host()
+        } else {
+            keepAlive.stopAll()
+            PairingLiveActivity.shared.endAll()
+            phase = .idle
+        }
+    }
+
     // MARK: - Host pairing (runs while the user is in Settings)
 
     @available(iOS 26, *)
@@ -162,7 +188,7 @@ final class PairingController: ObservableObject {
         do {
             try BGTaskScheduler.shared.submit(request)
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
-                guard let self, !self.pairingStarted else { return }
+                guard let self, !self.pairingStarted, !self.cancelRequested else { return }
                 self.runPairing(task: nil)
             }
         } catch {
@@ -182,6 +208,7 @@ final class PairingController: ObservableObject {
         task?.expirationHandler = { [weak self] in
             guard let self else { return }
             self.keepAlive.stopAll()
+            altload_cancel_host()
             self.finishTask(success: false)
             PairingLiveActivity.shared.finish(success: false)
             if self.isRunning {
@@ -216,7 +243,7 @@ final class PairingController: ObservableObject {
                 self.stopAdvertising()
                 self.keepAlive.stopAll()
                 self.pairingStarted = false
-                self.phase = self.finalize(raw)
+                self.phase = self.cancelRequested ? .idle : self.finalize(raw)
                 let succeeded: Bool
                 if case .success = self.phase { succeeded = true } else { succeeded = false }
                 if succeeded {
@@ -247,7 +274,7 @@ final class PairingController: ObservableObject {
             return .failed(message)
         case .paired(let name, let model, let udid, let path):
             do {
-                let saved = try store.save(fromTemporaryPath: path, name: name, model: model, udid: udid)
+                let saved = try store.save(fromTemporaryPath: path, name: name, model: model, udid: udid, forThisDevice: !forAnotherDevice)
                 return .success(saved)
             } catch {
                 return .failed(String(localized: "Paired, but the pairing file couldn't be saved: \(error.localizedDescription)"))
@@ -264,6 +291,7 @@ final class PairingController: ObservableObject {
 
     fileprivate func startAdvertising(serviceID: String, port: Int32, txt: [String: Data]) {
         stopAdvertising()
+        guard !loopback else { return }
         let service = NetService(
             domain: "",
             type: "_remotepairing-pairable-host._tcp.",

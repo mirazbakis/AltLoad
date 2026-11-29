@@ -207,24 +207,24 @@ The request protocol and the script functions are the ones the [StikDebug](https
 > [!WARNING]
 > AltLoad's JIT script is tested against a fake debugserver, but JIT sessions have **not been tested on a device yet**.
 
-## Installing AltLoad with an Apple ID
+## Reaching the iPhone without Wi-Fi
 
-The install page's **Apple ID Install** route signs AltLoad with the user's own Apple ID, on the iPhone, before AltLoad is there to do it. It runs on altpair, two tools written for AltLoad:
+On mobile data without Wi-Fi, iOS refuses new connections to remotepairingd. In Airplane Mode it takes them, and a tunnel opened then keeps working once mobile data is back. `MobileDataLink.swift` walks the user through that once and has the core keep the tunnel (`altload_keep_tunnel` in `core/src/install/tunnel.rs`), on a runtime of its own so it outlives the call. Later calls reuse it while it answers; it's dropped when Wi-Fi comes back. Automatic refreshes can't ask, so they wait for Wi-Fi.
 
-- **`altpair.wasm`** (`altpair/pair/`, built as `altpair.wasm`) runs in the rootshell app and pairs the iPhone with itself. It is written against the WASM socket interface documented in rootshell's MIT repository. It adds a **Pair with AltLoad** row to Settings › Privacy & Security › Developer Mode.
-- **`altpair`** (`altpair/installer/`) runs in the Open Minis app. It signs AltLoad with the user's Apple ID and installs it over the LocalDevVPN tunnel, using AltLoad's own Rust core (`core/`).
+A pairing file with a lockdown record (from a computer) is a second route below iOS 26.4. From 26.4 lockdownd hangs up on connections through a loopback VPN.
 
-The steps:
-
-1. In rootshell, the user downloads `altpair.wasm` from the latest release and runs it, then taps **Pair with AltLoad** in Settings.
-2. `altpair.wasm` hands the pairing file to `altpair` on the same iPhone over the loopback address. The hand-off is protected by a 6-digit transfer code that `altpair.wasm` shows and `altpair` asks for.
-3. In Open Minis's terminal, with LocalDevVPN connected, the user runs `site/install.sh`. It downloads the `altpair-aarch64` binary from AltLoad's latest GitHub release, checks its SHA-256 and runs it.
-4. `altpair` asks for the transfer code and the Apple ID, signs AltLoad and installs it. The password is typed into `altpair` on the iPhone and goes to Apple only.
-
-`.github/workflows/altpair.yml` builds both tools and attaches them to each AltLoad release.
+Pairing without Wi-Fi announces the pairing host to the iPhone's own Bonjour responder at 127.0.0.1:5353 (`core/src/announce.rs`). It needs neither a network nor the multicast entitlement.
 
 > [!WARNING]
-> altpair has **not been tested on a device yet**.
+> The Airplane Mode route works on an iPhone. Pairing without Wi-Fi is tested against macOS's Bonjour responder, but **not on an iPhone yet**.
+
+## Renewing in place
+
+`core/src/install/refresh.rs` gets new provisioning profiles for an app and the extensions it was signed with, and installs them with misagent. Each new profile has to be for the same App ID and team, list this device, list every certificate the old one did, grant everything it granted, and last longer. Old profiles are removed only after iOS lists the new ones. An app that doesn't pass is signed and installed again as before. Settings › Refreshing picks between this, the saved copy, and the newest build.
+
+## altpair
+
+altpair ([its own repository](https://github.com/mirazbakis/AltPair), included as `altpair/`) is a terminal program that pairs the iPhone with itself, then signs and installs AltLoad, using AltLoad's own core. It runs in a Linux shell app. The install page's Apple ID Install route used it and is off for now, because Open Minis was removed from the App Store. `.github/workflows/altpair.yml` builds it for ARM64 and for i686 (iSH) and attaches it to each release.
 
 ## Entitlements
 

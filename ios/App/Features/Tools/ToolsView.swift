@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum ToolRoute: Hashable {
-    case altServer, pair, pairingToApps, entitlements, appIDs, certificates, jit, location
+    case altServer, pair, pairingToApps, entitlements, appIDs, certificates, jit, location, deviceApps, otherDevice
 }
 
 /// Lets other screens open a tool (e.g. "Go to Pair" from Install).
@@ -19,46 +19,27 @@ struct ToolsView: View {
     @ObservedObject private var altServer = AltServerHost.shared
     @ObservedObject private var pairings = PairingStore.shared
     @ObservedObject private var entitlements = EntitlementSettings.shared
-    @ObservedObject private var account = CertificatesController.shared
     @ObservedObject private var location = LocationSpoofer.shared
 
     var body: some View {
         NavigationStack(path: $router.path) {
             AuroraScreen {
-                VStack(spacing: 10) {
-                    SectionLabel(title: "Stores")
-                    toolRow(.altServer, symbol: "server.rack", title: String(localized: "AltServer"),
-                            detail: altServerDetail,
-                            tint: altServer.isRunning ? Aurora.success : Aurora.accent)
-                }
-
-                VStack(spacing: 10) {
-                    SectionLabel(title: "Developer")
-                    toolRow(.jit, symbol: "bolt.fill", title: String(localized: "JIT"),
-                            detail: String(localized: "Open an emulator or other JIT app with JIT enabled"))
-                    toolRow(.location, symbol: "location.fill", title: String(localized: "Location"),
-                            detail: locationDetail,
-                            tint: location.isRunning ? Aurora.success : Aurora.accent)
-                }
-
-                VStack(spacing: 10) {
-                    SectionLabel(title: "Pairing")
-                    toolRow(.pair, symbol: "antenna.radiowaves.left.and.right", title: String(localized: "Pair"),
-                            detail: pairings.selfPairing.map { String(localized: "This iPhone: \($0.displayName)") } ?? String(localized: "Create this iPhone's pairing file"))
-                    toolRow(.pairingToApps, symbol: "doc.badge.gearshape", title: String(localized: "Pairing File to Apps"),
-                            detail: String(localized: "Put the pairing file inside SideStore, StikDebug and others"))
-                }
-
-                VStack(spacing: 10) {
-                    SectionLabel(title: "Signing & Account")
-                    toolRow(.entitlements, symbol: "checkmark.shield.fill", title: String(localized: "Entitlements"),
-                            detail: entitlements.enabled.isEmpty ? String(localized: "Extra capabilities for apps AltLoad signs")
-                                : String(localized: "\(entitlements.enabled.count) on · added on the next install or refresh"))
-                    toolRow(.appIDs, symbol: "app.badge", title: String(localized: "App IDs"),
-                            detail: appIDsDetail)
-                    toolRow(.certificates, symbol: "checkmark.seal.fill", title: String(localized: "Certificates"),
-                            detail: String(localized: "Your Apple ID's certificates, App IDs and devices"))
-                }
+                section("Apps", [
+                    .init(.deviceApps, "square.grid.2x2.fill", String(localized: "My Apps")),
+                    .init(.jit, "bolt.fill", String(localized: "JIT")),
+                    .init(.otherDevice, "iphone.gen3.radiowaves.left.and.right", String(localized: "Another iPhone")),
+                    .init(.location, "location.fill", String(localized: "Location"), active: location.isRunning),
+                ])
+                section("Device", [
+                    .init(.pair, "antenna.radiowaves.left.and.right", String(localized: "Pair"), active: pairings.selfPairing != nil),
+                    .init(.pairingToApps, "doc.badge.gearshape", String(localized: "Pairing Files")),
+                    .init(.altServer, "server.rack", String(localized: "AltServer"), active: altServer.isRunning),
+                ])
+                section("Apple ID", [
+                    .init(.certificates, "checkmark.seal.fill", String(localized: "Certificates")),
+                    .init(.appIDs, "app.badge", String(localized: "App IDs")),
+                    .init(.entitlements, "checkmark.shield.fill", String(localized: "Entitlements"), active: !entitlements.enabled.isEmpty),
+                ])
             }
             .navigationTitle(String(localized: "Tools"))
             .toolbarTitleDisplayMode(.inlineLarge)
@@ -73,57 +54,64 @@ struct ToolsView: View {
                 case .certificates: CertificatesView()
                 case .jit: JITView()
                 case .location: LocationView()
+                case .deviceApps: DeviceAppsView()
+                case .otherDevice: OtherDeviceView()
                 }
             }
         }
     }
 
-    private var altServerDetail: String {
-        guard altServer.isRunning else { return String(localized: "Off. AltStore will say \"AltServer not found\"") }
-        if let date = altServer.lastContact {
-            return String(localized: "Running · AltStore connected \(date.formatted(.relative(presentation: .named)))")
+    private struct Tool: Identifiable {
+        let route: ToolRoute
+        let symbol: String
+        let title: String
+        let active: Bool
+        var id: ToolRoute { route }
+
+        init(_ route: ToolRoute, _ symbol: String, _ title: String, active: Bool = false) {
+            self.route = route
+            self.symbol = symbol
+            self.title = title
+            self.active = active
         }
-        return String(localized: "Running · AltStore can find it on this iPhone")
     }
 
-    private var appIDsDetail: String {
-        if let ids = account.overview?.appIds, let max = ids.max, let available = ids.available {
-            return String(localized: "\(max - available) of \(max) used · \(available) available")
-        }
-        return String(localized: "See which App IDs are in use and when they free up")
-    }
-
-    private var locationDetail: String {
-        if case .active(let c) = location.state {
-            return String(format: String(localized: "Simulating %.4f, %.4f"), c.latitude, c.longitude)
-        }
-        return String(localized: "Make this iPhone report another location")
-    }
-
-    private func toolRow(_ route: ToolRoute, symbol: String, title: String, detail: String, tint: Color = Aurora.accent) -> some View {
-        NavigationLink(value: route) {
-            HStack(spacing: 14) {
-                IconTile(symbol: symbol, tint: tint == Aurora.accent ? Aurora.accentDeep : tint, size: 44)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(Aurora.frost)
-                    Text(detail)
-                        .font(.footnote)
-                        .foregroundStyle(Aurora.secondaryText)
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(2)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.white.opacity(0.4))
+    private func section(_ title: LocalizedStringKey, _ tools: [Tool]) -> some View {
+        VStack(spacing: 10) {
+            SectionLabel(title: title)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], spacing: 10) {
+                ForEach(tools) { tile($0) }
             }
-            .padding(14)
-            .frame(minHeight: 72)
+        }
+    }
+
+    /// Icon and name. A green dot means it's on or set up.
+    private func tile(_ tool: Tool) -> some View {
+        NavigationLink(value: tool.route) {
+            VStack(spacing: 8) {
+                if tool.route == .deviceApps {
+                    AltLoadMark(size: 40)
+                } else {
+                    IconTile(symbol: tool.symbol, tint: Aurora.accentDeep, size: 40)
+                }
+                Text(tool.title)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Aurora.frost)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, minHeight: 104)
+            .cardSurface(radius: 20)
+            .overlay(alignment: .topTrailing) {
+                if tool.active {
+                    Circle().fill(Aurora.success).frame(width: 8, height: 8).padding(12)
+                }
+            }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .cardSurface()
+        .accessibilityValue(tool.active ? String(localized: "On") : "")
     }
 }

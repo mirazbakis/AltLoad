@@ -196,8 +196,11 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
     /// Icon used when the feed doesn't name one (GitHub releases).
     var defaultIconURL: URL? {
         switch self {
-        case .altstore, .altstoreBeta, .utm: nil
-        case .melonx: URL(string: "https://starforgejo.dev/projects/MeloNX/raw/branch/master/src/MeloNX/MeloNX/Assets/Assets.xcassets/AppIcon.appiconset/nxgradientpng.png")
+        case .altstore, .altstoreBeta: nil
+        case .utm: URL(string: "https://raw.githubusercontent.com/utmapp/UTM/main/Platform/Assets.xcassets/AppIcon.appiconset/Icon.png")!
+        case .sidestoreLC, .sidestoreLCNightly: URL(string: "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/AppIcon1024.png")!
+        // Its web pages answer apps with HTML, so the icon comes from the API.
+        case .melonx: URL(string: "https://starforgejo.dev/api/v1/repos/projects/MeloNX/raw/src/MeloNX/MeloNX/Assets/Assets.xcassets/AppIcon.appiconset/nxgradientpng.png?ref=master")!
         case .madeira: URL(string: "https://raw.githubusercontent.com/willfaust/Madeira/HEAD/app/Madeira/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png")
         case .husk: URL(string: "https://raw.githubusercontent.com/Leviidev/Husk/main/src/app/Husk/Assets.xcassets/AppIcon.appiconset/Icon-Default.png")
         default: URL(string: "https://apps.sidestore.io/apps/sidestore/v0.1.1/icon.png")

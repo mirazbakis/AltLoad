@@ -8,6 +8,8 @@ struct CertificatesView: View {
     @ObservedObject private var teams = TeamSettings.shared
     @State private var showSignIn = false
     @State private var pendingRevoke: DevCertificate?
+    @State private var askExportPassword = false
+    @State private var exportPassword = ""
 
     var body: some View {
         AuroraScreen {
@@ -21,6 +23,7 @@ struct CertificatesView: View {
             case .loaded:
                 if let overview = controller.overview {
                     content(overview)
+                    exportCard
                 }
             case .failed(let message):
                 failure(message)
@@ -69,6 +72,44 @@ struct CertificatesView: View {
             Button("OK", role: .cancel) { teams.fallbackNote = nil }
         } message: {
             Text(teams.fallbackNote ?? "")
+        }
+    }
+
+    // MARK: - Export
+
+    /// AltLoad's certificate as a .p12, for other signers on this Apple ID.
+    private var exportCard: some View {
+        VStack(spacing: 10) {
+            SectionLabel(title: "Export")
+            GlassCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Save AltLoad's certificate and its private key as a .p12. Anyone who has the file and its password can sign apps as you, so keep both to yourself.")
+                        .font(.footnote)
+                        .foregroundStyle(Aurora.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let file = controller.exported {
+                        ShareLink(item: file) {
+                            Label(String(localized: "Share .p12"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(AltLoadButtonStyle())
+                    } else {
+                        Button {
+                            exportPassword = ""
+                            askExportPassword = true
+                        } label: {
+                            Label(String(localized: "Export Certificate…"), systemImage: "key.fill").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(AltLoadButtonStyle(prominent: false))
+                        .disabled(controller.isBusy)
+                    }
+                }
+            }
+        }
+        .alert(String(localized: "Password for the .p12"), isPresented: $askExportPassword) {
+            SecureField(String(localized: "Password"), text: $exportPassword)
+            Button(String(localized: "Export")) { controller.export(password: exportPassword) }
+                .disabled(exportPassword.isEmpty)
+            Button(String(localized: "Cancel"), role: .cancel) {}
         }
     }
 

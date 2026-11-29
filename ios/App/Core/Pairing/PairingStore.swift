@@ -47,6 +47,13 @@ final class PairingStore: ObservableObject {
         didSet { UserDefaults.standard.set(selfPairingID, forKey: "selfPairingID") }
     }
 
+    /// Pairing files of other people's iPhones.
+    private var otherIDs: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "otherPairings") ?? []) {
+        didSet { UserDefaults.standard.set(Array(otherIDs), forKey: "otherPairings") }
+    }
+
+    var others: [SavedPairing] { items.filter { otherIDs.contains($0.id) } }
+
     private let defaultsKey = "savedPairings.v1"
 
     private init() {
@@ -62,14 +69,20 @@ final class PairingStore: ObservableObject {
         if let id = selfPairingID, let match = items.first(where: { $0.id == id }) {
             return match
         }
-        return items.first { !$0.isAppleTV }
+        return items.first { !$0.isAppleTV && !otherIDs.contains($0.id) }
     }
 
     /// Moves a freshly written pairing file into its per-device folder and records it.
-    func save(fromTemporaryPath tempPath: String, name: String, model: String, udid: String) throws -> SavedPairing {
+    func save(fromTemporaryPath tempPath: String, name: String, model: String, udid: String, forThisDevice: Bool = true) throws -> SavedPairing {
+        let previous = selfPairing?.id
         let item = try store(fileAt: URL(fileURLWithPath: tempPath), move: true, name: name, model: model, udid: udid)
-        // A device paired from its own Settings is this iPhone.
-        if !item.isAppleTV { selfPairingID = item.id }
+        if forThisDevice {
+            if !item.isAppleTV { selfPairingID = item.id }
+        } else {
+            // Keep installing to this iPhone with its own file.
+            otherIDs.insert(item.id)
+            if selfPairingID == nil { selfPairingID = previous }
+        }
         return item
     }
 

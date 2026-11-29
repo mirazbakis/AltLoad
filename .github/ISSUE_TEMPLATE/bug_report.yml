@@ -14,8 +14,8 @@ body:
       options:
         - Installing or refreshing an app
         - Apple ID sign-in
-        - Pairing (Pair tab or altpair.wasm)
-        - altpair installer (Open Minis)
+        - Pairing
+        - altpair
         - JIT
         - AltServer / AltStore / SideStore
         - Certificates or App IDs

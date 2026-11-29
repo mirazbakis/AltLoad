@@ -76,29 +76,46 @@ final class AnisetteServers: ObservableObject {
             order.insert(preferred, at: 0)
         }
         let candidates = Array(order.prefix(8))
-        let alive = await withTaskGroup(of: (String, Bool).self) { group in
+        let health = await withTaskGroup(of: (String, Health).self) { group in
             for address in candidates {
-                group.addTask { (address, await Self.isAlive(address)) }
+                group.addTask { (address, await Self.check(address)) }
             }
-            var results: [String: Bool] = [:]
-            for await (address, ok) in group { results[address] = ok }
+            var results: [String: Health] = [:]
+            // The core takes four at most, so the slow ones aren't waited for.
+            for await (address, found) in group {
+                results[address] = found
+                if results.values.filter({ $0 == .good }).count >= 4, !pinned || results[preferred] != nil { break }
+            }
+            group.cancelAll()
             return results
         }
-        var picked = candidates.filter { alive[$0] == true }
+        // Apple turns away the second kind, so they're a last resort.
+        var picked = candidates.filter { health[$0] == .good } + candidates.filter { health[$0] == .turnedAway }
         // A server the user chose is always tried, even if the check missed it.
-        if pinned, !picked.contains(preferred) { picked.insert(preferred, at: 0) }
+        if pinned {
+            picked.removeAll { $0 == preferred }
+            picked.insert(preferred, at: 0)
+        }
         if picked.isEmpty { picked = Array(candidates.prefix(3)) }
         return picked.prefix(4).joined(separator: "\n")
     }
 
-    /// Quick check that a v3 server answers with its client info.
-    nonisolated static func isAlive(_ address: String) async -> Bool {
-        guard let url = URL(string: address.trimmingCharacters(in: .whitespaces) + "/v3/client_info") else { return false }
+    private enum Health {
+        case good
+        /// Answers, but describes itself in a way Apple refuses with HTTP 503.
+        case turnedAway
+        case dead
+    }
+
+    /// Quick check that a v3 server answers, and with what client info.
+    nonisolated private static func check(_ address: String) async -> Health {
+        guard let url = URL(string: address.trimmingCharacters(in: .whitespaces) + "/v3/client_info") else { return .dead }
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5)
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
-        return json["client_info"] is String
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let info = json["client_info"] as? String else { return .dead }
+        return info.contains("<macOS;") ? .turnedAway : .good
     }
 
     /// Removes the anisette identities AltLoad provisioned, so the next sign-in

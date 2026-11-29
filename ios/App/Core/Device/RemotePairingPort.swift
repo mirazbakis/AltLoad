@@ -20,11 +20,23 @@ enum RemotePairingPort {
         set { UserDefaults.standard.set(newValue, forKey: lastKey) }
     }
 
+    /// Where other devices on this network listen, for installing on someone else's
+    /// iPhone. The core skips the ones that don't match its pairing file.
+    @MainActor
+    static func nearby() async -> [SelfEndpoint] {
+        await RemotePairingBrowser().run(timeout: 5).flatMap { service in
+            service.hosts.map { SelfEndpoint(host: $0, port: service.port, identifier: service.identifier, authTag: service.authTag) }
+        }
+    }
+
     /// Endpoints for the core, best first. The core tries each in turn and skips
     /// advertisements whose auth tag doesn't match the pairing file.
     @MainActor
     static func endpoints(host: String = LocalDevVPN.targetIP) async -> [SelfEndpoint] {
-        let found = await RemotePairingBrowser().run(timeout: 2.5)
+        let everyone = await RemotePairingBrowser().run(timeout: 2.5, settle: 0.4)
+        // Other iPhones on the network advertise it too; only this one's is of use here.
+        let mine = NetworkStatus.ownAddresses
+        let found = everyone.filter { !mine.isDisjoint(with: $0.hosts) }
         var result: [SelfEndpoint] = []
         var seen = Set<Int>()
         func add(_ port: Int, identifier: String? = nil, authTag: String? = nil) {
@@ -55,6 +67,7 @@ struct RemotePairingService: Sendable {
     let port: Int
     let identifier: String?
     let authTag: String?
+    var hosts: [String] = []
 }
 
 /// Browses for `_remotepairing._tcp` and resolves each result's port and TXT record.
@@ -66,9 +79,13 @@ private final class RemotePairingBrowser: NSObject, NetServiceBrowserDelegate, N
     private var found: [RemotePairingService] = []
     private var continuation: CheckedContinuation<[RemotePairingService], Never>?
 
-    func run(timeout: TimeInterval) async -> [RemotePairingService] {
+    private var settle: TimeInterval?
+
+    /// With `settle`, ends that long after this iPhone's own answer instead of at the timeout.
+    func run(timeout: TimeInterval, settle: TimeInterval? = nil) async -> [RemotePairingService] {
         await withCheckedContinuation { continuation in
             self.continuation = continuation
+            self.settle = settle
             browser.delegate = self
             browser.searchForServices(ofType: "_remotepairing._tcp.", inDomain: "local.")
             DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self] in
@@ -100,7 +117,8 @@ private final class RemotePairingBrowser: NSObject, NetServiceBrowserDelegate, N
 
     nonisolated func netServiceDidResolveAddress(_ sender: NetService) {
         MainActor.assumeIsolated {
-            guard sender.port > 0, !found.contains(where: { $0.port == sender.port }) else { return }
+            let hosts = Self.ipv4(sender)
+            guard sender.port > 0, !found.contains(where: { $0.port == sender.port && $0.hosts == hosts }) else { return }
             var identifier: String?
             var authTag: String?
             if let data = sender.txtRecordData() {
@@ -108,7 +126,22 @@ private final class RemotePairingBrowser: NSObject, NetServiceBrowserDelegate, N
                 identifier = txt["identifier"].flatMap { String(data: $0, encoding: .utf8) }
                 authTag = txt["authTag"].flatMap { String(data: $0, encoding: .utf8) }
             }
-            found.append(RemotePairingService(port: sender.port, identifier: identifier, authTag: authTag))
+            found.append(RemotePairingService(port: sender.port, identifier: identifier, authTag: authTag, hosts: hosts))
+            if let settle, !NetworkStatus.ownAddresses.isDisjoint(with: hosts) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + settle) { [weak self] in self?.finish() }
+            }
+        }
+    }
+
+    private static func ipv4(_ service: NetService) -> [String] {
+        (service.addresses ?? []).compactMap { data in
+            data.withUnsafeBytes { raw -> String? in
+                guard let addr = raw.bindMemory(to: sockaddr.self).baseAddress,
+                      addr.pointee.sa_family == sa_family_t(AF_INET) else { return nil }
+                var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+                guard getnameinfo(addr, socklen_t(data.count), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 else { return nil }
+                return String(cString: host)
+            }
         }
     }
 }

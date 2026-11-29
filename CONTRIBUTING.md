@@ -14,7 +14,7 @@ You need Xcode, Rust with the `aarch64-apple-ios` and `aarch64-apple-ios-sim` ta
 make test     # Rust tests for the core and altpair
 make sim      # a Simulator build
 make ipa      # build/AltLoad.ipa, ad-hoc signed like the release builds
-make altpair  # altpair.wasm and the altpair installer
+make altpair  # the altpair installer
 ```
 
 `AltLoad.xcodeproj` is generated from `project.yml`; don't edit it by hand. Installing, JIT and pairing need a real iPhone with LocalDevVPN. The Simulator is useful for the interface.
