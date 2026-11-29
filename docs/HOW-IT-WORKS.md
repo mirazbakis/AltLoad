@@ -216,7 +216,7 @@ A pairing file with a lockdown record (from a computer) is a second route below 
 Pairing without Wi-Fi announces the pairing host to the iPhone's own Bonjour responder at 127.0.0.1:5353 (`core/src/announce.rs`). It needs neither a network nor the multicast entitlement.
 
 > [!WARNING]
-> The announcement is tested against macOS's Bonjour responder. None of this has been **tested on an iPhone yet**.
+> The Airplane Mode route works on an iPhone. Pairing without Wi-Fi is tested against macOS's Bonjour responder, but **not on an iPhone yet**.
 
 ## Renewing in place
 
