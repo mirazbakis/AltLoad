@@ -156,7 +156,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run sign-ota.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
 
-      # The same goes for altpair: build its two tools and attach them to this
+      # The same goes for altpair: build it and attach it to this
       # release, where the install page and install.sh look for them.
       - name: Build altpair for this release
         if: inputs.publish == 'Release' && !contains(inputs.version, '-')
