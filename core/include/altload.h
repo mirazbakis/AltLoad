@@ -4,6 +4,7 @@
 #define ALTLOAD_H
 
 #include <stddef.h>
+#include <stdbool.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -39,6 +40,10 @@ int32_t altload_run_host(const char *bind_addr,
                           AltLoadResult *out);
 
 void altload_result_free(AltLoadResult *r);
+
+/* Makes the next altload_run_host announce itself to this device's own Bonjour
+   responder over loopback, which works without Wi-Fi. Don't also publish it. */
+void altload_set_loopback_announce(bool enabled);
 
 
 /* ---- On-device sideloading (core/src/install/mod.rs) ---- */
@@ -108,7 +113,8 @@ char *altload_install_session_details(AltLoadInstallSession *session);
 
 /* ---- Certificate manager: your own Apple ID (core/src/install/mod.rs) ---- */
 
-/* Runs {"op":"overview"} or {"op":"revoke","serials":[...]} against one of the
+/* Runs {"op":"overview"}, {"op":"revoke","serials":[...]} or
+   {"op":"export","path":"/…/x.p12","exportPassword":"…"} against one of the
    Apple ID's teams ("teamId" in the request, else the first). The overview has
    "team", "teams" (every team on the account) and, after a fallback, "teamNote". Reuses an AltLoadInstallSession for 2FA prompts and cancel.
    Returns 0 with overview JSON in *out_json, or 1 with an error message.
@@ -123,6 +129,19 @@ int32_t altload_account_session_run(AltLoadInstallSession *session,
                                     void *ctx,
                                     char **out_json);
 void altload_string_free(char *s);
+
+/* Renews apps in place with new provisioning profiles; nothing is reinstalled.
+   request_json: {"bundleIds":["com.x.TEAMID",...]}. Same session, prompts and
+   config as an install (the IPA fields are ignored). Returns 0 with
+   {"results":[{"bundleId","status":"renewed"|"reinstall"|"failed","reason",
+   "expires","certificates"}]}, or 1 with an error. Blocking. */
+int32_t altload_renew_profiles_run(AltLoadInstallSession *session,
+                                   const AltLoadInstallConfig *config,
+                                   const char *request_json,
+                                   AltLoadProgressCb progress_cb,
+                                   AltLoadPromptCb prompt_cb,
+                                   void *ctx,
+                                   char **out_json);
 
 
 /* ---- Device ops: on-device AltServer + files into apps (core/src/install/device.rs) ---- */

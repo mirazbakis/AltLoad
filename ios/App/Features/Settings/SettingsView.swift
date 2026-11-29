@@ -9,6 +9,7 @@ struct SettingsView: View {
     @StateObject private var account = CertificatesController.shared
     @StateObject private var autoRefresh = AutoRefresh.shared
     @State private var anisetteChoice = ""
+    @AppStorage(RefreshMode.defaultsKey) private var refreshMode = RefreshMode.smart.rawValue
     private static let customTag = "custom"
     @State private var appleID = AppleIDStore.email
     @State private var accounts = AppleIDStore.accounts
@@ -27,6 +28,7 @@ struct SettingsView: View {
             AuroraScreen {
                 appleIDCard
                 certificateCard
+                refreshCard
                 autoRefreshCard
                 anisetteCard
                 vpnCard
@@ -313,6 +315,23 @@ struct SettingsView: View {
             }
             .buttonStyle(AltLoadButtonStyle(prominent: false))
             footnote(String(localized: "AltLoad installs the newest build each source lists. If SideStore's source or repository is down, it falls back to a mirror, its GitHub releases and then a known-good build."))
+        }
+    }
+
+    private var refreshCard: some View {
+        CardSection(title: "Refreshing", symbol: "arrow.clockwise") {
+            HStack {
+                Text("Method").foregroundStyle(Aurora.secondaryText)
+                Spacer()
+                Picker(String(localized: "Method"), selection: $refreshMode) {
+                    ForEach(RefreshMode.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+            }
+            .font(.subheadline)
+            .frame(minHeight: 44)
+            footnote((RefreshMode(rawValue: refreshMode) ?? .smart).detail)
         }
     }
 

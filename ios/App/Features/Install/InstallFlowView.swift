@@ -146,7 +146,7 @@ struct InstallFlowView: View {
     private var step: some View {
         switch controller.phase {
         case .idle:
-            if pairings.selfPairing == nil {
+            if pairings.selfPairing == nil && controller.otherDevice == nil {
                 GlassCard(tint: Aurora.danger) {
                     VStack(alignment: .leading, spacing: 6) {
                         Label(String(localized: "Pair this iPhone first"), systemImage: "link.badge.plus")
@@ -201,7 +201,7 @@ struct InstallFlowView: View {
                                 .foregroundStyle(Aurora.success)
                         }
                         if let expiration = app.expiration {
-                            Text("Signed until \(expiration.formatted(date: .abbreviated, time: .shortened)). AltLoad reminds you the day before.")
+                            Text("Signed until \(expiration.formatted(date: .abbreviated, time: .shortened)). AltLoad reminds you before then.")
                                 .font(.subheadline)
                                 .foregroundStyle(Aurora.secondaryText)
                         }

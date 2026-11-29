@@ -67,6 +67,14 @@ struct RootView: View {
             guard url.scheme == "altload" else { return }
             // altload://enable-jit asks for a JIT session; AltLoad confirms first.
             if jit.handle(url: url) { return }
+            // altload://install?url=https://…/App.ipa: shown for review before anything downloads.
+            if url.host() == "install", let link = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "url" })?.value {
+                tab = .install
+                InstallLink.shared.text = link
+                InstallLink.shared.isPresented = true
+                return
+            }
             // LocalDevVPN returns here via altload:// after switching the VPN on.
             install.resumeWhenVPNReady()
         }

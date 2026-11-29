@@ -59,17 +59,23 @@ fn team_from(dict: &plist::Dictionary) -> Option<TeamInfo> {
     })
 }
 
-/// Every team on the Apple ID, in the order Apple lists them.
+/// Every team on the Apple ID: paid ones first (their apps last a year and they have
+/// far higher limits), otherwise in the order Apple lists them.
 pub(super) async fn list_teams(dev: &mut DeveloperSession) -> Result<Vec<TeamInfo>, String> {
     let raw: Vec<plist::Dictionary> = dev
         .send_dev_request(&dev_url("listTeams", DeveloperDeviceType::Any), None, "teams")
         .await
         .map_err(|e| err("Couldn't load your developer teams", e))?;
-    let teams: Vec<TeamInfo> = raw.iter().filter_map(team_from).collect();
+    let mut teams: Vec<TeamInfo> = raw.iter().filter_map(team_from).collect();
+    paid_first(&mut teams);
     if teams.is_empty() {
         return Err("This Apple ID has no developer team.".into());
     }
     Ok(teams)
+}
+
+fn paid_first(teams: &mut [TeamInfo]) {
+    teams.sort_by_key(|t| t.kind == "free");
 }
 
 /// The team whose ID is `wanted`, else the first. The note says why the first
@@ -154,6 +160,14 @@ mod tests {
         assert!(note.unwrap().contains("CCC"));
 
         assert!(pick_team(&[], Some("AAA")).is_none());
+    }
+
+    #[test]
+    fn a_paid_team_comes_before_the_free_one() {
+        let mut teams = vec![team("FREE", "free"), team("PAID", "individual"), team("ORG", "organization")];
+        paid_first(&mut teams);
+        let ids: Vec<_> = teams.iter().map(|t| t.team.team_id.as_str()).collect();
+        assert_eq!(ids, ["PAID", "ORG", "FREE"]);
     }
 
     #[test]

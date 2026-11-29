@@ -9,7 +9,17 @@ final class LocalNetworkAuthorization {
 
     private let probeType = "_altloadprobe._tcp"
 
-    func request(timeout: TimeInterval = 60) async -> Bool {
+    /// Without Wi-Fi nothing can answer the probe, so it only gives the permission
+    /// prompt a moment to show, and pairing goes ahead over this iPhone itself.
+    func request() async -> Bool {
+        guard NetworkStatus.hasLocalNetwork else {
+            _ = await probe(timeout: 4)
+            return true
+        }
+        return await probe(timeout: 60)
+    }
+
+    private func probe(timeout: TimeInterval) async -> Bool {
         await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
             self.continuation = cont
 

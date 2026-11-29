@@ -39,8 +39,32 @@ final class LocationSpoofer: ObservableObject {
 
     private init() {}
 
+    private var driving: Task<Void, Never>?
+
+    /// Moves along a route at `speed` metres a second, then stays at its end.
+    func drive(_ route: GPXRoute, speed: CLLocationSpeed) {
+        simulate(route.points[0])
+        driving = Task {
+            while !Task.isCancelled, case .starting = state { try? await Task.sleep(for: .milliseconds(300)) }
+            let started = Date.now
+            let length = route.length
+            while !Task.isCancelled, case .active = state {
+                let gone = Date.now.timeIntervalSince(started) * speed
+                move(to: route.position(after: gone))
+                if gone >= length { return }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func move(to coordinate: CLLocationCoordinate2D) {
+        altload_location_update(coordinate.latitude, coordinate.longitude)
+        state = .active(coordinate)
+    }
+
     /// Starts simulating `coordinate`, or moves a running session there.
     func simulate(_ coordinate: CLLocationCoordinate2D) {
+        driving?.cancel()
         if isRunning {
             altload_location_update(coordinate.latitude, coordinate.longitude)
             state = .active(coordinate)
@@ -75,6 +99,7 @@ final class LocationSpoofer: ObservableObject {
 
     /// Ends the session; iOS goes back to the real location.
     func stop() {
+        driving?.cancel()
         stopRequested = true
         altload_location_stop()
         if case .failed = state { state = .idle }

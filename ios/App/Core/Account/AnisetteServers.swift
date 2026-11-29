@@ -81,7 +81,12 @@ final class AnisetteServers: ObservableObject {
                 group.addTask { (address, await Self.isAlive(address)) }
             }
             var results: [String: Bool] = [:]
-            for await (address, ok) in group { results[address] = ok }
+            // The core takes four at most, so the slow ones aren't waited for.
+            for await (address, ok) in group {
+                results[address] = ok
+                if results.values.filter({ $0 }).count >= 4, !pinned || results[preferred] != nil { break }
+            }
+            group.cancelAll()
             return results
         }
         var picked = candidates.filter { alive[$0] == true }
