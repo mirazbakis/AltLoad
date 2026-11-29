@@ -80,6 +80,10 @@ final class PairingController: ObservableObject {
         set { bgTaskObject = newValue }
     }
     private var pairingStarted = false
+    /// Pairing someone else's iPhone: its file is kept apart from this iPhone's.
+    private(set) var forAnotherDevice = false
+    /// No Wi-Fi: the core announces to this iPhone itself instead of NetService.
+    private var loopback = false
     private var taskFinished = false
 
     var isRunning: Bool {
@@ -107,8 +111,12 @@ final class PairingController: ObservableObject {
 
     // MARK: - iPhone / iPad
 
-    func start() {
+    func start(forAnotherDevice other: Bool = false) {
         guard Self.canPairOnDevice, !isRunning else { return }
+        forAnotherDevice = other
+        loopback = !other && !NetworkStatus.hasLocalNetwork
+        altload_set_loopback_announce(loopback)
+        if loopback { AppLog.shared.info(.pairing, "No Wi-Fi, announcing to this iPhone directly") }
         phase = .waiting
 
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
@@ -247,7 +255,7 @@ final class PairingController: ObservableObject {
             return .failed(message)
         case .paired(let name, let model, let udid, let path):
             do {
-                let saved = try store.save(fromTemporaryPath: path, name: name, model: model, udid: udid)
+                let saved = try store.save(fromTemporaryPath: path, name: name, model: model, udid: udid, forThisDevice: !forAnotherDevice)
                 return .success(saved)
             } catch {
                 return .failed(String(localized: "Paired, but the pairing file couldn't be saved: \(error.localizedDescription)"))
@@ -264,6 +272,7 @@ final class PairingController: ObservableObject {
 
     fileprivate func startAdvertising(serviceID: String, port: Int32, txt: [String: Data]) {
         stopAdvertising()
+        guard !loopback else { return }
         let service = NetService(
             domain: "",
             type: "_remotepairing-pairable-host._tcp.",

@@ -24,8 +24,6 @@ final class AutoRefresh: ObservableObject {
     private static let accountChecksKey = "autoRefresh.accountChecks"
     /// How often each Apple ID's certificates are checked.
     private static let accountInterval: TimeInterval = 24 * 60 * 60
-    /// Apps are refreshed this long before they expire.
-    static let window: TimeInterval = 2 * 24 * 60 * 60
     /// Checks from coming to the front are at most this often, unless an app is about to expire.
     private static let foregroundInterval: TimeInterval = 6 * 60 * 60
 
@@ -59,7 +57,7 @@ final class AutoRefresh: ObservableObject {
         let request = BGProcessingTaskRequest(identifier: Self.taskIdentifier)
         request.requiresNetworkConnectivity = true
         let due = InstallController.shared.apps
-            .compactMap { $0.expiration?.addingTimeInterval(-Self.window) }
+            .compactMap { $0.expiration?.addingTimeInterval(-$0.refreshWindow) }
             .min() ?? .now.addingTimeInterval(24 * 60 * 60)
         // Revocations can come any day, so look at least daily.
         request.earliestBeginDate = min(max(due, .now.addingTimeInterval(15 * 60)), .now.addingTimeInterval(24 * 60 * 60))
@@ -104,7 +102,7 @@ final class AutoRefresh: ObservableObject {
         await checkCertificates(controller.apps)
 
         let due = controller.apps.filter { app in
-            app.refreshTarget != nil && (revoked.contains(app.bundleID) || needsRefresh(app, by: .now.addingTimeInterval(Self.window)))
+            app.refreshTarget != nil && (revoked.contains(app.bundleID) || needsRefresh(app, by: .now.addingTimeInterval(app.refreshWindow)))
         }
         for app in due {
             if Task.isCancelled { return }

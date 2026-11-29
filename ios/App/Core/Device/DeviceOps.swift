@@ -86,6 +86,8 @@ enum DeviceOps {
         let version: String
         let fileSharing: Bool
         let debuggable: Bool
+        /// When its provisioning profile runs out, if one is on the device.
+        var expires: Date? = nil
         var id: String { bundleID }
     }
 
@@ -98,7 +100,8 @@ enum DeviceOps {
                 name: ($0["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? ($0["bundleId"] as? String ?? "App"),
                 version: $0["version"] as? String ?? "",
                 fileSharing: $0["fileSharing"] as? Bool ?? false,
-                debuggable: $0["debuggable"] as? Bool ?? false)
+                debuggable: $0["debuggable"] as? Bool ?? false,
+                expires: ($0["expires"] as? Double).flatMap { $0 > 0 ? Date(timeIntervalSince1970: $0) : nil })
         }
     }
 

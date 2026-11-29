@@ -115,6 +115,8 @@ struct InstalledApp: Codable, Equatable, Identifiable {
     var grantedEntitlements: [String]? = nil
     /// The developer team that signed it.
     var teamName: String? = nil
+    /// When its profile was last renewed in place.
+    var signedAt: Date? = nil
 
     var id: String { bundleID }
 
@@ -123,6 +125,13 @@ struct InstalledApp: Codable, Equatable, Identifiable {
     var daysLeft: Int? {
         guard let expiration else { return nil }
         return max(0, Calendar.current.dateComponents([.day], from: .now, to: expiration).day ?? 0)
+    }
+
+    /// How long before it expires to refresh it and to remind the user.
+    var refreshWindow: TimeInterval {
+        guard let expiration else { return 2 * 24 * 60 * 60 }
+        let lifetime = expiration.timeIntervalSince(signedAt ?? installedAt)
+        return lifetime > 60 * 24 * 60 * 60 ? 14 * 24 * 60 * 60 : 2 * 24 * 60 * 60
     }
 
     var isExpired: Bool { (expiration ?? .distantFuture) < .now }
@@ -271,7 +280,7 @@ final class InstallController: ObservableObject {
     /// The last progress stage written to the log, so repeats aren't.
     private var lastLoggedStage: String?
     /// Install parked at `.needsVPN`, with the IPA already downloaded.
-    private var pending: (credentials: AppleIDCredentials, target: InstallTarget, ipa: URL)?
+    private var pending: (credentials: AppleIDCredentials, target: InstallTarget, ipa: URL?)?
     private let appsKey = "installed.apps"
     private let legacyInstalledKey = "installed.altstore"
 
@@ -400,13 +409,18 @@ final class InstallController: ObservableObject {
 
     // MARK: - Flow
 
+    /// The other iPhone the open flow installs on, or nil for this one.
+    @Published private(set) var otherDevice: SavedPairing?
+
     /// The Apple ID the open flow starts with: the one that signed the app being
     /// refreshed, else the default.
     @Published private(set) var flowAppleID: String?
 
     /// Opens the full-screen install flow for `target`.
-    func begin(_ target: InstallTarget) {
+    /// With `device`, it goes onto someone else's iPhone instead of this one.
+    func begin(_ target: InstallTarget, on device: SavedPairing? = nil) {
         guard !isBusy else { return }
+        otherDevice = device
         flowAppleID = apps.first { $0.refreshTarget == target }?.appleID
         pending = nil
         phase = .idle
@@ -442,6 +456,7 @@ final class InstallController: ObservableObject {
         pending = nil
         phase = .idle
         flow = nil
+        otherDevice = nil
     }
 
     // MARK: - Install
@@ -534,11 +549,11 @@ final class InstallController: ObservableObject {
     }
 
     private func run(_ credentials: AppleIDCredentials, target: InstallTarget, ipaOverride: URL? = nil, skipVPNCheck: Bool = false) async {
-        let existing = apps.first { $0.refreshTarget == target }
+        let existing = otherDevice == nil ? apps.first { $0.refreshTarget == target } : nil
         AppLog.shared.info(.install, "\(existing == nil ? "Install" : "Refresh") of \(target.title) started\(quiet ? " (automatic)" : "") with \(credentials.email)")
         LocalDevVPN.logState()
         lastLoggedStage = nil
-        guard let pairing = PairingStore.shared.selfPairing else {
+        guard let pairing = otherDevice ?? PairingStore.shared.selfPairing else {
             phase = .failed(String(localized: "There's no pairing file for this iPhone yet. Create one in Tools › Pair first."))
             return
         }
@@ -551,10 +566,43 @@ final class InstallController: ObservableObject {
         UIApplication.shared.isIdleTimerDisabled = true
         defer { UIApplication.shared.isIdleTimerDisabled = false }
 
+        // 0. An app that's already signed may only need a new profile.
+        let other = otherDevice
+        if other == nil, let existing, ipaOverride == nil, await canRenew(existing, target: target, credentials: credentials) {
+            enter(.vpn)
+            guard skipVPNCheck || LocalDevVPN.isActive else {
+                pending = (credentials, target, nil)
+                phase = .needsVPN
+                return
+            }
+            enter(.link)
+            phase = .working(String(localized: "Connecting to this device…"), nil)
+            switch await renew(existing, credentials: credentials, pairingPath: pairing.fileURL.path) {
+            case .renewed(let app):
+                apps.removeAll { $0.bundleID == app.bundleID }
+                apps.insert(app, at: 0)
+                save()
+                scheduleExpiryReminder(for: app)
+                lastInstallDuration = Date().timeIntervalSince(started)
+                phase = .success(app)
+                return
+            case .reinstall(let reason):
+                AppLog.shared.info(.install, "\(existing.name) needs a full install: \(reason)")
+                phase = .checking
+                enter(.download)
+            case .failed(let message):
+                fail(message, credentials: credentials)
+                return
+            }
+        }
+
         // 1. The IPA.
         let ipa: URL
         if let ipaOverride {
             ipa = ipaOverride
+        } else if existing != nil, other == nil, RefreshMode.saved == .savedCopy, case .store(let store) = target,
+                  let cached = StoreCatalog.newestCachedIPA(store) {
+            ipa = cached
         } else {
             switch target {
             case .ipa(let url):
@@ -587,12 +635,16 @@ final class InstallController: ObservableObject {
 
         // 2. LocalDevVPN has to be on so 10.7.0.1 loops back into this iPhone.
         enter(.vpn)
-        if !skipVPNCheck && !LocalDevVPN.isActive {
+        if other == nil && !skipVPNCheck && !LocalDevVPN.isActive {
             pending = (credentials, target, ipa)
             phase = .needsVPN
             return
         }
-        let endpoints = await RemotePairingPort.endpoints()
+        let endpoints = other == nil ? await RemotePairingPort.endpoints() : await RemotePairingPort.nearby()
+        if other != nil && endpoints.isEmpty {
+            phase = .failed(String(localized: "Couldn't find the other iPhone. Keep it unlocked and on the same Wi-Fi as this one, then try again."))
+            return
+        }
 
         // 3. Rust does the rest.
         enter(.link)
@@ -611,6 +663,12 @@ final class InstallController: ObservableObject {
             if case .ipa(let url) = target { app.ipaFile = url.lastPathComponent }
             if case .store(let store) = target { app.channel = store.rawValue }
             app.appleID = credentials.email
+            // Someone else's iPhone keeps track of its own apps.
+            if other != nil {
+                lastInstallDuration = Date().timeIntervalSince(started)
+                phase = .success(app)
+                return
+            }
             // SideStore-family apps, LiveContainer's built-in SideStore included, and
             // Husk need this iPhone's pairing file in their Documents.
             // An app with its own JIT helper is told apart by the store that was
@@ -628,15 +686,129 @@ final class InstallController: ObservableObject {
             lastInstallDuration = Date().timeIntervalSince(started)
             phase = .success(app)
         case .failed(let message):
-            AppleIDStore.forgetPasswordIfRejected(message: message, email: credentials.email)
-            if message == "Cancelled." {
-                phase = .idle
-            } else if message.localizedCaseInsensitiveContains("anisette") || message.contains("-80045") || message.contains("-45061") {
-                phase = .failed(message + String(localized: "\n\nApple refused the sign-in data from the anisette servers AltLoad tried. Open Settings › Anisette, tap Reset Anisette Data, and try again in a few minutes."))
-            } else {
-                phase = .failed(message)
+            fail(message, credentials: credentials)
+        }
+    }
+
+    private func fail(_ message: String, credentials: AppleIDCredentials) {
+        AppleIDStore.forgetPasswordIfRejected(message: message, email: credentials.email)
+        if message == "Cancelled." {
+            phase = .idle
+        } else if message.localizedCaseInsensitiveContains("anisette") || message.contains("-80045") || message.contains("-45061") {
+            phase = .failed(message + String(localized: "\n\nApple refused the sign-in data from the anisette servers AltLoad tried. Open Settings › Anisette, tap Reset Anisette Data, and try again in a few minutes."))
+        } else {
+            phase = .failed(message)
+        }
+    }
+
+    // MARK: - Renewing in place
+
+    /// Whether a refresh of `app` can be a new profile instead of a new install: nothing
+    /// newer to install, no entitlements to add, the same Apple ID, and not revoked.
+    private func canRenew(_ app: InstalledApp, target: InstallTarget, credentials: AppleIDCredentials) async -> Bool {
+        guard RefreshMode.saved == .smart, !AutoRefresh.shared.revoked.contains(app.bundleID),
+              let signer = app.appleID, signer.caseInsensitiveCompare(credentials.email) == .orderedSame else { return false }
+        let freeTeam = TeamSettings.shared.isFreeTeam(for: credentials.email)
+        guard EntitlementSettings.shared.requestValue(for: app.bundleID, freeTeam: freeTeam).isEmpty else { return false }
+        guard case .store(let store) = target else { return true }
+        if store.isNightly { return false }
+        if releases[store] == nil { await loadCatalog(store) }
+        return !updateAvailable(store)
+    }
+
+    private func existingTeam(_ bundleID: String?) -> String? {
+        apps.first { $0.bundleID == bundleID }.flatMap { $0.teamID.isEmpty ? nil : $0.teamID }
+    }
+
+    private enum RenewOutcome {
+        case renewed(InstalledApp)
+        case reinstall(String)
+        case failed(String)
+    }
+
+    private func renew(_ app: InstalledApp, credentials: AppleIDCredentials, pairingPath: String) async -> RenewOutcome {
+        guard let session = altload_install_session_new(),
+              let data = try? JSONSerialization.data(withJSONObject: ["bundleIds": [app.bundleID]]) else {
+            return .reinstall("no session")
+        }
+        let request = String(decoding: data, as: UTF8.self)
+        self.session = session
+        let ctx = Unmanaged.passRetained(self).toOpaque()
+        let ctxBits = UInt(bitPattern: ctx)
+        let sessionBits = UInt(bitPattern: session)
+        let endpoints = await RemotePairingPort.endpoints()
+        let anisette = await AnisetteServers.shared.signInList(preferred: anisetteURL)
+        if let teamID = TeamSettings.shared.teamID(for: credentials.email) ?? (app.teamID.isEmpty ? nil : app.teamID) {
+            teamID.withCString { altload_install_session_set_team(session, $0) }
+        }
+
+        let (code, output): (Int32, String) = await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                guard let session = OpaquePointer(bitPattern: sessionBits) else {
+                    continuation.resume(returning: (1, ""))
+                    return
+                }
+                var owned: [UnsafeMutablePointer<CChar>] = []
+                func c(_ s: String) -> UnsafePointer<CChar>? {
+                    guard let p = strdup(s) else { return nil }
+                    owned.append(p)
+                    return UnsafePointer(p)
+                }
+                let endpointBuffer = endpoints.cArray(c)
+                var config = AltLoadInstallConfig(
+                    apple_id: c(credentials.email),
+                    password: c(credentials.password),
+                    anisette_url: c(anisette),
+                    pairing_file_path: c(pairingPath),
+                    host_name: c("AltLoad"),
+                    endpoints: UnsafePointer(endpointBuffer),
+                    endpoint_count: endpoints.count,
+                    ipa_path: nil, device_name: nil, machine_name: nil, server_id: nil,
+                    capabilities: nil, extensions_mode: 0)
+                var out: UnsafeMutablePointer<CChar>?
+                let rc = altload_renew_profiles_run(
+                    session, &config, request,
+                    installProgressCallback, installPromptCallback,
+                    UnsafeMutableRawPointer(bitPattern: ctxBits), &out)
+                let text = out.map { String(cString: $0) } ?? ""
+                if let out { altload_string_free(out) }
+                // Wipe secrets before freeing.
+                for p in owned {
+                    memset(p, 0, strlen(p))
+                    free(p)
+                }
+                endpointBuffer.deallocate()
+                continuation.resume(returning: (rc, text))
             }
         }
+        altload_install_session_free(session)
+        self.session = nil
+        Unmanaged<InstallController>.fromOpaque(ctx).release()
+        twoFactor = nil
+        revoke = nil
+
+        guard code == 0 else {
+            return .failed(output.isEmpty ? String(localized: "Refresh failed (code \(code)).") : output)
+        }
+        let json = try? JSONSerialization.jsonObject(with: Data(output.utf8)) as? [String: Any]
+        guard let row = (json?["results"] as? [[String: Any]])?.first(where: { $0["bundleId"] as? String == app.bundleID }),
+              row["status"] as? String == "renewed", let expires = row["expires"] as? Double, expires > 0 else {
+            let row = (json?["results"] as? [[String: Any]])?.first
+            return .reinstall(row?["reason"] as? String ?? "no result")
+        }
+        var renewed = InstalledApp(
+            bundleID: app.bundleID, name: app.name, version: app.version, teamID: app.teamID,
+            expiration: Date(timeIntervalSince1970: expires), installedAt: app.installedAt)
+        renewed.ipaFile = app.ipaFile
+        renewed.appleID = app.appleID
+        renewed.channel = app.channel
+        renewed.grantedEntitlements = app.grantedEntitlements
+        renewed.teamName = app.teamName
+        renewed.signedAt = .now
+        renewed.certificates = (row["certificates"] as? String).map {
+            $0.split(separator: ",").compactMap { Data(hex: String($0)) }
+        } ?? app.certificates
+        return .renewed(renewed)
     }
 
     private enum Outcome {
@@ -705,11 +877,12 @@ final class InstallController: ObservableObject {
         let sessionBits = UInt(bitPattern: session)
         let anisette = await AnisetteServers.shared.signInList(preferred: anisetteURL)
         let serverID = Self.serverID
-        let deviceName = UIDevice.current.name
+        let deviceName = otherDevice?.displayName ?? UIDevice.current.name
         let freeTeam = TeamSettings.shared.isFreeTeam(for: credentials.email)
         let capabilities = EntitlementSettings.shared.requestValue(for: existingBundleID, freeTeam: freeTeam)
         let extensionsMode = Int32(ExtensionsMode.saved.rawValue)
-        let teamID = TeamSettings.shared.teamID(for: credentials.email)
+        // An app stays on the team that signed it, or it would be installed twice.
+        let teamID = TeamSettings.shared.teamID(for: credentials.email) ?? existingTeam(existingBundleID)
         AppLog.shared.info(.install, "Team: \(teamID ?? "automatic") · entitlements: \(capabilities.isEmpty ? "none" : capabilities) · extensions mode \(extensionsMode)")
         if let teamID {
             teamID.withCString { altload_install_session_set_team(session, $0) }
@@ -883,7 +1056,7 @@ final class InstallController: ObservableObject {
         // "altload.expiry" was AltLoad 1.0's single AltStore reminder.
         center.removePendingNotificationRequests(withIdentifiers: ["altload.expiry", reminderID(app)])
         guard let expiration = app.expiration else { return }
-        let fireDate = expiration.addingTimeInterval(-24 * 60 * 60)
+        let fireDate = expiration.addingTimeInterval(-app.refreshWindow / 2)
         guard fireDate > .now else { return }
 
         let identifier = reminderID(app)
@@ -891,7 +1064,7 @@ final class InstallController: ObservableObject {
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
             let content = UNMutableNotificationContent()
-            content.title = String(localized: "\(app.name) expires tomorrow")
+            content.title = String(localized: "\(app.name) expires \(expiration.formatted(date: .abbreviated, time: .omitted))")
             content.body = refreshesItself
                 ? String(localized: "AltLoad will try to refresh it by itself. If it can't, open AltLoad and tap Refresh.")
                 : String(localized: "Open AltLoad and tap Refresh to keep it working.")

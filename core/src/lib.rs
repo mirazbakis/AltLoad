@@ -5,7 +5,10 @@
 // callback with the service identifier, port, and TXT records; the Swift side
 // publishes them via `NetService` (mDNSResponder), needing only Local Network.
 
+mod announce;
 mod install;
+
+pub use announce::altload_set_loopback_announce;
 
 /// Stack for the thread that drives a call's top-level future. The FFI entry points
 /// are called on GCD queue threads, whose 512 KB stack is too small for the tunnel
@@ -41,7 +44,7 @@ pub use install::{
     altload_account_session_run, altload_install_result_free, altload_install_session_cancel,
     altload_install_session_details, altload_install_session_free, altload_install_session_new,
     altload_install_session_respond, altload_install_session_run, altload_install_session_set_team,
-    altload_string_free, AltLoadEndpoint, AltLoadInstallConfig, AltLoadInstallResult, AltLoadInstallSession,
+    altload_renew_profiles_run, altload_string_free, AltLoadEndpoint, AltLoadInstallConfig, AltLoadInstallResult, AltLoadInstallSession,
     AltLoadProgressCb, AltLoadPromptCb,
 };
 
@@ -165,6 +168,38 @@ pub unsafe extern "C" fn altload_run_host(
     }
 }
 
+/// Binds a listener. Some Linux shells on iOS refuse SO_REUSEADDR ("Protocol not
+/// available"), which every Rust listener sets; there the socket is made without it.
+async fn listen(addr: SocketAddr) -> std::io::Result<TcpListener> {
+    match TcpListener::bind(addr).await {
+        #[cfg(target_os = "linux")]
+        Err(e) if e.raw_os_error() == Some(libc::ENOPROTOOPT) => plain_listener(addr),
+        result => result,
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn plain_listener(addr: SocketAddr) -> std::io::Result<TcpListener> {
+    use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+    let SocketAddr::V4(v4) = addr else {
+        return Err(std::io::Error::from(std::io::ErrorKind::Unsupported));
+    };
+    let check = |rc: i32| if rc < 0 { Err(std::io::Error::last_os_error()) } else { Ok(rc) };
+    unsafe {
+        let fd = OwnedFd::from_raw_fd(check(libc::socket(libc::AF_INET, libc::SOCK_STREAM, 0))?);
+        let mut raw: libc::sockaddr_in = std::mem::zeroed();
+        raw.sin_family = libc::AF_INET as libc::sa_family_t;
+        raw.sin_port = v4.port().to_be();
+        raw.sin_addr.s_addr = u32::from_ne_bytes(v4.ip().octets());
+        let len = std::mem::size_of::<libc::sockaddr_in>() as libc::socklen_t;
+        check(libc::bind(fd.as_raw_fd(), (&raw as *const libc::sockaddr_in).cast(), len))?;
+        check(libc::listen(fd.as_raw_fd(), 4))?;
+        let listener = std::net::TcpListener::from(fd);
+        listener.set_nonblocking(true)?;
+        TcpListener::from_std(listener)
+    }
+}
+
 struct Paired {
     name: String,
     model: String,
@@ -185,7 +220,7 @@ async fn run(
     let ip: IpAddr = bind_addr
         .parse()
         .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED));
-    let listener = TcpListener::bind(SocketAddr::new(ip, port))
+    let listener = listen(SocketAddr::new(ip, port))
         .await
         .map_err(|e| format!("failed to bind {bind_addr}:{port}: {e}"))?;
     let port = listener
@@ -204,10 +239,23 @@ async fn run(
     emit_ready(&cbs, &service_identifier, port, &host_info);
 
     // Wait for a device to connect and drive pairing.
-    let (stream, _peer) = listener
-        .accept()
-        .await
-        .map_err(|e| format!("accept failed: {e}"))?;
+    let announcement = announce::enabled().then(|| announce::Announcement {
+        host: format!("altload-{}", service_identifier.get(..8).unwrap_or("host")),
+        instance: service_identifier.clone(),
+        port,
+        txt: host_info.mdns_txt_records(&service_identifier),
+    });
+    let (stream, _peer) = match &announcement {
+        Some(a) => tokio::select! {
+            accepted = listener.accept() => accepted,
+            _ = a.keep_announcing() => unreachable!(),
+        },
+        None => listener.accept().await,
+    }
+    .map_err(|e| format!("accept failed: {e}"))?;
+    if let Some(a) = &announcement {
+        a.withdraw();
+    }
 
     let socket = RpPairingSocket::new_device(stream);
     let mut host = PairableHost::new(socket, host_info);

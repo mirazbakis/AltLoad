@@ -120,6 +120,17 @@ final class CertificatesController: ObservableObject {
         run(request: ["op": "revoke", "serials": serials])
     }
 
+    /// The .p12 of the last export, ready to share.
+    @Published var exported: URL?
+
+    /// Writes AltLoad's certificate and its private key to a password-protected .p12.
+    func export(password: String) {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("AltLoad.p12")
+        try? FileManager.default.removeItem(at: file)
+        exported = nil
+        run(request: ["op": "export", "path": file.path, "exportPassword": password], export: file)
+    }
+
     func signOut() {
         AppleIDStore.forgetSession()
         credentials = nil
@@ -141,7 +152,7 @@ final class CertificatesController: ObservableObject {
 
     // MARK: - Rust bridge
 
-    private func run(request: [String: Any]) {
+    private func run(request: [String: Any], export: URL? = nil) {
         guard !isBusy, let credentials else { return }
         var request = request
         if let teamID = TeamSettings.shared.teamID(for: credentials.email) { request["teamId"] = teamID }
@@ -202,6 +213,7 @@ final class CertificatesController: ObservableObject {
                     overview = loaded
                     lastUpdated = .now
                     phase = .loaded
+                    exported = export
                     TeamSettings.shared.update(teams: loaded.teams ?? [loaded.team], for: credentials.email, note: loaded.teamNote)
                     if loaded.teamNote != nil {
                         TeamSettings.shared.fallBack(for: credentials.email, note: loaded.teamNote)

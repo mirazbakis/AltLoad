@@ -1,5 +1,6 @@
 import MapKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Tools › Location: pick a spot on the map and this iPhone reports it as its
 /// location until you stop. Uses the developer location simulation, so every app sees it.
@@ -11,6 +12,13 @@ struct LocationView: View {
     @State private var pin: CLLocationCoordinate2D?
     @State private var query = ""
     @State private var results: [MKMapItem] = []
+    @State private var places = SavedPlace.load()
+    @State private var route: GPXRoute?
+    @State private var speed = 5.0
+    @State private var showRouteImporter = false
+    @State private var naming = false
+    @State private var placeName = ""
+    @State private var importError: String?
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -19,6 +27,9 @@ struct LocationView: View {
                     if let pin {
                         Marker(String(localized: "Simulated"), systemImage: "location.fill", coordinate: pin)
                             .tint(Aurora.accent)
+                    }
+                    if let route {
+                        MapPolyline(coordinates: route.points).stroke(Aurora.accent, lineWidth: 4)
                     }
                     UserAnnotation()
                 }
@@ -49,6 +60,56 @@ struct LocationView: View {
                 }
             }
         }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if let pin {
+                        Button(String(localized: "Save This Pin…"), systemImage: "star") {
+                            placeName = String(format: "%.4f, %.4f", pin.latitude, pin.longitude)
+                            naming = true
+                        }
+                    }
+                    Button(String(localized: "Open GPX Route…"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
+                        showRouteImporter = true
+                    }
+                    if !places.isEmpty {
+                        Section(String(localized: "Saved Places")) {
+                            ForEach(places) { place in
+                                Button(place.name, systemImage: "mappin") { show(place.coordinate) }
+                            }
+                        }
+                        Menu(String(localized: "Remove a Place"), systemImage: "trash") {
+                            ForEach(places) { place in
+                                Button(place.name, role: .destructive) {
+                                    places.removeAll { $0.id == place.id }
+                                    SavedPlace.save(places)
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    Label(String(localized: "Places and Routes"), systemImage: "star")
+                }
+            }
+        }
+        .fileImporter(isPresented: $showRouteImporter, allowedContentTypes: Self.gpxTypes) { result in
+            do { try openRoute(result.get()) } catch { importError = error.localizedDescription }
+        }
+        .alert(String(localized: "Name this place"), isPresented: $naming) {
+            TextField(String(localized: "Name"), text: $placeName)
+            Button(String(localized: "Save")) {
+                guard let pin else { return }
+                let name = placeName.trimmingCharacters(in: .whitespaces)
+                places.append(SavedPlace(name: name.isEmpty ? String(localized: "Place") : name, latitude: pin.latitude, longitude: pin.longitude))
+                SavedPlace.save(places)
+            }
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        }
+        .alert(String(localized: "Couldn't open the route"), isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
+            Button(String(localized: "OK")) { importError = nil }
+        } message: {
+            Text(importError ?? "")
+        }
         .onSubmit(of: .search) { Task { await runSearch() } }
         .task(id: query) {
             try? await Task.sleep(for: .milliseconds(300))
@@ -72,6 +133,20 @@ struct LocationView: View {
                     Text("Tap the map or search to drop a pin.")
                         .font(.footnote)
                         .foregroundStyle(Aurora.secondaryText)
+                }
+                if let route {
+                    HStack {
+                        Text(String(format: "%.1f km", route.length / 1000)).font(.footnote.monospacedDigit())
+                        Slider(value: $speed, in: 3...120)
+                        Text(String(format: "%.0f km/h", speed)).font(.footnote.monospacedDigit())
+                    }
+                    Button {
+                        spoofer.drive(route, speed: speed / 3.6)
+                    } label: {
+                        Label(String(localized: "Drive Route"), systemImage: "car.fill").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(AltLoadButtonStyle(prominent: false))
+                    .disabled(pairings.selfPairing == nil)
                 }
                 HStack(spacing: 10) {
                     Button {
@@ -118,6 +193,33 @@ struct LocationView: View {
                 .font(.footnote)
                 .foregroundStyle(Aurora.danger)
         }
+    }
+
+    /// GPX has no system type, so the extension's type comes with plain fallbacks.
+    private static let gpxTypes: [UTType] = [
+        UTType(filenameExtension: "gpx"),
+        UTType(filenameExtension: "gpx", conformingTo: .xml),
+        UTType(filenameExtension: "gpx", conformingTo: .data),
+    ].compactMap { $0 } + [.xml, .data]
+
+    private func openRoute(_ url: URL) throws {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let opened = GPXRoute(data: try Data(contentsOf: url)) else {
+            importError = String(localized: "That file has no route AltLoad can read.")
+            return
+        }
+        route = opened
+        pin = opened.points.first
+        let box = opened.points.map(MKMapPoint.init).reduce(MKMapRect.null) {
+            $0.union(MKMapRect(origin: $1, size: MKMapSize(width: 1, height: 1)))
+        }
+        position = .rect(box.insetBy(dx: -box.width * 0.2 - 500, dy: -box.height * 0.2 - 500))
+    }
+
+    private func show(_ coordinate: CLLocationCoordinate2D) {
+        pin = coordinate
+        position = .region(MKCoordinateRegion(center: coordinate, latitudinalMeters: 2000, longitudinalMeters: 2000))
     }
 
     private func runSearch() async {
