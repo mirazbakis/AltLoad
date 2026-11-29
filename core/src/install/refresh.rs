@@ -73,7 +73,7 @@ pub unsafe extern "C" fn altload_renew_profiles_run(
         Ok(rt) => rt,
         Err(e) => return fail(format!("failed to start runtime: {e}")),
     };
-    let job = run(
+    let job = || run(
         (pairing, host_name, endpoints),
         account,
         team,

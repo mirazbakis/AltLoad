@@ -19,16 +19,18 @@ struct AssertSend<T>(T);
 // Sound here: the value moves to one thread and the caller blocks until it is back.
 unsafe impl<T> Send for AssertSend<T> {}
 
-/// `rt.block_on(fut)`, but on a fresh thread with a large stack. The caller waits.
-pub(crate) fn block_on<F: std::future::Future>(rt: &tokio::runtime::Runtime, fut: F) -> F::Output {
-    let fut = AssertSend(fut);
+/// `rt.block_on(make())`, but on a fresh thread with a large stack. The caller waits.
+/// It takes a closure so the future is also made there: it is held by value, and an
+/// install's is big enough to overflow the caller's stack just by being passed along.
+pub(crate) fn block_on<F: std::future::Future>(rt: &tokio::runtime::Runtime, make: impl FnOnce() -> F) -> F::Output {
+    let make = AssertSend(make);
     let out = std::thread::scope(|s| {
         std::thread::Builder::new()
             .name("altload-driver".into())
             .stack_size(DRIVER_STACK)
             .spawn_scoped(s, move || {
-                let fut = fut;
-                AssertSend(rt.block_on(fut.0))
+                let make = make;
+                AssertSend(rt.block_on((make.0)()))
             })
             .expect("failed to start driver thread")
             .join()
@@ -152,7 +154,7 @@ pub unsafe extern "C" fn altload_run_host(
         }
     };
 
-    match block_on(&rt, run(bind_addr, port, name, model, out_path, cbs)) {
+    match block_on(&rt, || run(bind_addr, port, name, model, out_path, cbs)) {
         Ok(res) => {
             (*out).device_name = cstr(res.name);
             (*out).device_model = cstr(res.model);
