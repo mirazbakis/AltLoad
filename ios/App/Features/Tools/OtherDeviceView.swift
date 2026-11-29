@@ -7,14 +7,34 @@ struct OtherDeviceView: View {
     @ObservedObject private var store = PairingStore.shared
     @ObservedObject private var controller = InstallController.shared
     @State private var app: StoreApp = .altstore
+    @State private var selectedID: String?
+    @State private var email = ""
+    @State private var password = ""
+    @State private var host = ""
+    @State private var port = "49152"
+
+    private var device: SavedPairing? {
+        store.others.first { $0.id == selectedID } ?? store.others.first
+    }
+
+    private var trimmedHost: String { host.trimmingCharacters(in: .whitespaces) }
+
+    /// Empty (AltLoad looks for it) or an IPv4 address.
+    private var hostIsValid: Bool {
+        if trimmedHost.isEmpty { return true }
+        let parts = trimmedHost.split(separator: ".", omittingEmptySubsequences: false)
+        return parts.count == 4 && parts.allSatisfy { UInt8($0) != nil }
+    }
+
+    private var portNumber: Int? { Int(port).flatMap { (1...65535).contains($0) ? $0 : nil } }
+
+    private var canInstall: Bool {
+        device != nil && !email.trimmingCharacters(in: .whitespaces).isEmpty && !password.isEmpty
+            && hostIsValid && portNumber != nil && !controller.isBusy
+    }
 
     var body: some View {
         AuroraScreen {
-            Text("Both iPhones need the same Wi-Fi, and the other one needs iOS 27 with Developer Mode on. Use its owner's Apple ID, or yours if you keep it signed.")
-                .font(.footnote)
-                .foregroundStyle(Aurora.secondaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
             switch pairing.phase {
             case .waiting where pairing.forAnotherDevice:
                 GlassCard {
@@ -49,38 +69,101 @@ struct OtherDeviceView: View {
                 .disabled(pairing.isRunning || !PairingController.canPairOnDevice)
             }
 
-            if !store.others.isEmpty {
-                VStack(spacing: 10) {
-                    SectionLabel(title: "Other iPhones", trailing: "\(store.others.count)")
-                    GlassCard {
-                        HStack {
-                            Text("Install").font(.subheadline.weight(.semibold))
-                            Spacer()
-                            Picker(String(localized: "App"), selection: $app) {
-                                ForEach(StoreApp.allCases) { Text($0.name).tag($0) }
-                            }
-                            .pickerStyle(.menu)
-                            .tint(Aurora.sky)
-                        }
-                    }
-                    ForEach(store.others) { device in
-                        AppBannerRow(
-                            name: device.displayName,
-                            detail: String(localized: "Paired \(device.date.formatted(.relative(presentation: .named)))"),
-                            detailColor: Aurora.secondaryText,
-                            iconURL: nil,
-                            symbol: "iphone.gen3"
-                        ) {
-                            PillButton(title: String(localized: "Install")) { controller.begin(.store(app), on: device) }
-                        }
+            VStack(spacing: 10) {
+                SectionLabel(title: "iPhone")
+                if store.others.isEmpty {
+                    Text("Pair the other iPhone first. Both need the same Wi-Fi, and it needs iOS 27 with Developer Mode on.")
+                        .font(.footnote)
+                        .foregroundStyle(Aurora.secondaryText)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                ForEach(store.others) { other in
+                    deviceRow(other)
                         .contextMenu {
-                            Button(String(localized: "Forget"), systemImage: "trash", role: .destructive) { store.delete(device) }
+                            Button(String(localized: "Forget"), systemImage: "trash", role: .destructive) { store.delete(other) }
                         }
-                    }
+                }
+                HStack(spacing: 10) {
+                    TextField(String(localized: "IP address (automatic)"), text: $host)
+                        .keyboardType(.numbersAndPunctuation)
+                        .inputField()
+                    TextField(String(localized: "Port"), text: $port)
+                        .keyboardType(.numberPad)
+                        .inputField()
+                        .frame(width: 96)
+                }
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                if !hostIsValid || portNumber == nil {
+                    Text("Enter an address like 192.168.1.20 and a port from 1 to 65535.")
+                        .font(.caption)
+                        .foregroundStyle(Aurora.danger)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+
+            VStack(spacing: 10) {
+                SectionLabel(title: "Sign in")
+                TextField(String(localized: "Apple ID"), text: $email)
+                    .textContentType(.username)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .inputField()
+                SecureField(String(localized: "Password"), text: $password)
+                    .textContentType(.password)
+                    .inputField()
+            }
+
+            VStack(spacing: 10) {
+                SectionLabel(title: "App")
+                Menu {
+                    Picker(String(localized: "App"), selection: $app) {
+                        ForEach(StoreApp.allCases) { Text($0.name).tag($0) }
+                    }
+                } label: {
+                    HStack {
+                        Text(app.name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Aurora.frost)
+                        Spacer()
+                        Image(systemName: "chevron.up.chevron.down").foregroundStyle(Aurora.secondaryText)
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .cardSurface(radius: 18)
+                }
+                GlassActionButton(title: "Install", systemImage: "arrow.down.circle.fill", prominent: true, action: install)
+                    .disabled(!canInstall)
+            }
         }
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(String(localized: "Another iPhone"))
         .toolbarTitleDisplayMode(.inline)
+    }
+
+    private func deviceRow(_ other: SavedPairing) -> some View {
+        let selected = other.id == device?.id
+        return Button { selectedID = other.id } label: {
+            HStack(spacing: 14) {
+                IconTile(symbol: "iphone.gen3", tint: Aurora.accentDeep, size: 34)
+                Text(other.displayName).font(.system(size: 17, weight: .semibold)).foregroundStyle(Aurora.frost)
+                Spacer(minLength: 0)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(selected ? Aurora.accent : Aurora.secondaryText)
+            }
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .cardSurface(radius: 18)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func install() {
+        guard let device, let portNumber else { return }
+        let credentials = AppleIDCredentials(email: email.trimmingCharacters(in: .whitespaces), password: password)
+        password = ""
+        controller.install(app, on: device, host: trimmedHost, port: portNumber, credentials: credentials)
     }
 }
