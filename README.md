@@ -34,6 +34,8 @@ Sideloading usually needs either a computer that signs your apps and refreshes t
 
 ## Requirements
 
+AltLoad works on iOS 18 and later. Before iOS 27, it needs an imported pairing file.
+
 | iOS | Installing and signing | Pairing |
 | :-- | :-- | :-- |
 | **27 and later** | Supported | On the iPhone, with no computer |
@@ -56,7 +58,7 @@ You also need:
 | **AltStore or SideStore** | You already run one | [Add the source](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) and get updates there |
 | **Your own signer** | You sign IPAs yourself | Download `AltLoad.ipa` from [Releases](https://github.com/mirazbakis/AltLoad/releases) |
 
-**2. Pair your iPhone.** In AltLoad, open **Tools › Pair**, then go to **Settings › Privacy & Security › Developer Mode › Pair with AltLoad** and enter the code.
+**2. Pair your iPhone.** On iOS 27 and later, open **Tools › Pair** in AltLoad, then go to **Settings › Privacy & Security › Developer Mode › Pair with AltLoad** and enter the code. On iOS 18 to 26, tap **Import Pairing File** in **Tools › Pair** and choose the file you made on a computer.
 
 **3. Install a store.** Turn on LocalDevVPN, choose a store on the **Install** tab and sign in.
 

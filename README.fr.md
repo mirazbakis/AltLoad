@@ -34,6 +34,8 @@ L'installation hors App Store (sideloading) demande en général soit un ordinat
 
 ## Prérequis
 
+AltLoad fonctionne sous iOS 18 et versions ultérieures. Avant iOS 27, il faut importer un fichier de jumelage.
+
 | iOS | Installation et signature | Jumelage |
 | :-- | :-- | :-- |
 | **27 et versions ultérieures** | Pris en charge | Sur l'iPhone, sans ordinateur |
