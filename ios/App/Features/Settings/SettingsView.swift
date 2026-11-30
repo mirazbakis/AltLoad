@@ -386,8 +386,12 @@ struct SettingsView: View {
                 AppLanguage.current = code
                 languageChanged = true
             }
-            if languageChanged {
-                footnote(String(localized: "Close AltLoad in the app switcher and open it again to change the language."))
+            .alert(String(localized: "Close AltLoad?"), isPresented: $languageChanged) {
+                Button(String(localized: "Close AltLoad")) { AppLanguage.closeApp() }
+                    .disabled(install.isBusy)
+                Button(String(localized: "Later"), role: .cancel) {}
+            } message: {
+                Text("The language changes the next time AltLoad opens.")
             }
         }
     }
