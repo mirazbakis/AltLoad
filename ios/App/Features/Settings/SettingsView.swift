@@ -35,6 +35,7 @@ struct SettingsView: View {
                 autoRefreshCard
                 anisetteCard
                 vpnCard
+                DeveloperModeCard()
                 sourcesCard
                 keepAliveCard
                 languageCard

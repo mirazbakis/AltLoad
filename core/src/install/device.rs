@@ -21,6 +21,7 @@ use std::ptr;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use idevice::amfi::AmfiClient;
 use idevice::afc::opcode::AfcFopenMode;
 use idevice::afc::AfcClient;
 use idevice::cryptexd::{install_ddi, installed_ddi, Cryptex1Assets};
@@ -58,6 +59,8 @@ use super::{
 ///   {"op":"place_file","bundleId":"com.x","source":"/…/file","name":"Documents/File.plist"}
 ///   {"op":"merge_plist","bundleId":"com.x","name":"Library/Preferences/com.x.plist","values":{…},"fix":{…}}
 ///   {"op":"device_udid"}
+///   {"op":"developer_mode","action":"status"|"reveal"|"enable"} → {"on":bool}. "reveal" shows
+///   the switch in iOS Settings; "enable" restarts the device, and iOS refuses it with a passcode set.
 ///
 /// Returns 0 with the result JSON in `*out_json`, or 1 with an error message.
 /// Free with `altload_string_free`.
@@ -280,6 +283,30 @@ async fn run(
             let fixed = merge_plist(&mut adapter, &mut handshake, &bundle_id, &name, values, &fix).await?;
             Ok(serde_json::json!({ "ok": true, "fixed": fixed }))
         }
+        "developer_mode" => {
+            let action = string_field(&request, "action")?;
+            let mut amfi = amfi(&mut adapter, &mut handshake).await?;
+            let on = amfi
+                .get_developer_mode_status()
+                .await
+                .map_err(|e| err("Couldn't read Developer Mode", e))?;
+            if !on && action != "status" {
+                // One request per connection, as iOS may close it after answering.
+                let mut client = self::amfi(&mut adapter, &mut handshake).await?;
+                match action.as_str() {
+                    "reveal" => client
+                        .reveal_developer_mode_option_in_ui()
+                        .await
+                        .map_err(|e| err("iOS wouldn't show Developer Mode", e))?,
+                    "enable" => client
+                        .enable_developer_mode()
+                        .await
+                        .map_err(|e| err("iOS wouldn't turn on Developer Mode", e))?,
+                    other => return Err(format!("Unknown Developer Mode action \"{other}\".")),
+                }
+            }
+            Ok(serde_json::json!({ "on": on }))
+        }
         "device_udid" => {
             let udid = handshake
                 .properties
@@ -482,6 +509,12 @@ pub(super) async fn misagent(adapter: &mut AdapterHandle, handshake: &mut RsdHan
     MisagentClient::connect_rsd(adapter, handshake)
         .await
         .map_err(|e| err("Couldn't reach misagent", e))
+}
+
+async fn amfi(adapter: &mut AdapterHandle, handshake: &mut RsdHandshake) -> Result<AmfiClient, String> {
+    AmfiClient::connect_rsd(adapter, handshake)
+        .await
+        .map_err(|e| err("Couldn't reach Developer Mode on this device", e))
 }
 
 /// AltServer's removeAllProfilesForBundleIdentifiers:excludingBundleIdentifiers:limitedToFreeProfiles:.
