@@ -100,6 +100,36 @@ final class AnisetteServers: ObservableObject {
         return picked.prefix(4).joined(separator: "\n")
     }
 
+    /// The servers that answer, and whether Apple accepts what they say they are.
+    func report() async -> [(server: AnisetteServer, accepted: Bool)] {
+        let candidates = Array(servers.prefix(12))
+        let health = await withTaskGroup(of: (String, Health).self) { group in
+            for server in candidates {
+                group.addTask { (server.address, await Self.check(server.address)) }
+            }
+            return await group.reduce(into: [String: Health]()) { $0[$1.0] = $1.1 }
+        }
+        return candidates.compactMap { server in
+            switch health[server.address] {
+            case .good: (server, true)
+            case .turnedAway: (server, false)
+            default: nil
+            }
+        }
+    }
+
+    /// Servers for SideStore, best first. It keeps one client info for every server, so
+    /// the two that are always a Mac come before lillq's pool, which can switch.
+    nonisolated private static let forSideStore = [
+        "https://mac-ani.jkcoxson.com", "https://new.ani.sidestore.io", "https://anisette.lillq.me",
+    ]
+
+    /// The server SideStore should use. AltLoad's own sign-in doesn't use this.
+    nonisolated static func serverForSideStore() async -> String {
+        for address in forSideStore where await check(address) == .good { return address }
+        return forSideStore[0]
+    }
+
     private enum Health {
         case good
         /// Answers, but describes itself in a way Apple refuses with HTTP 503.

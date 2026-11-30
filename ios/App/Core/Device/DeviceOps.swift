@@ -116,9 +116,14 @@ enum DeviceOps {
 }
 
 extension DeviceOps {
-    /// Sets keys in a plist inside an app's container and keeps the rest of it.
-    static func mergePreferences(_ values: [String: Any], in bundleID: String, at path: String) async throws {
-        try await run(["op": "merge_plist", "bundleId": bundleID, "name": path, "values": values])
+    /// Sets keys in a plist inside an app's container and keeps the rest of it. `fix` is
+    /// only set over client info Apple turns away; the result says whether it was.
+    @discardableResult
+    static func mergePreferences(_ values: [String: Any], fix: [String: Any] = [:], in bundleID: String, at path: String,
+                                 interactive: Bool = true) async throws -> Bool {
+        let result = try await run(["op": "merge_plist", "bundleId": bundleID, "name": path, "values": values, "fix": fix],
+                                   interactive: interactive)
+        return (result as? [String: Any])?["fixed"] as? Bool ?? false
     }
 
     /// This iPhone's UDID, as it reports it over the tunnel.
@@ -197,6 +202,12 @@ enum PairingDestination {
         }
 
         guard let home = sideStoreHome(for: bundleID) else {
+            // ARMSX3 reads only a Remote Pairing record.
+            if bundleID.lowercased().contains("armsx") {
+                let remote = record.filter { remoteKeys.contains($0.key) }
+                try await put(remote["private_key"] != nil ? remote : record, as: "Documents/pairingFile.plist")
+                return
+            }
             try await put(record, as: isHusk(bundleID) || stikJIT ? "Documents/StikJIT/pairingFile.plist"
                           : isStikDebug(bundleID) ? "Documents/pairingFile.plist" : idevice)
             return
@@ -217,12 +228,62 @@ enum PairingDestination {
         do {
             if hasLockdown { try await put(lockdown, as: home + "Documents/PairingFile_Lockdown.plist") }
             if hasRemote { try await put(remote, as: home + "Documents/PairingFile_RemoteRP.plist") }
-            // SideStore's settings file is named after the signed bundle ID, except inside LiveContainer.
-            let preferences = home.isEmpty ? "\(bundleID).plist" : "com.SideStore.SideStore.plist"
-            try await DeviceOps.mergePreferences(
+            let fixed = try await DeviceOps.mergePreferences(
                 ["isPairingReset": false, "activePairingProtocol": hasLockdown ? "lockdown" : "rppairing"],
-                in: bundleID, at: home + "Library/Preferences/" + preferences)
-        } catch {}
+                fix: await signInSettings(),
+                in: bundleID, at: sideStorePreferences(home, bundleID))
+            if fixed { try await placeSignInConfig(home, bundleID) }
+        } catch {
+            AppLog.shared.error(.install, "Couldn't save SideStore's settings: \(error.localizedDescription)")
+        }
+    }
+
+    /// SideStore's settings file is named after the signed bundle ID, except inside LiveContainer.
+    private static func sideStorePreferences(_ home: String, _ bundleID: String) -> String {
+        home + "Library/Preferences/" + (home.isEmpty ? "\(bundleID).plist" : "com.SideStore.SideStore.plist")
+    }
+
+    // MARK: SideStore's sign-in
+
+    static func isSideStore(_ bundleID: String) -> Bool { sideStoreHome(for: bundleID) != nil }
+
+    /// Since 20 November 2026 Apple answers HTTP 503 to SideStore's own client info, which
+    /// calls the Mac's system "macOS", and turns down the identities it makes on the
+    /// device. A current Mac spelled
+    /// "Mac OS X" gets through, and isn't refused later the way the servers' 10.12 one is.
+    private static let clientInfo = "<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+    private static let userAgent = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
+
+    private static func signInSettings() async -> [String: Any] {
+        [
+            "customAnisetteClientInfo": clientInfo,
+            "customAnisetteUserAgent": userAgent,
+            "useOnDeviceAnisette": false,
+            "menuAnisetteURL": await AnisetteServers.serverForSideStore(),
+        ]
+    }
+
+    /// SideStore reads this file when its settings have no client info. Unlike the
+    /// settings, iOS keeps no cached copy of it.
+    private static func placeSignInConfig(_ home: String, _ bundleID: String) async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        try JSONSerialization.data(withJSONObject: ["clientInfo": clientInfo, "userAgent": userAgent]).write(to: file)
+        try await DeviceOps.placeFile(file, in: bundleID, as: home + "Library/anisette-config.json")
+    }
+
+    /// Gives an installed SideStore the sign-in settings Apple accepts.
+    static func fixSignIn(in bundleID: String, interactive: Bool = true) async throws {
+        guard let home = sideStoreHome(for: bundleID) else { return }
+        AppLog.shared.info(.install, "Fixing SideStore's sign-in settings in \(bundleID)")
+        try await DeviceOps.mergePreferences(await signInSettings(), in: bundleID,
+                                             at: sideStorePreferences(home, bundleID), interactive: interactive)
+        try await placeSignInConfig(home, bundleID)
+    }
+
+    /// What to do after `fixSignIn`.
+    static var fixSignInNote: String {
+        String(localized: "Close SideStore in the app switcher, open it again and sign in. If it still shows the old error, restart your iPhone. If it then says -22410 or -45061, open SideStore's Settings › User Customizations, tap Reset adi.pb with Keep header customizations on, and sign in once more.")
     }
 
     private static let remoteKeys: Set<String> = ["private_key", "public_key", "identifier", "alt_irk"]

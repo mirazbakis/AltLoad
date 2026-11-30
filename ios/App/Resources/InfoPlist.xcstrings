@@ -57,6 +57,12 @@
             "state": "translated",
             "value": "AltLoad는 기기를 찾고 페어링을 완료하기 위해 로컬 네트워크를 사용합니다."
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad, aygıtları bulmak ve eşleştirmeyi tamamlamak için yerel ağınızı kullanır."
+          }
         }
       }
     },
@@ -116,6 +122,12 @@
             "state": "translated",
             "value": "AltLoad는 설정에서 페어링을 완료하는 동안 백그라운드에서 계속 실행되도록 위치를 사용할 수 있습니다."
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad, siz Ayarlar’da eşleştirmeyi tamamlarken arka planda çalışmaya devam etmek için konumu kullanabilir."
+          }
         }
       }
     },
@@ -174,6 +186,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "AltLoad는 설정에서 페어링을 완료하는 동안 백그라운드에서 계속 실행되도록 위치를 사용할 수 있습니다."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad, siz Ayarlar’da eşleştirmeyi tamamlarken arka planda çalışmaya devam etmek için konumu kullanabilir."
           }
         }
       }

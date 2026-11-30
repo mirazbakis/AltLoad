@@ -56,7 +56,7 @@ use super::{
 ///   `altload_location_update`.
 ///   {"op":"list_apps"}
 ///   {"op":"place_file","bundleId":"com.x","source":"/…/file","name":"Documents/File.plist"}
-///   {"op":"merge_plist","bundleId":"com.x","name":"Library/Preferences/com.x.plist","values":{…}}
+///   {"op":"merge_plist","bundleId":"com.x","name":"Library/Preferences/com.x.plist","values":{…},"fix":{…}}
 ///   {"op":"device_udid"}
 ///
 /// Returns 0 with the result JSON in `*out_json`, or 1 with an error message.
@@ -276,8 +276,9 @@ async fn run(
             let bundle_id = string_field(&request, "bundleId")?;
             let name = string_field(&request, "name")?;
             let values = request.get("values").and_then(|v| v.as_object()).ok_or("missing values")?;
-            merge_plist(&mut adapter, &mut handshake, &bundle_id, &name, values).await?;
-            Ok(serde_json::json!({ "ok": true }))
+            let fix = request.get("fix").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+            let fixed = merge_plist(&mut adapter, &mut handshake, &bundle_id, &name, values, &fix).await?;
+            Ok(serde_json::json!({ "ok": true, "fixed": fixed }))
         }
         "device_udid" => {
             let udid = handshake
@@ -567,14 +568,16 @@ async fn place_file(
 }
 
 /// Sets keys in a plist inside an app's container, keeping everything else in it,
-/// so a refresh doesn't wipe the app's settings.
+/// so a refresh doesn't wipe the app's settings. `fix` is SideStore's sign-in: it's only
+/// set when the saved client info is one Apple turns away. Returns whether it was.
 async fn merge_plist(
     adapter: &mut AdapterHandle,
     handshake: &mut RsdHandshake,
     bundle_id: &str,
     name: &str,
     values: &serde_json::Map<String, serde_json::Value>,
-) -> Result<(), String> {
+    fix: &serde_json::Map<String, serde_json::Value>,
+) -> Result<bool, String> {
     let mut afc = open_container(adapter, handshake, bundle_id).await?;
     let path = format!("/{}", name.trim_start_matches('/'));
 
@@ -584,7 +587,9 @@ async fn merge_plist(
         let _ = file.close().await;
         dict = plist::from_bytes(&existing?).map_err(|e| err("Couldn't read the app's settings", e))?;
     }
-    for (key, value) in values {
+    let fixing = !fix.is_empty() && is_turned_away(dict.get("customAnisetteClientInfo").and_then(|v| v.as_string()));
+    let unused = serde_json::Map::new();
+    for (key, value) in values.iter().chain(if fixing { fix } else { &unused }) {
         let value = match value {
             serde_json::Value::Bool(b) => plist::Value::Boolean(*b),
             serde_json::Value::String(s) => plist::Value::String(s.clone()),
@@ -599,7 +604,14 @@ async fn merge_plist(
     // copy of a file rewritten in place.
     let staging = format!("{path}.altload");
     write_to_container(&mut afc, &staging, &data).await?;
-    afc.rename(staging, path).await.map_err(|e| err("Couldn't save the app's settings", e))
+    afc.rename(staging, path).await.map_err(|e| err("Couldn't save the app's settings", e))?;
+    Ok(fixing)
+}
+
+/// Whether Apple answers HTTP 503 to this client info. Without one of its own, SideStore
+/// uses its default, which calls the Mac's system "macOS".
+fn is_turned_away(client_info: Option<&str>) -> bool {
+    client_info.is_none_or(|info| info.is_empty() || info.contains("<macOS;"))
 }
 
 async fn open_container(
@@ -792,4 +804,18 @@ pub extern "C" fn altload_location_update(latitude: f64, longitude: f64) {
 #[no_mangle]
 pub extern "C" fn altload_location_stop() {
     LOCATION_RUNNING.store(false, Ordering::SeqCst);
+}
+
+#[cfg(test)]
+mod sign_in_fix_tests {
+    use super::*;
+
+    #[test]
+    fn only_client_info_apple_turns_away_is_replaced() {
+        assert!(is_turned_away(None));
+        assert!(is_turned_away(Some("")));
+        assert!(is_turned_away(Some("<MacBookPro18,3> <macOS;26.6;25F84> <x>")));
+        assert!(!is_turned_away(Some("<MacBookPro13,3> <Mac OS X;26.6;25F84> <x>")));
+        assert!(!is_turned_away(Some("<PC> <Windows;6.2(0,0);9200> <x>")));
+    }
 }

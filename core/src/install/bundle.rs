@@ -65,7 +65,7 @@ pub(super) fn bundle_id_of(app: &Path) -> String {
 /// `sign_app` will use for this bundle, creating the App ID if it doesn't exist yet.
 /// Same JSON:API call isideload makes for INCREASED_MEMORY_LIMIT, one capability
 /// at a time so the error names the one Apple refused (paid-only ones fail on a
-/// free Apple ID).
+/// free Apple ID). One that starts with "?" is left out when Apple refuses it.
 pub(super) async fn enable_capabilities(
     dev: &mut DeveloperSession,
     team: &DeveloperTeam,
@@ -101,6 +101,8 @@ pub(super) async fn enable_capabilities(
     };
 
     for capability in capabilities {
+        let optional = capability.starts_with('?');
+        let capability = capability.trim_start_matches('?');
         let body = serde_json::json!({
             "data": {
                 "type": "bundleIds",
@@ -148,6 +150,9 @@ pub(super) async fn enable_capabilities(
             .await
             .map_err(|e| err(&format!("Couldn't enable {capability}"), e))?;
         if !response.status().is_success() {
+            if optional {
+                continue;
+            }
             let status = response.status();
             let text = response.text().await.unwrap_or_default();
             let detail = serde_json::from_str::<serde_json::Value>(&text)
