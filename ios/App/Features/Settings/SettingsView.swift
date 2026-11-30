@@ -18,6 +18,9 @@ struct SettingsView: View {
     @State private var vpnActive = LocalDevVPN.isActive
     @State private var showSignIn = false
     @State private var anisetteReset = false
+    @State private var language = AppLanguage.current
+    @State private var languageChanged = false
+    @State private var reporting = false
     @State private var certificateName = CertificateName.current
     @State private var sourceURLs: [StoreApp: String] = Dictionary(uniqueKeysWithValues: StoreApp.allCases.map {
         ($0, UserDefaults.standard.string(forKey: $0.sourceDefaultsKey) ?? $0.defaultSourceURL.absoluteString)
@@ -34,6 +37,7 @@ struct SettingsView: View {
                 vpnCard
                 sourcesCard
                 keepAliveCard
+                languageCard
                 logsCard
             }
             .navigationTitle(String(localized: "Settings"))
@@ -368,6 +372,25 @@ struct SettingsView: View {
         }
     }
 
+    private var languageCard: some View {
+        CardSection(title: "Language", symbol: "globe") {
+            Picker(String(localized: "Language"), selection: $language) {
+                Text("Same as iPhone").tag("")
+                ForEach(AppLanguage.all, id: \.code) { Text($0.name).tag($0.code) }
+            }
+            .pickerStyle(.menu)
+            .tint(Aurora.sky)
+            .frame(minHeight: 44)
+            .onChange(of: language) { _, code in
+                AppLanguage.current = code
+                languageChanged = true
+            }
+            if languageChanged {
+                footnote(String(localized: "Close AltLoad in the app switcher and open it again to change the language."))
+            }
+        }
+    }
+
     private var logsCard: some View {
         CardSection(title: "Logs", symbol: "terminal.fill") {
             NavigationLink {
@@ -378,6 +401,11 @@ struct SettingsView: View {
             }
             .buttonStyle(AltLoadButtonStyle(prominent: false))
             footnote(String(localized: "What AltLoad did, to share in a bug report"))
+            Button { reporting = true } label: {
+                Label(String(localized: "Report a Problem"), systemImage: "exclamationmark.bubble").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(AltLoadButtonStyle(prominent: false))
+            .problemReport(isPresented: $reporting)
         }
     }
 

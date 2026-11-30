@@ -15,6 +15,7 @@ struct InstallFlowView: View {
     @State private var email = InstallController.shared.flowAppleID ?? AppleIDStore.email
     @State private var password = ""
     @State private var remember = true
+    @State private var reporting = false
     @State private var logCopied = false
     @ObservedObject private var jit = JITCenter.shared
     @AppStorage(ExtensionsMode.defaultsKey) private var extensionsRaw = ExtensionsMode.keep.rawValue
@@ -549,6 +550,8 @@ struct InstallFlowView: View {
                         logCopied = false
                     }
                 }
+                GlassActionButton(title: "Report a Problem", systemImage: "exclamationmark.bubble") { reporting = true }
+                    .problemReport(isPresented: $reporting, error: message)
                 GlassActionButton(title: "Close") { controller.finish() }
             }
         }
