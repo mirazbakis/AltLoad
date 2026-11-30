@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Certificate manager for the signed-in Apple ID's own free development
 /// certificates: view their details and revoke them. Also shows the App IDs
@@ -10,6 +11,10 @@ struct CertificatesView: View {
     @State private var pendingRevoke: DevCertificate?
     @State private var askExportPassword = false
     @State private var exportPassword = ""
+    @ObservedObject private var handoff = CertificateHandoff.shared
+    @State private var importing = false
+    @State private var importFile: URL?
+    @State private var importPassword = ""
 
     var body: some View {
         AuroraScreen {
@@ -24,6 +29,7 @@ struct CertificatesView: View {
                 if let overview = controller.overview {
                     content(overview)
                     exportCard
+                    importCard
                 }
             case .failed(let message):
                 failure(message)
@@ -110,6 +116,53 @@ struct CertificatesView: View {
             Button(String(localized: "Export")) { controller.export(password: exportPassword) }
                 .disabled(exportPassword.isEmpty)
             Button(String(localized: "Cancel"), role: .cancel) {}
+        }
+    }
+
+    // MARK: - Another app's certificate
+
+    private static let p12Types: [UTType] = [
+        .pkcs12, UTType(filenameExtension: "p12"), UTType(filenameExtension: "p12", conformingTo: .data),
+    ].compactMap { $0 } + [.data]
+
+    /// Signs with a certificate SideStore or another app made, so it needn't be revoked.
+    private var importCard: some View {
+        VStack(spacing: 10) {
+            SectionLabel(title: "Another App's Certificate")
+            GlassCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Sign with the certificate SideStore or AltStore already has on this Apple ID instead of revoking it. For AltStore or another app, import the certificate as a .p12.")
+                        .font(.footnote)
+                        .foregroundStyle(Aurora.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if handoff.canAskSideStore {
+                        Button {
+                            handoff.askSideStore(for: controller.appleID)
+                        } label: {
+                            Label(String(localized: "Use SideStore's Certificate"), systemImage: "arrow.triangle.2.circlepath")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(AltLoadButtonStyle())
+                    }
+                    Button { importing = true } label: {
+                        Label(String(localized: "Import .p12"), systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(AltLoadButtonStyle(prominent: false))
+                }
+            }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: Self.p12Types) { result in
+            guard let url = try? result.get() else { return }
+            importPassword = ""
+            importFile = url
+        }
+        .alert(String(localized: "Password of the .p12"), isPresented: Binding(get: { importFile != nil }, set: { if !$0 { importFile = nil } })) {
+            SecureField(String(localized: "Password"), text: $importPassword)
+            Button(String(localized: "Import")) {
+                if let importFile { handoff.importFile(importFile, password: importPassword, for: controller.appleID) }
+                importFile = nil
+            }
+            Button(String(localized: "Cancel"), role: .cancel) { importFile = nil }
         }
     }
 

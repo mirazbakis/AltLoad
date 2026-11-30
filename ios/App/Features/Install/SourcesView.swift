@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Install › More › Sources: AltStore-format sources and their apps. Installing one
 /// downloads its IPA and runs the same flow as an IPA from Files.
@@ -10,6 +11,11 @@ struct SourcesView: View {
     @State private var adding = false
     @State private var addError: String?
     @State private var installError: String?
+    @State private var importing = false
+
+    private static let jsonTypes: [UTType] = [
+        .json, UTType(filenameExtension: "json"), UTType(filenameExtension: "json", conformingTo: .data),
+    ].compactMap { $0 } + [.text, .data]
 
     var body: some View {
         AuroraScreen {
@@ -77,6 +83,21 @@ struct SourcesView: View {
             .buttonStyle(AltLoadButtonStyle())
             .disabled(adding || link.trimmingCharacters(in: .whitespaces).isEmpty)
 
+            Button { importing = true } label: {
+                Label(String(localized: "Add .json File"), systemImage: "doc.badge.plus").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(AltLoadButtonStyle(prominent: false))
+            .disabled(adding)
+            .fileImporter(isPresented: $importing, allowedContentTypes: Self.jsonTypes) { result in
+                guard let url = try? result.get() else { return }
+                adding = true
+                addError = nil
+                Task {
+                    do { try await sources.addFile(url) } catch { addError = error.localizedDescription }
+                    adding = false
+                }
+            }
+
             if let addError {
                 Text(addError)
                     .font(.caption)
@@ -107,7 +128,7 @@ struct SourcesView: View {
                 }
             }
 
-            Text("Paste a source's https link, or an altstore:// or sidestore:// source link. AltLoad checks it before saving. Apps you install from a source refresh like any other app, and show Update when the source has a newer version.")
+            Text("Paste a source's https link, or an altstore:// or sidestore:// source link, or add a .json source file. AltLoad checks it before saving. Apps you install from a source refresh like any other app, and show Update when the source has a newer version.")
                 .font(.caption)
                 .foregroundStyle(Aurora.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

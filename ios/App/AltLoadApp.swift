@@ -30,6 +30,9 @@ struct RootView: View {
     @StateObject private var updates = UpdateChecker.shared
     @StateObject private var jit = JITCenter.shared
     @ObservedObject private var mobileData = MobileDataLink.shared
+    @ObservedObject private var shortcuts = ShortcutRouter.shared
+    @ObservedObject private var handoff = CertificateHandoff.shared
+    @ObservedObject private var sourceLink = SourceLink.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @AppStorage("welcome.seen") private var welcomeSeen = false
@@ -63,6 +66,10 @@ struct RootView: View {
             guard url.scheme == "altload" else { return }
             // altload://enable-jit asks for a JIT session; AltLoad confirms first.
             if jit.handle(url: url) { return }
+            // SideStore's certificate, when AltLoad asked for it.
+            if handoff.handle(url) { return }
+            // altload://source?url=…, refresh, pair, jit, location, certificates.
+            if AppLinks.open(url, tab: $tab) { return }
             // altload://install?url=https://…/App.ipa: shown for review before anything downloads.
             if url.host() == "install", let link = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "url" })?.value {
@@ -103,6 +110,43 @@ struct RootView: View {
                 } message: {
                     Text(jit.finished?.message ?? "")
                 }
+        }
+        .background {
+            Color.clear
+                .alert(String(localized: "Certificate"), isPresented: Binding(
+                    get: { handoff.message != nil && install.flow == nil },
+                    set: { if !$0 { handoff.message = nil } }
+                )) {
+                    Button("OK", role: .cancel) { handoff.message = nil }
+                } message: {
+                    Text(handoff.message ?? "")
+                }
+        }
+        .background {
+            Color.clear
+                .alert(String(localized: "Add this source?"), isPresented: Binding(
+                    get: { sourceLink.pending != nil && install.flow == nil },
+                    set: { if !$0 { sourceLink.pending = nil } }
+                ), presenting: sourceLink.pending) { source in
+                    Button(String(localized: "Add Source")) { sourceLink.add(source) }
+                    Button(String(localized: "Cancel"), role: .cancel) { sourceLink.pending = nil }
+                } message: { source in
+                    Text(source)
+                }
+        }
+        .background {
+            Color.clear
+                .alert(sourceLink.result ?? "", isPresented: Binding(
+                    get: { sourceLink.result != nil },
+                    set: { if !$0 { sourceLink.result = nil } }
+                )) {
+                    Button("OK", role: .cancel) { sourceLink.result = nil }
+                }
+        }
+        .onChange(of: shortcuts.tab, initial: true) { _, wanted in
+            guard let wanted else { return }
+            tab = wanted
+            shortcuts.tab = nil
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {

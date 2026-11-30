@@ -21,6 +21,7 @@ idevice = { version = "0.1.61", default-features = false, features = [
   "afc",
   "installation_proxy",
   "misagent",
+  "amfi",
   "house_arrest",
   # Tools › JIT and Location: Developer Disk Image (cryptex), DVT, debugserver.
   "cryptexd",

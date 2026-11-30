@@ -170,7 +170,7 @@ async fn export_certificate(
 }
 
 /// The 2048-bit modulus in a DER RSA key or certificate (both hold it the same way).
-fn rsa_modulus(der: &[u8]) -> Option<&[u8]> {
+pub(super) fn rsa_modulus(der: &[u8]) -> Option<&[u8]> {
     const HEAD: [u8; 5] = [0x02, 0x82, 0x01, 0x01, 0x00];
     let at = der.windows(HEAD.len()).position(|w| w == HEAD)? + HEAD.len();
     der.get(at..at + 256)

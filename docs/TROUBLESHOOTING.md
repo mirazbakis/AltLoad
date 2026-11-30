@@ -30,6 +30,13 @@ The iPhone no longer trusts the saved pairing, for example after resetting its s
 
 Leave **Settings › Anisette** on **Automatic**. If sign-in still fails, tap **Reset Anisette Data** and try again a few minutes later.
 
+### SideStore says "503 Service Temporarily Unavailable"
+
+Since 20 November 2026 Apple turns away SideStore's default client info. AltLoad gives a SideStore it installs or refreshes settings that Apple accepts. If it still happens, connect LocalDevVPN, open **Tools › Pairing Files**, tap **Place** next to SideStore, then **Fix SideStore Sign-In** (also an action in Shortcuts). Then close SideStore in the app switcher, open it and sign in.
+
+- If SideStore still shows 503, restart your iPhone. iOS can keep using an app's old settings until then.
+- If it says -22410 or -45061, open SideStore's **Settings › User Customizations**, tap **Reset adi.pb** with **Keep header customizations** on, and sign in again.
+
 ### "Sign-ins are paused"
 
 After two wrong passwords in a row, a locked account, or Apple's "too many requests", AltLoad pauses sign-ins for that Apple ID for a while so Apple doesn't lock it. Wait for the time AltLoad shows.
@@ -42,7 +49,7 @@ A free Apple ID can create 10 App IDs a week, and each app extension normally ne
 
 ### "Certificate limit reached"
 
-Free Apple IDs get only a few development certificates. AltLoad asks which one to revoke. Apps signed with it elsewhere stop opening until they're signed again.
+Free Apple IDs get only a few development certificates. If SideStore is installed, tap **Use SideStore's Certificate** to sign with its certificate and revoke nothing, or import another app's .p12 in **Tools › Certificates**. Otherwise AltLoad asks which one to revoke. Apps signed with it elsewhere stop opening until they're signed again.
 
 ### A store won't download
 
