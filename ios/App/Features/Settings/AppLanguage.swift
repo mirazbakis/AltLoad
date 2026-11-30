@@ -6,8 +6,9 @@ enum AppLanguage {
     private static let key = "AppleLanguages"
 
     /// The languages AltLoad is translated into, by their own names.
-    static let all: [(code: String, name: String)] = Bundle.main.localizations
-        .filter { $0 != "Base" }
+    static let all: [(code: String, name: String)] = Set(Bundle.main.localizations)
+        // Info.plist and the language folders each list them once.
+        .subtracting(["Base"])
         .map { code in
             let name = Locale(identifier: code).localizedString(forIdentifier: code) ?? code
             return (code, name.prefix(1).uppercased(with: Locale(identifier: code)) + name.dropFirst())
@@ -29,6 +30,14 @@ enum AppLanguage {
             } else {
                 UserDefaults.standard.set([newValue], forKey: key)
             }
+            UserDefaults.standard.synchronize()
         }
+    }
+
+    /// iOS only reads the language when the app starts, and AltLoad can stay running in
+    /// the background for long.
+    static func closeApp() {
+        UserDefaults.standard.synchronize()
+        exit(0)
     }
 }
