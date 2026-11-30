@@ -149,6 +149,14 @@ jobs:
         run: |
           set -euo pipefail
           signing/scripts/build-site.sh "site" "_site"
+          # A mirror of altpair's downloads, for where GitHub's don't answer. Optional.
+          mkdir -p _site/altpair
+          for f in AltLoad.ipa altpair-aarch64 altpair-i686; do
+            for s in "" .gz .sha256; do
+              [[ "$f" == AltLoad.ipa && -n "$s" ]] && continue
+              curl -fsSL --retry 2 -o "_site/altpair/$f$s" "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$f$s" || rm -f "_site/altpair/$f$s"
+            done
+          done
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

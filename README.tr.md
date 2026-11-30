@@ -20,6 +20,21 @@
 > [!CAUTION]
 > **altload.org** ve bu depo tek resmî kaynaklardır. AltLoad ücretsizdir ve Apple ID parolanızı ile eşleştirme verilerinizi işler; bu yüzden başka bir yerden alınan kopya bunları çalmak için değiştirilmiş olabilir. Birini kullandınız mı? Silin ve Apple ID parolanızı [account.apple.com](https://account.apple.com) adresinden değiştirin.
 
+## Neden AltLoad
+
+**Her şeyi iPhone'unuz yapar.** Tek uygulamada, kendi sertifikanızla eşleştirin, imzalayın, yükleyin, yenileyin ve JIT'i açın.
+
+- **Hız için yapıldı.** Giriş, aygıt bağlantısı ve paket açma aynı anda çalışır. Uygulamalar aynı anda dört bağlantıyla yüklenir, yavaş sunucular atlanır
+- **Saniyeler içinde yenileme.** AltLoad uygulamayı indirip yeniden yüklemek yerine profili yerinde yeniler
+- **Başkasının sertifikası yok.** Kendi sertifikanız yeniden kullanılır; hakkınız bittiğinde SideStore'unkini iptal etmek yerine onunla imzalanabilir
+- **Yalnızca mağazalar değil, her uygulama.** Dosyalar'dan, bağlantılardan ve kaynaklardan IPA'lar; Artırılmış Bellek Sınırı ve uygulama başına yetkilerle
+- **JIT yerleşik.** Tek dokunuş, Siri veya Ana Ekran; betik desteğiyle
+- **31 Kestirmeler eylemi.** Yenilemeleri, yüklemeleri, konumları, rotaları ve eşleştirme dosyalarını otomatikleştirin
+- **Nerede olursanız olun çalışır.** Wi-Fi veya mobil veri (beta); bir arkadaşınızın iPhone'una da yükleyebilir
+- **Başkalarının bozuk bıraktığını düzeltir.** SideStore'un girişteki 503 hatası, yüklerken ya da zaten yüklü olanda giderilir
+- **Kendiniz de yükleyin.** [altpair](https://github.com/mirazbakis/AltPair) tek komutla ve kendi Apple ID'nizle AltLoad'u iPhone'unuza yükler, adım adım gösterir
+- **11 dil**, ücretsiz ve reklamsız
+
 ## Ne yapar
 
 Yan yükleme genellikle ya uygulamalarınızı imzalayıp her 7 günde bir yenileyen bir bilgisayar ya da Apple'ın istediği zaman iptal edebileceği ortak bir sertifika gerektirir. AltLoad bilgisayarın işini iPhone'da yapar: telefonu kendisiyle eşleştirir, mağazayı kendi Apple ID'nizle imzalar, yükler ve ardından aynı aygıtta AltServer görevi görür; böylece AltStore yenileme yapabilir. Ücretsiz bir Apple ID ile çalışır ve parolanız yalnızca Apple'a gider.

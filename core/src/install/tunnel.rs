@@ -146,8 +146,8 @@ async fn open_new_tunnel(
         return Err("No address to reach this iPhone was given.".into());
     }
 
-    // A port a scan found earlier in this run of AltLoad goes first.
-    if let (Some(port), Some(first)) = (*SCANNED_PORT.lock().unwrap(), endpoints.first().cloned()) {
+    // A port a scan found earlier goes first.
+    if let Some((port, first)) = endpoints.first().and_then(|ep| Some((remembered_port(&ep.host)?, ep.clone()))) {
         if !endpoints.iter().any(|ep| ep.port == port) {
             endpoints.insert(0, Endpoint { port, identifier: String::new(), auth_tag: String::new(), ..first });
         }
@@ -242,8 +242,43 @@ const REPAIR_STEPS: &str = "Try these in order:\n\
     2. If Pair with AltLoad doesn't show up, restart the iPhone and try again.\n\
     3. Or make one on a computer (iloader, for example) and import it.";
 
-/// Where a scan last found remotepairingd. Kept until AltLoad quits.
-static SCANNED_PORT: Mutex<Option<u16>> = Mutex::new(None);
+/// Where a scan last found remotepairingd, and on which host. Also kept in a file, as
+/// altpair is a new process every time. remotepairingd takes another port after a
+/// restart; the old one is then refused at once and the usual search goes on.
+static SCANNED_PORT: Mutex<Option<(String, u16)>> = Mutex::new(None);
+
+/// For addresses that always mean this iPhone: another one's port says nothing here.
+const THIS_IPHONE: [&str; 1] = ["10.7.0.1"];
+const PORT_KEY: &str = "port";
+
+fn port_storage() -> FileStorage {
+    FileStorage::new("tunnel", None)
+}
+
+fn remember_port(host: &str, port: u16) {
+    *SCANNED_PORT.lock().unwrap() = Some((host.to_string(), port));
+    if THIS_IPHONE.contains(&host) {
+        let _ = port_storage().store(PORT_KEY, &port.to_string());
+    }
+}
+
+fn remembered_port(host: &str) -> Option<u16> {
+    if let Some((known, port)) = &*SCANNED_PORT.lock().unwrap() {
+        if known == host {
+            return Some(*port);
+        }
+    }
+    if !THIS_IPHONE.contains(&host) {
+        return None;
+    }
+    let port = port_storage().retrieve(PORT_KEY).ok().flatten().and_then(|p| saved_port(&p))?;
+    Some(port)
+}
+
+/// Only ports the scan itself could have found.
+fn saved_port(text: &str) -> Option<u16> {
+    text.trim().parse().ok().filter(|p| SCAN_PORTS.contains(p))
+}
 
 /// Held while a tunnel is being set up. Each FFI call runs its own runtime, and a
 /// tokio mutex works across runtimes.
@@ -289,7 +324,7 @@ async fn scan_for_pairing_service(
         let ep = Endpoint { port, identifier: String::new(), auth_tag: String::new(), ..like.clone() };
         match connect_endpoint(&ep, host_name, rpf).await {
             Ok(tunnel) => {
-                *SCANNED_PORT.lock().unwrap() = Some(port);
+                remember_port(&like.host, port);
                 return Ok(Some(tunnel));
             }
             Err(e) if e.contains("no longer accepts the pairing file") => return Err(e),
@@ -347,6 +382,14 @@ mod scan_tests {
         println!("scanned in {:?}, open: {open:?}", started.elapsed());
         assert!(open.contains(&port));
         assert!(started.elapsed() < Duration::from_secs(30));
+    }
+
+    #[test]
+    fn a_saved_port_is_checked() {
+        assert_eq!(saved_port("49200\n"), Some(49200));
+        assert_eq!(saved_port("80"), None);
+        assert_eq!(saved_port("99999"), None);
+        assert_eq!(saved_port(""), None);
     }
 
     #[test]

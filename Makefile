@@ -39,6 +39,7 @@ ipa: rust project
 	mkdir -p $(BUILD)/Payload
 	cp -R $(APP) $(BUILD)/Payload/
 	find $(BUILD)/Payload -name '.DS_Store' -delete
+	strip -S -x $(BUILD)/Payload/AltLoad.app/AltLoad $(BUILD)/Payload/AltLoad.app/PlugIns/*.appex/AltLoadWidgets
 	for ext in $(BUILD)/Payload/AltLoad.app/PlugIns/*.appex; do \
 		[ -d "$$ext" ] && codesign --force --sign - --timestamp=none --generate-entitlement-der "$$ext"; \
 	done

@@ -17,6 +17,8 @@
 set -eu
 
 BASE="https://github.com/mirazbakis/AltLoad/releases/latest/download"
+# The same files, for where GitHub's downloads don't answer.
+MIRROR="https://altload.org/altpair"
 
 fail() {
     printf 'install.sh: %s\n' "$1" >&2
@@ -89,29 +91,48 @@ use_existing() {
     fail "$msg"
 }
 
-echo "Downloading altpair…"
+echo "Checking altpair…"
 # The checksum is small, so it also tells "no network" from "no such file".
-if ! fetch "$BASE/$BIN_NAME.sha256" "$TMP/$BIN_NAME.sha256"; then
+if ! fetch "$BASE/$BIN_NAME.sha256" "$TMP/$BIN_NAME.sha256" 2>/dev/null &&
+    { BASE="$MIRROR"; ! fetch "$BASE/$BIN_NAME.sha256" "$TMP/$BIN_NAME.sha256"; }; then
     if ! fetch "https://github.com" "$TMP/probe" 2>/dev/null; then
         use_existing "can't reach github.com. Check Wi-Fi, and that LocalDevVPN isn't blocking DNS." "$@"
     fi
     use_existing "this release has no $BIN_NAME.sha256 yet. Try again later." "$@"
 fi
-fetch "$BASE/$BIN_NAME" "$TMP/$BIN_NAME" || use_existing "couldn't download $BIN_NAME. Check your connection and run this again." "$@"
-[ -s "$TMP/$BIN_NAME" ] || fail "the download of $BIN_NAME was empty. Run this again."
-
 # The .sha256 file holds the hash, optionally followed by a file name.
 expected="$(cut -d ' ' -f 1 <"$TMP/$BIN_NAME.sha256" | tr -d '\r\n' | tr 'A-F' 'a-f')"
-actual="$(sha256sum "$TMP/$BIN_NAME" | cut -d ' ' -f 1)"
 case "$expected" in
     *[!0-9a-f]* | "") fail "the published checksum is not a SHA-256." ;;
 esac
 [ "${#expected}" -eq 64 ] || fail "the published checksum is not a SHA-256."
-[ "$expected" = "$actual" ] || fail "checksum mismatch, so altpair was not installed. Run this again; if it repeats, tell us."
 
-chmod 755 "$TMP/$BIN_NAME"
-# Same folder tree, so this replaces the old file in one step.
-mv -f "$TMP/$BIN_NAME" "$TARGET" || fail "couldn't write $TARGET."
+hash_of() { sha256sum "$1" | cut -d ' ' -f 1; }
+
+# Already the published one? Then there is nothing to download.
+if [ -x "$TARGET" ] && [ "$(hash_of "$TARGET")" = "$expected" ]; then
+    MESSAGE="altpair is up to date"
+else
+    echo "Downloading altpair…"
+    # The compressed copy is a fraction of the size. Older releases don't have it,
+    # and the checksum is of the program itself either way.
+    actual=""
+    if command -v gzip >/dev/null 2>&1 && fetch "$BASE/$BIN_NAME.gz" "$TMP/$BIN_NAME.gz" 2>/dev/null &&
+        gzip -dc "$TMP/$BIN_NAME.gz" >"$TMP/$BIN_NAME" 2>/dev/null; then
+        actual="$(hash_of "$TMP/$BIN_NAME")"
+    fi
+    if [ "$actual" != "$expected" ]; then
+        fetch "$BASE/$BIN_NAME" "$TMP/$BIN_NAME" || use_existing "couldn't download $BIN_NAME. Check your connection and run this again." "$@"
+        [ -s "$TMP/$BIN_NAME" ] || fail "the download of $BIN_NAME was empty. Run this again."
+        actual="$(hash_of "$TMP/$BIN_NAME")"
+    fi
+    [ "$expected" = "$actual" ] || fail "checksum mismatch, so altpair was not installed. Run this again; if it repeats, tell us."
+
+    chmod 755 "$TMP/$BIN_NAME"
+    # Same folder tree, so this replaces the old file in one step.
+    mv -f "$TMP/$BIN_NAME" "$TARGET" || fail "couldn't write $TARGET."
+    MESSAGE="altpair installed in $TARGET"
+fi
 
 if [ -d /usr/local/bin ] && [ -w /usr/local/bin ]; then
     ln -sf "$TARGET" /usr/local/bin/altpair
@@ -120,7 +141,7 @@ fi
 rm -rf "$TMP"
 trap - EXIT INT TERM HUP
 
-echo "altpair installed in $TARGET"
+echo "$MESSAGE"
 echo
 
 run_altpair "$@"

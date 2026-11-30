@@ -58,6 +58,8 @@ use super::{
 ///   {"op":"list_apps"}
 ///   {"op":"place_file","bundleId":"com.x","source":"/…/file","name":"Documents/File.plist"}
 ///   {"op":"merge_plist","bundleId":"com.x","name":"Library/Preferences/com.x.plist","values":{…},"fix":{…}}
+///   (a value can also be {"hex":"…"} for data; with "unless":"key", nothing is written
+///   when the plist already has that key)
 ///   {"op":"device_udid"}
 ///   {"op":"developer_mode","action":"status"|"reveal"|"enable"} → {"on":bool}. "reveal" shows
 ///   the switch in iOS Settings; "enable" restarts the device, and iOS refuses it with a passcode set.
@@ -280,7 +282,8 @@ async fn run(
             let name = string_field(&request, "name")?;
             let values = request.get("values").and_then(|v| v.as_object()).ok_or("missing values")?;
             let fix = request.get("fix").and_then(|v| v.as_object()).cloned().unwrap_or_default();
-            let fixed = merge_plist(&mut adapter, &mut handshake, &bundle_id, &name, values, &fix).await?;
+            let unless = request.get("unless").and_then(|v| v.as_str());
+            let fixed = merge_plist(&mut adapter, &mut handshake, &bundle_id, &name, values, &fix, unless).await?;
             Ok(serde_json::json!({ "ok": true, "fixed": fixed }))
         }
         "developer_mode" => {
@@ -610,6 +613,7 @@ async fn merge_plist(
     name: &str,
     values: &serde_json::Map<String, serde_json::Value>,
     fix: &serde_json::Map<String, serde_json::Value>,
+    unless: Option<&str>,
 ) -> Result<bool, String> {
     let mut afc = open_container(adapter, handshake, bundle_id).await?;
     let path = format!("/{}", name.trim_start_matches('/'));
@@ -620,12 +624,18 @@ async fn merge_plist(
         let _ = file.close().await;
         dict = plist::from_bytes(&existing?).map_err(|e| err("Couldn't read the app's settings", e))?;
     }
+    if unless.is_some_and(|key| dict.contains_key(key)) {
+        return Ok(false);
+    }
     let fixing = !fix.is_empty() && is_turned_away(dict.get("customAnisetteClientInfo").and_then(|v| v.as_string()));
     let unused = serde_json::Map::new();
     for (key, value) in values.iter().chain(if fixing { fix } else { &unused }) {
         let value = match value {
             serde_json::Value::Bool(b) => plist::Value::Boolean(*b),
             serde_json::Value::String(s) => plist::Value::String(s.clone()),
+            serde_json::Value::Object(o) if o.contains_key("hex") => plist::Value::Data(
+                o["hex"].as_str().and_then(from_hex).ok_or_else(|| format!("Unsupported setting {key}"))?,
+            ),
             other => return Err(format!("Unsupported setting {key}: {other}")),
         };
         dict.insert(key.clone(), value);
@@ -639,6 +649,13 @@ async fn merge_plist(
     write_to_container(&mut afc, &staging, &data).await?;
     afc.rename(staging, path).await.map_err(|e| err("Couldn't save the app's settings", e))?;
     Ok(fixing)
+}
+
+fn from_hex(text: &str) -> Option<Vec<u8>> {
+    if !text.is_ascii() || text.len() % 2 != 0 {
+        return None;
+    }
+    (0..text.len()).step_by(2).map(|i| u8::from_str_radix(&text[i..i + 2], 16).ok()).collect()
 }
 
 /// Whether Apple answers HTTP 503 to this client info. Without one of its own, SideStore

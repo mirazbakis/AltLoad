@@ -20,6 +20,21 @@ English · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) �
 > [!CAUTION]
 > **altload.org** and this repository are the only official sources. AltLoad is free and handles your Apple ID password and pairing data, so a copy from anywhere else could be modified to steal them. Already used one? Delete it and change your Apple ID password at [account.apple.com](https://account.apple.com).
 
+## Why AltLoad
+
+**Your iPhone does everything.** Pair, sign, install, refresh and turn on JIT in one app, with your own certificate.
+
+- **Built for speed.** Sign-in, the device link and unpacking run at the same time. Apps upload over four connections at once, and slow servers are skipped
+- **Refreshes in seconds.** AltLoad renews the profile in place instead of downloading and reinstalling the app
+- **Nobody else's certificate.** Yours is reused, and when you're out of them AltLoad can sign with SideStore's instead of revoking it
+- **Any app, not just stores.** IPAs from Files, links and sources, with Increased Memory Limit and per-app entitlements
+- **JIT built in.** One tap, Siri or the Home Screen, with scripts
+- **31 Shortcuts actions.** Automate refreshes, installs, locations, routes and pairing files
+- **Works where you are.** Wi-Fi or mobile data (beta), and it can install onto a friend's iPhone too
+- **Fixes what others leave broken.** SideStore's 503 at sign-in is handled when you install it, or on one you already have
+- **Install it yourself, too.** [altpair](https://github.com/mirazbakis/AltPair) puts AltLoad on your iPhone with one command and your own Apple ID, guided step by step
+- **11 languages**, free, with no ads
+
 ## What it does
 
 Sideloading usually needs either a computer that signs your apps and refreshes them every 7 days, or a shared certificate that Apple can revoke at any time. AltLoad does the computer's job on the iPhone: it pairs the phone with itself, signs the store with your own Apple ID, installs it, and then acts as AltServer on the same device so AltStore can refresh. It works with a free Apple ID, and your password goes to Apple only.
@@ -69,7 +84,8 @@ You also need:
 
 **Installing and signing**
 - **Stores:** AltStore Classic and Beta, SideStore and SideStore + LiveContainer, stable or nightly. Also Husk, UTM, MeloNX and Madeira
-- **Your own apps:** sign and install any IPA from Files
+- **Your own apps:** sign and install any IPA from Files or from a link
+- **Another iPhone:** pair a friend's iPhone on iOS 27 and install on it from yours
 - **Sources:** add AltStore-format sources from an https, `altstore://` or `sidestore://` link or a .json file, browse their apps, read release notes, install older versions, and see when an update is out
 - **Developer team:** pick which team signs, if your Apple ID belongs to more than one
 - **Several Apple IDs:** save more than one and switch when you sign in. Each app remembers the Apple ID that signed it
@@ -78,6 +94,9 @@ You also need:
 - **Entitlements:** IPAs you add get Increased Memory Limit by themselves, plus per-app capabilities, presets for emulators and network tools, and what the last profile actually granted
 
 **Pairing and refresh**
+- **Renew in place:** a refresh can get a new profile instead of downloading and reinstalling the app
+- **My Apps:** every sideloaded app and when it expires
+- **Mobile data (beta):** without Wi-Fi, connect in Airplane Mode, then go on with mobile data
 - **On-device pairing:** on iOS 27, pair by entering a code from your Dynamic Island
 - **On-device AltServer:** AltStore finds AltLoad the way it finds a computer, and it can stay running in the background
 - **AltStore without AltServer:** AltLoad leaves this iPhone's pairing file where AltStore 2.3.1 and later look for it, so AltStore can refresh by itself
@@ -88,8 +107,9 @@ You also need:
 - **JIT:** open apps with JIT from Tools, Shortcuts, Siri or the Home Screen. Pin the ones you use, run scripts, and take requests from links
 - **Shortcuts:** actions to refresh, install, set the location or play a route, check LocalDevVPN, place pairing files, fix SideStore's sign-in and more
 - **Links:** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://pair`, `altload://jit`, `altload://location`, `altload://certificates` and more
-- **More tools:** location simulation, certificates, App IDs, and app extension options
-- **Logs:** in Settings, see what AltLoad did and copy a report when something fails. Emails are masked and passwords are never logged
+- **Location:** simulate a place, save places, and play routes from GPX, KML, GeoJSON, CSV and text files
+- **More tools:** certificates (with password-protected .p12 export), App IDs, and app extension options
+- **Logs and reports:** in Settings, see what AltLoad did, copy a report when something fails, or open a filled-in GitHub issue with **Report a Problem**. Emails are masked and passwords are never logged
 
 **Languages:** English, Chinese, French, German, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish and Turkish.
 

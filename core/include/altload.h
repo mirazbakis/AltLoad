@@ -109,6 +109,9 @@ void altload_install_result_free(AltLoadInstallResult *r);
 /* Developer team for the next run on this session (installs and account
    requests). NULL or "" uses the first team; so does an ID the account doesn't have. */
 void altload_install_session_set_team(AltLoadInstallSession *session, const char *team_id);
+/* Asks which team to use (prompt kind 3, {"teams":[…]}) when none was set and the
+   account has several. Answer with a team ID, "" for the first, or "abort". */
+void altload_install_session_ask_team(AltLoadInstallSession *session, bool ask);
 /* Keeps the next install's signing files in this folder; NULL for AltLoad's own. */
 void altload_install_session_set_private_folder(AltLoadInstallSession *session, const char *path);
 /* After a successful install: {"team":{"id","name","type","kind"},"teamNote":…,

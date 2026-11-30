@@ -107,6 +107,14 @@ pub(super) async fn choose_team(
     cbs: Callbacks,
 ) -> Result<(TeamInfo, Vec<TeamInfo>, Option<String>), String> {
     let teams = list_teams(dev).await?;
+    use_team(teams, wanted, cbs)
+}
+
+fn use_team(
+    teams: Vec<TeamInfo>,
+    wanted: Option<&str>,
+    cbs: Callbacks,
+) -> Result<(TeamInfo, Vec<TeamInfo>, Option<String>), String> {
     let (team, note) = pick_team(&teams, wanted).ok_or("This Apple ID has no developer team.")?;
     let name = team.team.name.clone().unwrap_or_default();
     cbs.progress(&format!("Using team {} ({})", if name.is_empty() { "-" } else { &name }, team.team.team_id), -1.0);
@@ -114,6 +122,26 @@ pub(super) async fn choose_team(
         cbs.progress(note, -1.0);
     }
     Ok((team, teams, note))
+}
+
+/// Like `choose_team`, but asks when there are several, within the sign-in that is
+/// already open.
+pub(super) async fn ask_for_team(
+    dev: &mut DeveloperSession,
+    cbs: Callbacks,
+    replies: Replies,
+) -> Result<(TeamInfo, Vec<TeamInfo>, Option<String>), String> {
+    let teams = list_teams(dev).await?;
+    if teams.len() < 2 {
+        return use_team(teams, None, cbs);
+    }
+    let json = serde_json::json!({ "teams": teams.iter().map(TeamInfo::json).collect::<Vec<_>>() });
+    cbs.prompt(PROMPT_TEAM, &json.to_string());
+    let reply = replies.lock().await.recv().await.unwrap_or_else(|| "abort".to_string());
+    if reply.trim() == "abort" {
+        return Err("Cancelled.".into());
+    }
+    use_team(teams, Some(&reply), cbs)
 }
 
 #[cfg(test)]

@@ -93,6 +93,10 @@ jobs:
           mkdir -p build/Payload
           cp -R "$APP" build/Payload/
           find build/Payload -name '.DS_Store' -delete
+          # Debug and local symbols make up a good part of the download.
+          for BIN in build/Payload/AltLoad.app/AltLoad build/Payload/AltLoad.app/PlugIns/*.appex/AltLoadWidgets; do
+            strip -S -x "$BIN"
+          done
           # Ad-hoc ("fake") sign so sideload signers accept the IPA; they re-sign it anyway.
           # The widget extension (Dynamic Island) is signed first, since the app's
           # signature covers it.

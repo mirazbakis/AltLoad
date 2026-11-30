@@ -90,6 +90,8 @@ pub type AltLoadPromptCb = Option<extern "C" fn(ctx: *mut c_void, kind: i32, jso
 /// Prompt kinds sent to Swift. Answer each with `altload_install_session_respond`.
 const PROMPT_TWO_FACTOR: i32 = 1;
 const PROMPT_REVOKE_CERTS: i32 = 2;
+/// Only with `altload_install_session_ask_team`.
+const PROMPT_TEAM: i32 = 3;
 
 #[repr(C)]
 pub struct AltLoadEndpoint {
@@ -154,6 +156,7 @@ pub struct AltLoadInstallSession {
     /// The developer team to use, set with `altload_install_session_set_team`.
     /// None (or an ID that isn't on the account) uses the first team.
     team_id: Mutex<Option<String>>,
+    ask_team: AtomicBool,
     /// JSON about the last successful install, for `altload_install_session_details`.
     details: Mutex<Option<String>>,
     private_folder: Mutex<Option<PathBuf>>,
@@ -313,6 +316,7 @@ pub extern "C" fn altload_install_session_new() -> *mut AltLoadInstallSession {
         responder: Mutex::new(None),
         cancelled: AtomicBool::new(false),
         team_id: Mutex::new(None),
+        ask_team: AtomicBool::new(false),
         private_folder: Mutex::new(None),
         details: Mutex::new(None),
     }))
@@ -330,6 +334,17 @@ pub unsafe extern "C" fn altload_install_session_set_team(
     }
     let team = opt(team_id, "");
     *(*session).team_id.lock().unwrap() = if team.is_empty() { None } else { Some(team) };
+}
+
+/// Makes installs on this session ask which team to use (prompt kind 3) when no team
+/// was set and the account has several. Off by default: the first team is used.
+/// The prompt is {"teams":[{id,name,type,kind}, …]}; answer with a team ID, "" for
+/// the first, or "abort".
+#[no_mangle]
+pub unsafe extern "C" fn altload_install_session_ask_team(session: *mut AltLoadInstallSession, ask: bool) {
+    if !session.is_null() {
+        (*session).ask_team.store(ask, Ordering::SeqCst);
+    }
 }
 
 /// Keeps the next install's signing key and anisette identity in this folder instead
@@ -391,6 +406,7 @@ pub unsafe extern "C" fn altload_install_session_run(
     session.cancelled.store(false, Ordering::SeqCst);
     *session.details.lock().unwrap() = None;
     let team_id = session.team_id.lock().unwrap().clone();
+    let ask_team = session.ask_team.load(Ordering::SeqCst);
     let private = session.private_folder.lock().unwrap().clone();
 
     let cbs = Callbacks {
@@ -411,7 +427,7 @@ pub unsafe extern "C" fn altload_install_session_run(
     };
 
     let result = crate::block_on(&rt, || async {
-        let run = run_install(cfg, team_id, cbs, Arc::new(AsyncMutex::new(rx)), &session.cancelled);
+        let run = run_install(cfg, team_id, ask_team, cbs, Arc::new(AsyncMutex::new(rx)), &session.cancelled);
         match private {
             Some(dir) => PRIVATE_FOLDER.scope(dir, Box::pin(run)).await,
             None => Box::pin(run).await,
@@ -501,6 +517,7 @@ type Replies = Arc<AsyncMutex<mpsc::UnboundedReceiver<String>>>;
 async fn run_install(
     cfg: Config,
     team_id: Option<String>,
+    ask_team: bool,
     cbs: Callbacks,
     replies: Replies,
     cancelled: &AtomicBool,
@@ -531,7 +548,7 @@ async fn run_install(
         let mut link = std::pin::pin!(link);
         let mut opened = None;
         let mut signing_in = std::pin::pin!(signing_in);
-        let dev_session = loop {
+        let mut dev_session = loop {
             tokio::select! {
                 session = &mut signing_in => break session?,
                 done = &mut link, if opened.is_none() => opened = Some(done),
@@ -539,7 +556,18 @@ async fn run_install(
         };
         check()?;
 
-        // 2. A tunnel that sat idle through a two-factor prompt may be gone, and one
+        // Asked here, before the tunnel's age is looked at, as this prompt can also
+        // leave it idle.
+        let team_id = match team_id {
+            None if ask_team => {
+                let (chosen, _, _) = ask_for_team(&mut dev_session, cbs, replies.clone()).await?;
+                check()?;
+                Some(chosen.team.team_id)
+            }
+            team_id => team_id,
+        };
+
+        // 2. A tunnel that sat idle through a two-factor or team prompt may be gone, and one
         // that failed early may have been waiting for LocalDevVPN.
         cbs.progress("Connecting to this device…", -1.0);
         let (opened, at) = match opened {

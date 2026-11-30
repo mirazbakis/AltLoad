@@ -20,6 +20,21 @@
 > [!CAUTION]
 > **[altload.org](https://altload.org/) et ce dépôt sont les seules sources officielles.** AltLoad est gratuit et traite le mot de passe de votre identifiant Apple et vos données de jumelage : une copie provenant d'ailleurs pourrait être modifiée pour les voler. Vous en avez déjà utilisé une ? Supprimez-la et changez le mot de passe de votre identifiant Apple sur [account.apple.com](https://account.apple.com).
 
+## Pourquoi AltLoad
+
+**Votre iPhone fait tout.** Jumeler, signer, installer, renouveler et activer le JIT dans une seule app, avec votre propre certificat.
+
+- **Conçu pour la vitesse.** Connexion, liaison avec l'appareil et décompression se font en même temps. Les apps sont envoyées par quatre connexions à la fois, et les serveurs lents sont ignorés
+- **Renouvellement en quelques secondes.** AltLoad renouvelle le profil sur place au lieu de retélécharger et réinstaller l'app
+- **Le certificat de personne d'autre.** Le vôtre est réutilisé et, s'il n'en reste plus, AltLoad peut signer avec celui de SideStore au lieu de le révoquer
+- **Toutes les apps, pas seulement les stores.** Des IPA depuis Fichiers, des liens et des sources, avec la limite de mémoire augmentée et des droits par app
+- **JIT intégré.** D'un geste, avec Siri ou depuis l'écran d'accueil, avec des scripts
+- **31 actions Raccourcis.** Automatisez renouvellements, installations, positions, itinéraires et fichiers de jumelage
+- **Partout avec vous.** Wi-Fi ou données mobiles (bêta), et même installation sur l'iPhone d'un ami
+- **Répare ce que d'autres laissent cassé.** L'erreur 503 de SideStore à la connexion est traitée à l'installation, ou sur celui que vous avez déjà
+- **Installez-le aussi vous-même.** [altpair](https://github.com/mirazbakis/AltPair) met AltLoad sur votre iPhone en une commande, avec votre identifiant Apple et un guide pas à pas
+- **11 langues**, gratuit et sans publicité
+
 ## Ce qu'il fait
 
 L'installation hors App Store (sideloading) demande en général soit un ordinateur qui signe vos apps et les renouvelle tous les 7 jours, soit un certificat partagé qu'Apple peut révoquer à tout moment. AltLoad fait le travail de l'ordinateur directement sur l'iPhone : il jumelle le téléphone avec lui-même, signe le store avec votre propre identifiant Apple, l'installe, puis agit comme AltServer sur le même appareil afin qu'AltStore puisse se renouveler. Il fonctionne avec un identifiant Apple gratuit, et votre mot de passe n'est transmis qu'à Apple.
@@ -89,7 +104,7 @@ Vous avez aussi besoin de :
 - **Outils supplémentaires :** simulation de position, certificats, App IDs et options d'extensions d'app
 - **Journaux :** dans les Réglages, voyez ce qu'AltLoad a fait et copiez un rapport en cas d'échec. Les adresses e-mail sont masquées et les mots de passe ne sont jamais journalisés
 
-**Langues :** anglais, chinois, français, allemand, italien, japonais, coréen, portugais (Brésil), russe et espagnol.
+**Langues :** anglais, chinois, français, allemand, italien, japonais, coréen, portugais (Brésil), russe, espagnol et turc.
 
 ## Dépannage
 
