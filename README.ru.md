@@ -13,7 +13,7 @@
 
 [Установить](https://altload.org/) · [Скачать IPA](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [Добавить источник](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [Релизы](https://github.com/mirazbakis/AltLoad/releases)
 
-[English](README.md) · [简体中文](README.zh-Hans.md) · Русский · [Français](README.fr.md) · [한국어](README.ko.md)
+[English](README.md) · [简体中文](README.zh-Hans.md) · Русский · [Français](README.fr.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md)
 
 </div>
 
