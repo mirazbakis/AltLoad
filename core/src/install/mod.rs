@@ -56,6 +56,7 @@ use tokio::net::TcpStream;
 use tokio::sync::{mpsc, Mutex as AsyncMutex};
 
 mod account;
+mod borrowed;
 mod bundle;
 mod device;
 mod extensions;
@@ -614,19 +615,22 @@ async fn sign_and_install(
         }
     };
 
+    // The team every step below uses, so the sideloader's own selection is never asked.
+    let mut dev_session = dev_session;
+    cbs.progress("Loading your developer teams…", -1.0);
+    let (chosen, _, team_note) = choose_team(&mut dev_session, team_id, cbs).await?;
+    let team = chosen.team.clone();
+    let machine_name = borrowed::machine_name(&mut dev_session, &team, &cfg.apple_id, &cfg.machine_name, cbs).await?;
+
     let mut sideloader = SideloaderBuilder::new(dev_session, cfg.apple_id.clone())
         .team_selection(TeamSelection::First)
         .max_certs_behavior(MaxCertsBehavior::Prompt(revoke_prompt.clone()))
         .storage(Box::new(FileStorage::new("signing", Some("AltLoad"))))
-        .machine_name(cfg.machine_name.clone())
+        .machine_name(machine_name.clone())
         .delete_app_after_install(false)
         .build();
 
-    // 4. Register this device on the chosen team. Every step below uses this
-    // team, so the sideloader's own team selection is never asked.
-    cbs.progress("Loading your developer teams…", -1.0);
-    let (chosen, _, team_note) = choose_team(sideloader.get_dev_session(), team_id, cbs).await?;
-    let team = chosen.team.clone();
+    // 4. Register this device on the team.
     cbs.progress("Registering this device…", -1.0);
     sideloader
         .get_dev_session()
@@ -646,7 +650,7 @@ async fn sign_and_install(
         cbs.progress("Preparing AltStore Beta…", -1.0);
         let storage = FileStorage::new("signing", Some("AltLoad"));
         let cert = CertificateIdentity::retrieve(
-            &cfg.machine_name,
+            &machine_name,
             &cfg.apple_id,
             sideloader.get_dev_session(),
             &team,
@@ -684,7 +688,7 @@ async fn sign_and_install(
             sideloader.get_dev_session(),
             &team,
             &cfg.apple_id,
-            &cfg.machine_name,
+            &machine_name,
             &storage,
             &MaxCertsBehavior::Prompt(revoke_prompt.clone()),
             app_dir,

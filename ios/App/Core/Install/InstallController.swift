@@ -456,6 +456,7 @@ final class InstallController: ObservableObject {
     func finish() {
         guard !isBusy else { return }
         pending = nil
+        current = nil
         phase = .idle
         flow = nil
         otherDevice = nil
@@ -585,7 +586,21 @@ final class InstallController: ObservableObject {
         if let session { altload_install_session_cancel(session) }
     }
 
+    /// The open flow's install, to start it again with another app's certificate.
+    private var current: (credentials: AppleIDCredentials, target: InstallTarget)?
+
+    /// The Apple ID the open flow signs with.
+    var currentAppleID: String { current?.credentials.email ?? AppleIDStore.email }
+
+    /// Starts the install again after SideStore handed its certificate over.
+    func retryAfterCertificate() {
+        guard let current, flow == current.target, !isBusy, otherDevice == nil else { return }
+        if case .success = phase { return }
+        Task { await run(current.credentials, target: current.target) }
+    }
+
     private func run(_ credentials: AppleIDCredentials, target: InstallTarget, ipaOverride: URL? = nil, skipVPNCheck: Bool = false) async {
+        current = (credentials, target)
         let existing = otherDevice == nil ? apps.first { $0.refreshTarget == target } : nil
         AppLog.shared.info(.install, "\(existing == nil ? "Install" : "Refresh") of \(target.title) started\(quiet ? " (automatic)" : "") with \(credentials.email)")
         LocalDevVPN.logState()
@@ -713,7 +728,8 @@ final class InstallController: ObservableObject {
             endpoints: endpoints,
             ipa: ipa,
             fallbackName: target.title,
-            existingBundleID: existing?.bundleID)
+            existingBundleID: existing?.bundleID,
+            customIPA: target.store == nil)
 
         switch outcome {
         case .installed(var app, let teamNote):
@@ -924,7 +940,8 @@ final class InstallController: ObservableObject {
         endpoints: [SelfEndpoint],
         ipa: URL,
         fallbackName: String,
-        existingBundleID: String?
+        existingBundleID: String?,
+        customIPA: Bool
     ) async -> Outcome {
         guard let session = altload_install_session_new() else {
             return .failed(String(localized: "Couldn't start an install session."))
@@ -937,7 +954,7 @@ final class InstallController: ObservableObject {
         let serverID = Self.serverID
         let deviceName = otherDevice?.displayName ?? UIDevice.current.name
         let freeTeam = TeamSettings.shared.isFreeTeam(for: credentials.email)
-        let capabilities = EntitlementSettings.shared.requestValue(for: existingBundleID, freeTeam: freeTeam)
+        let capabilities = EntitlementSettings.shared.requestValue(for: existingBundleID, freeTeam: freeTeam, customIPA: customIPA)
         let extensionsMode = Int32(ExtensionsMode.saved.rawValue)
         // An app stays on the team that signed it, or it would be installed twice.
         let teamID = TeamSettings.shared.teamID(for: credentials.email) ?? existingTeam(existingBundleID)
@@ -1048,7 +1065,11 @@ final class InstallController: ObservableObject {
         do {
             try await PairingDestination.place(pairing, in: bundleID, stikJIT: stikJIT)
             // iOS caches an app's settings once it has run, until the next restart.
-            pairingNote = String(localized: "This iPhone's pairing file is already inside the app. If the app still asks for it, restart your iPhone.")
+            var note = String(localized: "This iPhone's pairing file is already inside the app. If the app still asks for it, restart your iPhone.")
+            if PairingDestination.isSideStore(bundleID) {
+                note += "\n\n" + String(localized: "If SideStore still can't sign in (503), use Tools › Pairing Files › Fix SideStore Sign-In.")
+            }
+            pairingNote = note
         } catch {
             pairingNote = String(localized: "Couldn't place the pairing file (\(error.localizedDescription)). Add it from Tools › Pairing File to Apps.")
         }

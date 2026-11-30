@@ -70,11 +70,12 @@ You also need:
 **Installing and signing**
 - **Stores:** AltStore Classic and Beta, SideStore and SideStore + LiveContainer, stable or nightly. Also Husk, UTM, MeloNX and Madeira
 - **Your own apps:** sign and install any IPA from Files
-- **Sources:** add AltStore and SideStore sources, browse their apps, read release notes, install older versions, and see when an update is out
+- **Sources:** add AltStore-format sources from an https, `altstore://` or `sidestore://` link or a .json file, browse their apps, read release notes, install older versions, and see when an update is out
 - **Developer team:** pick which team signs, if your Apple ID belongs to more than one
 - **Several Apple IDs:** save more than one and switch when you sign in. Each app remembers the Apple ID that signed it
 - **Certificate name:** choose the name AltLoad gives the development certificate it requests, in Settings
-- **Entitlements:** per-app capabilities, presets for emulators and network tools, and what the last profile actually granted
+- **Another app's certificate:** sign with the one SideStore or AltStore already has instead of revoking it
+- **Entitlements:** IPAs you add get Increased Memory Limit by themselves, plus per-app capabilities, presets for emulators and network tools, and what the last profile actually granted
 
 **Pairing and refresh**
 - **On-device pairing:** on iOS 27, pair by entering a code from your Dynamic Island
@@ -85,10 +86,12 @@ You also need:
 
 **JIT and tools**
 - **JIT:** open apps with JIT from Tools, Shortcuts, Siri or the Home Screen. Pin the ones you use, run scripts, and take requests from links
+- **Shortcuts:** actions to refresh, install, set the location or play a route, check LocalDevVPN, place pairing files, fix SideStore's sign-in and more
+- **Links:** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://pair`, `altload://jit`, `altload://location`, `altload://certificates` and more
 - **More tools:** location simulation, certificates, App IDs, and app extension options
 - **Logs:** in Settings, see what AltLoad did and copy a report when something fails. Emails are masked and passwords are never logged
 
-**Languages:** English, Chinese, French, German, Italian, Japanese, Korean, Portuguese (Brazil), Russian and Spanish.
+**Languages:** English, Chinese, French, German, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish and Turkish.
 
 ## Troubleshooting
 
@@ -170,7 +173,7 @@ See [Contributing](CONTRIBUTING.md) before opening a pull request.
 
 ## License
 
-AltLoad is open source under a custom MIT-based license. You can read it, change it, build it for yourself and reuse parts in non-commercial projects with the credit *"Based on AltLoad by mirazbakis"*. Builds may only be distributed through this repository and the official website. See [LICENSE.md](LICENSE.md).
+AltLoad is source-available under its own license (version 6.0). You can read it, change it, build it for yourself and reuse parts in non-commercial projects with the credit *"Based on AltLoad by mirazbakis"*. Builds may only be distributed through this repository and the official website. See [LICENSE.md](LICENSE.md).
 
 Report security issues as described in [SECURITY.md](SECURITY.md). Using AltLoad means agreeing to the [Terms of Service](https://altload.org/terms.html). AltLoad isn't affiliated with Apple or with any app it installs.
 

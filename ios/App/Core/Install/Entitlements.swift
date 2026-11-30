@@ -18,7 +18,6 @@ struct Capability: Identifiable, Hashable {
         // Personal (free) teams can enable these.
         Capability(id: "INCREASED_MEMORY_LIMIT", name: String(localized: "Increased Memory Limit"), detail: String(localized: "Lets the app use more RAM before iOS stops it"), symbol: "memorychip", tier: .free, entitlement: "com.apple.developer.kernel.increased-memory-limit"),
         Capability(id: "EXTENDED_VIRTUAL_ADDRESSING", name: String(localized: "Extended Virtual Addressing"), detail: String(localized: "A larger address space, used by emulators and JIT apps"), symbol: "square.stack.3d.down.right", tier: .free, entitlement: "com.apple.developer.kernel.extended-virtual-addressing"),
-        Capability(id: "NETWORK_EXTENSIONS", name: String(localized: "Network Extensions"), detail: String(localized: "Packet tunnels, content filters and DNS proxies"), symbol: "network", tier: .free, entitlement: "com.apple.developer.networking.networkextension"),
         Capability(id: "PERSONAL_VPN", name: String(localized: "Personal VPN"), detail: String(localized: "Create and control VPN configurations"), symbol: "lock.shield", tier: .free, entitlement: "com.apple.developer.networking.vpn.api"),
         Capability(id: "ACCESS_WIFI_INFORMATION", name: String(localized: "Access Wi-Fi Information"), detail: String(localized: "Read the current Wi-Fi network's name"), symbol: "wifi", tier: .free, entitlement: "com.apple.developer.networking.wifi-info"),
         Capability(id: "HOT_SPOT", name: String(localized: "Hotspot"), detail: String(localized: "Configure Wi-Fi networks and hotspots"), symbol: "personalhotspot", tier: .free, entitlement: "com.apple.developer.networking.HotspotConfiguration"),
@@ -31,6 +30,7 @@ struct Capability: Identifiable, Hashable {
         Capability(id: "INTER_APP_AUDIO", name: String(localized: "Inter-App Audio"), detail: String(localized: "Share audio with other apps"), symbol: "waveform", tier: .free, entitlement: "inter-app-audio"),
 
         // Need a paid Apple Developer Program membership.
+        Capability(id: "NETWORK_EXTENSIONS", name: String(localized: "Network Extensions"), detail: String(localized: "Packet tunnels, content filters and DNS proxies"), symbol: "network", tier: .paid, entitlement: "com.apple.developer.networking.networkextension"),
         Capability(id: "PUSH_NOTIFICATIONS", name: String(localized: "Push Notifications"), detail: String(localized: "Receive remote notifications"), symbol: "bell.badge", tier: .paid, entitlement: "aps-environment"),
         Capability(id: "ASSOCIATED_DOMAINS", name: String(localized: "Associated Domains"), detail: String(localized: "Universal links and shared web credentials"), symbol: "link", tier: .paid, entitlement: "com.apple.developer.associated-domains"),
         Capability(id: "GAME_CENTER", name: String(localized: "Game Center"), detail: String(localized: "Leaderboards, achievements and multiplayer"), symbol: "gamecontroller", tier: .paid, entitlement: "com.apple.developer.game-center"),
@@ -136,14 +136,18 @@ final class EntitlementSettings: ObservableObject {
 
     /// The comma-separated list the signer takes, in catalogue order. Paid-only
     /// capabilities are left out when the team is known to be a free personal
-    /// team, since Apple refuses them and the install would stop.
-    func requestValue(for bundleID: String?, freeTeam: Bool) -> String {
+    /// team, since Apple refuses them and the install would stop. An IPA the user
+    /// brought gets Increased Memory Limit too, without it if Apple refuses.
+    func requestValue(for bundleID: String?, freeTeam: Bool, customIPA: Bool = false) -> String {
         let chosen = set(for: bundleID)
-        return Capability.all
+        var ids = Capability.all
             .filter { chosen.contains($0.id) && !(freeTeam && $0.tier == .paid) }
             .map(\.id)
-            .joined(separator: ",")
+        if customIPA, !chosen.contains(Self.memoryLimit) { ids.append("?" + Self.memoryLimit) }
+        return ids.joined(separator: ",")
     }
+
+    private static let memoryLimit = "INCREASED_MEMORY_LIMIT"
 
     /// The shared set's list, for callers without an app.
     var requestValue: String { requestValue(for: nil, freeTeam: false) }

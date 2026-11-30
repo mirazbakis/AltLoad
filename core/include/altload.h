@@ -117,6 +117,10 @@ void altload_install_session_set_private_folder(AltLoadInstallSession *session, 
 char *altload_install_session_details(AltLoadInstallSession *session);
 
 
+/* Keeps the RSA private key (PKCS#8 DER) of a certificate another app made on this
+   Apple ID. The next install signs with it if Apple lists that certificate. 0 on success. */
+int32_t altload_offer_signing_key(const char *apple_id, const uint8_t *key, size_t len);
+
 /* ---- Certificate manager: your own Apple ID (core/src/install/mod.rs) ---- */
 
 /* Runs {"op":"overview"}, {"op":"revoke","serials":[...]} or

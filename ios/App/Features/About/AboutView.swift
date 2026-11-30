@@ -66,6 +66,21 @@ struct AboutView: View {
                 VStack(spacing: 10) {
                     SectionLabel(title: "Project")
                     VStack(spacing: 0) {
+                        NavigationLink {
+                            ReleaseNotesView()
+                        } label: {
+                            HStack(spacing: 14) {
+                                IconTile(symbol: "sparkles", tint: Aurora.mist, size: 36)
+                                Text("Release Notes").font(.subheadline.weight(.medium)).foregroundStyle(Aurora.frost)
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Aurora.secondaryText)
+                            }
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 56)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        divider
                         link(String(localized: "Website"), symbol: "globe", url: "https://altload.org/")
                         divider
                         link(String(localized: "Source Code"), symbol: "chevron.left.forwardslash.chevron.right", url: "https://github.com/mirazbakis/AltLoad")

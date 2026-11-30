@@ -40,6 +40,8 @@ final class LocationSpoofer: ObservableObject {
     private init() {}
 
     private var driving: Task<Void, Never>?
+    /// iOS goes back to the real location as soon as AltLoad is suspended.
+    private let keepAlive = KeepAlive()
 
     /// Moves along a route at `speed` metres a second, then stays at its end.
     func drive(_ route: GPXRoute, speed: CLLocationSpeed) {
@@ -72,7 +74,9 @@ final class LocationSpoofer: ObservableObject {
         }
         stopRequested = false
         state = .starting(String(localized: "Opening device link…"))
+        keepAlive.startAudio()
         Task {
+            defer { keepAlive.stopAudio() }
             do {
                 let dir = try await DeveloperDiskImage.ensureDownloaded { stage, _ in
                     self.state = .starting(stage)
@@ -96,6 +100,9 @@ final class LocationSpoofer: ObservableObject {
             }
         }
     }
+
+    /// Stays where the route got to.
+    func stopDriving() { driving?.cancel() }
 
     /// Ends the session; iOS goes back to the real location.
     func stop() {

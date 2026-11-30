@@ -147,6 +147,19 @@ struct RevokeSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if CertificateHandoff.shared.canAskSideStore {
+                    Section {
+                        Button {
+                            respond("abort")
+                            CertificateHandoff.shared.askSideStore(for: InstallController.shared.currentAppleID)
+                        } label: {
+                            Label(String(localized: "Use SideStore's Certificate"), systemImage: "arrow.triangle.2.circlepath")
+                        }
+                    } footer: {
+                        Text("SideStore asks before it shares its certificate. AltLoad then signs with it, and nothing is revoked.")
+                    }
+                    .auroraRow()
+                }
                 Section {
                     ForEach(prompt.certificates) { cert in
                         Button {
