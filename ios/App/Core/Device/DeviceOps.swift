@@ -126,6 +126,18 @@ extension DeviceOps {
         return (result as? [String: Any])?["fixed"] as? Bool ?? false
     }
 
+    enum DeveloperModeAction: String { case status, reveal, enable }
+
+    /// Asks about Developer Mode, shows its switch in iOS Settings, or turns it on, which
+    /// restarts the iPhone. Returns whether it was already on.
+    @discardableResult
+    static func developerMode(_ action: DeveloperModeAction, interactive: Bool = true) async throws -> Bool {
+        let result = try await run(["op": "developer_mode", "action": action.rawValue], interactive: interactive)
+        guard let on = (result as? [String: Any])?["on"] as? Bool else { throw CocoaError(.propertyListReadCorrupt) }
+        AppLog.shared.info(.vpn, "Developer Mode (\(action.rawValue)): \(on ? "already on" : "off")")
+        return on
+    }
+
     /// This iPhone's UDID, as it reports it over the tunnel.
     static func deviceUDID() async throws -> String {
         let result = try await run(["op": "device_udid"])

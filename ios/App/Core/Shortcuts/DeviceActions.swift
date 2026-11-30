@@ -385,3 +385,28 @@ struct AddSourceIntent: AppIntent {
         return .result()
     }
 }
+
+// MARK: - Developer Mode
+
+struct IsDeveloperModeOnIntent: AppIntent {
+    static let title: LocalizedStringResource = "Is Developer Mode On"
+    static let description = IntentDescription("Whether Developer Mode is on. LocalDevVPN has to be on.", categoryName: "Device")
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<Bool> {
+        _ = try ShortcutSupport.requireDevice()
+        do { return .result(value: try await DeviceOps.developerMode(.status, interactive: false)) } catch { throw ShortcutError(error) }
+    }
+}
+
+struct ShowDeveloperModeIntent: AppIntent {
+    static let title: LocalizedStringResource = "Show Developer Mode"
+    static let description = IntentDescription("Shows the Developer Mode switch in iOS Settings › Privacy & Security. LocalDevVPN has to be on.", categoryName: "Device")
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        _ = try ShortcutSupport.requireDevice()
+        do { try await DeviceOps.developerMode(.reveal, interactive: false) } catch { throw ShortcutError(error) }
+        return .result()
+    }
+}
