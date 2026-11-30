@@ -20,6 +20,7 @@ struct PairingToAppsView: View {
     struct Result: Identifiable {
         let id = UUID()
         let success: Bool
+        var title: String? = nil
         let message: String
     }
 
@@ -96,6 +97,9 @@ struct PairingToAppsView: View {
             presenting: chosen
         ) { app in
             Button(String(localized: "Place Pairing File")) { place(app, as: nil) }
+            if PairingDestination.isSideStore(app.bundleID) {
+                Button(String(localized: "Fix SideStore Sign-In")) { fixSignIn(app) }
+            }
             Button(String(localized: "Other File Name…")) { customTarget = app }
             Button(String(localized: "Cancel"), role: .cancel) {}
         } message: { app in
@@ -114,7 +118,7 @@ struct PairingToAppsView: View {
             Text("A path inside the app's container, for example Documents/pairingFile.plist.")
         }
         .alert(item: $result) { result in
-            Alert(title: Text(result.success ? "Pairing file placed" : "Couldn't place it"),
+            Alert(title: Text(result.title ?? (result.success ? String(localized: "Pairing file placed") : String(localized: "Couldn't place it"))),
                   message: Text(result.message),
                   dismissButton: .default(Text("OK")))
         }
@@ -166,6 +170,19 @@ struct PairingToAppsView: View {
     private var placeTitle: String {
         if let chosen { return String(localized: "Put the pairing file in \(chosen.name)?") }
         return String(localized: "Put the pairing file in this app?")
+    }
+
+    private func fixSignIn(_ app: DeviceOps.DeviceApp) {
+        working = app.bundleID
+        Task {
+            defer { working = nil }
+            do {
+                try await PairingDestination.fixSignIn(in: app.bundleID)
+                result = Result(success: true, title: String(localized: "SideStore is ready to sign in"), message: PairingDestination.fixSignInNote)
+            } catch {
+                result = Result(success: false, title: String(localized: "Couldn't fix the sign-in"), message: error.localizedDescription)
+            }
+        }
     }
 
     /// `path` is a custom file name; nil puts the file wherever the app reads it.

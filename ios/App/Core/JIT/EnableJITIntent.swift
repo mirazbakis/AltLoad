@@ -82,8 +82,34 @@ struct OpenAppWithJITIntent: AppIntent {
     }
 }
 
+/// Siri and Spotlight. iOS allows ten; the rest of the actions are in Shortcuts.
 struct AltLoadShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(
+            intent: RefreshAllAppsIntent(),
+            phrases: ["Refresh my apps with \(.applicationName)", "Refresh all apps in \(.applicationName)"],
+            shortTitle: "Refresh All Apps",
+            systemImageName: "arrow.clockwise")
+        AppShortcut(
+            intent: GetDaysLeftIntent(),
+            phrases: ["When do my \(.applicationName) apps expire", "How many days are left in \(.applicationName)"],
+            shortTitle: "Days Left",
+            systemImageName: "calendar")
+        AppShortcut(
+            intent: GoToSavedPlaceIntent(),
+            phrases: ["Go to \(\.$place) with \(.applicationName)"],
+            shortTitle: "Go to Saved Place",
+            systemImageName: "location.fill")
+        AppShortcut(
+            intent: ResetLocationIntent(),
+            phrases: ["Reset my location with \(.applicationName)"],
+            shortTitle: "Reset Location",
+            systemImageName: "location.slash.fill")
+        AppShortcut(
+            intent: FixSideStoreSignInIntent(),
+            phrases: ["Fix SideStore sign-in with \(.applicationName)"],
+            shortTitle: "Fix SideStore Sign-In",
+            systemImageName: "person.crop.circle.badge.checkmark")
         AppShortcut(
             intent: EnableJITIntent(),
             phrases: ["Enable JIT with \(.applicationName)"],

@@ -33,10 +33,15 @@ enum RemotePairingPort {
     /// advertisements whose auth tag doesn't match the pairing file.
     @MainActor
     static func endpoints(host: String = LocalDevVPN.targetIP) async -> [SelfEndpoint] {
-        let everyone = await RemotePairingBrowser().run(timeout: 2.5, settle: 0.4)
         // Other iPhones on the network advertise it too; only this one's is of use here.
         let mine = NetworkStatus.ownAddresses
-        let found = everyone.filter { !mine.isDisjoint(with: $0.hosts) }
+        var found = await RemotePairingBrowser().run(timeout: 2.5, settle: 0.4).filter { !mine.isDisjoint(with: $0.hosts) }
+        // Nothing advertised yet, and the ports AltLoad knows refuse: the iPhone gets more
+        // time to say which port it uses before anything gives up.
+        if found.isEmpty, LocalDevVPN.isActive, await allRefused([lastKnown].compactMap { $0 } + usualPorts, host: host) {
+            AppLog.shared.info(.vpn, "The known pairing ports refuse, asking for the advertised one again")
+            found = await RemotePairingBrowser().run(timeout: 6, settle: 0.6).filter { !mine.isDisjoint(with: $0.hosts) }
+        }
         var result: [SelfEndpoint] = []
         var seen = Set<Int>()
         func add(_ port: Int, identifier: String? = nil, authTag: String? = nil) {
@@ -59,6 +64,49 @@ enum RemotePairingPort {
                 : "Remote pairing advertised on port \(ports)")
         }
         return result
+    }
+}
+
+extension RemotePairingPort {
+    private static func allRefused(_ ports: [Int], host: String) async -> Bool {
+        for port in ports where await !refuses(port, host: host) { return false }
+        return true
+    }
+
+    /// Whether a port turns a connection away at once. Slow or unreachable isn't refused.
+    private static func refuses(_ port: Int, host: String) async -> Bool {
+        guard let port = NWEndpoint.Port(rawValue: UInt16(clamping: port)) else { return false }
+        let connection = NWConnection(host: NWEndpoint.Host(host), port: port, using: .tcp)
+        let answer = RefusalAnswer()
+        return await withCheckedContinuation { continuation in
+            connection.stateUpdateHandler = { state in
+                switch state {
+                case .ready:
+                    answer.give(false, to: continuation)
+                case .waiting(let error), .failed(let error):
+                    if case .posix(let code) = error { answer.give(code == .ECONNREFUSED, to: continuation) }
+                    else { answer.give(false, to: continuation) }
+                default:
+                    break
+                }
+            }
+            let queue = DispatchQueue(label: "altload.port-check")
+            connection.start(queue: queue)
+            queue.asyncAfter(deadline: .now() + 2) {
+                answer.give(false, to: continuation)
+                connection.cancel()
+            }
+        }
+    }
+
+    /// Answers once; only used on the connection's queue.
+    private final class RefusalAnswer: @unchecked Sendable {
+        private var given = false
+        func give(_ value: Bool, to continuation: CheckedContinuation<Bool, Never>) {
+            guard !given else { return }
+            given = true
+            continuation.resume(returning: value)
+        }
     }
 }
 

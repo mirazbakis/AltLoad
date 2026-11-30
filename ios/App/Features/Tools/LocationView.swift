@@ -69,7 +69,7 @@ struct LocationView: View {
                             naming = true
                         }
                     }
-                    Button(String(localized: "Open GPX Route…"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
+                    Button(String(localized: "Open Route File…"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
                         showRouteImporter = true
                     }
                     if !places.isEmpty {
@@ -200,7 +200,9 @@ struct LocationView: View {
         UTType(filenameExtension: "gpx"),
         UTType(filenameExtension: "gpx", conformingTo: .xml),
         UTType(filenameExtension: "gpx", conformingTo: .data),
-    ].compactMap { $0 } + [.xml, .data]
+        UTType(filenameExtension: "kml", conformingTo: .data),
+        UTType(filenameExtension: "geojson", conformingTo: .data),
+    ].compactMap { $0 } + [.xml, .json, .commaSeparatedText, .plainText, .data]
 
     private func openRoute(_ url: URL) throws {
         let scoped = url.startAccessingSecurityScopedResource()

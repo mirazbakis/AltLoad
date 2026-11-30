@@ -6,6 +6,7 @@ struct AboutView: View {
     @ObservedObject private var install = InstallController.shared
     @ObservedObject private var altServer = AltServerHost.shared
     @ObservedObject private var entitlements = EntitlementSettings.shared
+    @State private var reporting = false
 
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–"
@@ -66,11 +67,38 @@ struct AboutView: View {
                 VStack(spacing: 10) {
                     SectionLabel(title: "Project")
                     VStack(spacing: 0) {
+                        NavigationLink {
+                            ReleaseNotesView()
+                        } label: {
+                            HStack(spacing: 14) {
+                                IconTile(symbol: "sparkles", tint: Aurora.mist, size: 36)
+                                Text("Release Notes").font(.subheadline.weight(.medium)).foregroundStyle(Aurora.frost)
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Aurora.secondaryText)
+                            }
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 56)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        divider
                         link(String(localized: "Website"), symbol: "globe", url: "https://altload.org/")
                         divider
                         link(String(localized: "Source Code"), symbol: "chevron.left.forwardslash.chevron.right", url: "https://github.com/mirazbakis/AltLoad")
                         divider
-                        link(String(localized: "Report a Problem"), symbol: "exclamationmark.bubble", url: "https://github.com/mirazbakis/AltLoad/issues")
+                        Button { reporting = true } label: {
+                            HStack(spacing: 14) {
+                                IconTile(symbol: "exclamationmark.bubble", tint: Aurora.mist, size: 36)
+                                Text("Report a Problem").font(.subheadline.weight(.medium)).foregroundStyle(Aurora.frost)
+                                Spacer()
+                                Image(systemName: "arrow.up.right").font(.caption.weight(.bold)).foregroundStyle(Aurora.secondaryText)
+                            }
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 56)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .problemReport(isPresented: $reporting)
                     }
                     .cardSurface()
                 }

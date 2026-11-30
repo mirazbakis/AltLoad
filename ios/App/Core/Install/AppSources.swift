@@ -100,6 +100,35 @@ final class AppSources: ObservableObject {
         }
     }
 
+    /// Adds a .json source file: it's copied, and read from that copy from then on.
+    func addFile(_ url: URL) async throws {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let data = try Data(contentsOf: url)
+        // A file that says where it's published is added from there, so it stays current.
+        if let online = Self.publishedURL(data), (try? await Self.fetch(online)) != nil {
+            try await add(online.absoluteString)
+            return
+        }
+        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("AltLoad/sources", isDirectory: true)
+        let name = Self.fileSafe(url.deletingPathExtension().lastPathComponent)
+        let copy = folder.appendingPathComponent((name.isEmpty ? "Source" : name) + ".json")
+        var source = try Self.parse(data, url: copy)
+        if source.name == copy.absoluteString { source = AppSource(url: copy, name: name, iconURL: source.iconURL, apps: source.apps) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try data.write(to: copy, options: .atomic)
+        remove(copy, deletingFile: false)
+        urls.append(copy)
+        sources.append(source)
+        AppLog.shared.info(.install, "Added source file \(source.name) (\(source.apps.count) apps)")
+    }
+
+    private nonisolated static func publishedURL(_ data: Data) -> URL? {
+        let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        return (json?["sourceURL"] as? String).flatMap(normalize)
+    }
+
     /// Checks the link really is a source before saving it.
     func add(_ input: String) async throws {
         guard let url = Self.normalize(input) else { throw SourceError.badLink }
@@ -111,7 +140,11 @@ final class AppSources: ObservableObject {
         AppLog.shared.info(.install, "Added source \(source.name) (\(source.apps.count) apps)")
     }
 
-    func remove(_ url: URL) {
+    func remove(_ url: URL, deletingFile: Bool = true) {
+        if deletingFile, url.isFileURL {
+            try? FileManager.default.removeItem(at: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("AltLoad/sources/\(url.lastPathComponent)"))
+        }
         urls.removeAll { Self.sameSource($0, url) }
         sources.removeAll { Self.sameSource($0.url, url) }
         errors[url.absoluteString] = nil
@@ -218,7 +251,7 @@ final class AppSources: ObservableObject {
     nonisolated static func normalize(_ input: String) -> URL? {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return nil }
-        if let url = URL(string: text), let scheme = url.scheme?.lowercased(), scheme == "altstore" || scheme == "sidestore" {
+        if let url = URL(string: text), let scheme = url.scheme?.lowercased(), ["altstore", "sidestore", "altload"].contains(scheme) {
             guard let inner = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "url" })?.value else { return nil }
             text = inner
@@ -255,6 +288,12 @@ final class AppSources: ObservableObject {
     }
 
     nonisolated static func fetch(_ url: URL) async throws -> AppSource {
+        // The container moves on every install, so only the name of a file counts.
+        if url.isFileURL {
+            let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("AltLoad/sources/\(url.lastPathComponent)")
+            return try parse(Data(contentsOf: file), url: url)
+        }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.cachePolicy = .reloadIgnoringLocalCacheData
         let (data, response) = try await URLSession.shared.data(for: request)
