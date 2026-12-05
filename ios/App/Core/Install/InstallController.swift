@@ -237,6 +237,13 @@ final class InstallController: ObservableObject {
     /// The install flow on screen (full-screen cover), or nil.
     @Published var flow: InstallTarget?
     @Published private(set) var releases: [StoreApp: StoreRelease] = [:]
+    /// Every version of a store that can be picked, once loaded.
+    @Published private(set) var versions: [StoreApp: [StoreRelease]] = [:]
+    /// Versions picked under Advanced Options. Refreshes stay on them, instead of
+    /// updating, until Latest is picked again.
+    @Published private(set) var pinned: [StoreApp: StoreRelease] = InstallController.savedPins
+    /// The version the open flow installs, or nil for the latest.
+    @Published var flowRelease: StoreRelease?
     @Published private(set) var catalogErrors: [StoreApp: String] = [:]
     /// Everything AltLoad installed, newest first.
     @Published private(set) var apps: [InstalledApp] = []
@@ -333,6 +340,34 @@ final class InstallController: ObservableObject {
         }
     }
 
+    func loadVersions(_ store: StoreApp) async {
+        guard versions[store]?.isEmpty ?? true else { return }
+        versions[store] = await StoreCatalog.versions(store)
+    }
+
+    private static let pinsKey = "install.pinnedVersions"
+
+    private static var savedPins: [StoreApp: StoreRelease] {
+        guard let data = UserDefaults.standard.data(forKey: pinsKey),
+              let saved = try? JSONDecoder().decode([String: StoreRelease].self, from: data) else { return [:] }
+        return Dictionary(uniqueKeysWithValues: saved.compactMap { key, release in StoreApp(rawValue: key).map { ($0, release) } })
+    }
+
+    private func pin(_ release: StoreRelease?, for store: StoreApp) {
+        guard pinned[store] != release else { return }
+        pinned[store] = release
+        let saved = Dictionary(uniqueKeysWithValues: pinned.map { ($0.key.rawValue, $0.value) })
+        UserDefaults.standard.set(try? JSONEncoder().encode(saved), forKey: Self.pinsKey)
+    }
+
+    /// The version to install for `target`: what the open flow says, else (a refresh
+    /// nobody is watching) the one it was pinned to. Nil means the latest.
+    private func chosenRelease(for target: InstallTarget) -> StoreRelease? {
+        if flow == target { return flowRelease }
+        guard otherDevice == nil, case .store(let store) = target else { return nil }
+        return pinned[store]
+    }
+
     /// AltLoad's own record of installing `store`. It can be stale: the app may have
     /// been deleted since, or installed some other way. See `isOnDevice`.
     func installed(_ store: StoreApp) -> InstalledApp? {
@@ -357,7 +392,11 @@ final class InstallController: ObservableObject {
 
     func updateAvailable(_ store: StoreApp) -> Bool {
         // Nightly versions are dates, not comparable with the app's own version.
-        guard !store.isNightly else { return false }
+        guard !store.isNightly, pinned[store] == nil else { return false }
+        return newerListed(store)
+    }
+
+    private func newerListed(_ store: StoreApp) -> Bool {
         guard isOnDevice(store), let current = installedVersion(store), let latest = releases[store] else { return false }
         return latest.version.compare(current, options: .numeric) == .orderedDescending
     }
@@ -399,6 +438,7 @@ final class InstallController: ObservableObject {
     func forget(_ app: InstalledApp) {
         apps.removeAll { $0.bundleID == app.bundleID }
         save()
+        if let store = app.store { pin(nil, for: store) }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminderID(app)])
     }
 
@@ -427,6 +467,8 @@ final class InstallController: ObservableObject {
         pending = nil
         phase = .idle
         pairingNote = nil
+        flowRelease = nil
+        if device == nil, case .store(let store) = target, isOnDevice(store) { flowRelease = pinned[store] }
         configureSteps(for: target)
         flow = target
     }
@@ -459,6 +501,7 @@ final class InstallController: ObservableObject {
         current = nil
         phase = .idle
         flow = nil
+        flowRelease = nil
         otherDevice = nil
         Self.clearFriendFiles()
     }
@@ -620,6 +663,8 @@ final class InstallController: ObservableObject {
 
         // 0. An app that's already signed may only need a new profile.
         let other = otherDevice
+        let chosen = chosenRelease(for: target)
+        if let chosen { AppLog.shared.info(.install, "Version \(chosen.version) was picked") }
         if other == nil, let existing, ipaOverride == nil, await canRenew(existing, target: target, credentials: credentials) {
             enter(.vpn)
             guard skipVPNCheck || LocalDevVPN.isActive else {
@@ -644,6 +689,7 @@ final class InstallController: ObservableObject {
                 apps.insert(app, at: 0)
                 save()
                 scheduleExpiryReminder(for: app)
+                if case .store(let store) = target { pin(chosen, for: store) }
                 lastInstallDuration = Date().timeIntervalSince(started)
                 phase = .success(app)
                 return
@@ -662,6 +708,7 @@ final class InstallController: ObservableObject {
         if let ipaOverride {
             ipa = ipaOverride
         } else if existing != nil, other == nil, RefreshMode.saved == .savedCopy, case .store(let store) = target,
+                  chosen == nil, pinned[store] == nil,
                   let cached = StoreCatalog.newestCachedIPA(store) {
             ipa = cached
         } else {
@@ -669,8 +716,8 @@ final class InstallController: ObservableObject {
             case .ipa(let url):
                 ipa = url
             case .store(let store):
-                if releases[store] == nil { await loadCatalog(store) }
-                if let release = releases[store] {
+                if chosen == nil, releases[store] == nil { await loadCatalog(store) }
+                if let release = chosen ?? releases[store] {
                     do {
                         ipa = try await StoreCatalog.download(store, release) { [weak self] fraction in
                             Task { @MainActor in
@@ -679,7 +726,8 @@ final class InstallController: ObservableObject {
                             }
                         }
                     } catch {
-                        guard let cached = StoreCatalog.newestCachedIPA(store) else {
+                        // A picked version is never swapped for another one.
+                        guard chosen == nil, let cached = StoreCatalog.newestCachedIPA(store) else {
                             phase = .failed(String(localized: "Couldn't download \(store.name): \(error.localizedDescription)"))
                             return
                         }
@@ -735,7 +783,10 @@ final class InstallController: ObservableObject {
         case .installed(var app, let teamNote):
             if let teamNote { TeamSettings.shared.fallBack(for: credentials.email, note: teamNote) }
             if case .ipa(let url) = target { app.ipaFile = url.lastPathComponent }
-            if case .store(let store) = target { app.channel = store.rawValue }
+            if case .store(let store) = target {
+                app.channel = store.rawValue
+                if other == nil { pin(chosen, for: store) }
+            }
             app.appleID = credentials.email
             // Someone else's iPhone keeps track of its own apps.
             if other != nil {
@@ -786,8 +837,10 @@ final class InstallController: ObservableObject {
         guard EntitlementSettings.shared.requestValue(for: app.bundleID, freeTeam: freeTeam).isEmpty else { return false }
         guard case .store(let store) = target else { return true }
         if store.isNightly { return false }
+        if let chosen = chosenRelease(for: target) { return chosen.version == app.version }
         if releases[store] == nil { await loadCatalog(store) }
-        return !updateAvailable(store)
+        // Not updateAvailable: going back to Latest has to install it.
+        return !newerListed(store)
     }
 
     private func existingTeam(_ bundleID: String?) -> String? {

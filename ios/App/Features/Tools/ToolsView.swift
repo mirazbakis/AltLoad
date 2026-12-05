@@ -25,20 +25,20 @@ struct ToolsView: View {
         NavigationStack(path: $router.path) {
             AuroraScreen {
                 section("Apps", [
-                    .init(.deviceApps, "square.grid.2x2.fill", String(localized: "My Apps")),
-                    .init(.jit, "bolt.fill", String(localized: "JIT")),
-                    .init(.otherDevice, "iphone.gen3.radiowaves.left.and.right", String(localized: "Another iPhone")),
-                    .init(.location, "location.fill", String(localized: "Location"), active: location.isRunning),
+                    .init(.deviceApps, String(localized: "My Apps")),
+                    .init(.jit, String(localized: "JIT")),
+                    .init(.otherDevice, String(localized: "Another iPhone")),
+                    .init(.location, String(localized: "Location"), active: location.isRunning),
                 ])
                 section("Device", [
-                    .init(.pair, "antenna.radiowaves.left.and.right", String(localized: "Pair"), active: pairings.selfPairing != nil),
-                    .init(.pairingToApps, "doc.badge.gearshape", String(localized: "Pairing Files")),
-                    .init(.altServer, "server.rack", String(localized: "AltServer"), active: altServer.isRunning),
+                    .init(.pair, String(localized: "Pair"), active: pairings.selfPairing != nil),
+                    .init(.pairingToApps, String(localized: "Pairing Files")),
+                    .init(.altServer, String(localized: "AltServer"), active: altServer.isRunning),
                 ])
                 section("Apple ID", [
-                    .init(.certificates, "checkmark.seal.fill", String(localized: "Certificates")),
-                    .init(.appIDs, "app.badge", String(localized: "App IDs")),
-                    .init(.entitlements, "checkmark.shield.fill", String(localized: "Entitlements"), active: !entitlements.enabled.isEmpty),
+                    .init(.certificates, String(localized: "Certificates")),
+                    .init(.appIDs, String(localized: "App IDs")),
+                    .init(.entitlements, String(localized: "Entitlements"), active: !entitlements.enabled.isEmpty),
                 ])
             }
             .navigationTitle(String(localized: "Tools"))
@@ -63,14 +63,12 @@ struct ToolsView: View {
 
     private struct Tool: Identifiable {
         let route: ToolRoute
-        let symbol: String
         let title: String
         let active: Bool
         var id: ToolRoute { route }
 
-        init(_ route: ToolRoute, _ symbol: String, _ title: String, active: Bool = false) {
+        init(_ route: ToolRoute, _ title: String, active: Bool = false) {
             self.route = route
-            self.symbol = symbol
             self.title = title
             self.active = active
         }
@@ -89,11 +87,7 @@ struct ToolsView: View {
     private func tile(_ tool: Tool) -> some View {
         NavigationLink(value: tool.route) {
             VStack(spacing: 8) {
-                if tool.route == .deviceApps {
-                    AltLoadMark(size: 40)
-                } else {
-                    IconTile(symbol: tool.symbol, tint: Aurora.accentDeep, size: 40)
-                }
+                ToolLogo(route: tool.route, size: 44)
                 Text(tool.title)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Aurora.frost)

@@ -5825,70 +5825,6 @@
         }
       }
     },
-    "All": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tous"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tutti"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべて"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "전체"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todas"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Все"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全部"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tümü"
-          }
-        }
-      }
-    },
     "All apps": {
       "extractionState": "manual",
       "localizations": {
@@ -6602,135 +6538,6 @@
         }
       }
     },
-    "AltLoad isn't affiliated with AltStore, SideStore, LiveContainer, Husk, Riley Testut or Apple. Apple, iPhone and iOS are trademarks of Apple Inc.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad ist nicht mit AltStore, SideStore, LiveContainer, Husk, Riley Testut oder Apple verbunden. Apple, iPhone und iOS sind Marken von Apple Inc."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad n'est pas affilié à AltStore, SideStore, LiveContainer, Husk, Riley Testut ou Apple. Apple, iPhone et iOS sont des marques d'Apple Inc."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad non è affiliata ad AltStore, SideStore, LiveContainer, Husk, Riley Testut o Apple. Apple, iPhone e iOS sono marchi di Apple Inc."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad не связан с AltStore, SideStore, LiveContainer, Husk, Riley Testut или Apple. Apple, iPhone и iOS — товарные знаки Apple Inc."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad 与 AltStore、SideStore、LiveContainer、Husk、Riley Testut 或 Apple 无关联。Apple、iPhone 和 iOS 是 Apple Inc. 的商标。"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad no está afiliado a AltStore, SideStore, LiveContainer, Husk, Riley Testut ni Apple. Apple, iPhone e iOS son marcas de Apple Inc."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoadは、AltStore、SideStore、LiveContainer、Husk、Riley Testut、Appleのいずれとも提携していません。Apple、iPhone、iOSはApple Inc.の商標です。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad는 AltStore, SideStore, LiveContainer, Husk, Riley Testut, Apple과 관련이 없습니다. Apple, iPhone, iOS는 Apple Inc.의 상표입니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O AltLoad não é afiliado ao AltStore, SideStore, LiveContainer, Husk, Riley Testut nem à Apple. Apple, iPhone e iOS são marcas registradas da Apple Inc."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad; AltStore, SideStore, LiveContainer, Husk, Riley Testut veya Apple ile bağlantılı değildir. Apple, iPhone ve iOS, Apple Inc.'in ticari markalarıdır."
-          }
-        }
-      }
-    },
-    "AltLoad keeps its last 3000 log lines on this iPhone. Share them when you report a problem. Apple ID emails are masked, and passwords, codes, tokens and pairing files are never logged.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad speichert die letzten 3000 Protokollzeilen auf diesem iPhone. Teile sie, wenn du ein Problem meldest. Apple-ID-E-Mails werden verborgen; Passwörter, Codes, Token und Kopplungsdateien werden nie protokolliert."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad guarda las últimas 3000 líneas de registro en este iPhone. Compártelas al informar de un problema. Los correos de ID de Apple se ocultan, y las contraseñas, los códigos, los tokens y los archivos de emparejamiento nunca se registran."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad conserve les 3000 dernières lignes du journal sur cet iPhone. Partagez-les lorsque vous signalez un problème. Les adresses e-mail de l’identifiant Apple sont masquées, et les mots de passe, codes, jetons et fichiers d’appairage ne sont jamais journalisés."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad conserva le ultime 3000 righe di log su questo iPhone. Condividile quando segnali un problema. Le email dell’ID Apple vengono oscurate e password, codici, token e file di associazione non vengono mai registrati."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoadは、このiPhoneに直近3000行のログを保存します。問題を報告する際に共有してください。Apple IDのメールアドレスは伏せ字になり、パスワード、コード、トークン、ペアリングファイルは記録されません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad는 이 iPhone에 최근 로그 3000줄을 보관합니다. 문제를 보고할 때 공유하세요. Apple ID 이메일은 가려지며, 암호, 코드, 토큰, 페어링 파일은 기록되지 않습니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O AltLoad mantém as últimas 3000 linhas de log neste iPhone. Compartilhe-as ao relatar um problema. Os e-mails do ID Apple são mascarados, e senhas, códigos, tokens e arquivos de pareamento nunca são registrados."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad хранит последние 3000 строк журнала на этом iPhone. Поделитесь ими при сообщении о проблеме. Адреса эл. почты Apple ID скрываются, а пароли, коды, токены и файлы сопряжения никогда не записываются в журнал."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad 会在这台 iPhone 上保留最近 3000 行日志。报告问题时请分享这些日志。Apple ID 邮箱会被隐去，密码、验证码、令牌和配对文件永远不会被记录。"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad bu iPhone'da son 3000 günlük satırını tutar. Sorun bildirirken bunları paylaşın. Apple ID e-postaları maskelenir; parolalar, kodlar, belirteçler ve eşleştirme dosyaları asla günlüğe yazılmaz."
-          }
-        }
-      }
-    },
     "AltLoad let go of %@.": {
       "extractionState": "manual",
       "localizations": {
@@ -7181,71 +6988,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "AltLoad, Apple ID'nizdeki geliştirme sertifikalarını okur ve iptal eder; bunlar uygulamaları imzalamak için kullandığı sertifikalarla aynıdır. Ücretsiz bir hesap aynı anda sınırlı sayıda sertifikaya izin verir."
-          }
-        }
-      }
-    },
-    "AltLoad refreshes apps that expire within two days, and signs again any app whose certificate was revoked, with a new certificate and provisioning profile. It finds revoked certificates by asking your Apple ID's developer account once a day, so nothing depends on Apple's certificate status servers. It checks when you open AltLoad and in the background when iOS allows, and needs LocalDevVPN on and the password saved for the app's Apple ID. If Apple asks for a two-factor code, AltLoad tells you instead.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad aktualisiert Apps, die innerhalb von zwei Tagen ablaufen, und signiert jede App neu, deren Zertifikat widerrufen wurde, mit neuem Zertifikat und Bereitstellungsprofil. Widerrufene Zertifikate findet es einmal täglich über das Entwicklerkonto deiner Apple-ID, unabhängig von Apples Zertifikatsstatus-Servern. Es prüft beim Öffnen von AltLoad und im Hintergrund, wenn iOS es erlaubt, und braucht eingeschaltetes LocalDevVPN und das gespeicherte Passwort der Apple-ID der App. Verlangt Apple einen Bestätigungscode, sagt AltLoad dir Bescheid."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad actualise les apps qui expirent dans les deux jours, et signe à nouveau toute app dont le certificat a été révoqué, avec un nouveau certificat et un nouveau profil. Il repère les certificats révoqués une fois par jour via le compte développeur de votre identifiant Apple, sans dépendre des serveurs de statut de certificats d'Apple. Il vérifie à l'ouverture d'AltLoad et en arrière-plan quand iOS le permet, et a besoin de LocalDevVPN activé et du mot de passe enregistré de l'identifiant Apple de l'app. Si Apple demande un code de validation, AltLoad vous prévient."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad aggiorna le app che scadono entro due giorni e firma di nuovo ogni app il cui certificato è stato revocato, con un nuovo certificato e profilo. Trova i certificati revocati una volta al giorno tramite l'account sviluppatore del tuo ID Apple, senza dipendere dai server di stato dei certificati di Apple. Controlla quando apri AltLoad e in background quando iOS lo consente, e ha bisogno di LocalDevVPN attivo e della password salvata dell'ID Apple dell'app. Se Apple chiede un codice di verifica, AltLoad te lo segnala."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad обновляет приложения, срок которых истекает в течение двух дней, и заново подписывает любое приложение с отозванным сертификатом, получая новый сертификат и профиль. Отозванные сертификаты он находит раз в день через аккаунт разработчика вашего Apple ID, не завися от серверов статуса сертификатов Apple. Проверка идёт при открытии AltLoad и в фоне, когда позволяет iOS; нужны включённый LocalDevVPN и сохранённый пароль Apple ID приложения. Если Apple запросит код подтверждения, AltLoad сообщит вам."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad 会刷新两天内过期的 App，并为证书被吊销的 App 用新证书和描述文件重新签名。它每天通过你的 Apple ID 开发者账户查找被吊销的证书，不依赖 Apple 的证书状态服务器。打开 AltLoad 时以及 iOS 允许时在后台检查，需要开启 LocalDevVPN 并保存该 App 所用 Apple ID 的密码。如果 Apple 要求输入验证码，AltLoad 会通知你。"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad actualiza las apps que caducan en dos días y vuelve a firmar cualquier app cuyo certificado haya sido revocado, con un nuevo certificado y perfil de aprovisionamiento. Encuentra los certificados revocados preguntando una vez al día a la cuenta de desarrollador de tu ID de Apple, así que nada depende de los servidores de estado de certificados de Apple. Comprueba al abrir AltLoad y en segundo plano cuando iOS lo permite; necesita que LocalDevVPN esté activado y la contraseña del ID de Apple de la app guardada. Si Apple pide un código de dos factores, AltLoad te lo indica."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoadは、2日以内に期限切れになるアプリを更新し、証明書が取り消されたアプリは新しい証明書とプロビジョニングプロファイルで再署名します。取り消された証明書は、1日1回 Apple ID の開発者アカウントに問い合わせて確認するため、Appleの証明書ステータスサーバには依存しません。AltLoadを開いたとき、およびiOSが許可するときにバックグラウンドで確認します。LocalDevVPNがオンで、アプリの Apple ID のパスワードが保存されている必要があります。2要素認証コードを求められた場合は、AltLoadがその旨を通知します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad는 2일 이내에 만료되는 앱을 새로 고치고, 인증서가 폐기된 앱은 새 인증서와 프로비저닝 프로파일로 다시 서명합니다. 폐기된 인증서는 하루에 한 번 Apple ID의 개발자 계정에 문의하여 확인하므로 Apple의 인증서 상태 서버에 의존하지 않습니다. AltLoad를 열 때와 iOS가 허용할 때 백그라운드에서 확인하며, LocalDevVPN이 켜져 있고 앱의 Apple ID 암호가 저장되어 있어야 합니다. Apple이 이중 인증 코드를 요청하면 AltLoad가 알려 드립니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O AltLoad atualiza apps que expiram em até dois dias e assina novamente qualquer app cujo certificado foi revogado, com um novo certificado e perfil de provisionamento. Ele encontra certificados revogados perguntando uma vez por dia à conta de desenvolvedor do seu ID Apple, então nada depende dos servidores de status de certificados da Apple. Verifica ao abrir o AltLoad e em segundo plano quando o iOS permitir; precisa que o LocalDevVPN esteja ativado e a senha do ID Apple do app salva. Se a Apple pedir um código de dois fatores, o AltLoad avisa você."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad, süresi iki gün içinde dolacak uygulamaları yeniler ve sertifikası iptal edilmiş uygulamaları yeni bir sertifika ve provisioning profiliyle yeniden imzalar. İptal edilmiş sertifikaları, Apple ID'nizin geliştirici hesabına günde bir kez sorarak bulur; böylece hiçbir şey Apple'ın sertifika durumu sunucularına bağlı kalmaz. AltLoad'u açtığınızda ve iOS izin verdiğinde arka planda kontrol eder; LocalDevVPN'in açık olmasını ve uygulamanın Apple ID'sinin parolasının kayıtlı olmasını gerektirir. Apple iki faktörlü kod isterse AltLoad bunu size bildirir."
           }
         }
       }
@@ -8611,71 +8353,6 @@
         }
       }
     },
-    "AltStore, SideStore, LiveContainer and Husk, signed and installed on this iPhone. No computer.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltStore, SideStore, LiveContainer und Husk, signiert und auf diesem iPhone installiert. Ohne Computer."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltStore, SideStore, LiveContainer et Husk, signés et installés sur cet iPhone. Sans ordinateur."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltStore, SideStore, LiveContainer e Husk, firmati e installati su questo iPhone. Senza computer."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltStore, SideStore, LiveContainer и Husk подписываются и устанавливаются прямо на этом iPhone. Без компьютера."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltStore、SideStore、LiveContainer 和 Husk，直接在此 iPhone 上签名并安装，无需电脑。"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltStore, SideStore, LiveContainer y Husk, firmados e instalados en este iPhone. Sin computadora."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltStore、SideStore、LiveContainer、Husk をこのiPhoneで署名してインストールします。パソコンは不要です。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltStore, SideStore, LiveContainer, Husk를 이 iPhone에 서명하여 설치합니다. 컴퓨터는 필요하지 않습니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltStore, SideStore, LiveContainer e Husk, assinados e instalados neste iPhone. Sem computador."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltStore, SideStore, LiveContainer ve Husk, bu iPhone'da imzalanıp yüklenir. Bilgisayar yok."
-          }
-        }
-      }
-    },
     "Android": {
       "localizations": {
         "de": {
@@ -9582,71 +9259,6 @@
         }
       }
     },
-    "Apple needs device-identity headers (\"anisette\") to sign in; the server never sees your password. Automatic checks which servers answer and moves on to the next one if Apple refuses a server's data. Reset if sign-in keeps failing.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple benötigt für die Anmeldung Geräteidentitäts-Header („Anisette“); der Server sieht dein Passwort nie. „Automatisch“ prüft, welche Server antworten, und geht zum nächsten, wenn Apple die Daten eines Servers ablehnt. Setze zurück, wenn die Anmeldung weiter fehlschlägt."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple exige des en-têtes d'identité d'appareil (« anisette ») pour la connexion ; le serveur ne voit jamais votre mot de passe. Automatique vérifie quels serveurs répondent et passe au suivant si Apple refuse les données d'un serveur. Réinitialisez si la connexion échoue toujours."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple richiede intestazioni di identità del dispositivo (“anisette”) per l'accesso; il server non vede mai la tua password. Automatico controlla quali server rispondono e passa al successivo se Apple rifiuta i dati di un server. Reimposta se l'accesso continua a non riuscire."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для входа Apple требует заголовки идентификации устройства («anisette»); сервер никогда не видит ваш пароль. «Автоматически» проверяет, какие серверы отвечают, и переходит к следующему, если Apple отклоняет данные сервера. Сбросьте, если вход продолжает завершаться ошибкой."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple 登录时需要设备身份标头（“anisette”）；服务器绝不会看到你的密码。“自动”会检查哪些服务器有响应，如果 Apple 拒绝某个服务器的数据，就换下一个。如果一直登录失败，请重置。"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple necesita encabezados de identidad del dispositivo (“anisette”) para iniciar sesión; el servidor nunca ve tu contraseña. Automático comprueba qué servidores responden y pasa al siguiente si Apple rechaza los datos de un servidor. Restablece si el inicio de sesión sigue fallando."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appleのサインインには端末識別ヘッダ（「anisette」）が必要です。サーバがパスワードを見ることはありません。「自動」は応答するサーバを確認し、Appleがサーバのデータを拒否した場合は次のサーバに切り替えます。サインインが失敗し続ける場合はリセットしてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple이 로그인에 기기 식별 헤더(\"anisette\")를 요구합니다. 서버는 암호를 보지 않습니다. 자동은 응답하는 서버를 확인하고, Apple이 서버의 데이터를 거부하면 다음 서버로 넘어갑니다. 로그인이 계속 실패하면 재설정하세요."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Apple precisa de cabeçalhos de identidade do dispositivo (“anisette”) para o login; o servidor nunca vê sua senha. Automático verifica quais servidores respondem e passa para o próximo se a Apple recusar os dados de um servidor. Redefina se o login continuar falhando."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple'ın oturum açmak için aygıt kimliği başlıklarına (\"anisette\") ihtiyacı var; sunucu parolanızı asla görmez. Otomatik, hangi sunucuların yanıt verdiğini kontrol eder ve Apple bir sunucunun verisini reddederse sıradakine geçer. Giriş yapma sürekli başarısız olursa sıfırlayın."
-          }
-        }
-      }
-    },
     "Apply to": {
       "localizations": {
         "de": {
@@ -10096,71 +9708,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otomatik (%@)"
-          }
-        }
-      }
-    },
-    "Automatic Refresh": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatische Aktualisierung"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualisation automatique"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiornamento automatico"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Автообновление"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自动刷新"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualización automática"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自動更新"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "자동 새로 고침"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Atualização Automática"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otomatik Yenileme"
           }
         }
       }
@@ -15736,70 +15283,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yetkiler"
-          }
-        }
-      }
-    },
-    "Errors only": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur Fehler"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo errores"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erreurs uniquement"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo errori"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "エラーのみ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오류만"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Somente erros"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только ошибки"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "仅错误"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yalnızca hatalar"
           }
         }
       }
@@ -22485,70 +21968,6 @@
         }
       }
     },
-    "Log": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protokoll"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Registro"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Journal"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Log"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ログ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "로그"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Log"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Журнал"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "日志"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Günlük"
-          }
-        }
-      }
-    },
     "Logs": {
       "localizations": {
         "de": {
@@ -24487,70 +23906,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Henüz geliştirme sertifikası yok. İlki bir uygulamayı ilk yüklediğinizde oluşturulur."
-          }
-        }
-      }
-    },
-    "No lines match.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Zeilen stimmen überein."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ninguna línea coincide."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune ligne ne correspond."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuna riga corrisponde."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一致する行はありません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "일치하는 줄이 없습니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nenhuma linha corresponde."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нет подходящих строк."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "没有匹配的行。"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eşleşen satır yok."
           }
         }
       }
@@ -26691,70 +26046,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uygulamayı JIT ile Aç"
-          }
-        }
-      }
-    },
-    "Open Logs": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protokolle öffnen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir registros"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir les journaux"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri log"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ログを開く"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "로그 열기"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir registros"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открыть журналы"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开日志"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Günlükleri Aç"
           }
         }
       }
@@ -33180,70 +32471,6 @@
         }
       }
     },
-    "Search the log": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protokoll durchsuchen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar en el registro"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rechercher dans le journal"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cerca nel log"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ログを検索"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "로그 검색"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar no log"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Поиск в журнале"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "搜索日志"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Günlükte ara"
-          }
-        }
-      }
-    },
     "Security Policy": {
       "extractionState": "manual",
       "localizations": {
@@ -38889,71 +38116,6 @@
         }
       }
     },
-    "The checked Apple ID is used by default. Each app remembers the Apple ID that signed it, so a refresh uses the same one. Signing in here checks the checked Apple ID with Apple straight away, without installing anything.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die markierte Apple-ID wird standardmäßig verwendet. Jede App merkt sich die Apple-ID, mit der sie signiert wurde, damit eine Aktualisierung dieselbe nutzt. Die Anmeldung hier prüft die markierte Apple-ID sofort bei Apple, ohne etwas zu installieren."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'identifiant coché est utilisé par défaut. Chaque app retient l'identifiant Apple qui l'a signée, pour qu'une actualisation utilise le même. Se connecter ici vérifie l'identifiant coché auprès d'Apple tout de suite, sans rien installer."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'ID Apple selezionato viene usato in modo predefinito. Ogni app ricorda l'ID Apple che l'ha firmata, così un aggiornamento usa lo stesso. Accedere qui verifica subito l'ID selezionato con Apple, senza installare nulla."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отмеченный Apple ID используется по умолчанию. Каждое приложение помнит Apple ID, которым оно подписано, поэтому обновление использует тот же. Вход здесь сразу проверяет отмеченный Apple ID у Apple, ничего не устанавливая."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "默认使用勾选的 Apple ID。每个 App 会记住签名它的 Apple ID，刷新时使用同一个。在这里登录会立即向 Apple 验证勾选的 Apple ID，不会安装任何内容。"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se usa por defecto el ID de Apple marcado. Cada app recuerda el ID de Apple que la firmó, así que una actualización usa el mismo. Iniciar sesión aquí comprueba con Apple el ID de Apple marcado de inmediato, sin instalar nada."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "チェックされた Apple ID がデフォルトで使用されます。各アプリは署名に使った Apple ID を記憶するため、更新時も同じものが使われます。ここでサインインすると、チェックされた Apple ID を Apple に直ちに確認します。何もインストールされません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "선택한 Apple ID가 기본으로 사용됩니다. 각 앱은 자신을 서명한 Apple ID를 기억하므로 새로 고칠 때 같은 Apple ID를 사용합니다. 여기서 로그인하면 선택한 Apple ID를 아무것도 설치하지 않고 바로 Apple에 확인합니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O ID Apple marcado é usado por padrão. Cada app lembra o ID Apple que o assinou, então uma atualização usa o mesmo. Entrar aqui verifica com a Apple o ID Apple marcado imediatamente, sem instalar nada."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İşaretli Apple ID varsayılan olarak kullanılır. Her uygulama kendisini imzalayan Apple ID'yi hatırlar, bu yüzden yenileme aynısını kullanır. Burada giriş yapmak, hiçbir şey yüklemeden işaretli Apple ID'yi doğrudan Apple ile kontrol eder."
-          }
-        }
-      }
-    },
     "The developer team you picked isn't on this Apple ID anymore.": {
       "localizations": {
         "de": {
@@ -43166,70 +42328,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Web Sitesi"
-          }
-        }
-      }
-    },
-    "What AltLoad did, to share in a bug report": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Was AltLoad getan hat, zum Teilen in einem Fehlerbericht"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo que hizo AltLoad, para compartir en un informe de error"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce qu’AltLoad a fait, à partager dans un rapport de bogue"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cosa ha fatto AltLoad, da condividere in una segnalazione di bug"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad が行ったこと（バグ報告で共有するため）"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "버그 리포트에 공유할 AltLoad 작업 내역"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O que o AltLoad fez, para compartilhar em um relatório de bug"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Действия AltLoad, которыми можно поделиться в отчёте об ошибке"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad 所执行的操作，可在错误报告中分享"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AltLoad'un yaptıkları, hata raporunda paylaşmak için"
           }
         }
       }
@@ -47836,6 +46934,1031 @@
           "stringUnit": {
             "state": "translated",
             "value": "语言会在下次打开 AltLoad 时更改。"
+          }
+        }
+      }
+    },
+    "Advanced": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweitert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanzado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avancé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanzate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고급"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avançado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дополнительно"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelişmiş"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高级"
+          }
+        }
+      }
+    },
+    "Advanced Options": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweiterte Optionen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones avanzadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options avancées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opzioni avanzate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細オプション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고급 옵션"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opções avançadas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дополнительные параметры"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelişmiş Seçenekler"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高级选项"
+          }
+        }
+      }
+    },
+    "Latest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neueste"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La más reciente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La plus récente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più recente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최신"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais recente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последняя"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Yeni"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新"
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeklappt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Développé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espanso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "펼침"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandido"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Развёрнуто"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展开"
+          }
+        }
+      }
+    },
+    "Collapsed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingeklappt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraído"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compresso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折りたたみ済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접힘"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recolhido"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свёрнуто"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已折叠"
+          }
+        }
+      }
+    },
+    "Pick an older version to install instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle eine ältere Version zum Installieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una versión anterior para instalar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez une version plus ancienne à installer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli una versione precedente da installare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代わりに古いバージョンを選んでインストールできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대신 설치할 이전 버전을 선택하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha uma versão anterior para instalar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите более старую версию для установки."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun yerine daha eski bir sürüm seçin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择要安装的旧版本。"
+          }
+        }
+      }
+    },
+    "Refreshes stay on this version. An older one may not open data from a newer one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Erneuern bleibt diese Version. Eine ältere kann Daten einer neueren eventuell nicht öffnen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las renovaciones mantienen esta versión. Una anterior puede no abrir datos de una más nueva."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les actualisations gardent cette version. Une version plus ancienne peut ne pas ouvrir les données d'une plus récente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I rinnovi mantengono questa versione. Una precedente potrebbe non aprire i dati di una più recente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新してもこのバージョンのままです。古いバージョンでは新しいバージョンのデータを開けないことがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "갱신해도 이 버전을 유지합니다. 이전 버전은 새 버전의 데이터를 열지 못할 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As atualizações mantêm esta versão. Uma anterior pode não abrir dados de uma mais nova."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При обновлении подписи версия сохраняется. Старая версия может не открыть данные новой."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenilemelerde bu sürüm korunur. Eski bir sürüm, yenisinin verilerini açamayabilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新时保持此版本。旧版本可能无法打开新版本的数据。"
+          }
+        }
+      }
+    },
+    "The checked Apple ID is used by default. Each app keeps the one that signed it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die markierte Apple-ID wird standardmäßig verwendet. Jede App behält die, mit der sie signiert wurde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Apple ID marcado se usa por defecto. Cada app conserva el que la firmó."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'identifiant Apple coché est utilisé par défaut. Chaque app garde celui qui l'a signée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ID Apple selezionato è quello predefinito. Ogni app mantiene quello che l'ha firmata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チェックしたApple IDがデフォルトで使われます。各アプリは署名したApple IDのままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택한 Apple ID가 기본으로 사용됩니다. 각 앱은 서명한 Apple ID를 유지합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ID Apple marcado é o padrão. Cada app mantém o que o assinou."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмеченный Apple ID используется по умолчанию. Каждое приложение сохраняет тот, которым подписано."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşaretli Apple Kimliği varsayılan olarak kullanılır. Her uygulama kendisini imzalayanı korur."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认使用选中的 Apple ID。每个 App 保留为其签名的 Apple ID。"
+          }
+        }
+      }
+    },
+    "Refreshes apps that expire within two days or whose certificate was revoked. Needs LocalDevVPN on and the Apple ID password saved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneuert Apps, die in zwei Tagen ablaufen oder deren Zertifikat widerrufen wurde. LocalDevVPN muss an und das Passwort der Apple-ID gesichert sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renueva las apps que caducan en dos días o cuyo certificado fue revocado. Necesita LocalDevVPN activado y la contraseña del Apple ID guardada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualise les apps qui expirent sous deux jours ou dont le certificat a été révoqué. LocalDevVPN doit être activé et le mot de passe enregistré."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rinnova le app che scadono entro due giorni o con certificato revocato. Servono LocalDevVPN attivo e la password dell'ID Apple salvata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2日以内に期限が切れるアプリや証明書が失効したアプリを更新します。LocalDevVPNをオンにし、Apple IDのパスワードを保存しておく必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이틀 안에 만료되거나 인증서가 취소된 앱을 갱신합니다. LocalDevVPN을 켜고 Apple ID 암호를 저장해야 합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renova apps que expiram em até dois dias ou com certificado revogado. Requer LocalDevVPN ligado e a senha do ID Apple salva."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновляет приложения, срок которых истекает в течение двух дней или чей сертификат отозван. Нужны включённый LocalDevVPN и сохранённый пароль Apple ID."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süresi iki gün içinde dolacak veya sertifikası iptal edilen uygulamaları yeniler. LocalDevVPN açık ve Apple Kimliği parolası kayıtlı olmalıdır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新两天内到期或证书被吊销的 App。需要开启 LocalDevVPN 并保存 Apple ID 密码。"
+          }
+        }
+      }
+    },
+    "Apple needs this to sign in. The server never sees your password. Reset if sign-in keeps failing.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple braucht das für die Anmeldung. Der Server sieht dein Passwort nie. Setze zurück, wenn die Anmeldung weiter fehlschlägt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple lo necesita para iniciar sesión. El servidor nunca ve tu contraseña. Restablece si sigue fallando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple en a besoin pour la connexion. Le serveur ne voit jamais votre mot de passe. Réinitialisez si la connexion échoue encore."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ne ha bisogno per l'accesso. Il server non vede mai la password. Reimposta se l'accesso continua a fallire."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインにAppleが必要とします。サーバがパスワードを見ることはありません。失敗が続く場合はリセットしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 로그인에 필요합니다. 서버는 암호를 볼 수 없습니다. 로그인이 계속 실패하면 재설정하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Apple precisa disto para iniciar sessão. O servidor nunca vê sua senha. Redefina se continuar falhando."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это нужно Apple для входа. Сервер никогда не видит пароль. Сбросьте, если вход не удаётся."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple oturum açmak için buna ihtiyaç duyar. Sunucu parolanızı asla görmez. Oturum açılamıyorsa sıfırlayın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 登录时需要。服务器不会看到你的密码。如果登录持续失败，请重置。"
+          }
+        }
+      }
+    },
+    "Stores, emulators and your own apps, signed and installed on this iPhone. No computer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stores, Emulatoren und deine eigenen Apps, auf diesem iPhone signiert und installiert. Ohne Computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiendas, emuladores y tus propias apps, firmadas e instaladas en este iPhone. Sin ordenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stores, émulateurs et vos propres apps, signés et installés sur cet iPhone. Sans ordinateur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Store, emulatori e le tue app, firmati e installati su questo iPhone. Senza computer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ストア、エミュレータ、自分のアプリをこのiPhoneで署名してインストール。コンピュータは不要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스토어, 에뮬레이터, 내 앱을 이 iPhone에서 서명하고 설치합니다. 컴퓨터가 필요 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lojas, emuladores e seus próprios apps, assinados e instalados neste iPhone. Sem computador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Магазины, эмуляторы и ваши приложения, подписанные и установленные на этом iPhone. Без компьютера."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mağazalar, emülatörler ve kendi uygulamalarınız bu iPhone'da imzalanır ve kurulur. Bilgisayar gerekmez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "商店、模拟器和你自己的 App，在这台 iPhone 上签名并安装。无需电脑。"
+          }
+        }
+      }
+    },
+    "The mobile data modes: installing without Wi-Fi": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Modi für mobile Daten: Installieren ohne WLAN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los modos de datos móviles: instalar sin Wi-Fi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les modes données mobiles : installer sans Wi-Fi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modalità dati mobili: installare senza Wi-Fi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モバイルデータ通信モード：Wi-Fiなしでインストール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모바일 데이터 모드: Wi-Fi 없이 설치"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os modos de dados móveis: instalar sem Wi-Fi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Режимы мобильных данных: установка без Wi-Fi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobil veri modları: Wi-Fi olmadan yükleme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动数据模式：无需 Wi-Fi 即可安装"
+          }
+        }
+      }
+    },
+    "Developer Disk Images for JIT and location": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer Disk Images für JIT und Standort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer Disk Images para JIT y ubicación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer Disk Images pour le JIT et la position"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer Disk Image per JIT e posizione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JITと位置情報用のDeveloper Disk Image"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JIT 및 위치용 Developer Disk Image"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer Disk Images para JIT e localização"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer Disk Image для JIT и геопозиции"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JIT ve konum için Developer Disk Image"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于 JIT 和定位的 Developer Disk Image"
+          }
+        }
+      }
+    },
+    "Husk: Android apps and games on your iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Husk: Android-Apps und -Spiele auf deinem iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Husk: Des apps et jeux Android sur votre iPhone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Husk: App e giochi Android sul tuo iPhone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Husk: Приложения и игры Android на вашем iPhone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Husk: 在 iPhone 上运行 Android App 和游戏"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Husk: Apps y juegos de Android en tu iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Husk: iPhoneで使えるAndroidのアプリとゲーム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Husk: iPhone에서 즐기는 Android 앱과 게임"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Husk: Apps e jogos Android no seu iPhone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Husk: iPhone'unuzda Android uygulamaları ve oyunları"
+          }
+        }
+      }
+    },
+    "Madeira: Windows PC games on your iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madeira: Windows-PC-Spiele auf deinem iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madeira: Des jeux PC Windows sur votre iPhone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madeira: Giochi per PC Windows sul tuo iPhone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madeira: Игры для ПК с Windows на вашем iPhone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madeira: 在 iPhone 上玩 Windows 电脑游戏"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madeira: Juegos de PC con Windows en tu iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madeira: iPhone で遊べる Windows PC ゲーム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madeira: iPhone에서 Windows PC 게임"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madeira: Jogos de PC para Windows no seu iPhone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madeira: iPhone'unuzda Windows PC oyunları"
+          }
+        }
+      }
+    },
+    "AltLoad isn't affiliated with AltStore, SideStore, LiveContainer, Husk, UTM, MeloNX, Madeira, Riley Testut or Apple. Apple, iPhone and iOS are trademarks of Apple Inc.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad ist nicht mit AltStore, SideStore, LiveContainer, Husk, UTM, MeloNX, Madeira, Riley Testut oder Apple verbunden. Apple, iPhone und iOS sind Marken von Apple Inc."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad n'est pas affilié à AltStore, SideStore, LiveContainer, Husk, UTM, MeloNX, Madeira, Riley Testut ou Apple. Apple, iPhone et iOS sont des marques d'Apple Inc."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad non è affiliata ad AltStore, SideStore, LiveContainer, Husk, UTM, MeloNX, Madeira, Riley Testut o Apple. Apple, iPhone e iOS sono marchi di Apple Inc."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad не связан с AltStore, SideStore, LiveContainer, Husk, UTM, MeloNX, Madeira, Riley Testut или Apple. Apple, iPhone и iOS — товарные знаки Apple Inc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad 与 AltStore、SideStore、LiveContainer、Husk、UTM、MeloNX、Madeira、Riley Testut 或 Apple 无关联。Apple、iPhone 和 iOS 是 Apple Inc. 的商标。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad no está afiliado a AltStore, SideStore, LiveContainer, Husk, UTM, MeloNX, Madeira, Riley Testut ni Apple. Apple, iPhone e iOS son marcas de Apple Inc."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoadは、AltStore、SideStore、LiveContainer、Husk、UTM、MeloNX、Madeira、Riley Testut、Appleのいずれとも提携していません。Apple、iPhone、iOSはApple Inc.の商標です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad는 AltStore, SideStore, LiveContainer, Husk, UTM, MeloNX, Madeira, Riley Testut, Apple과 관련이 없습니다. Apple, iPhone, iOS는 Apple Inc.의 상표입니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AltLoad não é afiliado ao AltStore, SideStore, LiveContainer, Husk, UTM, MeloNX, Madeira, Riley Testut nem à Apple. Apple, iPhone e iOS são marcas registradas da Apple Inc."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad; AltStore, SideStore, LiveContainer, Husk, UTM, MeloNX, Madeira, Riley Testut veya Apple ile bağlantılı değildir. Apple, iPhone ve iOS, Apple Inc.'in ticari markalarıdır."
           }
         }
       }

@@ -29,6 +29,9 @@ struct AboutView: View {
                 VStack(spacing: 10) {
                     SectionLabel(title: "Special Thanks")
                     VStack(spacing: 0) {
+                        credit("Ilúvatar", work: String(localized: "The mobile data modes: installing without Wi-Fi"),
+                               symbol: "cellularbars", tint: Aurora.accent, url: "https://github.com/eruiluvadar")
+                        divider
                         credit("jkcoxson", work: String(localized: "idevice and LocalDevVPN: the link from this iPhone to itself"),
                                symbol: "cable.connector", tint: Aurora.accentDeep, url: "https://github.com/jkcoxson")
                         divider
@@ -46,6 +49,21 @@ struct AboutView: View {
                         divider
                         credit(String(localized: "LiveContainer"), work: String(localized: "Running apps without installing them"),
                                symbol: "shippingbox.fill", tint: Color(red: 0.70, green: 0.42, blue: 0.16), url: "https://github.com/LiveContainer/LiveContainer")
+                        divider
+                        credit("Leviidev", work: String(localized: "Husk: Android apps and games on your iPhone"),
+                               symbol: "gamecontroller.fill", tint: Aurora.accentDeep, url: "https://github.com/Leviidev/Husk")
+                        divider
+                        credit("UTM", work: String(localized: "Run Windows, Linux and more in virtual machines"),
+                               symbol: "desktopcomputer", tint: Aurora.accentDeep, url: "https://github.com/utmapp/UTM")
+                        divider
+                        credit("MeloNX", work: String(localized: "Nintendo Switch emulator"),
+                               symbol: "gamecontroller.fill", tint: Aurora.accentDeep, url: "https://starforgejo.dev/projects/MeloNX")
+                        divider
+                        credit("willfaust", work: String(localized: "Madeira: Windows PC games on your iPhone"),
+                               symbol: "pc", tint: Aurora.accentDeep, url: "https://github.com/willfaust/Madeira")
+                        divider
+                        credit("doronz88", work: String(localized: "Developer Disk Images for JIT and location"),
+                               symbol: "opticaldisc", tint: Aurora.accentDeep, url: "https://github.com/doronz88/DeveloperDiskImage")
                     }
                     .cardSurface()
                 }
@@ -103,7 +121,7 @@ struct AboutView: View {
                     .cardSurface()
                 }
 
-                Text("AltLoad isn't affiliated with AltStore, SideStore, LiveContainer, Husk, Riley Testut or Apple. Apple, iPhone and iOS are trademarks of Apple Inc.")
+                Text("AltLoad isn't affiliated with AltStore, SideStore, LiveContainer, Husk, UTM, MeloNX, Madeira, Riley Testut or Apple. Apple, iPhone and iOS are trademarks of Apple Inc.")
                     .font(.caption)
                     .foregroundStyle(Aurora.secondaryText)
                     .multilineTextAlignment(.center)
@@ -129,7 +147,7 @@ struct AboutView: View {
                     .font(.caption)
                     .foregroundStyle(Aurora.secondaryText)
             }
-            Text("AltStore, SideStore, LiveContainer and Husk, signed and installed on this iPhone. No computer.")
+            Text("Stores, emulators and your own apps, signed and installed on this iPhone. No computer.")
                 .font(.subheadline)
                 .foregroundStyle(Aurora.mist)
                 .multilineTextAlignment(.center)

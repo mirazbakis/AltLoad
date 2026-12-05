@@ -30,15 +30,20 @@ struct SettingsView: View {
         NavigationStack {
             AuroraScreen {
                 appleIDCard
-                certificateCard
                 refreshCard
-                autoRefreshCard
                 anisetteCard
                 vpnCard
                 DeveloperModeCard()
-                sourcesCard
-                keepAliveCard
                 languageCard
+                LinkCard(title: "Advanced", symbol: "slider.horizontal.3") {
+                    AuroraScreen {
+                        certificateCard
+                        keepAliveCard
+                        sourcesCard
+                    }
+                    .navigationTitle(String(localized: "Advanced"))
+                    .navigationBarTitleDisplayMode(.inline)
+                }
                 logsCard
             }
             .navigationTitle(String(localized: "Settings"))
@@ -108,7 +113,7 @@ struct SettingsView: View {
                 .disabled(account.isBusy)
                 .accessibilityLabel(String(localized: "Add Apple ID"))
             }
-            footnote(String(localized: "The checked Apple ID is used by default. Each app remembers the Apple ID that signed it, so a refresh uses the same one. Signing in here checks the checked Apple ID with Apple straight away, without installing anything."))
+            footnote(String(localized: "The checked Apple ID is used by default. Each app keeps the one that signed it."))
         }
     }
 
@@ -266,7 +271,7 @@ struct SettingsView: View {
             .buttonStyle(AltLoadButtonStyle(prominent: false))
             .disabled(anisetteReset)
 
-            footnote(String(localized: "Apple needs device-identity headers (\"anisette\") to sign in; the server never sees your password. Automatic checks which servers answer and moves on to the next one if Apple refuses a server's data. Reset if sign-in keeps failing."))
+            footnote(String(localized: "Apple needs this to sign in. The server never sees your password. Reset if sign-in keeps failing."))
         }
     }
 
@@ -337,11 +342,6 @@ struct SettingsView: View {
             .font(.subheadline)
             .frame(minHeight: 44)
             footnote((RefreshMode(rawValue: refreshMode) ?? .smart).detail)
-        }
-    }
-
-    private var autoRefreshCard: some View {
-        CardSection(title: "Automatic Refresh", symbol: "arrow.triangle.2.circlepath") {
             Toggle(String(localized: "Refresh apps automatically"), systemImage: "arrow.clockwise", isOn: $autoRefresh.enabled)
                 .frame(minHeight: 44)
             if autoRefresh.enabled {
@@ -359,7 +359,7 @@ struct SettingsView: View {
                     .disabled(autoRefresh.running || install.isBusy)
                 }
             }
-            footnote(String(localized: "AltLoad refreshes apps that expire within two days, and signs again any app whose certificate was revoked, with a new certificate and provisioning profile. It finds revoked certificates by asking your Apple ID's developer account once a day, so nothing depends on Apple's certificate status servers. It checks when you open AltLoad and in the background when iOS allows, and needs LocalDevVPN on and the password saved for the app's Apple ID. If Apple asks for a two-factor code, AltLoad tells you instead."))
+            footnote(String(localized: "Refreshes apps that expire within two days or whose certificate was revoked. Needs LocalDevVPN on and the Apple ID password saved."))
         }
     }
 
@@ -398,14 +398,7 @@ struct SettingsView: View {
 
     private var logsCard: some View {
         CardSection(title: "Logs", symbol: "terminal.fill") {
-            NavigationLink {
-                LogsView()
-            } label: {
-                Label(String(localized: "Open Logs"), systemImage: "doc.text.magnifyingglass")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(AltLoadButtonStyle(prominent: false))
-            footnote(String(localized: "What AltLoad did, to share in a bug report"))
+            LogBox()
             Button { reporting = true } label: {
                 Label(String(localized: "Report a Problem"), systemImage: "exclamationmark.bubble").frame(maxWidth: .infinity)
             }

@@ -267,7 +267,7 @@ enum StoreFeed {
 }
 
 /// A release of a store app, as listed in an AltStore-format source.
-struct StoreRelease: Codable, Equatable {
+struct StoreRelease: Codable, Hashable {
     let version: String
     let buildVersion: String?
     let date: String?
@@ -309,21 +309,7 @@ enum StoreCatalog {
 
     /// Newest release of `store`: its configured source first, then its fallbacks.
     static func latest(_ store: StoreApp) async throws -> StoreRelease {
-        let primary: StoreFeed
-        switch store {
-        case .sidestoreNightly where store.sourceURL() == store.defaultSourceURL:
-            primary = .githubTag(repo: "SideStore/SideStore", tag: "nightly", asset: "SideStore.ipa")
-        case .sidestoreLCNightly where store.sourceURL() == store.defaultSourceURL:
-            primary = .githubTag(repo: "LiveContainer/LiveContainer", tag: "nightly", asset: "LiveContainer+SideStore.ipa")
-        case .sidestoreLC where store.sourceURL() == store.defaultSourceURL:
-            primary = .github(repo: "LiveContainer/LiveContainer", asset: "LiveContainer+SideStore.ipa")
-        default:
-            if let feed = store.releaseFeed, store.sourceURL() == store.defaultSourceURL {
-                primary = feed
-            } else {
-                primary = .source(store.sourceURL())
-            }
-        }
+        let primary = primaryFeed(store)
         var firstError: Error?
         for feed in [primary] + store.fallbackFeeds {
             do {
@@ -334,6 +320,84 @@ enum StoreCatalog {
         }
         if store.isSideStore, firstError != nil { throw CatalogError.repositoryDown(store) }
         throw firstError ?? CatalogError.notListed(store)
+    }
+
+    private static func primaryFeed(_ store: StoreApp) -> StoreFeed {
+        switch store {
+        case .sidestoreNightly where store.sourceURL() == store.defaultSourceURL:
+            return .githubTag(repo: "SideStore/SideStore", tag: "nightly", asset: "SideStore.ipa")
+        case .sidestoreLCNightly where store.sourceURL() == store.defaultSourceURL:
+            return .githubTag(repo: "LiveContainer/LiveContainer", tag: "nightly", asset: "LiveContainer+SideStore.ipa")
+        case .sidestoreLC where store.sourceURL() == store.defaultSourceURL:
+            return .github(repo: "LiveContainer/LiveContainer", asset: "LiveContainer+SideStore.ipa")
+        default:
+            if let feed = store.releaseFeed, store.sourceURL() == store.defaultSourceURL {
+                return feed
+            } else {
+                return .source(store.sourceURL())
+            }
+        }
+    }
+
+    /// Every build of `store` that runs on this iOS version, newest first. Nightlies
+    /// only publish their latest build, so they have none to choose from.
+    static func versions(_ store: StoreApp) async -> [StoreRelease] {
+        guard !store.isNightly else { return [] }
+        var best: [StoreRelease] = []
+        for feed in [primaryFeed(store)] + store.fallbackFeeds {
+            let found = (try? await releases(of: store, from: feed)) ?? []
+            if found.count > best.count { best = found }
+            // A source listing a single build may still have older ones on GitHub.
+            if best.count > 1 { break }
+        }
+        // The IPA cache goes by version, so each version is offered once.
+        var seen = Set<String>()
+        return best.filter { runsHere($0) && seen.insert($0.version).inserted }
+    }
+
+    private static func runsHere(_ release: StoreRelease) -> Bool {
+        guard let minimum = release.minOSVersion else { return true }
+        let parts = minimum.split(separator: ".").map { Int($0) ?? 0 }
+        return ProcessInfo.processInfo.isOperatingSystemAtLeast(.init(
+            majorVersion: parts.first ?? 0,
+            minorVersion: parts.count > 1 ? parts[1] : 0,
+            patchVersion: parts.count > 2 ? parts[2] : 0))
+    }
+
+    private static func releases(of store: StoreApp, from feed: StoreFeed) async throws -> [StoreRelease] {
+        switch feed {
+        case .source(let url):
+            let source = try JSONDecoder().decode(Source.self, from: try await fetch(url, store))
+            guard let app = source.apps.first(where: { $0.bundleIdentifier == store.bundleIdentifier }) else { return [] }
+            return (app.versions ?? []).map { v in
+                StoreRelease(
+                    version: v.version, buildVersion: v.buildVersion, date: v.date,
+                    downloadURL: v.downloadURL, size: v.size, minOSVersion: v.minOSVersion,
+                    notes: v.localizedDescription, iconURL: app.iconURL ?? store.defaultIconURL)
+            }
+        case .github(let repo, let name):
+            return try await listed(URL(string: "https://api.github.com/repos/\(repo)/releases")!, store) { $0 == name }
+        case .releases(let api, let prefix):
+            return try await listed(api.deletingLastPathComponent(), store) { $0.hasPrefix(prefix) && $0.hasSuffix(".ipa") }
+        case .githubTag, .pinned:
+            return []
+        }
+    }
+
+    /// The stable releases at a GitHub-style listing that carry a matching IPA.
+    private static func listed(_ api: URL, _ store: StoreApp, asset matches: (String) -> Bool) async throws -> [StoreRelease] {
+        // GitHub and Forgejo name the page size differently and ignore the other's.
+        let page = api.appending(queryItems: [.init(name: "per_page", value: "30"), .init(name: "limit", value: "30")])
+        let found = try JSONDecoder().decode([GitHubRelease].self, from: try await fetch(page, store))
+        return found.compactMap { release in
+            guard release.draft != true, release.prerelease != true,
+                  let asset = release.assets.first(where: { matches($0.name) }) else { return nil }
+            return StoreRelease(
+                version: release.tagName.trimmingCharacters(in: CharacterSet(charactersIn: "v")),
+                buildVersion: nil, date: release.publishedAt,
+                downloadURL: asset.browserDownloadURL, size: asset.size, minOSVersion: nil,
+                notes: release.body, iconURL: store.defaultIconURL)
+        }
     }
 
     private static func release(of store: StoreApp, from feed: StoreFeed) async throws -> StoreRelease {
@@ -435,10 +499,12 @@ enum StoreCatalog {
         let publishedAt: String?
         let body: String?
         let assets: [Asset]
+        let draft: Bool?
+        let prerelease: Bool?
         enum CodingKeys: String, CodingKey {
             case tagName = "tag_name"
             case publishedAt = "published_at"
-            case body, assets
+            case body, assets, draft, prerelease
         }
     }
 

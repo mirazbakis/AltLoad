@@ -19,6 +19,7 @@ struct InstallFlowView: View {
     @State private var logCopied = false
     @ObservedObject private var jit = JITCenter.shared
     @AppStorage(ExtensionsMode.defaultsKey) private var extensionsRaw = ExtensionsMode.keep.rawValue
+    @State private var showAdvanced = false
     @FocusState private var focus: Field?
 
     private enum Field { case email, password }
@@ -121,7 +122,7 @@ struct InstallFlowView: View {
     private var subtitle: String {
         switch target {
         case .store(let store):
-            if let release = controller.releases[store] {
+            if let release = controller.flowRelease ?? controller.releases[store] {
                 return String(localized: "Version \(release.version) · \(store.tagline)")
             }
             return store.tagline
@@ -142,6 +143,7 @@ struct InstallFlowView: View {
     private var actionVerb: String {
         guard let store = target.store else { return String(localized: "Sign & Install") }
         guard controller.isOnDevice(store) else { return String(localized: "Install") }
+        if let picked = controller.flowRelease, picked.version != controller.installedVersion(store) { return String(localized: "Install") }
         return controller.updateAvailable(store) ? String(localized: "Update") : String(localized: "Refresh")
     }
 
@@ -408,7 +410,7 @@ struct InstallFlowView: View {
             }
             .cardSurface(radius: 18)
 
-            extensionsPicker
+            advancedOptions
                 .padding(.top, 8)
 
             Text("Your password goes only to Apple, and a remembered one stays in this iPhone's Keychain. Apple also needs device-identity headers (\"anisette\"), which AltLoad gets from \(anisetteHost). \(limitNote)")
@@ -423,43 +425,120 @@ struct InstallFlowView: View {
         ExtensionsMode(rawValue: extensionsRaw) ?? .keep
     }
 
-    /// SideStore's three choices for widgets and other extensions inside the app.
-    private var extensionsPicker: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionLabel(title: "App Extensions")
-            Menu {
-                Picker(String(localized: "App Extensions"), selection: $extensionsRaw) {
-                    ForEach(ExtensionsMode.allCases) { mode in
-                        Label(mode.title, systemImage: mode.symbol).tag(mode.rawValue)
-                    }
-                }
+    /// The version and what happens to extensions, folded away until they're needed.
+    private var advancedOptions: some View {
+        VStack(spacing: 0) {
+            Button {
+                withAnimation(.spring(duration: 0.35)) { showAdvanced.toggle() }
             } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: extensionsMode.symbol)
+                    Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Aurora.accent)
                         .frame(width: 26)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(extensionsMode.title)
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(Aurora.frost)
-                        Text(extensionsMode.detail)
-                            .font(.caption)
-                            .foregroundStyle(Aurora.secondaryText)
-                            .multilineTextAlignment(.leading)
-                    }
+                    Text("Advanced Options")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Aurora.frost)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.up.chevron.down")
+                    Image(systemName: "chevron.down")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Aurora.secondaryText)
+                        .rotationEffect(.degrees(showAdvanced ? 180 : 0))
                 }
                 .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .cardSurface(radius: 18)
+            .accessibilityValue(showAdvanced ? String(localized: "Expanded") : String(localized: "Collapsed"))
+
+            if showAdvanced {
+                if let store = target.store, !store.isNightly {
+                    optionDivider
+                    versionPicker(store)
+                }
+                optionDivider
+                extensionsPicker
+            }
         }
+        .cardSurface(radius: 18)
+    }
+
+    private var optionDivider: some View {
+        Divider()
+            .overlay(Color.white.opacity(0.15))
+            .padding(.horizontal, 16)
+    }
+
+    private func optionLabel(_ symbol: String, _ title: String, _ detail: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Aurora.accent)
+                .frame(width: 26)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Aurora.frost)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(Aurora.secondaryText)
+                    .multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Aurora.secondaryText)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+        .contentShape(.rect)
+    }
+
+    /// Latest, or one of the older versions the source lists.
+    private func versionPicker(_ store: StoreApp) -> some View {
+        Menu {
+            Picker(String(localized: "Version"), selection: $controller.flowRelease) {
+                Text("Latest").tag(StoreRelease?.none)
+                ForEach(versionChoices(store), id: \.version) { release in
+                    Text(verbatim: release.version).tag(Optional(release))
+                }
+            }
+        } label: {
+            optionLabel("clock.arrow.circlepath",
+                        controller.flowRelease.map { String(localized: "Version \($0.version)") } ?? String(localized: "Latest"),
+                        controller.flowRelease == nil
+                            ? String(localized: "Pick an older version to install instead.")
+                            : String(localized: "Refreshes stay on this version. An older one may not open data from a newer one."))
+        }
+        .buttonStyle(.plain)
+        .task { await controller.loadVersions(store) }
+    }
+
+    /// The listed versions, plus the pinned one if its source has dropped it since.
+    private func versionChoices(_ store: StoreApp) -> [StoreRelease] {
+        let listed = controller.versions[store] ?? []
+        guard let picked = controller.flowRelease else { return listed }
+        // The same version can be listed with new notes; the picker needs the exact value.
+        guard let index = listed.firstIndex(where: { $0.version == picked.version }) else { return listed + [picked] }
+        var choices = listed
+        choices[index] = picked
+        return choices
+    }
+
+    /// SideStore's three choices for widgets and other extensions inside the app.
+    private var extensionsPicker: some View {
+        Menu {
+            Picker(String(localized: "App Extensions"), selection: $extensionsRaw) {
+                ForEach(ExtensionsMode.allCases) { mode in
+                    Label(mode.title, systemImage: mode.symbol).tag(mode.rawValue)
+                }
+            }
+        } label: {
+            optionLabel(extensionsMode.symbol, extensionsMode.title, extensionsMode.detail)
+        }
+        .buttonStyle(.plain)
     }
 
     private var anisetteHost: String {
