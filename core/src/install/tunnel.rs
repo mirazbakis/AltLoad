@@ -104,6 +104,54 @@ pub extern "C" fn altload_drop_tunnel() {
     }
 }
 
+/// The lockdown record in a pairing file made with a computer. Some tools leave out
+/// the Wi-Fi address, which idevice requires but a connection over LocalDevVPN never
+/// uses, so a placeholder is put in before giving up on the file.
+fn lockdown_record(bytes: &[u8]) -> Option<PairingFile> {
+    if let Ok(record) = PairingFile::from_bytes(bytes) {
+        return Some(record);
+    }
+    let mut dict: plist::Dictionary = plist::from_bytes(bytes).ok()?;
+    if dict.contains_key("WiFiMACAddress") {
+        return None;
+    }
+    dict.insert("WiFiMACAddress".into(), plist::Value::String("00:00:00:00:00:00".into()));
+    let mut fixed = Vec::new();
+    plist::to_writer_xml(&mut fixed, &dict).ok()?;
+    PairingFile::from_bytes(&fixed).ok()
+}
+
+/// Says in plain words why a pairing file can't be used, instead of the parser's
+/// "io on plist".
+pub(super) fn pairing_file_problem(bytes: &[u8]) -> String {
+    const AGAIN: &str = "Pair again in Tools › Pair (iOS 27 or later), or make a new pairing file with a computer and import it.";
+    if bytes.iter().all(|b| b.is_ascii_whitespace()) {
+        return format!("The pairing file is empty. {AGAIN}");
+    }
+    let Ok(dict) = plist::from_bytes::<plist::Dictionary>(bytes) else {
+        return format!("The pairing file isn't a pairing file AltLoad can read (it's not a property list). {AGAIN}");
+    };
+    let remote = ["public_key", "private_key", "identifier"];
+    let lockdown = ["DeviceCertificate", "HostCertificate", "HostPrivateKey", "RootCertificate", "RootPrivateKey", "HostID", "SystemBUID"];
+    let has_any = |keys: &[&str]| keys.iter().any(|k| dict.contains_key(*k));
+    let missing = |keys: &[&str]| keys.iter().filter(|k| !dict.contains_key(**k)).copied().collect::<Vec<_>>().join(", ");
+    if has_any(&lockdown) {
+        let gone = missing(&lockdown);
+        if !gone.is_empty() {
+            return format!("The pairing file is missing {gone}. {AGAIN}");
+        }
+        return format!("The pairing file's certificates or keys couldn't be read. {AGAIN}");
+    }
+    if has_any(&remote) {
+        let gone = missing(&remote);
+        if !gone.is_empty() {
+            return format!("The pairing file is missing {gone}. {AGAIN}");
+        }
+        return format!("The pairing file's keys couldn't be read. {AGAIN}");
+    }
+    format!("This file has no pairing in it. {AGAIN}")
+}
+
 pub(super) async fn open_tunnel_to(
     pairing_file_path: &str,
     host_name: &str,
@@ -124,12 +172,12 @@ async fn open_new_tunnel(
         .await
         .map_err(|e| err("Couldn't read the pairing file", e))?;
     // A file made with a computer can also (or only) hold a lockdown record.
-    let lockdown = PairingFile::from_bytes(&bytes).ok();
+    let lockdown = lockdown_record(&bytes);
     let mut rpf = match RpPairingFile::from_bytes(&bytes) {
         Ok(rpf) => rpf,
-        Err(e) => {
+        Err(_) => {
             let (Some(record), Some(ep)) = (&lockdown, endpoints.first()) else {
-                return Err(err("Couldn't read the pairing file", e));
+                return Err(pairing_file_problem(&bytes));
             };
             return connect_lockdown(&ep.host, record, host_name)
                 .await
@@ -544,4 +592,26 @@ async fn connect_endpoint_locked(
         return Ok((adapter, handshake));
     }
     Err(last)
+}
+
+#[cfg(test)]
+mod pairing_file_tests {
+    use super::*;
+
+    #[test]
+    fn says_what_is_wrong_with_a_pairing_file() {
+        assert!(pairing_file_problem(b"").contains("empty"));
+        assert!(pairing_file_problem(b"not a plist").contains("not a property list"));
+        let lockdown = br#"<?xml version="1.0"?><plist version="1.0"><dict><key>HostID</key><string>x</string></dict></plist>"#;
+        let msg = pairing_file_problem(lockdown);
+        assert!(msg.contains("DeviceCertificate") && !msg.contains("HostID,"));
+        let nothing = br#"<?xml version="1.0"?><plist version="1.0"><dict><key>a</key><string>x</string></dict></plist>"#;
+        assert!(pairing_file_problem(nothing).contains("no pairing"));
+    }
+
+    #[test]
+    fn a_broken_file_has_no_lockdown_record() {
+        assert!(lockdown_record(b"").is_none());
+        assert!(lockdown_record(b"<plist><dict/></plist>").is_none());
+    }
 }

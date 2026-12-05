@@ -224,7 +224,7 @@ Pairing without Wi-Fi announces the pairing host to the iPhone's own Bonjour res
 
 ## altpair
 
-altpair ([its own repository](https://github.com/mirazbakis/AltPair), included as `altpair/`) is a terminal program that pairs the iPhone with itself, then signs and installs AltLoad, using AltLoad's own core. It runs in a Linux shell app. The install page's Apple ID Install route used it and is off for now, because Open Minis was removed from the App Store. `.github/workflows/altpair.yml` builds it for ARM64 and for i686 (iSH) and attaches it to each release.
+altpair ([its own repository](https://github.com/mirazbakis/AltPair), included as `altpair/`) is a terminal program that pairs the iPhone with itself, then signs and installs AltLoad, using AltLoad's own core. It runs in a Linux shell app. The install page's Apple ID Install route (`site/apple-id.html`) runs it in iSH, through `install.sh`. `.github/workflows/altpair.yml` builds it for ARM64 and for i686 (iSH) and attaches it to each release.
 
 ## Entitlements
 

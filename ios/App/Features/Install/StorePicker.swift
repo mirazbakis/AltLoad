@@ -43,7 +43,7 @@ struct StorePicker: View {
                     Text(option.name)
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(Aurora.frost)
-                    if controller.isOnDevice(option), !option.isNightly {
+                    if controller.isInstalledChannel(option) {
                         Text("Installed").font(.footnote).foregroundStyle(Aurora.success)
                     }
                 }

@@ -33,14 +33,26 @@ pub(super) async fn sign_in(
 
     let mut failures: Vec<String> = Vec::new();
     let mut refused = false;
-    for (i, url) in urls.iter().enumerate() {
+    let mut note: Option<String> = None;
+    let mut sms_retried = false;
+    let mut i = 0;
+    while i < urls.len() {
+        let url = urls[i];
         if i > 0 {
             cbs.progress(&format!("Signing in to Apple (trying {})…", host_of(url)), -1.0);
         }
-        match sign_in_with(apple_id, password, url, cbs, replies.clone()).await {
+        match sign_in_with(apple_id, password, url, cbs, replies.clone(), note.take()).await {
             Ok(session) => {
                 clear_pause();
                 return Ok(session);
+            }
+            // Apple sometimes won't send a text (403), which used to end the whole
+            // sign-in. Start once more on the same server and say why at the code
+            // question, so the code from a trusted device can be used instead.
+            Err((_, detail)) if !sms_retried && sms_refused(&detail) => {
+                sms_retried = true;
+                note = Some(SMS_REFUSED.to_string());
+                continue;
             }
             Err((e, detail)) => match classify_failure(&detail) {
                 SignInFailure::PasswordOrAnisette => {
@@ -68,6 +80,7 @@ pub(super) async fn sign_in(
                 }
             },
         }
+        i += 1;
     }
 
     // One sign-in counts once towards the pause, however many servers it tried.
@@ -91,6 +104,7 @@ pub(super) async fn sign_in_with(
     anisette_url: &str,
     cbs: Callbacks,
     replies: Replies,
+    note: Option<String>,
 ) -> Result<DeveloperSession, (String, String)> {
     // Each server provisions its own anisette identity, so each gets its own folder.
     let anisette = RemoteV3AnisetteProvider::default()
@@ -101,8 +115,13 @@ pub(super) async fn sign_in_with(
             Some("AltLoad.anisette"),
         )));
 
-    let two_factor = move |params: TwoFactorCallbackParams| {
+    // Shown once, at the first code question, unless Apple has its own error to show.
+    let note = std::sync::Arc::new(std::sync::Mutex::new(note));
+    let two_factor = move |mut params: TwoFactorCallbackParams| {
         let replies = replies.clone();
+        if let Some(note) = note.lock().ok().and_then(|mut n| n.take()) {
+            params.last_error.get_or_insert(note);
+        }
         let json = two_factor_json(&params);
         async move {
             cbs.prompt(PROMPT_TWO_FACTOR, &json);
@@ -143,6 +162,14 @@ const PAUSE_KEY: &str = "pause";
 // mustn't match it, since the password may well be right.
 const PASSWORD_OR_ANISETTE: &str = "Apple ID sign-in failed: Apple turned down the sign-in with the anisette servers AltLoad tried. Apple answers the same way for a wrong password and for anisette data it won't accept, so check your Apple ID and password, then pick a different server in Settings › Anisette. Too many failed tries can lock your account.";
 const LOCKED: &str = "Apple ID sign-in failed: Apple says this Apple ID is locked. Unlock it at iforgot.apple.com, then sign in again.";
+const SMS_REFUSED: &str = "Apple wouldn't send the code by text message just now. Use the code on one of your devices, or ask for a text again later.";
+
+/// Apple answering a request for a text message with an error status.
+fn sms_refused(detail: &str) -> bool {
+    let d = detail.to_lowercase();
+    d.contains("sms 2fa request failed with http status")
+}
+
 const RATE_LIMITED: &str = "Apple ID sign-in failed: Apple is receiving too many requests from this account. Try again later.";
 
 fn pause_storage() -> FileStorage {
@@ -243,6 +270,12 @@ pub(super) fn host_of(url: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_refused_text_message_is_recognised() {
+        assert!(sms_refused("Failed to complete SMS 2FA ● SMS 2FA request failed with http status 403: "));
+        assert!(!sms_refused("Auth error -22406: incorrect"));
+    }
 
     #[test]
     fn apple_codes_decide_over_the_rest_of_the_report() {

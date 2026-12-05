@@ -90,9 +90,33 @@ final class PairingStore: ObservableObject {
     func importFile(at url: URL) throws -> SavedPairing {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        try Self.checkPairingFile(at: url)
         let base = url.deletingPathExtension().lastPathComponent
         let name = base == "rp_pairing_file" ? String(localized: "Imported") : base
         return try store(fileAt: url, move: false, name: name, model: "", udid: "")
+    }
+
+    struct ImportError: LocalizedError {
+        let errorDescription: String?
+    }
+
+    /// Turns away a file that can't work before it replaces a good one: an empty file
+    /// (often one iCloud Drive hasn't downloaded yet), something that isn't a property
+    /// list, or one with neither a remote pairing nor a lockdown record.
+    static func checkPairingFile(at url: URL) throws {
+        let data = (try? Data(contentsOf: url)) ?? Data()
+        guard !data.isEmpty else {
+            throw ImportError(errorDescription: String(localized: "That file is empty. If it's in iCloud Drive, open it in Files once so it downloads, then import it again."))
+        }
+        guard let dict = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any] else {
+            throw ImportError(errorDescription: String(localized: "That file isn't a pairing file. Pick the .plist or .mobiledevicepairing file made for this iPhone."))
+        }
+        let remote = ["public_key", "private_key", "identifier"]
+        let lockdown = ["DeviceCertificate", "HostCertificate", "HostPrivateKey", "RootCertificate", "RootPrivateKey", "HostID", "SystemBUID"]
+        if remote.allSatisfy({ dict[$0] != nil }) || lockdown.allSatisfy({ dict[$0] != nil }) { return }
+        let keys = lockdown.contains { dict[$0] != nil } ? lockdown : remote
+        let missing = keys.filter { dict[$0] == nil }.joined(separator: ", ")
+        throw ImportError(errorDescription: String(localized: "That pairing file is missing \(missing). Make a new one and import it again."))
     }
 
     /// Imports a pairing file for *this* iPhone and uses it for installs. This is

@@ -37,10 +37,16 @@
     <span>I've read and accept the <a href="terms.html">Terms of Service</a>.</span>
   </label>
 
-  <div class="box main" id="direct">
+  <div class="box main" id="apple-id">
+    <h3>Apple ID Install</h3>
+    <p>No DNS profile and no shared certificate. AltLoad is signed on your iPhone with your own Apple ID, using the free iSH and LocalDevVPN apps.</p>
+    <div class="row"><a class="btn solid gated" href="apple-id.html">Start Apple ID Install</a></div>
+  </div>
+
+  <div class="box" id="direct">
     <h3>Direct Install</h3>
     <p>About 2 minutes. It adds a DNS profile and installs a copy signed with a shared certificate, which can stop working without notice.</p>
-    <div class="row"><a class="btn solid gated" href="direct.html">Start Direct Install</a></div>
+    <div class="row"><a class="btn gated" href="direct.html">Start Direct Install</a></div>
   </div>
 
   <div class="two" id="other">
@@ -60,10 +66,6 @@
     </div>
   </div>
 
-  <div class="box">
-    <h3>Apple ID Install is off for now</h3>
-    <p>It needed Open Minis, which has been removed from the App Store. Everything AltLoad installs is still signed with your own Apple ID.</p>
-  </div>
 
   <span class="ok">You need iOS 27 or later with Developer Mode on: Settings › Privacy &amp; Security › Developer Mode. iOS 17.4 to 26 also works with a pairing file made once on a computer with <a href="https://github.com/nab138/iloader">iloader</a> or <a href="https://github.com/jkcoxson/idevice_pair">idevice_pair</a> (a remote pairing file from iOS 26.4).</span>
 </main>

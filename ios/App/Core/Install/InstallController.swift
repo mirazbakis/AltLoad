@@ -120,7 +120,13 @@ struct InstalledApp: Codable, Equatable, Identifiable {
 
     var id: String { bundleID }
 
-    var store: StoreApp? { StoreApp.matching(bundleID: bundleID) }
+    /// The store it was installed from. The recorded channel comes first, so a
+    /// nightly shows as the nightly and not as the regular build it shares a bundle
+    /// ID with.
+    var store: StoreApp? {
+        if let channel, let chosen = StoreApp(rawValue: channel) { return chosen }
+        return StoreApp.matching(bundleID: bundleID)
+    }
 
     var daysLeft: Int? {
         guard let expiration else { return nil }
@@ -371,7 +377,16 @@ final class InstallController: ObservableObject {
     /// AltLoad's own record of installing `store`. It can be stale: the app may have
     /// been deleted since, or installed some other way. See `isOnDevice`.
     func installed(_ store: StoreApp) -> InstalledApp? {
-        apps.first { $0.store == store.base }
+        apps.first { $0.store?.base == store.base }
+    }
+
+    /// Whether `store` itself is installed, not just an app with its bundle ID: a
+    /// nightly over the regular build, or the other way round, is another install.
+    func isInstalledChannel(_ store: StoreApp) -> Bool {
+        guard isOnDevice(store) else { return false }
+        // Installed some other way: the regular build is the likely one.
+        guard let record = installed(store) else { return !store.isNightly }
+        return record.store == store
     }
 
     /// Whether `store` is on this iPhone: the device check when there is one,
@@ -393,6 +408,8 @@ final class InstallController: ObservableObject {
     func updateAvailable(_ store: StoreApp) -> Bool {
         // Nightly versions are dates, not comparable with the app's own version.
         guard !store.isNightly, pinned[store] == nil else { return false }
+        // The other channel is installed: that's a switch, not an update.
+        if let record = installed(store), record.store != store { return false }
         return newerListed(store)
     }
 
@@ -807,7 +824,7 @@ final class InstallController: ObservableObject {
             apps.insert(app, at: 0)
             save()
             scheduleExpiryReminder(for: app)
-            if let store = app.store { presence[store] = .installed(version: app.version) }
+            if let store = app.store { presence[store.base] = .installed(version: app.version) }
             lastInstallDuration = Date().timeIntervalSince(started)
             phase = .success(app)
         case .failed(let message):
@@ -1186,7 +1203,7 @@ final class InstallController: ObservableObject {
     // MARK: - Reminder
 
     private func reminderID(_ app: InstalledApp) -> String {
-        "altload.expiry.\(app.store?.rawValue ?? app.bundleID)"
+        "altload.expiry.\(app.store?.base.rawValue ?? app.bundleID)"
     }
 
     private func scheduleExpiryReminder(for app: InstalledApp) {

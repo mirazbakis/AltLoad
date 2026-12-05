@@ -289,6 +289,7 @@ struct InstallView: View {
             break
         }
         if let record {
+            if let other = record.store, other != store { return String(localized: "\(other.name) is installed") }
             if record.isExpired { return String(localized: "Expired") }
             guard let days = record.daysLeft else { return String(localized: "Installed") }
             return days == 1 ? String(localized: "1 day left") : String(localized: "\(days) days left")
@@ -305,12 +306,12 @@ struct InstallView: View {
 
     private var primaryTitle: String {
         let latest = controller.releases[store]?.version ?? ""
-        guard controller.isOnDevice(store) else { return String(localized: "Install") }
+        guard controller.isInstalledChannel(store) else { return String(localized: "Install") }
         return controller.updateAvailable(store) ? String(localized: "Update to \(latest)") : String(localized: "Refresh")
     }
 
     private var primarySymbol: String {
-        guard controller.isOnDevice(store) else { return "arrow.down.circle.fill" }
+        guard controller.isInstalledChannel(store) else { return "arrow.down.circle.fill" }
         return controller.updateAvailable(store) ? "sparkles" : "arrow.triangle.2.circlepath"
     }
 
@@ -341,7 +342,7 @@ struct InstallView: View {
             name: app.name,
             detail: appDetail(app),
             detailColor: app.isExpired || autoRefresh.revoked.contains(app.bundleID) ? Aurora.danger : Aurora.secondaryText,
-            iconURL: app.store.flatMap { controller.releases[$0]?.iconURL } ?? sources.sourceApp(for: app)?.iconURL,
+            iconURL: app.store.flatMap { controller.releases[$0]?.iconURL ?? $0.defaultIconURL } ?? sources.sourceApp(for: app)?.iconURL,
             symbol: app.store?.fallbackSymbol ?? "app.fill"
         ) {
             if let target = app.refreshTarget {
@@ -370,6 +371,8 @@ struct InstallView: View {
     private func appDetail(_ app: InstalledApp) -> String {
         if autoRefresh.revoked.contains(app.bundleID) { return String(localized: "Certificate revoked") }
         if app.store == nil && app.refreshTarget == nil { return String(localized: "Add the IPA again to refresh") }
-        return String(localized: "Version \(app.version)")
+        let version = String(localized: "Version \(app.version)")
+        if let store = app.store, store.isNightly { return "\(store.channel) · \(version)" }
+        return version
     }
 }
