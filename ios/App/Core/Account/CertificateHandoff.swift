@@ -55,15 +55,29 @@ final class CertificateHandoff: ObservableObject {
         return true
     }
 
-    /// A .p12 from Files.
-    func importFile(_ url: URL, password: String, for appleID: String) {
+    enum ImportResult { case done, failed, needsPassword }
+
+    /// A certificate from Files: a .p12, or just its private key, which is how
+    /// computer-based sideloading tools keep it (PEM, raw PKCS#8 or PKCS#1, or that
+    /// as base64 text, as a keychain shows it). Without a password, a .p12 answers
+    /// `.needsPassword` so the caller can ask for one.
+    @discardableResult
+    func importFile(_ url: URL, password: String?, for appleID: String) -> ImportResult {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url) else {
             message = String(localized: "Couldn't read the certificate file.")
-            return
+            return .failed
         }
-        _ = accept(data, password: password, for: appleID)
+        if let key = Self.bareKey(in: data) {
+            return save(key, for: appleID) ? .done : .failed
+        }
+        if Self.isEncryptedPEM(data) {
+            message = String(localized: "This key is protected with a password AltLoad can't open. Export it as a .p12 instead.")
+            return .failed
+        }
+        guard let password else { return .needsPassword }
+        return accept(data, password: password, for: appleID) ? .done : .failed
     }
 
     private func accept(_ p12: Data, password: String, for appleID: String) -> Bool {
@@ -71,6 +85,10 @@ final class CertificateHandoff: ObservableObject {
             message = String(localized: "The certificate couldn't be opened. Check its password.")
             return false
         }
+        return save(key, for: appleID)
+    }
+
+    private func save(_ key: Data, for appleID: String) -> Bool {
         let saved = key.withUnsafeBytes { bytes in
             altload_offer_signing_key(appleID, bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count)
         }
@@ -117,6 +135,53 @@ final class CertificateHandoff: ObservableObject {
         default: out += [0x82, UInt8(body.count >> 8 & 0xff), UInt8(body.count & 0xff)]
         }
         return out + body
+    }
+
+    // MARK: - A bare private key
+
+    /// A private key on its own, as PKCS#8 DER, or nil when the file is something else
+    /// (a .p12 included).
+    static func bareKey(in data: Data) -> Data? {
+        if let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) {
+            if text.contains("-----BEGIN") {
+                return pemKey(text)
+            }
+            // Base64 of the DER, the way a keychain entry holds it.
+            if let der = Data(base64Encoded: text, options: .ignoreUnknownCharacters), let key = derKey(der) {
+                return key
+            }
+        }
+        return derKey(data)
+    }
+
+    static func isEncryptedPEM(_ data: Data) -> Bool {
+        String(data: data, encoding: .utf8)?.contains("ENCRYPTED") == true
+    }
+
+    private static func pemKey(_ text: String) -> Data? {
+        let lines = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
+        guard let begin = lines.firstIndex(where: { $0.hasPrefix("-----BEGIN") && $0.contains("PRIVATE KEY") && !$0.contains("ENCRYPTED") }),
+              let end = lines[begin...].firstIndex(where: { $0.hasPrefix("-----END") }),
+              let der = Data(base64Encoded: lines[(begin + 1)..<end].filter { !$0.contains(":") }.joined()) else { return nil }
+        return lines[begin].contains("RSA PRIVATE KEY") ? pkcs8(der) : derKey(der)
+    }
+
+    /// PKCS#8 as it is, PKCS#1 wrapped into PKCS#8. A .p12 (version 3) is neither.
+    private static func derKey(_ der: Data) -> Data? {
+        let bytes = [UInt8](der.prefix(32))
+        guard bytes.count > 8, bytes[0] == 0x30 else { return nil }
+        // Skip the outer sequence's length.
+        let body: Int
+        switch bytes[1] {
+        case 0x82: body = 4
+        case 0x81: body = 3
+        case ..<0x80: body = 2
+        default: return nil
+        }
+        let rest = Array(bytes[body...])
+        if rest.starts(with: [UInt8](rsaHeader)) { return der }                 // PKCS#8
+        if rest.starts(with: [0x02, 0x01, 0x00, 0x02]) { return pkcs8(der) }   // PKCS#1
+        return nil
     }
 
     /// Some SideStore builds send the key unencrypted, which the system won't import.

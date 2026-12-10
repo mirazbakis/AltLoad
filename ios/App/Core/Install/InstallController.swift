@@ -653,6 +653,15 @@ final class InstallController: ObservableObject {
     var currentAppleID: String { current?.credentials.email ?? AppleIDStore.email }
 
     /// Starts the install again after SideStore handed its certificate over.
+    /// After the certificate-limit question was answered with another certificate:
+    /// waits for the stopped run to finish, then starts again with it.
+    func retryAfterCertificateWhenIdle() {
+        Task {
+            for _ in 0..<50 where isBusy { try? await Task.sleep(for: .milliseconds(200)) }
+            retryAfterCertificate()
+        }
+    }
+
     func retryAfterCertificate() {
         guard let current, flow == current.target, !isBusy, otherDevice == nil else { return }
         if case .success = phase { return }

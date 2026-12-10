@@ -143,6 +143,17 @@ struct RevokeSheet: View {
     let prompt: RevokePrompt
     let respond: (String) -> Void
     @State private var selected: Set<String> = []
+    @State private var importing = false
+    @State private var passwordFile: URL?
+    @State private var password = ""
+
+    /// Another app's certificate is in: stop this run, which would revoke, and sign
+    /// again with that one.
+    private func useImported(_ result: CertificateHandoff.ImportResult) {
+        guard result == .done else { return }
+        respond("abort")
+        InstallController.shared.retryAfterCertificateWhenIdle()
+    }
 
     var body: some View {
         NavigationStack {
@@ -160,6 +171,14 @@ struct RevokeSheet: View {
                     }
                     .auroraRow()
                 }
+                Section {
+                    Button { importing = true } label: {
+                        Label(String(localized: "Use a Certificate I Have"), systemImage: "square.and.arrow.down")
+                    }
+                } footer: {
+                    Text("Made with another sideloading app or a computer tool? Import its .p12 or private key and AltLoad signs with it. Nothing is revoked.")
+                }
+                .auroraRow()
                 Section {
                     ForEach(prompt.certificates) { cert in
                         Button {
@@ -203,6 +222,27 @@ struct RevokeSheet: View {
                     }
                     .disabled(selected.isEmpty)
                 }
+            }
+            .fileImporter(isPresented: $importing, allowedContentTypes: CertificatesView.certificateTypes) { result in
+                guard let url = try? result.get() else { return }
+                let appleID = InstallController.shared.currentAppleID
+                let outcome = CertificateHandoff.shared.importFile(url, password: nil, for: appleID)
+                if outcome == .needsPassword {
+                    password = ""
+                    passwordFile = url
+                } else {
+                    useImported(outcome)
+                }
+            }
+            .alert(String(localized: "Password of the .p12"), isPresented: Binding(get: { passwordFile != nil }, set: { if !$0 { passwordFile = nil } })) {
+                SecureField(String(localized: "Password"), text: $password)
+                Button(String(localized: "Import")) {
+                    if let file = passwordFile {
+                        useImported(CertificateHandoff.shared.importFile(file, password: password, for: InstallController.shared.currentAppleID))
+                    }
+                    passwordFile = nil
+                }
+                Button(String(localized: "Cancel"), role: .cancel) { passwordFile = nil }
             }
         }
     }
