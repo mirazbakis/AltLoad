@@ -1,18 +1,19 @@
 import SwiftUI
 
-/// AltLoad's palette: a pure black base with a dim navy glow, solid navy surfaces and a deep blue accent. The dark
+/// AltLoad's palette: a pure black base with a faint navy glow, light see-through surfaces and a blue accent. The dark
 /// green and white come from the app icon. The enum keeps its old name so every
 /// screen picks it up.
 enum Aurora {
     // Base, from darkest to lightest.
     static let night = Color.black
     static let glow = Color(red: 0.055, green: 0.125, blue: 0.290)       // #0E204A
-    static let card = Color(red: 0.039, green: 0.063, blue: 0.118)       // #0A101E
-    static let raised = Color(red: 0.063, green: 0.098, blue: 0.173)     // #10192C
+    /// Surfaces are a thin wash of white over the black, so screens feel light rather than boxed in.
+    static let card = Color.white.opacity(0.045)
+    static let raised = Color.white.opacity(0.07)
     static let navy = Color(red: 0.075, green: 0.161, blue: 0.333)       // #132955
 
     // Highlights.
-    static let accent = Color(red: 0.235, green: 0.478, blue: 0.890)     // #3C7AE3
+    static let accent = Color(red: 0.290, green: 0.545, blue: 0.960)     // #4A8BF5
     static let accentDeep = Color(red: 0.122, green: 0.282, blue: 0.620) // #1F489E
     static let sky = Color(red: 0.490, green: 0.690, blue: 0.980)        // #7DB0FA
     static let mist = Color(red: 0.640, green: 0.720, blue: 0.840)       // #A3B8D6
@@ -23,13 +24,13 @@ enum Aurora {
     static let success = Color(red: 0.250, green: 0.760, blue: 0.500)    // #40C280
     static let danger = Color(red: 0.960, green: 0.380, blue: 0.400)     // #F56166
 
-    /// Secondary text, white at 58%.
-    static let secondaryText = Color.white.opacity(0.58)
+    /// Secondary text, white at 55%.
+    static let secondaryText = Color.white.opacity(0.55)
     /// Hairline around cards.
-    static let hairline = Color.white.opacity(0.07)
+    static let hairline = Color.white.opacity(0.08)
 
-    /// Row fill for Lists and Forms.
-    static let rowFill = card
+    /// Row fill for Lists and Forms (opaque, since list rows can overlap while scrolling).
+    static let rowFill = Color(red: 0.067, green: 0.071, blue: 0.082)   // #111215
 
     static let accentGradient = LinearGradient(
         colors: [accent, accentDeep],

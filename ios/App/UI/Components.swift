@@ -1,12 +1,12 @@
 import SwiftUI
 
-// AltLoad's own components: solid midnight surfaces with a hairline edge, and
+// AltLoad's own components: light see-through surfaces with a hairline edge, and
 // Liquid Glass buttons on top of them. Icons stand on their own, without tiles.
 // The old "Glass" names stay so every screen picks the new look up.
 
 // MARK: - Buttons & cards
 
-/// Full-width action, 56 pt tall. Prominent actions are glass tinted with the accent.
+/// Full-width action, 50 pt tall. Prominent actions are glass tinted with the accent.
 struct GlassActionButton: View {
     let title: LocalizedStringKey
     var systemImage: String? = nil
@@ -19,12 +19,12 @@ struct GlassActionButton: View {
             HStack(spacing: 10) {
                 if let systemImage {
                     Image(systemName: systemImage)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 16, weight: .medium))
                 }
                 Text(title)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 16, weight: .semibold))
             }
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: 50)
             .contentShape(.rect)
         }
         .buttonStyle(AltLoadButtonStyle(prominent: prominent, tint: tint))
@@ -36,14 +36,14 @@ struct GlassActionButton: View {
 struct AltLoadButtonStyle: ButtonStyle {
     var prominent = true
     var tint: Color = Aurora.accent
-    var radius: CGFloat = 18
-    var minHeight: CGFloat = 50
+    var radius: CGFloat = 16
+    var minHeight: CGFloat = 46
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         configuration.label
-            .font(.system(size: 17, weight: .semibold))
+            .font(.system(size: 16, weight: .semibold))
             .padding(.horizontal, 16)
             .frame(minHeight: minHeight)
             .foregroundStyle(prominent ? Aurora.frost : (tint == Aurora.accent ? Aurora.frost : tint))
@@ -51,7 +51,7 @@ struct AltLoadButtonStyle: ButtonStyle {
             .overlay {
                 // A light top edge so the glass reads on the dark cards.
                 shape.strokeBorder(
-                    LinearGradient(colors: [.white.opacity(prominent ? 0.32 : 0.2), .white.opacity(0.04)],
+                    LinearGradient(colors: [.white.opacity(prominent ? 0.24 : 0.12), .white.opacity(0.02)],
                                    startPoint: .top, endPoint: .bottom),
                     lineWidth: 1)
             }
@@ -96,7 +96,7 @@ struct GlassGroup<Content: View>: View {
 /// Card: a solid midnight surface with a hairline, or a faint status tint.
 struct GlassCard<Content: View>: View {
     var tint: Color? = nil
-    var padding: CGFloat = 18
+    var padding: CGFloat = 16
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -108,26 +108,26 @@ struct GlassCard<Content: View>: View {
 }
 
 extension View {
-    /// The card background used everywhere: solid navy, hairline, 22 pt corners.
-    func cardSurface(tint: Color? = nil, radius: CGFloat = 22) -> some View {
+    /// The card background used everywhere: a thin wash of white, hairline, 20 pt corners.
+    func cardSurface(tint: Color? = nil, radius: CGFloat = 20) -> some View {
         background {
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(Aurora.card)
                 .overlay {
                     if let tint {
                         RoundedRectangle(cornerRadius: radius, style: .continuous)
-                            .fill(tint.opacity(0.12))
+                            .fill(tint.opacity(0.08))
                     }
                 }
         }
         .overlay {
             RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(tint.map { $0.opacity(0.32) } ?? Aurora.hairline, lineWidth: 1)
+                .strokeBorder(tint.map { $0.opacity(0.22) } ?? Aurora.hairline, lineWidth: 0.75)
         }
     }
 }
 
-/// Section header: 13pt semibold, uppercase, white at 58%.
+/// Section header: 13pt medium, white at 55%. Sentence case reads lighter than capitals.
 struct SectionLabel: View {
     let title: LocalizedStringKey
     var trailing: String? = nil
@@ -135,18 +135,16 @@ struct SectionLabel: View {
     var body: some View {
         HStack {
             Text(title)
-                .font(.system(size: 13, weight: .semibold))
-                .textCase(.uppercase)
-                .tracking(0.6)
+                .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Aurora.secondaryText)
             Spacer()
             if let trailing {
                 Text(trailing)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(Aurora.secondaryText)
             }
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 6)
     }
 }
 
@@ -159,7 +157,7 @@ struct IconTile: View {
 
     var body: some View {
         Image(systemName: symbol)
-            .font(.system(size: size * 0.62, weight: .semibold))
+            .font(.system(size: size * 0.58, weight: .regular))
             .symbolRenderingMode(.hierarchical)
             .foregroundStyle(tint.lightened(by: 0.3))
             .frame(width: size, height: size)
@@ -192,9 +190,9 @@ struct CardSection<Content: View>: View {
         GlassCard(tint: tint) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
-                    IconTile(symbol: symbol, tint: tint ?? Aurora.accentDeep, size: 30)
+                    IconTile(symbol: symbol, tint: tint ?? Aurora.accentDeep, size: 26)
                     Text(title)
-                        .font(.headline)
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(Aurora.frost)
                 }
                 content
@@ -227,7 +225,7 @@ struct InfoRow: View {
     }
 }
 
-/// A row that opens another screen: icon tile, title, optional value, chevron. 64 pt tall.
+/// A row that opens another screen: icon, title, optional value, chevron. 58 pt tall.
 struct LinkCard<Destination: View>: View {
     let title: LocalizedStringKey
     let symbol: String
@@ -238,20 +236,20 @@ struct LinkCard<Destination: View>: View {
     var body: some View {
         NavigationLink(destination: destination) {
             HStack(spacing: 14) {
-                IconTile(symbol: symbol, tint: tint)
+                IconTile(symbol: symbol, tint: tint, size: 30)
                 Text(title)
-                    .font(.headline)
+                    .font(.body.weight(.medium))
                     .foregroundStyle(Aurora.frost)
                 Spacer()
                 if let value {
                     Text(value).font(.subheadline).foregroundStyle(Aurora.secondaryText)
                 }
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(Aurora.secondaryText.opacity(0.7))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(Aurora.secondaryText.opacity(0.6))
             }
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -280,7 +278,7 @@ extension View {
     func inputField() -> some View {
         self
             .padding(.horizontal, 14)
-            .frame(minHeight: 48)
+            .frame(minHeight: 46)
             .background(Aurora.raised, in: .rect(cornerRadius: 14, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -542,7 +540,7 @@ struct ProgressRing: View {
 /// Linear progress on a dark track, accent fill.
 struct GlassProgressBar: View {
     var value: Double
-    var height: CGFloat = 10
+    var height: CGFloat = 6
 
     var body: some View {
         GeometryReader { geo in
@@ -577,7 +575,7 @@ struct GlassBadge: View {
             .frame(width: size, height: size)
             .background(tint.gradient, in: .circle)
             .overlay { Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 1) }
-            .shadow(color: tint.opacity(0.35), radius: size * 0.25)
+            .shadow(color: tint.opacity(0.2), radius: size * 0.2)
     }
 }
 

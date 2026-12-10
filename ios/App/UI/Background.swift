@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pure black background with a small, dim navy glow falling from the top.
+/// Pure black background with a faint navy glow falling from the top.
 /// Static: nothing drifts behind the content.
 struct AppBackground: View {
     var body: some View {
@@ -8,7 +8,7 @@ struct AppBackground: View {
             ZStack {
                 Aurora.night
                 EllipticalGradient(
-                    colors: [Aurora.glow.opacity(0.7), Aurora.glow.opacity(0.25), .clear],
+                    colors: [Aurora.glow.opacity(0.45), Aurora.glow.opacity(0.12), .clear],
                     center: .center,
                     startRadiusFraction: 0,
                     endRadiusFraction: 0.5)
