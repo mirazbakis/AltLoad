@@ -449,6 +449,7 @@ pub unsafe extern "C" fn altload_install_session_run(
             0
         }
         Err(e) => {
+            sign_in::note_failure(&e);
             (*out).error = cstr(e);
             1
         }

@@ -31,6 +31,15 @@ pub(super) async fn sign_in(
     let urls = &urls[..urls.len().min(MAX_SERVERS_PER_TRY)];
     check_pause(apple_id)?;
 
+    // Installing, refreshing and installing again a few minutes apart used to sign in
+    // (and ask for a code) each time, and Apple's sign-in server starts answering 503
+    // after a handful of those (#29). The developer session stays good for a while, so
+    // the same Apple ID and password reuse it.
+    if let Some(session) = recent_session(apple_id, password) {
+        cbs.progress("Signed in to Apple", -1.0);
+        return Ok(session);
+    }
+
     let mut failures: Vec<String> = Vec::new();
     let mut refused = false;
     let mut note: Option<String> = None;
@@ -44,6 +53,7 @@ pub(super) async fn sign_in(
         match sign_in_with(apple_id, password, url, cbs, replies.clone(), note.take()).await {
             Ok(session) => {
                 clear_pause();
+                remember_session(apple_id, password, &session);
                 return Ok(session);
             }
             // Apple sometimes won't send a text (403), which used to end the whole
@@ -70,6 +80,12 @@ pub(super) async fn sign_in(
                 SignInFailure::RateLimited => {
                     record_rejection(apple_id, true);
                     return Err(RATE_LIMITED.to_string());
+                }
+                // Apple's own server is busy with this account. Another anisette
+                // server is another new device to Apple, which only makes it worse.
+                SignInFailure::AppleBusy => {
+                    record_busy(apple_id);
+                    return Err(apple_busy_message(BUSY_PAUSE_SECS));
                 }
                 SignInFailure::Anisette if i + 1 < urls.len() => {
                     failures.push(format!("{}: {e}", host_of(url)));
@@ -170,6 +186,16 @@ fn sms_refused(detail: &str) -> bool {
     d.contains("sms 2fa request failed with http status")
 }
 
+/// Apple's sign-in server (gsa.apple.com) answering 503: it does this after several
+/// sign-ins close together, and the wait is what fixes it, not new anisette data.
+fn apple_busy_message(secs: u64) -> String {
+    let minutes = secs.div_ceil(60);
+    format!(
+        "Apple ID sign-in failed: Apple's sign-in server is busy (503). This happens after several sign-ins in a short time. Try again in {minutes} min. Resetting anisette data won't help and makes Apple ask for a new code."
+    )
+}
+const BUSY_PAUSE_SECS: u64 = 10 * 60;
+
 const RATE_LIMITED: &str = "Apple ID sign-in failed: Apple is receiving too many requests from this account. Try again later.";
 
 fn pause_storage() -> FileStorage {
@@ -189,6 +215,9 @@ fn check_pause(apple_id: &str) -> Result<(), String> {
     let until = saved_pause(apple_id).and_then(|saved| saved["until"].as_u64()).unwrap_or(0);
     let now = now_secs();
     if until > now {
+        if saved_pause(apple_id).and_then(|saved| saved["reason"].as_str().map(str::to_owned)).as_deref() == Some("busy") {
+            return Err(apple_busy_message(until - now));
+        }
         let minutes = (until - now).div_ceil(60);
         return Err(format!(
             "Apple ID sign-in failed: AltLoad paused sign-ins for this Apple ID to help keep it from being locked. Try again in {minutes} min."
@@ -208,6 +237,70 @@ fn record_rejection(apple_id: &str, pause_now: bool) {
     let _ = pause_storage().store(PAUSE_KEY, &saved.to_string());
 }
 
+/// A short pause after Apple's 503, without counting it as a rejected password.
+fn record_busy(apple_id: &str) {
+    let rejections = saved_pause(apple_id).and_then(|saved| saved["rejections"].as_u64()).unwrap_or(0);
+    let saved = serde_json::json!({
+        "appleID": apple_id.to_lowercase(),
+        "rejections": rejections,
+        "until": now_secs() + BUSY_PAUSE_SECS,
+        "reason": "busy",
+    });
+    let _ = pause_storage().store(PAUSE_KEY, &saved.to_string());
+}
+
+// MARK: - Recent session
+
+/// How long a signed-in developer session is reused. Apple's tokens last longer;
+/// this only covers a run of installs and refreshes.
+const SESSION_REUSE_SECS: u64 = 20 * 60;
+
+struct RecentSession {
+    apple_id: String,
+    password_hash: [u8; 32],
+    at: u64,
+    session: DeveloperSession,
+}
+
+static RECENT: std::sync::Mutex<Option<RecentSession>> = std::sync::Mutex::new(None);
+
+fn password_hash(password: &str) -> [u8; 32] {
+    use sha2::Digest;
+    sha2::Sha256::digest(password.as_bytes()).into()
+}
+
+fn recent_session(apple_id: &str, password: &str) -> Option<DeveloperSession> {
+    let guard = RECENT.lock().ok()?;
+    let r = guard.as_ref()?;
+    (r.apple_id == apple_id.to_lowercase()
+        && r.password_hash == password_hash(password)
+        && now_secs().saturating_sub(r.at) < SESSION_REUSE_SECS)
+        .then(|| r.session.clone())
+}
+
+fn remember_session(apple_id: &str, password: &str, session: &DeveloperSession) {
+    if let Ok(mut guard) = RECENT.lock() {
+        *guard = Some(RecentSession {
+            apple_id: apple_id.to_lowercase(),
+            password_hash: password_hash(password),
+            at: now_secs(),
+            session: session.clone(),
+        });
+    }
+}
+
+/// Forgets the reused session when a run fails in a way that points at it (an
+/// expired or refused token), so the next try signs in again.
+pub(super) fn note_failure(error: &str) {
+    let e = error.to_lowercase();
+    let token_problem = ["401", "403", "unauthorized", "not authorized", "expired", "session", "token", "-22411"];
+    if token_problem.iter().any(|t| e.contains(t)) {
+        if let Ok(mut guard) = RECENT.lock() {
+            *guard = None;
+        }
+    }
+}
+
 fn clear_pause() {
     let _ = pause_storage().delete(PAUSE_KEY);
 }
@@ -218,6 +311,8 @@ enum SignInFailure {
     PasswordOrAnisette,
     Locked,
     RateLimited,
+    /// gsa.apple.com itself answering 503.
+    AppleBusy,
     /// The anisette server or Apple refusing its data, where another server may well work.
     Anisette,
     Other,
@@ -230,6 +325,9 @@ fn classify_failure(message: &str) -> SignInFailure {
     let m = message.to_lowercase();
     if m.contains("too many requests") {
         return SignInFailure::RateLimited;
+    }
+    if m.contains("gsa.apple.com") && (m.contains("503") || m.contains("service temporarily unavailable")) {
+        return SignInFailure::AppleBusy;
     }
     if let Some(code) = auth_error_code(&m) {
         return match code {
@@ -299,5 +397,12 @@ mod tests {
         assert_eq!(classify_failure("Failed to get anisette data for 2FA"), SignInFailure::Other);
         assert_eq!(classify_failure("No 2FA code provided, aborting"), SignInFailure::Other);
         assert_eq!(classify_failure("Received 429 Too Many Requests, no retries left"), SignInFailure::RateLimited);
+    }
+
+    #[test]
+    fn apple_answering_503_is_not_an_anisette_problem() {
+        let gsa = "Received error response from grandslam ● HTTP status server error (503 Service Temporarily Unavailable) for url (https://gsa.apple.com/grandslam/GsService2)";
+        assert_eq!(classify_failure(gsa), SignInFailure::AppleBusy);
+        assert_eq!(classify_failure("Failed to connect to provisioning socket ● HTTP error: 503"), SignInFailure::Anisette);
     }
 }

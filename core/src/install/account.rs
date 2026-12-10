@@ -36,6 +36,7 @@ pub unsafe extern "C" fn altload_account_session_run(
     init_once();
 
     let fail = |msg: String| -> i32 {
+        super::sign_in::note_failure(&msg);
         *out_json = cstr(msg);
         1
     };

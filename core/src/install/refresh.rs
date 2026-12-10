@@ -39,6 +39,7 @@ pub unsafe extern "C" fn altload_renew_profiles_run(
     *out_json = ptr::null_mut();
     init_once();
     let fail = |msg: String| -> i32 {
+        super::sign_in::note_failure(&msg);
         *out_json = cstr(msg);
         1
     };
