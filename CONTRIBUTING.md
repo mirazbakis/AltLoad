@@ -17,7 +17,7 @@ make ipa      # build/AltLoad.ipa, ad-hoc signed like the release builds
 make altpair  # the altpair installer
 ```
 
-`AltLoad.xcodeproj` is generated from `project.yml`; don't edit it by hand. Installing, JIT and pairing need a real iPhone with LocalDevVPN. The Simulator is useful for the interface.
+`AltLoad.xcodeproj` is generated from `project.yml`; don't edit it by hand. Installing, JIT and pairing need a real iPhone with WireGuard and the AltLoad tunnel. The Simulator is useful for the interface.
 
 ## Project layout
 

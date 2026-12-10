@@ -33,12 +33,13 @@ AltLoad handles sensitive things: your Apple ID sign-in, a development certifica
 - handling of Apple ID credentials and 2FA (`ios/App/Core/Account/AppleIDStore.swift`, `ios/App/Features/Install/InstallSheets.swift`, `core/src/install/sign_in.rs`),
 - storage and handling of pairing files, certificates and private keys,
 - the tunnel to the device and the install pipeline,
-- how AltLoad talks to anisette servers, the AltStore source and LocalDevVPN,
+- how AltLoad talks to anisette servers, the AltStore source and the WireGuard loopback tunnel (`core/src/loopback.rs`),
 - the build workflow in `.github/workflows/`.
 
 **Out of scope** (please report these to the right project):
 
 - [AltStore](https://github.com/altstoreio/AltStore)
+- [WireGuard](https://www.wireguard.com/) and its iOS app
 - [LocalDevVPN](https://github.com/jkcoxson/LocalDevVPN)
 - [idevice](https://github.com/jkcoxson/idevice) and [isideload](https://github.com/nab138/isideload), unless the problem is in how AltLoad uses them
 - anisette servers run by third parties
@@ -56,6 +57,7 @@ We won't pursue or support legal action against anyone who researches and report
 - **Anisette server:** receives device-identity data needed for Apple sign-in, **never** your password. You can choose the server or run your own.
 - **Development certificate and key:** stored in the Keychain.
 - **Pairing files:** stored in the app's Documents folder. Anyone with a pairing file can connect to your device, so share them only with apps you trust.
+- **Loopback tunnel:** the AltLoad tunnel in WireGuard only routes 10.7.0.1 and ends in AltLoad itself, which listens on 127.0.0.1 only. Its keys are published in the config on purpose, because the tunnel can only reach the same iPhone. Nothing leaves the phone, and browsing and DNS don't go through it.
 - **Connections to the device:** go through an encrypted TLS-PSK tunnel that only a valid pairing file can open.
 - **No tracking:** AltLoad has no analytics or telemetry and doesn't send data to the AltLoad developers.
 - **Repository:** `.gitignore` blocks certificates, keys, provisioning profiles, `.env` files and pairing files from being committed. CI builds are unsigned and use no secrets.
@@ -65,4 +67,4 @@ We won't pursue or support legal action against anyone who researches and report
 - Download AltLoad only from this repository's [Releases](https://github.com/mirazbakis/AltLoad/releases) or [Actions](https://github.com/mirazbakis/AltLoad/actions), or build it yourself.
 - Consider using a secondary Apple ID for sideloading.
 - Never share your pairing files, `.p12` certificates or Apple ID password.
-- Turn LocalDevVPN off when you're not installing or refreshing.
+- Turn the AltLoad tunnel off in WireGuard when you're not installing or refreshing.
