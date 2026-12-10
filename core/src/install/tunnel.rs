@@ -517,6 +517,10 @@ pub(super) async fn connect_endpoint(
     // One handshake at a time: when an install and the JIT tab open tunnels together,
     // their pair-verify and listener steps interleave on remotepairingd and both stall.
     // The whole setup is time-limited so a stuck step can't hold the lock for good.
+    // The WireGuard route needs AltLoad's end of the tunnel up before the first
+    // packet. Already running is the usual case; LocalDevVPN users don't need it,
+    // and a taken port means another copy (iSH) answers, so errors are ignored.
+    let _ = crate::loopback::start();
     let _turn = match tokio::time::timeout(HANDSHAKE_WAIT, HANDSHAKE.lock()).await {
         Ok(guard) => guard,
         Err(_) => return Err("timed out waiting for another connection to this device. Wait a moment and try again; if it keeps happening, close AltLoad from the app switcher and open it again".into()),

@@ -26,7 +26,7 @@ struct InstallView: View {
     @State private var showPicker = false
     @State private var importError: String?
     @ObservedObject private var link = InstallLink.shared
-    @State private var vpnActive = LocalDevVPN.isActive
+    @State private var vpnActive = LoopbackVPN.isActive
     @Environment(\.scenePhase) private var scenePhase
 
     private var store: StoreApp { StoreApp(rawValue: selectedRaw) ?? .altstore }
@@ -80,7 +80,7 @@ struct InstallView: View {
             }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
-                vpnActive = LocalDevVPN.isActive
+                vpnActive = LoopbackVPN.isActive
                 Task { await controller.checkDevice(store) }
             }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.ipa, .zip, .data]) { result in
@@ -145,7 +145,7 @@ struct InstallView: View {
                 GlassProgressBar(value: Double(setupDone) / 3)
                 HStack(spacing: 0) {
                     setupStep(String(localized: "Pair"), done: pairings.selfPairing != nil) { RootView.openPair(tab: $selectedTab) }
-                    setupStep(String(localized: "VPN"), done: vpnActive) { LocalDevVPN.turnOn() }
+                    setupStep(String(localized: "VPN"), done: vpnActive) { LoopbackVPN.turnOn() }
                     setupStep(String(localized: "Apple ID"), done: !AppleIDStore.email.isEmpty) {
                         if pairings.selfPairing != nil { controller.begin(.store(store)) }
                     }

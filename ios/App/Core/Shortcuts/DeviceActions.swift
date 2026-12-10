@@ -4,7 +4,7 @@ import Foundation
 import MapKit
 import UniformTypeIdentifiers
 
-// Shortcuts actions for the location, LocalDevVPN, pairing files and sign-in.
+// Shortcuts actions for the location, the loopback VPN, pairing files and sign-in.
 
 // MARK: - Location
 
@@ -105,29 +105,29 @@ struct IsLocationSimulatedIntent: AppIntent {
     }
 }
 
-// MARK: - LocalDevVPN
+// MARK: - the loopback VPN
 
 struct IsVPNOnIntent: AppIntent {
-    static let title: LocalizedStringResource = "Is LocalDevVPN On"
-    static let description = IntentDescription("Whether AltLoad can reach this iPhone through LocalDevVPN.", categoryName: "Device")
+    static let title: LocalizedStringResource = "Is the AltLoad VPN On"
+    static let description = IntentDescription("Whether AltLoad can reach this iPhone through the AltLoad VPN.", categoryName: "Device")
 
     func perform() async throws -> some IntentResult & ReturnsValue<Bool> {
-        .result(value: LocalDevVPN.isActive)
+        .result(value: LoopbackVPN.isActive)
     }
 }
 
 struct TurnOnVPNIntent: AppIntent {
-    static let title: LocalizedStringResource = "Turn On LocalDevVPN"
-    static let description = IntentDescription("Opens LocalDevVPN to turn it on, then comes back to AltLoad.", categoryName: "Device")
+    static let title: LocalizedStringResource = "Turn On AltLoad VPN"
+    static let description = IntentDescription("Turns on the AltLoad VPN with your AltLoad VPN shortcut, or shows how to set it up.", categoryName: "Device")
     static let openAppWhenRun = true
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        guard !LocalDevVPN.isActive else { return .result() }
-        LocalDevVPN.turnOn()
+        guard !LoopbackVPN.isActive else { return .result() }
+        LoopbackVPN.turnOn()
         // Turning on takes a moment, and the next action likely needs it.
-        for _ in 0..<40 where !LocalDevVPN.isActive { try? await Task.sleep(for: .milliseconds(500)) }
-        guard LocalDevVPN.isActive else { throw ShortcutError(DeviceOps.OpError.vpnOff) }
+        for _ in 0..<40 where !LoopbackVPN.isActive { try? await Task.sleep(for: .milliseconds(500)) }
+        guard LoopbackVPN.isActive else { throw ShortcutError(DeviceOps.OpError.vpnOff) }
         return .result()
     }
 }
@@ -390,7 +390,7 @@ struct AddSourceIntent: AppIntent {
 
 struct IsDeveloperModeOnIntent: AppIntent {
     static let title: LocalizedStringResource = "Is Developer Mode On"
-    static let description = IntentDescription("Whether Developer Mode is on. LocalDevVPN has to be on.", categoryName: "Device")
+    static let description = IntentDescription("Whether Developer Mode is on. The VPN has to be on.", categoryName: "Device")
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Bool> {
@@ -401,7 +401,7 @@ struct IsDeveloperModeOnIntent: AppIntent {
 
 struct ShowDeveloperModeIntent: AppIntent {
     static let title: LocalizedStringResource = "Show Developer Mode"
-    static let description = IntentDescription("Shows the Developer Mode switch in iOS Settings › Privacy & Security. LocalDevVPN has to be on.", categoryName: "Device")
+    static let description = IntentDescription("Shows the Developer Mode switch in iOS Settings › Privacy & Security. The VPN has to be on.", categoryName: "Device")
 
     @MainActor
     func perform() async throws -> some IntentResult {

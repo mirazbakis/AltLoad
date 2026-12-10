@@ -84,8 +84,8 @@ final class MobileDataLink: ObservableObject {
 
         step = .turnOn
         try await wait {
-            self.vpnOff = !LocalDevVPN.isActive
-            return (!self.cellularOn || NetworkStatus.hasLocalNetwork) && LocalDevVPN.isActive
+            self.vpnOff = !LoopbackVPN.isActive
+            return (!self.cellularOn || NetworkStatus.hasLocalNetwork) && LoopbackVPN.isActive
         }
         guard !NetworkStatus.hasLocalNetwork else { return }
 

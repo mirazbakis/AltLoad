@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Copies this iPhone's pairing file into another installed app (SideStore,
-/// StikDebug…) over house_arrest, through LocalDevVPN.
+/// StikDebug…) over house_arrest, through the loopback VPN.
 struct PairingToAppsView: View {
     @ObservedObject private var pairings = PairingStore.shared
 
@@ -48,9 +48,9 @@ struct PairingToAppsView: View {
                         Text(loadError)
                             .font(.footnote)
                             .foregroundStyle(Aurora.secondaryText)
-                        if !LocalDevVPN.isActive {
-                            GlassActionButton(title: LocalDevVPN.isInstalled ? "Turn On LocalDevVPN" : "Get LocalDevVPN",
-                                              systemImage: "power", prominent: true) { LocalDevVPN.turnOn() }
+                        if !LoopbackVPN.isActive {
+                            GlassActionButton(title: LocalizedStringKey(LoopbackVPN.actionTitle),
+                                              systemImage: "power", prominent: true) { LoopbackVPN.turnOn() }
                         }
                     }
                 }
@@ -88,7 +88,7 @@ struct PairingToAppsView: View {
             }
         }
         .task {
-            if apps.isEmpty, pairings.selfPairing != nil, LocalDevVPN.isActive { await load() }
+            if apps.isEmpty, pairings.selfPairing != nil, LoopbackVPN.isActive { await load() }
         }
         .confirmationDialog(
             placeTitle,

@@ -22,7 +22,7 @@ private func refresh(_ app: InstalledApp) async -> String {
     case .failure(.busy):
         return String(localized: "\(app.name): AltLoad is busy with another install.")
     case .failure(.vpnOff):
-        return String(localized: "\(app.name): LocalDevVPN is off.")
+        return String(localized: "\(app.name): the VPN is off.")
     case .failure(.failed(let reason)):
         return "\(app.name): \(reason)"
     }
@@ -32,7 +32,7 @@ private let stillRefreshing = String(localized: "Still refreshing. AltLoad sends
 
 struct RefreshAllAppsIntent: AppIntent {
     static let title: LocalizedStringResource = "Refresh All Apps"
-    static let description = IntentDescription("Refreshes every app AltLoad signed, in the background. LocalDevVPN has to be on and the Apple ID's password saved.", categoryName: "Apps")
+    static let description = IntentDescription("Refreshes every app AltLoad signed, in the background. The VPN has to be on and the Apple ID's password saved.", categoryName: "Apps")
 
     @Parameter(title: "Only If Expiring Within (Days)", description: "Leave it empty to refresh everything.", inclusiveRange: (1, 365))
     var days: Int?
@@ -64,7 +64,7 @@ struct RefreshAllAppsIntent: AppIntent {
 
 struct RefreshAppIntent: AppIntent {
     static let title: LocalizedStringResource = "Refresh App"
-    static let description = IntentDescription("Refreshes one app AltLoad signed, in the background. LocalDevVPN has to be on and the Apple ID's password saved.", categoryName: "Apps")
+    static let description = IntentDescription("Refreshes one app AltLoad signed, in the background. The VPN has to be on and the Apple ID's password saved.", categoryName: "Apps")
 
     @Parameter(title: "App")
     var app: SignedAppEntity

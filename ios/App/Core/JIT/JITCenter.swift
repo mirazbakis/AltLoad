@@ -61,7 +61,7 @@ final class JITCenter: ObservableObject {
         }
         let script = script ?? bundleID.map { JITScripts.shared.script(for: $0) } ?? JITScripts.shared.builtIn
         AppLog.shared.info(.jit, "JIT session started for \(bundleID ?? "pid \(pid ?? 0)") with script \(script.name)")
-        LocalDevVPN.logState()
+        LoopbackVPN.logState()
         if let bundleID, !bundleID.isEmpty { JITFavorites.shared.recordLaunch(bundleID: bundleID, name: name) }
         let session = JITSession()
         self.session = session
@@ -163,7 +163,7 @@ final class JITCenter: ObservableObject {
 
     private static func target(progress: @escaping @MainActor (String, Double?) -> Void) async throws -> JITSession.Target {
         guard let pairing = PairingStore.shared.selfPairing else { throw DeviceOps.OpError.noPairing }
-        guard LocalDevVPN.isActive else { throw DeviceOps.OpError.vpnOff }
+        guard LoopbackVPN.isActive else { throw DeviceOps.OpError.vpnOff }
         let ddi = try await DeveloperDiskImage.ensureDownloaded(progress: progress)
         try await MobileDataLink.shared.ensure(pairingPath: pairing.fileURL.path, interactive: true)
         return JITSession.Target(

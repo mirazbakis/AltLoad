@@ -8,6 +8,8 @@ struct AltLoadApp: App {
         AppLog.shared.info(.app, "Launched: \(AppLog.deviceSummary)")
         PairingController.shared.registerBackgroundTask()
         AutoRefresh.shared.registerBackgroundTask()
+        // AltLoad's end of the WireGuard tunnel, so the VPN works whenever AltLoad runs.
+        LoopbackVPN.startResponder()
         // Be ready as soon as AltStore looks for an AltServer.
         AltServerHost.shared.startIfEnabled()
     }
@@ -33,6 +35,7 @@ struct RootView: View {
     @ObservedObject private var shortcuts = ShortcutRouter.shared
     @ObservedObject private var handoff = CertificateHandoff.shared
     @ObservedObject private var sourceLink = SourceLink.shared
+    @ObservedObject private var vpnGuide = VPNGuide.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @AppStorage("welcome.seen") private var welcomeSeen = false
@@ -58,6 +61,13 @@ struct RootView: View {
         }
         .background {
             Color.clear
+                .sheet(isPresented: Binding(get: { vpnGuide.isPresented && install.flow == nil },
+                                            set: { vpnGuide.isPresented = $0 })) {
+                    VPNGuideView().auroraTheme()
+                }
+        }
+        .background {
+            Color.clear
                 .sheet(isPresented: Binding(get: { mobileData.step != nil && install.flow == nil }, set: { _ in })) {
                     MobileDataSheet().auroraTheme()
                 }
@@ -76,6 +86,11 @@ struct RootView: View {
                 tab = .install
                 InstallLink.shared.text = link
                 InstallLink.shared.isPresented = true
+                return
+            }
+            // altload://vpn-on (the AltLoad VPN shortcut) or vpn-shortcut-missing.
+            if LoopbackVPN.handle(url) {
+                install.resumeWhenVPNReady()
                 return
             }
             // LocalDevVPN returns here via altload:// after switching the VPN on.
@@ -150,7 +165,7 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                LocalDevVPN.logState()
+                LoopbackVPN.logState()
                 JITFavorites.shared.updateQuickActions()
                 AltServerHost.shared.refresh()
                 AutoRefresh.shared.checkIfDue()

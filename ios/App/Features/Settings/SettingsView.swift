@@ -14,8 +14,8 @@ struct SettingsView: View {
     @State private var appleID = AppleIDStore.email
     @State private var accounts = AppleIDStore.accounts
     @State private var addingAccount = false
-    @State private var targetIP = LocalDevVPN.targetIP
-    @State private var vpnActive = LocalDevVPN.isActive
+    @State private var targetIP = LoopbackVPN.targetIP
+    @State private var vpnActive = LoopbackVPN.isActive
     @State private var showSignIn = false
     @State private var anisetteReset = false
     @State private var language = AppLanguage.current
@@ -61,7 +61,7 @@ struct SettingsView: View {
             .onAppear {
                 syncAnisetteChoice()
                 syncAccounts()
-                vpnActive = LocalDevVPN.isActive
+                vpnActive = LoopbackVPN.isActive
             }
             .onChange(of: account.phase) { _, _ in syncAccounts() }
             .fullScreenCover(isPresented: $showSignIn) {
@@ -275,25 +275,25 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - LocalDevVPN
+    // MARK: - the loopback VPN
 
     private var vpnCard: some View {
-        CardSection(title: "LocalDevVPN", symbol: "network.badge.shield.half.filled") {
+        CardSection(title: "VPN", symbol: "network.badge.shield.half.filled") {
             InfoRow(title: "Status", value: vpnActive ? "Connected" : "Not connected")
             TextField("10.7.0.1", text: $targetIP)
                 .font(.subheadline.monospaced())
                 .keyboardType(.numbersAndPunctuation)
                 .autocorrectionDisabled()
                 .inputField()
-                .onChange(of: targetIP) { _, value in LocalDevVPN.targetIP = value }
+                .onChange(of: targetIP) { _, value in LoopbackVPN.targetIP = value }
             Button {
-                LocalDevVPN.turnOn()
+                LoopbackVPN.turnOn()
             } label: {
-                Label(LocalDevVPN.isInstalled ? String(localized: "Turn On LocalDevVPN") : String(localized: "Get LocalDevVPN"), systemImage: "power")
+                Label(LoopbackVPN.actionTitle, systemImage: "power")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(AltLoadButtonStyle(prominent: false))
-            footnote(String(localized: "Installs go through LocalDevVPN, which loops this address back into the iPhone. Only change it if you changed LocalDevVPN's peer IP."))
+            footnote(String(localized: "Installs go through the AltLoad tunnel in WireGuard, which loops this address back into the iPhone. AltLoad answers the tunnel itself, so nothing leaves your phone. Only change the address if you changed the tunnel."))
         }
     }
 
@@ -359,7 +359,7 @@ struct SettingsView: View {
                     .disabled(autoRefresh.running || install.isBusy)
                 }
             }
-            footnote(String(localized: "Refreshes apps that expire within two days or whose certificate was revoked. Needs LocalDevVPN on and the Apple ID password saved."))
+            footnote(String(localized: "Refreshes apps that expire within two days or whose certificate was revoked. Needs the VPN on and the Apple ID password saved."))
         }
     }
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Full-screen install flow, SideStore style: sign in → download → LocalDevVPN →
+/// Full-screen install flow, SideStore style: sign in → download → the loopback VPN →
 /// sign & install → done. Presented over every tab by RootView, so Install and
 /// refreshing an installed app share it.
 struct InstallFlowView: View {
@@ -11,6 +11,7 @@ struct InstallFlowView: View {
     @ObservedObject private var pairings = PairingStore.shared
     @ObservedObject private var mobileData = MobileDataLink.shared
     @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var vpnGuide = VPNGuide.shared
 
     @State private var email = InstallController.shared.flowAppleID ?? AppleIDStore.email
     @State private var password = ""
@@ -77,8 +78,11 @@ struct InstallFlowView: View {
                 password = saved
             }
         }
+        .sheet(isPresented: $vpnGuide.isPresented) {
+            VPNGuideView { controller.resumeWhenVPNReady() }.auroraTheme()
+        }
         .onChange(of: scenePhase) { _, phase in
-            // Back from LocalDevVPN with the VPN on: carry on automatically.
+            // Back from the loopback VPN with the VPN on: carry on automatically.
             if phase == .active { controller.resumeWhenVPNReady() }
         }
         .animation(.spring(duration: 0.5, bounce: 0.2), value: controller.phase)
@@ -178,13 +182,13 @@ struct InstallFlowView: View {
                 stepsCard(detail: nil)
                 GlassCard(tint: Aurora.accent) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Label(String(localized: "Turn on LocalDevVPN"), systemImage: "network.badge.shield.half.filled")
+                        Label(String(localized: "Turn on the VPN"), systemImage: "network.badge.shield.half.filled")
                             .font(.headline)
-                        Text("LocalDevVPN loops traffic for \(LocalDevVPN.targetIP) back into this iPhone, so AltLoad can reach it like a computer would. It only carries that one address, and your normal internet traffic isn't affected.")
+                        Text("The AltLoad tunnel in WireGuard loops \(LoopbackVPN.targetIP) back into this iPhone, so AltLoad can reach it like a computer would. AltLoad answers the tunnel itself, only that one address goes through it, and your normal internet traffic isn't affected.")
                             .font(.subheadline)
                             .foregroundStyle(Aurora.secondaryText)
-                        if !LocalDevVPN.isInstalled {
-                            Text("It's free on the App Store. Install it, open it once to add the VPN configuration, then come back here.")
+                        if !LoopbackVPN.wasSetUp {
+                            Text("First time? Tap Set Up VPN. It takes a minute with the free WireGuard app.")
                                 .font(.footnote)
                                 .foregroundStyle(Aurora.secondaryText)
                         }
@@ -218,7 +222,7 @@ struct InstallFlowView: View {
                                 .foregroundStyle(Aurora.mist)
                         }
                         if app.store?.isSideStore == true {
-                            Label(String(localized: "SideStore refreshes apps by itself. Keep LocalDevVPN on when it does."), systemImage: "arrow.triangle.2.circlepath")
+                            Label(String(localized: "SideStore refreshes apps by itself. Keep the VPN on when it does."), systemImage: "arrow.triangle.2.circlepath")
                                 .font(.footnote)
                                 .foregroundStyle(Aurora.mist)
                         }
@@ -255,7 +259,7 @@ struct InstallFlowView: View {
         }
     }
 
-    /// Progress bar over every step (LocalDevVPN, device link, sign in, sign, install…)
+    /// Progress bar over every step (the loopback VPN, device link, sign in, sign, install…)
     /// with a checklist underneath.
     private func stepsCard(detail: String?) -> some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -585,11 +589,11 @@ struct InstallFlowView: View {
         case .needsVPN:
             VStack(spacing: 12) {
                 GlassActionButton(
-                    title: LocalDevVPN.isInstalled ? "Turn On LocalDevVPN" : "Get LocalDevVPN",
-                    systemImage: LocalDevVPN.isInstalled ? "power" : "arrow.down.app",
+                    title: LocalizedStringKey(LoopbackVPN.actionTitle),
+                    systemImage: "power",
                     prominent: true
                 ) {
-                    LocalDevVPN.turnOn()
+                    LoopbackVPN.turnOn()
                 }
                 GlassActionButton(title: "It's On, Continue", systemImage: "arrow.right") {
                     controller.resumeAfterVPN(skipCheck: true)

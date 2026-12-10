@@ -32,7 +32,7 @@ struct AboutView: View {
                         credit("Ilúvatar", work: String(localized: "The mobile data modes: installing without Wi-Fi"),
                                symbol: "cellularbars", tint: Aurora.accent, url: "https://github.com/eruiluvadar")
                         divider
-                        credit("jkcoxson", work: String(localized: "idevice and LocalDevVPN: the link from this iPhone to itself"),
+                        credit("jkcoxson", work: String(localized: "idevice: the link from this iPhone to itself"),
                                symbol: "cable.connector", tint: Aurora.accentDeep, url: "https://github.com/jkcoxson")
                         divider
                         credit("nab138", work: String(localized: "isideload: Apple ID sign-in and code signing"),

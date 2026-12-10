@@ -42,7 +42,7 @@ struct DeveloperModeCard: View {
                     .foregroundStyle(Aurora.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Sideloaded apps and JIT need Developer Mode. AltLoad needs LocalDevVPN on and this iPhone's pairing file to change it. iOS doesn't let it be turned on from here while a passcode is set.")
+            Text("Sideloaded apps and JIT need Developer Mode. AltLoad needs the VPN on and this iPhone's pairing file to change it. iOS doesn't let it be turned on from here while a passcode is set.")
                 .font(.caption)
                 .foregroundStyle(Aurora.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

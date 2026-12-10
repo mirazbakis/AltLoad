@@ -147,6 +147,15 @@ int32_t altload_account_session_run(AltLoadInstallSession *session,
                                     char **out_json);
 void altload_string_free(char *s);
 
+/* Loopback tunnel (core/src/loopback.rs): AltLoad answers the "AltLoad" tunnel in the
+   WireGuard app on 127.0.0.1, reflecting 10.7.0.1 back to this iPhone. */
+int32_t altload_loopback_start(void);            /* 0 running, 1 port unavailable */
+void altload_loopback_stop(void);
+bool altload_loopback_is_running(void);
+uint64_t altload_loopback_last_packet(void);     /* unix seconds, 0 = never */
+char *altload_loopback_config(void);             /* WireGuard .conf; free with altload_string_free */
+char *altload_loopback_error(void);              /* "" when none; free with altload_string_free */
+
 /* Renews apps in place with new provisioning profiles; nothing is reinstalled.
    request_json: {"bundleIds":["com.x.TEAMID",...]}. Same session, prompts and
    config as an install (the IPA fields are ignored). Returns 0 with

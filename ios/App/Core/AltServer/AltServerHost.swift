@@ -20,7 +20,7 @@ import UIKit
 ///
 /// Requests use AltServer's protocol: a little-endian Int32 length, then JSON.
 /// One request per connection. The device work (installation_proxy, AFC, misagent)
-/// goes through LocalDevVPN via DeviceOps.
+/// goes through the loopback VPN via DeviceOps.
 ///
 /// iOS pauses AltLoad in the background, so it only answers while it's open or kept
 /// awake (silent audio).

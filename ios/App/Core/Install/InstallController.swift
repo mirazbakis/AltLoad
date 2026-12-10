@@ -3,7 +3,7 @@ import Foundation
 import UIKit
 import UserNotifications
 
-/// Where to reach this iPhone's RemotePairing service (via LocalDevVPN).
+/// Where to reach this iPhone's RemotePairing service (via the loopback VPN).
 struct SelfEndpoint: Sendable {
     let host: String
     let port: Int
@@ -49,7 +49,7 @@ enum InstallStep: Int, CaseIterable, Identifiable, Comparable {
     func title(for target: InstallTarget) -> String {
         switch self {
         case .download: target.store == nil ? String(localized: "Prepare the IPA") : String(localized: "Download \(target.title)")
-        case .vpn: String(localized: "Connect to LocalDevVPN")
+        case .vpn: String(localized: "Connect to the VPN")
         case .link: String(localized: "Open device link")
         case .signIn: String(localized: "Sign in to Apple")
         case .sign: String(localized: "Sign the app")
@@ -220,7 +220,7 @@ struct RevokePrompt: Identifiable, Equatable {
     let certificates: [Certificate]
 }
 
-/// Drives on-device installs: fetch → download → check LocalDevVPN →
+/// Drives on-device installs: fetch → download → check the loopback VPN →
 /// Rust (tunnel via 10.7.0.1, Apple ID, sign, install) → remember the result.
 @MainActor
 final class InstallController: ObservableObject {
@@ -230,7 +230,7 @@ final class InstallController: ObservableObject {
         case idle
         case checking
         case downloading(Double)
-        /// Waiting for LocalDevVPN to be switched on. The install resumes from here.
+        /// Waiting for the loopback VPN to be switched on. The install resumes from here.
         case needsVPN
         case working(String, Double?)
         case success(InstalledApp)
@@ -419,14 +419,14 @@ final class InstallController: ObservableObject {
     }
 
     /// Looks for `store` on this iPhone instead of assuming it's there. With a pairing
-    /// file and LocalDevVPN on, reads the device's app list (which also gives the
+    /// file and the loopback VPN on, reads the device's app list (which also gives the
     /// version). Otherwise asks iOS which AltStore URL schemes open.
     func checkDevice(_ requested: StoreApp = .altstore) async {
         guard !isBusy else { return }
         let store = requested.base
         if presence[store] == nil { presence[store] = .checking }
 
-        if PairingStore.shared.selfPairing != nil, LocalDevVPN.isActive,
+        if PairingStore.shared.selfPairing != nil, LoopbackVPN.isActive,
            let deviceApps = try? await DeviceOps.listApps(interactive: false) {
             if let app = deviceApps.first(where: { StoreApp.matching(bundleID: $0.bundleID) == store }) {
                 presence[store] = .installed(version: app.version)
@@ -578,13 +578,13 @@ final class InstallController: ObservableObject {
         phase = .idle
     }
 
-    /// Waits up to ~6 s for the VPN interface to come up (LocalDevVPN hands control
+    /// Waits up to ~6 s for the VPN interface to come up (the loopback VPN hands control
     /// back before the tunnel is fully configured), then resumes.
     func resumeWhenVPNReady() {
         guard case .needsVPN = phase else { return }
         Task {
             for _ in 0..<12 {
-                if LocalDevVPN.isActive {
+                if LoopbackVPN.isActive {
                     resumeAfterVPN()
                     return
                 }
@@ -593,7 +593,7 @@ final class InstallController: ObservableObject {
         }
     }
 
-    /// Continue an install parked at `.needsVPN`, e.g. when LocalDevVPN sends
+    /// Continue an install parked at `.needsVPN`, e.g. when the loopback VPN sends
     /// the user back via `altload://`.
     func resumeAfterVPN(skipCheck: Bool = false) {
         guard case .needsVPN = phase, let pending else { return }
@@ -663,7 +663,7 @@ final class InstallController: ObservableObject {
         current = (credentials, target)
         let existing = otherDevice == nil ? apps.first { $0.refreshTarget == target } : nil
         AppLog.shared.info(.install, "\(existing == nil ? "Install" : "Refresh") of \(target.title) started\(quiet ? " (automatic)" : "") with \(credentials.email)")
-        LocalDevVPN.logState()
+        LoopbackVPN.logState()
         lastLoggedStage = nil
         guard let pairing = otherDevice ?? PairingStore.shared.selfPairing else {
             phase = .failed(String(localized: "There's no pairing file for this iPhone yet. Create one in Tools › Pair first."))
@@ -684,7 +684,7 @@ final class InstallController: ObservableObject {
         if let chosen { AppLog.shared.info(.install, "Version \(chosen.version) was picked") }
         if other == nil, let existing, ipaOverride == nil, await canRenew(existing, target: target, credentials: credentials) {
             enter(.vpn)
-            guard skipVPNCheck || LocalDevVPN.isActive else {
+            guard skipVPNCheck || LoopbackVPN.isActive else {
                 pending = (credentials, target, nil)
                 phase = .needsVPN
                 return
@@ -759,9 +759,9 @@ final class InstallController: ObservableObject {
             }
         }
 
-        // 2. LocalDevVPN has to be on so 10.7.0.1 loops back into this iPhone.
+        // 2. the loopback VPN has to be on so 10.7.0.1 loops back into this iPhone.
         enter(.vpn)
-        if other == nil && !skipVPNCheck && !LocalDevVPN.isActive {
+        if other == nil && !skipVPNCheck && !LoopbackVPN.isActive {
             pending = (credentials, target, ipa)
             phase = .needsVPN
             return
@@ -987,7 +987,7 @@ final class InstallController: ObservableObject {
         guard phase != old else { return }
         switch phase {
         case .needsVPN:
-            AppLog.shared.info(.vpn, "LocalDevVPN is off, install waits for it")
+            AppLog.shared.info(.vpn, "VPN is off, install waits for it")
         case .success(let app):
             let until = app.expiration?.formatted(date: .abbreviated, time: .omitted) ?? "?"
             let took = lastInstallDuration.map { String(format: " in %.0f s", $0) } ?? ""

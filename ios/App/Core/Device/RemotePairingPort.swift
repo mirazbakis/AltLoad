@@ -5,7 +5,7 @@ import Network
 /// Where remotepairingd listens on this iPhone. iOS gives it a free port when the
 /// service starts, usually 49152 but not always (after a restart it can move), and
 /// advertises it over Bonjour as `_remotepairing._tcp`. AltLoad reaches it through
-/// LocalDevVPN, so the host stays the VPN target and only the port is looked up.
+/// the loopback VPN, so the host stays the VPN target and only the port is looked up.
 enum RemotePairingPort {
     /// Tried after the Bonjour results. If none of them is the pairing service, the
     /// core knocks on the iPhone's other ports to find it.
@@ -32,20 +32,21 @@ enum RemotePairingPort {
     /// Endpoints for the core, best first. The core tries each in turn and skips
     /// advertisements whose auth tag doesn't match the pairing file.
     @MainActor
-    static func endpoints(host: String = LocalDevVPN.targetIP) async -> [SelfEndpoint] {
+    static func endpoints(host: String = LoopbackVPN.targetIP) async -> [SelfEndpoint] {
         // Other iPhones on the network advertise it too; only this one's is of use here.
         let mine = NetworkStatus.ownAddresses
         var found = await RemotePairingBrowser().run(timeout: 2.5, settle: 0.4).filter { !mine.isDisjoint(with: $0.hosts) }
         // Nothing advertised yet, and the ports AltLoad knows refuse: the iPhone gets more
         // time to say which port it uses before anything gives up.
-        if found.isEmpty, LocalDevVPN.isActive, await allRefused([lastKnown].compactMap { $0 } + usualPorts, host: host) {
+        if found.isEmpty, LoopbackVPN.isActive, await allRefused([lastKnown].compactMap { $0 } + usualPorts, host: host) {
             AppLog.shared.info(.vpn, "The known pairing ports refuse, asking for the advertised one again")
             found = await RemotePairingBrowser().run(timeout: 6, settle: 0.6).filter { !mine.isDisjoint(with: $0.hosts) }
         }
         var result: [SelfEndpoint] = []
         var seen = Set<Int>()
         func add(_ port: Int, identifier: String? = nil, authTag: String? = nil) {
-            guard port > 0, port != Int(AltServerHost.wiredPort), seen.insert(port).inserted else { return }
+            guard port > 0, port != Int(AltServerHost.wiredPort), port != AltServerHost.wifiPort.map(Int.init),
+                  seen.insert(port).inserted else { return }
             result.append(SelfEndpoint(host: host, port: port, identifier: identifier, authTag: authTag))
         }
         for service in found {
@@ -69,7 +70,10 @@ enum RemotePairingPort {
 
 extension RemotePairingPort {
     private static func allRefused(_ ports: [Int], host: String) async -> Bool {
-        for port in ports where await !refuses(port, host: host) { return false }
+        // AltLoad's own AltServer answers there, which says nothing about remotepairingd.
+        for port in ports where port != AltServerHost.wifiPort.map(Int.init) {
+            if await !refuses(port, host: host) { return false }
+        }
         return true
     }
 
