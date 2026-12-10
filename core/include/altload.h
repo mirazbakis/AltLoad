@@ -49,6 +49,10 @@ void altload_set_pairing_identity(const char *identifier);
 /* Ends a running altload_run_host, which fails with "Cancelled.". */
 void altload_cancel_host(void);
 
+/* Marks a port the app listens on (listening true) or no longer does, so the
+   search for this iPhone's pairing service skips it. */
+void altload_set_own_port(uint16_t port, bool listening);
+
 
 /* ---- On-device sideloading (core/src/install/mod.rs) ---- */
 

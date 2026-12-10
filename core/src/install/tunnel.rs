@@ -196,7 +196,7 @@ async fn open_new_tunnel(
 
     // A port a scan found earlier goes first.
     if let Some((port, first)) = endpoints.first().and_then(|ep| Some((remembered_port(&ep.host)?, ep.clone()))) {
-        if !endpoints.iter().any(|ep| ep.port == port) {
+        if !endpoints.iter().any(|ep| ep.port == port) && !is_own(&first.host, port) {
             endpoints.insert(0, Endpoint { port, identifier: String::new(), auth_tag: String::new(), ..first });
         }
     }
@@ -211,6 +211,10 @@ async fn open_new_tunnel(
     let mut lockdown_error = String::new();
     for attempt in 1..=ATTEMPTS {
         for ep in &endpoints {
+            // AltLoad's own listener would answer there instead of remotepairingd.
+            if is_own(&ep.host, ep.port) {
+                continue;
+            }
             match connect_endpoint(ep, host_name, &mut rpf).await {
                 Ok(tunnel) => return Ok(tunnel),
                 Err(e) => {
@@ -299,6 +303,35 @@ static SCANNED_PORT: Mutex<Option<(String, u16)>> = Mutex::new(None);
 const THIS_IPHONE: [&str; 1] = ["10.7.0.1"];
 const PORT_KEY: &str = "port";
 
+/// Ports AltLoad itself listens on: the pairing host and AltServer's Wi-Fi listener.
+/// iOS hands those out from the same range as remotepairingd's, and through
+/// LocalDevVPN they are on this iPhone too, so trying one would talk to AltLoad.
+static OWN_PORTS: Mutex<Vec<u16>> = Mutex::new(Vec::new());
+
+/// Marks a port as AltLoad's own while it listens there.
+pub(crate) fn set_own_port(port: u16, listening: bool) {
+    let mut ports = OWN_PORTS.lock().unwrap();
+    if listening {
+        if port != 0 && !ports.contains(&port) {
+            ports.push(port);
+        }
+    } else {
+        ports.retain(|p| *p != port);
+    }
+}
+
+/// Tells the core that the app listens on `port` (`listening` true) or has stopped,
+/// so the search for remotepairingd leaves that port alone.
+#[no_mangle]
+pub extern "C" fn altload_set_own_port(port: u16, listening: bool) {
+    set_own_port(port, listening);
+}
+
+/// Whether `host:port` is one of AltLoad's own listeners on this iPhone.
+fn is_own(host: &str, port: u16) -> bool {
+    THIS_IPHONE.contains(&host) && OWN_PORTS.lock().unwrap().contains(&port)
+}
+
 fn port_storage() -> FileStorage {
     FileStorage::new("tunnel", None)
 }
@@ -366,7 +399,13 @@ async fn scan_for_pairing_service(
         None => return Ok(None),
     };
 
-    let open = open_ports(ip, tried).await;
+    // Not even a knock on AltLoad's own listeners: connecting to the pairing host
+    // while it waits for the iPhone would end that pairing.
+    let mut skip = tried.to_vec();
+    if THIS_IPHONE.contains(&like.host.as_str()) {
+        skip.extend(OWN_PORTS.lock().unwrap().iter().copied());
+    }
+    let open = open_ports(ip, &skip).await;
 
     for port in open {
         let ep = Endpoint { port, identifier: String::new(), auth_tag: String::new(), ..like.clone() };
@@ -418,6 +457,27 @@ async fn open_ports(ip: std::net::IpAddr, tried: &[u16]) -> Vec<u16> {
 #[cfg(test)]
 mod scan_tests {
     use super::*;
+
+    #[tokio::test]
+    async fn scan_never_knocks_on_own_ports() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        if !SCAN_PORTS.contains(&port) {
+            return;
+        }
+        let ip: std::net::IpAddr = "127.0.0.1".parse().unwrap();
+        assert!(open_ports(ip, &[]).await.contains(&port));
+        assert!(!open_ports(ip, &[port]).await.contains(&port));
+    }
+
+    #[test]
+    fn own_ports_are_skipped_on_this_iphone_only() {
+        set_own_port(50001, true);
+        assert!(is_own("10.7.0.1", 50001));
+        assert!(!is_own("192.168.1.20", 50001));
+        set_own_port(50001, false);
+        assert!(!is_own("10.7.0.1", 50001));
+    }
 
     #[tokio::test(flavor = "multi_thread")]
     async fn finds_an_open_port_quickly() {

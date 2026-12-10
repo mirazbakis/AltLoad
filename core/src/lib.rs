@@ -232,6 +232,22 @@ pub extern "C" fn altload_cancel_host() {
     PAIRING_CANCEL.notify_waiters();
 }
 
+/// Keeps a port marked as AltLoad's own until dropped.
+struct OwnPort(u16);
+
+impl OwnPort {
+    fn new(port: u16) -> Self {
+        install::set_own_port(port, true);
+        Self(port)
+    }
+}
+
+impl Drop for OwnPort {
+    fn drop(&mut self) {
+        install::set_own_port(self.0, false);
+    }
+}
+
 struct Paired {
     name: String,
     model: String,
@@ -259,6 +275,8 @@ async fn run(
         .local_addr()
         .map_err(|e| format!("no local addr: {e}"))?
         .port();
+    // The tunnel search must not take this listener for remotepairingd.
+    let _own = OwnPort::new(port);
 
     // Host identity. A production app should persist both the pairing file and
     // `host_info.alt_irk` so already-paired devices keep working.

@@ -71,7 +71,8 @@ mod upload;
 
 pub use account::{altload_account_session_run, altload_string_free};
 pub use refresh::altload_renew_profiles_run;
-pub use tunnel::{altload_drop_tunnel, altload_keep_tunnel, altload_tunnel_is_kept};
+pub use tunnel::{altload_drop_tunnel, altload_keep_tunnel, altload_set_own_port, altload_tunnel_is_kept};
+pub(crate) use tunnel::set_own_port;
 use bundle::*;
 use extensions::*;
 use prompts::*;
