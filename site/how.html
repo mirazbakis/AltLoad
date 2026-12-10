@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How this works · AltLoad</title>
+<link rel="canonical" href="https://altload.org/how">
+<meta name="description" content="What AltLoad DNS and the AltLoad tunnel in WireGuard are, why AltLoad needs them, and what goes through them.">
+<meta property="og:title" content="How this works · AltLoad">
+<meta property="og:description" content="What AltLoad DNS and the AltLoad tunnel in WireGuard are, and why AltLoad needs them.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://altload.org/AltLoad.png">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="AltLoad.png">
+<link rel="apple-touch-icon" href="AltLoad.png">
+<style>
+  :root{
+    --bg:#000;
+    --card:#0b0b0b;
+    --card-hi:#141414;
+    --edge:rgba(255,255,255,.1);
+    --edge-hi:rgba(255,255,255,.28);
+    --ink:#fff;
+    --ink-2:rgba(255,255,255,.66);
+    --ink-3:rgba(255,255,255,.42);
+    --mint:#86ead8;
+    --bad:#ff8a8a;
+    --btn:#fff;
+    --btn-ink:#000;
+    --sans:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:var(--sans);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip;background:var(--bg)}
+  a{color:inherit}
+  img{display:block}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .wrap{width:min(1080px,100% - 40px);margin-inline:auto}
+  .col{width:min(600px,100% - 40px);margin-inline:auto}
+  @media (max-width:560px){.wrap,.col{width:calc(100% - 32px)}}
+
+  /* ---- nav (same as the main page) ---- */
+  .nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+    background:rgba(0,0,0,.78);border-bottom:1px solid var(--edge)}
+  .nav .wrap{display:flex;align-items:center;gap:10px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;text-decoration:none}
+  .brand img{width:30px;height:30px;border-radius:8px}
+  .nav nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+  .nav nav a{padding:8px 12px;border-radius:99px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none}
+  .nav nav a:hover{color:var(--ink);background:var(--card)}
+  @media (max-width:420px){.nav nav a{padding:7px 9px;font-size:13.5px}.brand{gap:8px;font-size:16px}.brand img{width:26px;height:26px}}
+
+  /* ---- page head ---- */
+  .head{padding:36px 0 26px;text-align:center}
+  .back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none}
+  .back:hover{color:var(--ink)}
+  .back svg{width:16px;height:16px}
+  .app{width:88px;height:88px;border-radius:21px;margin:22px auto 0;box-shadow:0 0 0 1px var(--edge)}
+  h1{font-size:clamp(30px,6vw,40px);font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-top:16px}
+  .meta{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .meta span{height:28px;display:inline-flex;align-items:center;padding:0 11px;border-radius:99px;border:1px solid var(--edge);font-size:13px;font-weight:600;color:var(--ink-2)}
+  .meta .v{color:var(--ink)}
+
+  /* ---- small banners ---- */
+  .note{display:flex;gap:11px;align-items:flex-start;padding:13px 15px;border-radius:16px;border:1px solid var(--edge);background:var(--card);font-size:14px;color:var(--ink-2);margin-top:12px}
+  .note svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--ink-3)}
+  .note a{color:var(--ink);font-weight:650}
+  .note code{font-family:var(--mono);font-size:13px;color:var(--ink)}
+  .note.desk{display:none}
+  .note.desk.on{display:flex}
+  .note .cp{margin-left:auto;flex:none;font-size:13px;font-weight:650;padding:4px 11px;border-radius:99px;border:1px solid var(--edge-hi)}
+
+  .agree{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 16px;border-radius:16px;border:1px solid var(--edge-hi);font-size:15px;cursor:pointer;transition:border-color .2s,background .2s}
+  .agree input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--edge-hi);display:grid;place-items:center;cursor:pointer}
+  .agree input:checked{background:#fff;border-color:#fff}
+  .agree input:checked::after{content:"";width:6px;height:11px;border:solid #000;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
+  .agree a{font-weight:650}
+  .agree.ok{border-color:var(--edge)}
+  .agree.nudge{border-color:#fff;background:var(--card-hi)}
+
+  /* ---- steps: three grouped cards ---- */
+  .step{margin-top:30px}
+  .step-h{display:flex;align-items:center;gap:10px;padding:0 4px 10px}
+  .step-h .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:#fff;color:#000}
+  .step-h h2{font-size:17px;font-weight:750;letter-spacing:-.01em}
+  .step-h .r{margin-left:auto;font-size:13px;color:var(--ink-3);font-weight:600}
+  .group{border-radius:20px;border:1px solid var(--edge);background:var(--card);overflow:hidden}
+
+  .row{display:flex;align-items:center;gap:13px;padding:13px 14px;min-height:68px}
+  .row + .row{border-top:1px solid var(--edge)}
+  .ico{flex:none;width:44px;height:44px;border-radius:11px;display:grid;place-items:center;background:var(--card-hi);border:1px solid var(--edge)}
+  .ico svg{width:22px;height:22px;color:var(--ink)}
+  .row img.ico{padding:0;border:0;box-shadow:0 0 0 1px var(--edge)}
+  .t{min-width:0;flex:1}
+  .t b{display:block;font-size:15.5px;font-weight:650;line-height:1.3}
+  .t small{display:block;font-size:13px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t small.id{font-family:var(--mono);font-size:11.5px}
+
+  .pill{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:76px;height:34px;padding:0 15px;border-radius:99px;
+    font-size:14px;font-weight:750;text-decoration:none;background:#fff;color:#000;transition:opacity .15s,transform .1s}
+  .pill:active{transform:scale(.96)}
+  .pill.line{background:transparent;color:var(--ink);border:1px solid var(--edge-hi)}
+  .pill[aria-disabled="true"]{opacity:.35}
+
+  .how{border-top:1px solid var(--edge)}
+  .how summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:14px;font-weight:650;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+  .how summary::-webkit-details-marker{display:none}
+  .how summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-3px 0 0 4px;transition:transform .2s}
+  .how[open] summary::after{transform:rotate(225deg);margin-top:3px}
+  .how ol{padding:0 16px 14px 36px;font-size:14px;color:var(--ink-2);display:grid;gap:5px}
+  .how b{color:var(--ink)}
+  .how code{font-family:var(--mono);font-size:12px;color:var(--ink);word-break:break-all}
+  .credit{padding:0 16px 14px;font-size:12.5px;color:var(--ink-3)}
+
+  /* the one big button */
+  .quick{padding:16px}
+  .big{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:99px;background:#fff;color:#000;
+    font-size:17px;font-weight:800;text-decoration:none;transition:opacity .15s,transform .1s}
+  .big:active{transform:scale(.985)}
+  .big svg{width:20px;height:20px}
+  .big[aria-disabled="true"]{opacity:.35}
+  .quick p{text-align:center;font-size:13px;color:var(--ink-3);margin-top:10px}
+
+  /* after a tap: what to expect, and a way to the next one */
+  .after{display:none;margin:0 16px 16px;padding:14px 15px;border-radius:14px;background:var(--card-hi);border:1px solid var(--edge);font-size:14px;color:var(--ink-2)}
+  .after.on{display:block}
+  .after b{color:var(--ink)}
+  .after .acts{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+
+  .list-h{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--edge);font-size:13px;font-weight:650;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+  .list-h span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600}
+  .copies{list-style:none;border-top:1px solid var(--edge)}
+  .copies .row{min-height:64px}
+  .copies .empty{justify-content:center;color:var(--ink-3);font-size:14px}
+  .t b.id{font-size:14.5px;font-weight:650;overflow-wrap:anywhere;line-height:1.35}
+  .st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:650;color:var(--ink-3);margin-top:3px}
+  .st .ok{display:inline-flex;align-items:center;gap:5px;color:var(--mint)}
+  .st .ok i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
+  .st .tried{color:var(--ink-3);font-weight:600}
+  .copies .row.was .t b{color:var(--ink-2)}
+
+  .path{padding:14px 16px;font-size:14.5px;color:var(--ink-2)}
+  .path b{color:var(--ink)}
+  .path + .path{border-top:1px solid var(--edge)}
+
+  /* ---- help ---- */
+  .help{margin-top:34px}
+  .help h2{font-size:17px;font-weight:750;padding:0 4px 10px}
+  .help details{border-top:1px solid var(--edge)}
+  .help details:first-of-type{border-top:0}
+  .help summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:15px;font-weight:650}
+  .help summary::-webkit-details-marker{display:none}
+  .help details p{padding:0 16px 15px;font-size:14px;color:var(--ink-2)}
+  .help a{color:var(--ink);font-weight:650}
+
+  footer{border-top:1px solid var(--edge);padding:30px 0 46px;margin-top:56px;font-size:13.5px;color:var(--ink-3)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+  footer a{color:var(--ink-2);text-decoration:none}
+  footer a:hover{color:var(--ink)}
+  footer span{margin-left:auto}
+  @media (max-width:640px){footer span{margin-left:0;flex-basis:100%}}
+
+  .t small{white-space:normal}
+
+  /* the command to paste */
+  .cmd{display:flex;align-items:center;gap:10px;margin:0 14px 14px;padding:12px 14px;border-radius:14px;border:1px solid var(--edge-hi);background:#000}
+  .cmd code{flex:1;min-width:0;font-family:var(--mono);font-size:13px;overflow-x:auto;white-space:nowrap}
+  .cmd .cp{flex:none;font-size:13px;font-weight:650;padding:4px 11px;border-radius:99px;border:1px solid var(--edge-hi)}
+  .tip{padding:0 16px 14px;font-size:14px;color:var(--ink-2)}
+  .tip b{color:var(--ink)}
+
+  /* ---- how page ---- */
+  .lead{font-size:16px;color:var(--ink-2);text-align:center;margin-top:12px}
+  .prose{padding:16px;font-size:14.5px;color:var(--ink-2);display:grid;gap:10px}
+  .prose b{color:var(--ink)}
+  .prose ul{padding-left:20px;display:grid;gap:5px}
+  .prose code{font-family:var(--mono);font-size:13px;color:var(--ink)}
+  .flow{display:flex;align-items:stretch;gap:8px;padding:16px}
+  .flow .box{flex:1;min-width:0;padding:14px 10px;border-radius:14px;border:1px solid var(--edge-hi);background:var(--card-hi);text-align:center}
+  .flow .box b{display:block;font-size:14.5px;font-weight:700}
+  .flow .box small{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+  .flow .box .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#000;font-size:11.5px;font-weight:800;margin-bottom:6px}
+  .flow .box code{font-family:var(--mono);font-size:12px;color:var(--mint)}
+  .flow .arr{flex:none;align-self:center;width:18px;height:18px;color:var(--ink-3)}
+  @media (max-width:520px){.flow{flex-direction:column}.flow .arr{transform:rotate(90deg);margin:0 auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="AltLoad.png" alt="">AltLoad</a>
+    <nav>
+      <a href="install.html">Install options</a>
+      <a href="https://github.com/mirazbakis/AltLoad">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="col">
+  <div class="head">
+    <a class="back" href="install.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>All install options</a>
+    <h1>How this works</h1>
+    <p class="lead">AltLoad needs two small things on your iPhone. Here is what they are and why.</p>
+  </div>
+
+  <section class="step">
+    <div class="step-h"><h2>What you need</h2></div>
+    <div class="group"><div class="prose">
+      <ul>
+        <li><b>AltLoad DNS</b>, a configuration profile.</li>
+        <li><b>WireGuard</b>, a free app from the App Store, with the <b>AltLoad</b> tunnel added to it.</li>
+      </ul>
+      <p>Both are free and you set them up once.</p>
+    </div></div>
+  </section>
+
+  <section class="step">
+    <div class="step-h"><h2>AltLoad DNS</h2></div>
+    <div class="group"><div class="prose">
+      <p>AltLoad DNS is a configuration profile that keeps installs and refreshes working. Keep it installed while you use AltLoad.</p>
+      <p><b>To install it:</b> tap the AltLoad DNS button on the install page, tap Allow, then go to Settings › General › VPN &amp; Device Management › AltLoad DNS › Install.</p>
+      <p><b>To remove it later:</b> Settings › General › VPN &amp; Device Management › AltLoad DNS › Remove Profile.</p>
+    </div></div>
+  </section>
+
+  <section class="step">
+    <div class="step-h"><h2>The AltLoad tunnel</h2></div>
+    <div class="group">
+      <div class="prose">
+        <p><b>Why it is needed.</b> An app can't talk to its own iPhone's developer services directly. A computer normally does that for it. The tunnel makes AltLoad's connection to <code>10.7.0.1</code> come back into the iPhone as if it came from another device.</p>
+      </div>
+      <div class="flow" role="img" aria-label="AltLoad connects to 10.7.0.1 through the WireGuard tunnel, and comes back into this iPhone">
+        <div class="box"><span class="n">1</span><b>AltLoad</b><small>Asks for <code>10.7.0.1</code></small></div>
+        <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        <div class="box"><span class="n">2</span><b>WireGuard tunnel</b><small><code>10.7.0.1</code></small></div>
+        <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        <div class="box"><span class="n">3</span><b>Back into this iPhone</b><small>As if from another device</small></div>
+      </div>
+      <div class="prose" style="border-top:1px solid var(--edge)">
+        <p><b>What goes through it.</b> Only <code>10.7.0.1</code>. Nothing else: not your browsing, not your DNS.</p>
+        <p><b>Who is on the other end.</b> AltLoad itself, on the phone. There is no server. During the first install from iSH, the installer answers the tunnel instead.</p>
+        <p><b>How to add it.</b></p>
+        <ul>
+          <li>Install WireGuard from the App Store.</li>
+          <li>Open <a href="AltLoad.conf" download>AltLoad.conf</a>, or use Share › WireGuard. Or in WireGuard tap + › Create from file.</li>
+          <li>Tap Allow when iOS asks to add VPN configurations.</li>
+          <li>Switch the <b>AltLoad</b> tunnel on.</li>
+        </ul>
+        <p><b>How to keep it on.</b> In WireGuard, edit the AltLoad tunnel and turn on On-Demand for Wi-Fi and Cellular. Then it stays on by itself.</p>
+        <p>AltLoad can be open or in the background when it installs or refreshes, as long as the tunnel is on.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="help">
+    <h2>Questions</h2>
+    <div class="group">
+      <details><summary>Do I still need LocalDevVPN?</summary><p>No. If you still have it, it keeps working, but WireGuard is the way now.</p></details>
+      <details><summary>Does my traffic go through AltLoad?</summary><p>No. Only <code>10.7.0.1</code> goes through the tunnel.</p></details>
+      <details><summary>Why does it say VPN at the top?</summary><p>iOS shows that for any tunnel. It is expected while the AltLoad tunnel is on.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="./">Home</a>
+    <a href="https://github.com/mirazbakis/AltLoad/releases">Releases</a>
+    <a href="terms.html">Terms</a>
+    <span>© 2026 mirazbakis. Not affiliated with Apple, AltStore, SideStore or LiveContainer.</span>
+  </div>
+</footer>
+
+</body>
+</html>
