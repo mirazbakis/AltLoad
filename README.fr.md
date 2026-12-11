@@ -61,7 +61,8 @@ AltLoad nécessite iOS 27 ou une version ultérieure pour fonctionner sans ordin
 Vous avez aussi besoin de :
 
 - Du [Mode développeur](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) activé
-- [LocalDevVPN](https://apps.apple.com/app/id6755608044) depuis l'App Store
+- [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) depuis l'App Store. AltLoad y ajoute pour vous le tunnel « AltLoad »
+- Le profil de configuration **AltLoad DNS**, nécessaire pour toutes les méthodes d'installation
 - Un identifiant Apple. Avec un identifiant gratuit, les apps durent 7 jours
 
 ## Installation
@@ -77,7 +78,7 @@ Vous avez aussi besoin de :
 
 **2. Jumeler votre iPhone.** Dans AltLoad, ouvrez **Outils › Jumeler**, puis allez dans **Réglages › Confidentialité et sécurité › Mode développeur › Jumeler avec AltLoad** et saisissez le code.
 
-**3. Installer un store.** Activez LocalDevVPN, choisissez un store dans l'onglet **Installer** et connectez-vous.
+**3. Installer un store.** Activez le tunnel AltLoad dans WireGuard (AltLoad l'ajoute depuis **Réglages › VPN** ou depuis l'étape VPN de l'onglet Installer), choisissez un store dans l'onglet **Installer** et connectez-vous.
 
 **4. Installer d'autres apps (facultatif).** Dans le menu **…** de l'onglet Installer, ouvrez **Sources** pour ajouter une source au format AltStore et installer ses apps, ou **Installer un IPA depuis Fichiers…** pour un IPA que vous avez déjà. Voir [Sources](docs/SOURCES.md) (en anglais).
 
@@ -90,13 +91,14 @@ Vous avez aussi besoin de :
 - **Équipe de développement :** choisissez l'équipe qui signe, si votre identifiant Apple appartient à plusieurs équipes
 - **Plusieurs identifiants Apple :** enregistrez-en plusieurs et changez lors de la connexion. Chaque app mémorise l'identifiant Apple qui l'a signée
 - **Nom du certificat :** choisissez, dans les Réglages, le nom qu'AltLoad donne au certificat de développement qu'il demande
+- **Le certificat d'une autre app :** signez avec un certificat que SideStore, AltStore ou un outil d'ordinateur a déjà créé sur votre identifiant Apple, au lieu de révoquer. SideStore transmet le sien ; sinon, importez un .p12 ou seulement la clé privée
 - **Droits :** capacités par app, préréglages pour les émulateurs et les outils réseau, et ce que le dernier profil a réellement accordé
 
 **Jumelage et renouvellement**
 - **Jumelage sur l'appareil :** sous iOS 27, jumelez en saisissant un code depuis la Dynamic Island
 - **AltServer sur l'appareil :** AltStore trouve AltLoad comme il trouve un ordinateur, et il peut rester actif en arrière-plan
 - **AltStore sans AltServer :** AltLoad place le fichier de jumelage de cet iPhone là où AltStore 2.3.1 et versions ultérieures le cherchent, afin qu'AltStore puisse se renouveler seul
-- **Renouvellement automatique :** renouvelle les apps avant leur expiration et re-signe en arrière-plan celles qui ont été révoquées, avec LocalDevVPN activé et le mot de passe enregistré
+- **Renouvellement automatique :** renouvelle les apps avant leur expiration et re-signe en arrière-plan celles qui ont été révoquées, avec le tunnel activé et le mot de passe enregistré
 - **Fichiers de jumelage :** placez le fichier de jumelage de cet iPhone dans SideStore, StikDebug et d'autres apps installées hors App Store
 
 **JIT et outils**
@@ -114,21 +116,21 @@ Quand une opération échoue, ouvrez **Réglages › Journaux** et touchez **Cop
 <summary><b>« Impossible de se connecter à cet iPhone » ou « Connexion refusée »</b></summary>
 <br>
 
-LocalDevVPN doit être connecté, le Mode développeur activé et cet iPhone jumelé dans **Outils › Jumeler**. Autorisez l'accès au réseau local si AltLoad le demande. Désactivez toute autre app VPN ou proxy. Si l'échec persiste, désactivez puis réactivez LocalDevVPN, ou jumelez à nouveau.
+Le tunnel AltLoad doit être activé dans WireGuard, le Mode développeur activé et cet iPhone jumelé dans **Outils › Jumeler**. Autorisez l'accès au réseau local si AltLoad le demande. Désactivez toute autre app VPN ou proxy. Si l'échec persiste, désactivez puis réactivez AltLoad dans WireGuard, ou jumelez à nouveau.
 </details>
 
 <details>
 <summary><b>« Couldn't open a tunnel to this device »</b></summary>
 <br>
 
-Le service de jumelage a répondu, mais la connexion suivante s'est bloquée. Désactivez puis réactivez LocalDevVPN, attendez quelques secondes et réessayez. Depuis AltLoad 1.8.0, une seule connexion est établie à la fois, donc une installation et l'onglet JIT ne se bloquent plus mutuellement.
+Le service de jumelage a répondu, mais la connexion suivante s'est bloquée. Désactivez puis réactivez AltLoad dans WireGuard, attendez quelques secondes et réessayez. Depuis AltLoad 1.8.0, une seule connexion est établie à la fois, donc une installation et l'onglet JIT ne se bloquent plus mutuellement.
 </details>
 
 <details>
 <summary><b>La connexion échoue</b></summary>
 <br>
 
-Laissez **Réglages › Anisette** sur **Automatique**. Si la connexion échoue toujours, touchez **Réinitialiser les données Anisette** et réessayez quelques minutes plus tard. Si AltLoad indique que les connexions sont suspendues, attendez le délai affiché.
+Laissez **Réglages › Anisette** sur **Automatique**. Si la connexion échoue toujours, touchez **Réinitialiser les données Anisette** et réessayez quelques minutes plus tard. Si AltLoad indique que le serveur de connexion d'Apple est occupé (503), attendez environ 10 minutes : AltLoad suspend les connexions pendant ce temps. Si AltLoad indique que les connexions sont suspendues, attendez le délai affiché.
 </details>
 
 <details>
@@ -142,7 +144,7 @@ Un identifiant Apple gratuit peut créer 10 App IDs par semaine, et chaque exten
 <summary><b>« Limite de certificats atteinte »</b></summary>
 <br>
 
-Les identifiants Apple gratuits n'obtiennent que quelques certificats de développement. AltLoad vous demande lequel révoquer. Les apps signées avec celui-ci ailleurs cessent de s'ouvrir jusqu'à ce qu'elles soient à nouveau signées.
+Les identifiants Apple gratuits n'obtiennent que quelques certificats de développement. Si vous avez un certificat de SideStore ou d'un autre outil, touchez **Utiliser un certificat que j'ai** pour signer avec lui sans rien révoquer. Sinon, AltLoad vous demande lequel révoquer. Les apps signées avec celui-ci ailleurs cessent de s'ouvrir jusqu'à ce qu'elles soient à nouveau signées.
 </details>
 
 <details>

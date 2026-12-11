@@ -180,13 +180,25 @@ async fn run(
             Ok(serde_json::json!({ "ok": true }))
         }
         "remove_profiles" => {
-            let ids: HashSet<String> = string_set(&request, "bundleIds")
+            let mut ids: HashSet<String> = string_set(&request, "bundleIds")
                 .unwrap_or_default()
                 .into_iter()
                 .filter(|id| !protect.contains(id))
                 .collect();
             cbs.progress("Removing profiles…", -1.0);
             let mut mis = misagent(&mut adapter, &mut handshake).await?;
+            // "appIds": an app and its extensions (bundle IDs below it), for
+            // deactivating an app without knowing its extensions.
+            let apps = string_list(&request, "appIds");
+            if !apps.is_empty() {
+                let all = mis.copy_all().await.map_err(|e| err("Couldn't list provisioning profiles", e))?;
+                for p in all.into_iter().filter_map(Profile::parse) {
+                    let under = apps.iter().any(|a| p.bundle_id == *a || p.bundle_id.starts_with(&format!("{a}.")));
+                    if under && !protect.contains(&p.bundle_id) {
+                        ids.insert(p.bundle_id);
+                    }
+                }
+            }
             remove_profiles(&mut mis, Some(&ids), None, false).await?;
             Ok(serde_json::json!({ "ok": true }))
         }

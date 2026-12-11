@@ -8,6 +8,8 @@ struct AltLoadApp: App {
         AppLog.shared.info(.app, "Launched: \(AppLog.deviceSummary)")
         PairingController.shared.registerBackgroundTask()
         AutoRefresh.shared.registerBackgroundTask()
+        // AltLoad's end of the WireGuard tunnel, so the VPN works whenever AltLoad runs.
+        LoopbackVPN.startResponder()
         // Be ready as soon as AltStore looks for an AltServer.
         AltServerHost.shared.startIfEnabled()
     }
@@ -33,16 +35,25 @@ struct RootView: View {
     @ObservedObject private var shortcuts = ShortcutRouter.shared
     @ObservedObject private var handoff = CertificateHandoff.shared
     @ObservedObject private var sourceLink = SourceLink.shared
+    @ObservedObject private var vpnGuide = VPNGuide.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @AppStorage("welcome.seen") private var welcomeSeen = false
+    /// Past the welcome screen and into the first steps; `welcomeSeen` comes after those.
+    @AppStorage("onboarding.started") private var onboarding = false
 
     var body: some View {
         if welcomeSeen {
             tabs
+        } else if onboarding {
+            OnboardingView {
+                tab = .install
+                withAnimation(.easeInOut(duration: 0.35)) { welcomeSeen = true }
+            }
+            .transition(.opacity)
         } else {
             WelcomeView {
-                withAnimation(.easeInOut(duration: 0.35)) { welcomeSeen = true }
+                withAnimation(.easeInOut(duration: 0.35)) { onboarding = true }
             }
             .transition(.opacity)
         }
@@ -58,11 +69,23 @@ struct RootView: View {
         }
         .background {
             Color.clear
+                .sheet(isPresented: Binding(get: { vpnGuide.isPresented && install.flow == nil },
+                                            set: { vpnGuide.isPresented = $0 })) {
+                    VPNGuideView().auroraTheme()
+                }
+        }
+        .background {
+            Color.clear
                 .sheet(isPresented: Binding(get: { mobileData.step != nil && install.flow == nil }, set: { _ in })) {
                     MobileDataSheet().auroraTheme()
                 }
         }
         .onOpenURL { url in
+            // Apps built for LocalDevVPN ask through its link; AltLoad answers it now.
+            if url.scheme == "localdevvpn" {
+                LoopbackVPN.handleLocalDevVPNLink(url)
+                return
+            }
             guard url.scheme == "altload" else { return }
             // altload://enable-jit asks for a JIT session; AltLoad confirms first.
             if jit.handle(url: url) { return }
@@ -76,6 +99,11 @@ struct RootView: View {
                 tab = .install
                 InstallLink.shared.text = link
                 InstallLink.shared.isPresented = true
+                return
+            }
+            // altload://vpn-on (the AltLoad VPN shortcut) or vpn-shortcut-missing.
+            if LoopbackVPN.handle(url) {
+                install.resumeWhenVPNReady()
                 return
             }
             // LocalDevVPN returns here via altload:// after switching the VPN on.
@@ -150,7 +178,9 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                LocalDevVPN.logState()
+                // iOS can take a suspended app's socket away; this brings it back.
+                LoopbackVPN.startResponder()
+                LoopbackVPN.logState()
                 JITFavorites.shared.updateQuickActions()
                 AltServerHost.shared.refresh()
                 AutoRefresh.shared.checkIfDue()

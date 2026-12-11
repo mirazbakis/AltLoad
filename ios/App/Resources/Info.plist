@@ -62,7 +62,7 @@
         <string>UIInterfaceOrientationLandscapeLeft</string>
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
-    <!-- altload:// lets LocalDevVPN hand control back after switching the VPN on. -->
+    <!-- altload:// lets the loopback VPN hand control back after switching the VPN on. -->
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
@@ -71,6 +71,9 @@
             <key>CFBundleURLSchemes</key>
             <array>
                 <string>altload</string>
+                <!-- Apps built for LocalDevVPN turn it on with localdevvpn://enable?scheme=…;
+                     AltLoad answers that now that LocalDevVPN is off the App Store. -->
+                <string>localdevvpn</string>
             </array>
         </dict>
     </array>

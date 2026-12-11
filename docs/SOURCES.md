@@ -13,7 +13,7 @@ A source is a JSON file that lists apps and their versions, in the format AltSto
    AltLoad reads the link before saving it, so only a working source is kept. AltStore, SideStore and Husk are suggested under the field, one tap each.
 3. Tap an app to see what's new in it, its description and older versions. Tap **Install**.
 
-Installing downloads the IPA, then runs the same steps as **Install IPA from Files**: LocalDevVPN, your Apple ID, signing and installing. Apps from a source show up in **Your Apps** on the Install tab and refresh like any other app.
+Installing downloads the IPA, then runs the same steps as **Install IPA from Files**: the AltLoad tunnel, your Apple ID, signing and installing. Apps from a source show up in **Your Apps** on the Install tab and refresh like any other app.
 
 ### Updates
 

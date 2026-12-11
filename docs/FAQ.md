@@ -8,13 +8,13 @@ Your password goes to Apple only. AltLoad keeps it in the iPhone's Keychain if y
 
 On iOS 27 and later, no. AltLoad pairs the iPhone with itself. On iOS 17.4 to 26, you make one pairing file on a computer with [iloader](https://github.com/nab138/iloader) or [idevice_pair](https://github.com/jkcoxson/idevice_pair) and import it in **Tools › Pair**. From iOS 26.4 it has to be a remote pairing file. After that, everything happens on the iPhone.
 
-### Why does it need LocalDevVPN?
+### Why does it need WireGuard?
 
-An app can't connect to its own iPhone's device services directly. LocalDevVPN reflects packets for one private address back to the iPhone, so the connection looks like it came from another machine. Only that address goes through it, not your other traffic. See [How it works](HOW-IT-WORKS.md#2-tunnel-to-this-iphone-install-step-1).
+An app can't connect to its own iPhone's device services directly. AltLoad uses the official [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) app to run a tunnel named "AltLoad" that sends one private address (10.7.0.1) back to AltLoad itself, which returns the packets to the iPhone, so the connection looks like it came from another machine. Nothing leaves the phone, and your browsing and DNS don't go through it. LocalDevVPN, the app AltLoad used before, still works if you already have it. See [How it works](HOW-IT-WORKS.md#2-tunnel-to-this-iphone-install-step-1).
 
 ### How long do apps last?
 
-With a free Apple ID, 7 days. AltLoad refreshes apps before they expire if automatic refresh is on, LocalDevVPN is connected and the password is saved. With a paid developer account, a year.
+With a free Apple ID, 7 days. AltLoad refreshes apps before they expire if automatic refresh is on, the AltLoad tunnel is on and the password is saved. With a paid developer account, a year.
 
 ### How many apps can I install?
 
@@ -27,6 +27,14 @@ Apps signed with your own Apple ID use your own certificate, so nobody else can 
 ### What's the difference between AltLoad and AltStore or SideStore?
 
 AltStore and SideStore are app stores that need something to sign and refresh them: a computer running AltServer, or a pairing file and a VPN. AltLoad is that something, on the iPhone itself. It installs the store for you, then acts as AltServer so AltStore can refresh. It can also install apps directly, from Files or from a [source](SOURCES.md).
+
+### Can I use a certificate I already have instead of revoking one?
+
+Yes. If SideStore is installed, AltLoad can sign with its certificate. Otherwise import a certificate made by another sideloading app or a computer tool: a .p12, or just its private key (a PEM file, a raw PKCS#8 or PKCS#1 key file, or the key as base64 text), in **Tools › Certificates › Import Certificate or Key**, or tap **Use a Certificate I Have** on the certificate-limit screen. The key has to belong to a certificate that's on your Apple ID.
+
+### Why does AltLoad ask for a DNS profile?
+
+The **AltLoad DNS** configuration profile is needed for every install route.
 
 ### Can I install apps without a store?
 

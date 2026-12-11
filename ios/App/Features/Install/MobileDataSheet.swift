@@ -23,10 +23,10 @@ struct MobileDataSheet: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 if link.step == .turnOn && link.vpnOff {
-                    Label(String(localized: "LocalDevVPN is off"), systemImage: "exclamationmark.triangle.fill")
+                    Label(String(localized: "The VPN is off"), systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Aurora.ember)
-                    GlassActionButton(title: "Turn On LocalDevVPN", systemImage: "power") { LocalDevVPN.turnOn() }
+                    GlassActionButton(title: LocalizedStringKey(LoopbackVPN.actionTitle), systemImage: "power") { LoopbackVPN.turnOn() }
                 }
                 ProgressView()
                 Spacer()
@@ -62,9 +62,9 @@ struct MobileDataSheet: View {
 
     private var detail: String {
         switch link.step {
-        case .turnOn, nil: String(localized: "You're on mobile data, where iOS only lets AltLoad connect in Airplane Mode. Open Control Center, turn it on, and leave LocalDevVPN connected.")
+        case .turnOn, nil: String(localized: "You're on mobile data, where iOS only lets AltLoad connect in Airplane Mode. Open Control Center, turn it on, and leave the VPN connected.")
         case .connecting: String(localized: "Keep Airplane Mode on.")
-        case .turnOff: String(localized: "AltLoad is connected. Turn mobile data back on to go on. Leave LocalDevVPN connected.")
+        case .turnOff: String(localized: "AltLoad is connected. Turn mobile data back on to go on. Leave the VPN connected.")
         }
     }
 }

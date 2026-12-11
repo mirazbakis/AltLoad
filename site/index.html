@@ -21,6 +21,7 @@
   <div class="wrap">
     <a class="brand" href="./"><img src="AltLoad.png" alt="">AltLoad</a>
     <nav>
+      <a href="how.html">How it works</a>
       <a href="./#faq">Help</a>
       <a href="https://github.com/mirazbakis/AltLoad">GitHub</a>
       <a class="go" href="install.html">Install</a>
@@ -59,7 +60,7 @@
       <h2>Three steps. One phone.</h2>
       <ol class="steps">
         <li><h3>Pair it with itself</h3><p>AltLoad shows a code. You type it in Settings, once.</p></li>
-        <li><h3>Turn on LocalDevVPN</h3><p>A free App Store app that gives the iPhone a route back to itself.</p></li>
+        <li><h3>Turn on the AltLoad tunnel</h3><p>A small WireGuard tunnel that gives the iPhone a route back to itself.</p></li>
         <li><h3>Pick an app and install</h3><p>AltLoad downloads it, signs it with your Apple ID and puts it on your Home Screen.</p></li>
       </ol>
     </div>
@@ -120,9 +121,9 @@
       <h2>Questions</h2>
       <details><summary>Which iOS versions work?</summary><p>iOS 27 and later, with no computer. iOS 17.4 to 26 also works with an imported pairing file: make it once on a computer with <a href="https://github.com/nab138/iloader">iloader</a> or <a href="https://github.com/jkcoxson/idevice_pair">idevice_pair</a>, then import it in Tools › Pair. From iOS 26.4 it has to be a remote pairing file. iOS 17.3 and earlier aren't supported.</p></details>
       <details><summary>Do I have to do this every week?</summary><p>No. With a free Apple ID, signed apps last 7 days, and AltLoad refreshes them and itself before they run out. With a paid developer account they last a year.</p></details>
-      <details><summary>Which install should I pick?</summary><p>Apple ID Install signs AltLoad with your own Apple ID from the free iSH app, with no DNS profile and no shared certificate. Direct Install is quicker but uses a shared certificate that can stop working. Either way, everything AltLoad installs after that is signed with your own Apple ID.</p></details>
+      <details><summary>Which install should I pick?</summary><p>Apple ID Install signs AltLoad with your own Apple ID from the free iSH app, with no shared certificate. It needs AltLoad DNS and the free WireGuard app too. Direct Install is quicker but uses a shared certificate that can stop working. Either way, everything AltLoad installs after that is signed with your own Apple ID.</p></details>
       <details><summary>Is my Apple ID safe?</summary><p>You type it into AltLoad on your iPhone, and it goes to Apple only. Nothing is stored on a server.</p></details>
-      <details><summary>Tapping Install does nothing.</summary><p>Open this site in Safari, accept the Terms and add the DNS profile first. If that copy still won't install, its certificate may be revoked: try another one.</p></details>
+      <details><summary>Tapping Install does nothing.</summary><p>Open this site in Safari, accept the Terms and add AltLoad DNS first. If that copy still won't install, its certificate may be revoked: try another one.</p></details>
       <details><summary>"Pair with AltLoad" isn't in Settings.</summary><p>It needs iOS 27 or later; on iOS 17.4 to 26, import a pairing file instead. Developer Mode has to be on. Keep AltLoad open, leave Settings › Privacy &amp; Security › Developer Mode, and open it again.</p></details>
       <details><summary>It installed but won't open.</summary><p>Trust it in Settings › General › VPN &amp; Device Management. If it still closes right away, that copy's certificate was revoked. Delete it and install another.</p></details>
       <details><summary>Sign-in fails inside AltLoad.</summary><p>Keep Settings › Anisette on Automatic. If it keeps failing, tap Reset Anisette Data and try again a few minutes later.</p></details>
@@ -142,6 +143,7 @@
 <footer>
   <div class="wrap">
     <a href="https://github.com/mirazbakis/AltLoad/releases">Releases</a>
+    <a href="how.html">How it works</a>
     <a href="terms.html">Terms</a>
     <a href="https://github.com/mirazbakis/AltLoad/blob/main/LICENSE.md">License</a>
     <span>© 2026 mirazbakis. Not affiliated with Apple, AltStore, SideStore or LiveContainer.</span>

@@ -10,7 +10,7 @@ import Foundation
 /// (CertificateCheck), at most once a day per Apple ID.
 ///
 /// It runs when AltLoad comes to the front and in a background task iOS starts
-/// when it sees fit (usually overnight). Each refresh needs LocalDevVPN on and the
+/// when it sees fit (usually overnight). Each refresh needs the loopback VPN on and the
 /// Apple ID's password saved; anything that needs the user (two-factor, a full
 /// set of certificates) stops it and AltLoad says so in a notification.
 @MainActor
@@ -102,7 +102,8 @@ final class AutoRefresh: ObservableObject {
         await checkCertificates(controller.apps)
 
         let due = controller.apps.filter { app in
-            app.refreshTarget != nil && (revoked.contains(app.bundleID) || needsRefresh(app, by: .now.addingTimeInterval(app.refreshWindow)))
+            if controller.deactivated.contains(app.bundleID) { return false }
+            return app.refreshTarget != nil && (revoked.contains(app.bundleID) || needsRefresh(app, by: .now.addingTimeInterval(app.refreshWindow)))
         }
         for app in due {
             if Task.isCancelled { return }
@@ -148,10 +149,10 @@ final class AutoRefresh: ObservableObject {
                        body: String(localized: "AltLoad can refresh it by itself once the password for its Apple ID is saved. Open AltLoad and refresh it once with Remember password on."))
             return
         }
-        guard LocalDevVPN.isActive else {
-            AppLog.shared.info(.install, "Automatic refresh of \(app.name) skipped: LocalDevVPN is off")
+        guard LoopbackVPN.isActive else {
+            AppLog.shared.info(.install, "Automatic refresh of \(app.name) skipped: the VPN is off")
             notifyOnce(app, title: String(localized: "\(app.name) needs a refresh"),
-                       body: String(localized: "Turn on LocalDevVPN, then open AltLoad, and it refreshes by itself."))
+                       body: String(localized: "Turn on the AltLoad VPN in WireGuard, then open AltLoad, and it refreshes by itself."))
             return
         }
 
@@ -174,7 +175,7 @@ final class AutoRefresh: ObservableObject {
             AppLog.shared.info(.install, "Automatic refresh of \(app.name) skipped: AltLoad is busy")
         case .failure(.vpnOff):
             notifyOnce(app, title: String(localized: "\(app.name) needs a refresh"),
-                       body: String(localized: "Turn on LocalDevVPN, then open AltLoad, and it refreshes by itself."))
+                       body: String(localized: "Turn on the AltLoad VPN in WireGuard, then open AltLoad, and it refreshes by itself."))
         case .failure(.failed(let reason)):
             AppLog.shared.error(.install, "Automatic refresh of \(app.name) failed: \(reason)")
             notifyOnce(app, title: String(localized: "Couldn't refresh \(app.name)"),

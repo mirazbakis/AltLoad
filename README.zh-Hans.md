@@ -61,7 +61,8 @@
 你还需要：
 
 - 开启[开发者模式](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
-- App Store 中的 [LocalDevVPN](https://apps.apple.com/app/id6755608044)
+- App Store 中的 [WireGuard](https://apps.apple.com/app/wireguard/id1441195209)。AltLoad 会为你添加其中的“AltLoad”隧道
+- 所有安装方式都需要的 **AltLoad DNS** 配置描述文件
 - 一个 Apple ID。使用免费 Apple ID 时，应用有效期为 7 天
 
 ## 安装
@@ -77,7 +78,7 @@
 
 **2. 配对你的 iPhone。** 在 AltLoad 中打开 **工具 › 配对**，然后前往 **设置 › 隐私与安全性 › 开发者模式 › 与 AltLoad 配对**，输入验证码。
 
-**3. 安装商店。** 打开 LocalDevVPN，在 **安装** 标签页中选择一个商店并登录。
+**3. 安装商店。** 在 WireGuard 中打开 AltLoad 隧道（AltLoad 会在 **设置 › VPN** 或“安装”标签页的 VPN 步骤中添加它），在 **安装** 标签页中选择一个商店并登录。
 
 **4. 安装更多应用（可选）。** 在“安装”标签页的 **…** 菜单中，打开 **源** 添加 AltStore 格式的源并安装其中的应用，或用 **从文件安装 IPA…** 安装你已有的 IPA。参见 [Sources](docs/SOURCES.md)（英文）。
 
@@ -90,13 +91,14 @@
 - **开发者团队：** 如果你的 Apple ID 属于多个团队，可选择由哪个团队签名
 - **多个 Apple ID：** 可保存多个，登录时切换。每个应用都会记住签名它的 Apple ID
 - **证书名称：** 在设置中选择 AltLoad 申请的开发证书使用的名称
+- **其他应用的证书：** 使用 SideStore、AltStore 或电脑工具已在你的 Apple ID 上创建的证书签名，而不是吊销。SideStore 会交出它的证书；否则可导入 .p12 或仅导入私钥
 - **权限：** 按应用设置功能，提供模拟器和网络工具的预设，并显示上一个描述文件实际授予的权限
 
 **配对与刷新**
 - **本机配对：** 在 iOS 27 上，输入灵动岛显示的验证码即可配对
 - **本机 AltServer：** AltStore 像查找电脑一样查找 AltLoad，并可在后台持续运行
 - **无需 AltServer 的 AltStore：** AltLoad 会将此 iPhone 的配对文件放在 AltStore 2.3.1 及更高版本查找的位置，因此 AltStore 可以自行刷新
-- **自动刷新：** 在应用过期前刷新，并在后台为被吊销的应用重新签名，前提是已开启 LocalDevVPN 且已保存密码
+- **自动刷新：** 在应用过期前刷新，并在后台为被吊销的应用重新签名，前提是已开启隧道且已保存密码
 - **配对文件：** 将此 iPhone 的配对文件放入 SideStore、StikDebug 及其他侧载应用中
 
 **JIT 与工具**
@@ -114,21 +116,21 @@
 <summary><b>“无法连接到此 iPhone”或“连接被拒绝”</b></summary>
 <br>
 
-必须连接 LocalDevVPN，开启开发者模式，并且已在 **工具 › 配对** 中与此 iPhone 配对。如果 AltLoad 请求访问，请允许本地网络访问。关闭其他 VPN 或代理应用。如果仍然失败，请关闭再重新打开 LocalDevVPN，或重新配对。
+必须在 WireGuard 中打开 AltLoad 隧道，开启开发者模式，并且已在 **工具 › 配对** 中与此 iPhone 配对。如果 AltLoad 请求访问，请允许本地网络访问。关闭其他 VPN 或代理应用。如果仍然失败，请在 WireGuard 中关闭再重新打开 AltLoad，或重新配对。
 </details>
 
 <details>
 <summary><b>“Couldn't open a tunnel to this device”</b></summary>
 <br>
 
-配对服务已响应，但之后的连接卡住了。关闭再打开 LocalDevVPN，等几秒后重试。从 AltLoad 1.8.0 起，与 iPhone 的连接一次只建立一个，因此安装和 JIT 标签页不会再互相卡住。
+配对服务已响应，但之后的连接卡住了。在 WireGuard 中关闭再打开 AltLoad，等几秒后重试。从 AltLoad 1.8.0 起，与 iPhone 的连接一次只建立一个，因此安装和 JIT 标签页不会再互相卡住。
 </details>
 
 <details>
 <summary><b>登录失败</b></summary>
 <br>
 
-将 **设置 › Anisette** 保持为 **自动**。如果仍然无法登录，请点按 **重置 Anisette 数据**，几分钟后再试。如果 AltLoad 提示登录已暂停，请等待它显示的时间。
+将 **设置 › Anisette** 保持为 **自动**。如果仍然无法登录，请点按 **重置 Anisette 数据**，几分钟后再试。如果 AltLoad 提示 Apple 的登录服务器繁忙（503），请等待约 10 分钟：AltLoad 会在这段时间内暂停登录。如果 AltLoad 提示登录已暂停，请等待它显示的时间。
 </details>
 
 <details>
@@ -142,7 +144,7 @@
 <summary><b>“已达到证书上限”</b></summary>
 <br>
 
-免费 Apple ID 只能获得少量开发证书。AltLoad 会询问你要吊销哪一个。用它在其他地方签名的应用会停止打开，直到重新签名。
+免费 Apple ID 只能获得少量开发证书。如果你有来自 SideStore 或其他工具的证书，请点按 **使用我已有的证书**，用它签名而无需吊销任何证书。否则 AltLoad 会询问你要吊销哪一个。用它在其他地方签名的应用会停止打开，直到重新签名。
 </details>
 
 <details>

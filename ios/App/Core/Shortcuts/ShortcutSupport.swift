@@ -20,7 +20,7 @@ enum ShortcutSupport {
     @MainActor
     static func requireDevice() throws -> SavedPairing {
         guard let pairing = PairingStore.shared.selfPairing else { throw ShortcutError(DeviceOps.OpError.noPairing) }
-        guard LocalDevVPN.isActive else { throw ShortcutError(DeviceOps.OpError.vpnOff) }
+        guard LoopbackVPN.isActive else { throw ShortcutError(DeviceOps.OpError.vpnOff) }
         return pairing
     }
 

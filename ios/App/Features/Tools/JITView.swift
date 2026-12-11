@@ -74,9 +74,9 @@ struct JITView: View {
                         Text(loadError)
                             .font(.footnote)
                             .foregroundStyle(Aurora.secondaryText)
-                        if !LocalDevVPN.isActive {
-                            GlassActionButton(title: LocalDevVPN.isInstalled ? "Turn On LocalDevVPN" : "Get LocalDevVPN",
-                                              systemImage: "power", prominent: true) { LocalDevVPN.turnOn() }
+                        if !LoopbackVPN.isActive {
+                            GlassActionButton(title: LocalizedStringKey(LoopbackVPN.actionTitle),
+                                              systemImage: "power", prominent: true) { LoopbackVPN.turnOn() }
                         }
                     }
                 }
@@ -125,7 +125,7 @@ struct JITView: View {
             }
         }
         .task {
-            if apps.isEmpty, pairings.selfPairing != nil, LocalDevVPN.isActive { await load() }
+            if apps.isEmpty, pairings.selfPairing != nil, LoopbackVPN.isActive { await load() }
         }
     }
 

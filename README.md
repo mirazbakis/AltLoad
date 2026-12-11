@@ -61,7 +61,8 @@ AltLoad needs iOS 27 or later to work without a computer. It also works on iOS 1
 You also need:
 
 - [Developer Mode](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) turned on
-- [LocalDevVPN](https://apps.apple.com/app/id6755608044) from the App Store
+- [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) from the App Store. AltLoad adds its "AltLoad" tunnel to it for you
+- The **AltLoad DNS** configuration profile, needed for every install route
 - An Apple ID. With a free one, apps last 7 days
 
 ## Install
@@ -76,7 +77,7 @@ You also need:
 
 **2. Pair your iPhone.** On iOS 27 and later, open **Tools › Pair** in AltLoad, then go to **Settings › Privacy & Security › Developer Mode › Pair with AltLoad** and enter the code. On iOS 17.4 to 26, tap **Import Pairing File** in **Tools › Pair** and choose the file you made on a computer.
 
-**3. Install a store.** Turn on LocalDevVPN, choose a store on the **Install** tab and sign in.
+**3. Install a store.** Switch the AltLoad tunnel on in WireGuard (AltLoad adds it from **Settings › VPN** or the Install tab's VPN step), choose a store on the **Install** tab and sign in.
 
 **4. Install more apps (optional).** In the Install tab's **…** menu, open **Sources** to add an AltStore-format source and install its apps, or **Install IPA from Files** for an IPA you have. See [Sources](docs/SOURCES.md).
 
@@ -87,10 +88,12 @@ You also need:
 - **Your own apps:** sign and install any IPA from Files or from a link
 - **Another iPhone:** pair a friend's iPhone on iOS 27 and install on it from yours
 - **Sources:** add AltStore-format sources from an https, `altstore://` or `sidestore://` link or a .json file, browse their apps, read release notes, install older versions, and see when an update is out
+- **More source formats:** ESign, Scarlet and plain app lists work too
+- **Deactivate and activate:** free one of a free Apple ID's app slots and keep the app and its data, then activate it again later
 - **Developer team:** pick which team signs, if your Apple ID belongs to more than one
 - **Several Apple IDs:** save more than one and switch when you sign in. Each app remembers the Apple ID that signed it
 - **Certificate name:** choose the name AltLoad gives the development certificate it requests, in Settings
-- **Another app's certificate:** sign with the one SideStore or AltStore already has instead of revoking it
+- **Another app's certificate:** sign with one SideStore, AltStore or a computer tool already made on your Apple ID instead of revoking it. SideStore hands its certificate over; otherwise import a .p12 or just the private key
 - **Entitlements:** IPAs you add get Increased Memory Limit by themselves, plus per-app capabilities, presets for emulators and network tools, and what the last profile actually granted
 
 **Pairing and refresh**
@@ -100,12 +103,12 @@ You also need:
 - **On-device pairing:** on iOS 27, pair by entering a code from your Dynamic Island
 - **On-device AltServer:** AltStore finds AltLoad the way it finds a computer, and it can stay running in the background
 - **AltStore without AltServer:** AltLoad leaves this iPhone's pairing file where AltStore 2.3.1 and later look for it, so AltStore can refresh by itself
-- **Automatic refresh:** refreshes apps before they expire and re-signs revoked ones in the background, with LocalDevVPN on and the password saved
+- **Automatic refresh:** refreshes apps before they expire and re-signs revoked ones in the background, with the tunnel on and the password saved
 - **Pairing files:** place this iPhone's pairing file in SideStore, StikDebug and other sideloaded apps
 
 **JIT and tools**
 - **JIT:** open apps with JIT from Tools, Shortcuts, Siri or the Home Screen. Pin the ones you use, run scripts, and take requests from links
-- **Shortcuts:** actions to refresh, install, set the location or play a route, check LocalDevVPN, place pairing files, fix SideStore's sign-in and more
+- **Shortcuts:** actions to refresh, install, set the location or play a route, check the VPN, place pairing files, fix SideStore's sign-in and more
 - **Links:** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://pair`, `altload://jit`, `altload://location`, `altload://certificates` and more
 - **Location:** simulate a place, save places, and play routes from GPX, KML, GeoJSON, CSV and text files
 - **More tools:** certificates (with password-protected .p12 export), App IDs, and app extension options
@@ -121,21 +124,21 @@ When something fails, open **Settings › Logs** and tap **Copy**, or tap **Copy
 <summary><b>"Can't connect to this iPhone" or "Connection refused"</b></summary>
 <br>
 
-LocalDevVPN must be connected, Developer Mode on, and this iPhone paired in **Tools › Pair**. Allow Local Network access if AltLoad asks. Turn off any other VPN or proxy app. If it still fails, turn LocalDevVPN off and on, or pair again.
+The AltLoad tunnel must be on in WireGuard, Developer Mode on, and this iPhone paired in **Tools › Pair**. Allow Local Network access if AltLoad asks. Turn off any other VPN or proxy app. If it still fails, turn AltLoad off and on in WireGuard, or pair again.
 </details>
 
 <details>
 <summary><b>"Couldn't open a tunnel to this device"</b></summary>
 <br>
 
-The pairing service answered, but the next connection stalled. Turn LocalDevVPN off and on, wait a few seconds and try again. AltLoad 1.8.0 and later set up one connection at a time, so an install and the JIT tab no longer stall each other.
+The pairing service answered, but the next connection stalled. Turn AltLoad off and on in WireGuard, wait a few seconds and try again. AltLoad 1.8.0 and later set up one connection at a time, so an install and the JIT tab no longer stall each other.
 </details>
 
 <details>
 <summary><b>Sign-in fails</b></summary>
 <br>
 
-Leave **Settings › Anisette** on **Automatic**. If sign-in still fails, tap **Reset Anisette Data** and try again a few minutes later. If AltLoad says sign-ins are paused, wait for the time it shows.
+Leave **Settings › Anisette** on **Automatic**. If sign-in still fails, tap **Reset Anisette Data** and try again a few minutes later. If AltLoad says Apple's sign-in server is busy (503), wait about 10 minutes: AltLoad pauses sign-ins for that long. If it says sign-ins are paused, wait for the time it shows.
 </details>
 
 <details>
@@ -149,7 +152,7 @@ A free Apple ID can create 10 App IDs a week, and each app extension normally ne
 <summary><b>"Certificate limit reached"</b></summary>
 <br>
 
-Free Apple IDs get only a few development certificates. AltLoad asks which one to revoke. Apps signed with it elsewhere stop opening until they're signed again.
+Free Apple IDs get only a few development certificates. If you have a certificate from SideStore or another tool, tap **Use a Certificate I Have** to sign with it and revoke nothing. Otherwise AltLoad asks which one to revoke, and apps signed with it elsewhere stop opening until they're signed again.
 </details>
 
 <details>

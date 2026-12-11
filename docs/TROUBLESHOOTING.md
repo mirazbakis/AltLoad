@@ -6,18 +6,19 @@ When something fails, open **Settings › Logs** (the gear at the top right) and
 
 ### "Can't connect to this iPhone" or "Connection refused"
 
-- LocalDevVPN must be connected, and no other VPN or proxy app on. iOS runs one VPN at a time.
+- The AltLoad tunnel must be on in [WireGuard](https://apps.apple.com/app/wireguard/id1441195209), and no other VPN or proxy app on. iOS runs one VPN at a time. In **Settings › VPN**, tap **Add to WireGuard** if the tunnel isn't there yet.
+- The **AltLoad DNS** profile must be installed. Every install route needs it.
 - Developer Mode must be on.
 - This iPhone must be paired in **Tools › Pair**.
 - Allow Local Network access if AltLoad asks. AltLoad uses it to find the port the pairing service is on.
 
-If it still fails, turn LocalDevVPN off and on, or pair again.
+If it still fails, turn AltLoad off and on in WireGuard, or pair again.
 
 ### "Couldn't open a tunnel to this device after 3 tries"
 
-The pairing service answered, but the connection after it stalled. This mostly happens right after LocalDevVPN connects.
+The pairing service answered, but the connection after it stalled. This mostly happens right after the tunnel connects.
 
-- Turn LocalDevVPN off and on, wait a few seconds, and try again.
+- Turn AltLoad off and on in WireGuard, wait a few seconds, and try again.
 - Update AltLoad. Since 1.8.0, AltLoad sets up one connection to the iPhone at a time, so an install and the JIT tab no longer stall each other.
 
 ### "This iPhone no longer accepts the pairing file"
@@ -28,11 +29,17 @@ The iPhone no longer trusts the saved pairing, for example after resetting its s
 
 ### Sign-in fails
 
-Leave **Settings › Anisette** on **Automatic**. If sign-in still fails, tap **Reset Anisette Data** and try again a few minutes later.
+Leave **Settings › Anisette** on **Automatic**. If sign-in still fails, tap **Reset Anisette Data** and try again a few minutes later. Don't reset it more than you have to: Apple asks for a new code afterwards.
+
+Several sign-ins close together don't each ask for a code. AltLoad reuses a signed-in session for 20 minutes for the same Apple ID and password.
+
+### "Apple's sign-in server is busy" (503)
+
+Apple's sign-in server answered 503, which means it's busy. Wait about 10 minutes and try again. AltLoad pauses sign-ins for that long so it doesn't keep asking. Resetting anisette data doesn't help here, and it makes Apple ask for a new code.
 
 ### SideStore says "503 Service Temporarily Unavailable"
 
-Since 20 November 2026 Apple turns away SideStore's default client info. AltLoad gives a SideStore it installs or refreshes settings that Apple accepts. If it still happens, connect LocalDevVPN, open **Tools › Pairing Files**, tap **Place** next to SideStore, then **Fix SideStore Sign-In** (also an action in Shortcuts). Then close SideStore in the app switcher, open it and sign in.
+Since 20 November 2026 Apple turns away SideStore's default client info. AltLoad gives a SideStore it installs or refreshes settings that Apple accepts. If it still happens, switch the AltLoad tunnel on, open **Tools › Pairing Files**, tap **Place** next to SideStore, then **Fix SideStore Sign-In** (also an action in Shortcuts). Then close SideStore in the app switcher, open it and sign in.
 
 - If SideStore still shows 503, restart your iPhone. iOS can keep using an app's old settings until then.
 - If it says -22410 or -45061, open SideStore's **Settings › User Customizations**, tap **Reset adi.pb** with **Keep header customizations** on, and sign in again.
@@ -49,7 +56,11 @@ A free Apple ID can create 10 App IDs a week, and each app extension normally ne
 
 ### "Certificate limit reached"
 
-Free Apple IDs get only a few development certificates. If SideStore is installed, tap **Use SideStore's Certificate** to sign with its certificate and revoke nothing, or import another app's .p12 in **Tools › Certificates**. Otherwise AltLoad asks which one to revoke. Apps signed with it elsewhere stop opening until they're signed again.
+Free Apple IDs get only a few development certificates. If SideStore is installed, tap **Use SideStore's Certificate** to sign with its certificate and revoke nothing. Otherwise AltLoad asks which one to revoke. Apps signed with it elsewhere stop opening until they're signed again.
+
+### Use a certificate I already have instead of revoking
+
+Tap **Use a Certificate I Have** on the certificate-limit screen, or open **Tools › Certificates › Import Certificate or Key**. You can import a .p12 or just the private key (a PEM file, a raw PKCS#8 or PKCS#1 key file, or base64 text of the key). The key has to belong to a certificate that's on your Apple ID, for example one SideStore or a computer tool made. AltLoad then signs with it and revokes nothing.
 
 ### A store won't download
 
@@ -68,7 +79,7 @@ Trust your Apple ID in **Settings › General › VPN & Device Management**. If 
 
 ## Mobile data
 
-Without Wi-Fi, iOS only lets AltLoad connect in Airplane Mode. Follow AltLoad's steps: turn Airplane Mode on with LocalDevVPN connected, wait for it to connect, then turn mobile data back on. Wi-Fi needs none of this.
+Without Wi-Fi, iOS only lets AltLoad connect in Airplane Mode. Follow AltLoad's steps: turn Airplane Mode on with the AltLoad tunnel on, wait for it to connect, then turn mobile data back on. Wi-Fi needs none of this.
 
 ## altpair
 
@@ -76,8 +87,8 @@ Without Wi-Fi, iOS only lets AltLoad connect in Airplane Mode. Follow AltLoad's 
 
 Check Developer Mode is on, leave the Developer Mode screen and open it again while altpair waits. If the shell app was closed in the background, run `altpair --repair`.
 
-### "LocalDevVPN isn't connected"
+### "The VPN isn't connected"
 
-Open LocalDevVPN and tap Connect, then run `altpair` again. If it is connected, add `--verbose` and include the output in an issue.
+Open WireGuard and switch AltLoad on, then run `altpair` again. If it is connected, add `--verbose` and include the output in an issue.
 
 More detail is in [altpair/README.md](../altpair/README.md).

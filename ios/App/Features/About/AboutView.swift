@@ -26,47 +26,25 @@ struct AboutView: View {
                     StatTile(title: "AltServer", value: altServer.isRunning ? "On" : "Off")
                 }
 
-                VStack(spacing: 10) {
-                    SectionLabel(title: "Special Thanks")
-                    VStack(spacing: 0) {
-                        credit("Ilúvatar", work: String(localized: "The mobile data modes: installing without Wi-Fi"),
-                               symbol: "cellularbars", tint: Aurora.accent, url: "https://github.com/eruiluvadar")
-                        divider
-                        credit("jkcoxson", work: String(localized: "idevice and LocalDevVPN: the link from this iPhone to itself"),
-                               symbol: "cable.connector", tint: Aurora.accentDeep, url: "https://github.com/jkcoxson")
-                        divider
-                        credit("nab138", work: String(localized: "isideload: Apple ID sign-in and code signing"),
-                               symbol: "signature", tint: Aurora.forest, url: "https://github.com/nab138/isideload")
-                        divider
-                        credit("StephenDev0", work: String(localized: "StikPair and StikDebug: pairing and JIT"),
-                               symbol: "antenna.radiowaves.left.and.right", tint: Color(red: 0.42, green: 0.30, blue: 0.70), url: "https://github.com/StephenDev0")
-                        divider
-                        credit(String(localized: "Riley Testut"), work: String(localized: "AltStore and the AltServer protocol"),
-                               symbol: "square.stack.3d.up.fill", tint: Color(red: 0.02, green: 0.48, blue: 0.48), url: "https://github.com/altstoreio/AltStore")
-                        divider
-                        credit(String(localized: "SideStore Team"), work: String(localized: "SideStore and the public anisette servers"),
-                               symbol: "arrow.triangle.2.circlepath", tint: Color(red: 0.55, green: 0.30, blue: 0.62), url: "https://github.com/SideStore")
-                        divider
-                        credit(String(localized: "LiveContainer"), work: String(localized: "Running apps without installing them"),
-                               symbol: "shippingbox.fill", tint: Color(red: 0.70, green: 0.42, blue: 0.16), url: "https://github.com/LiveContainer/LiveContainer")
-                        divider
-                        credit("Leviidev", work: String(localized: "Husk: Android apps and games on your iPhone"),
-                               symbol: "gamecontroller.fill", tint: Aurora.accentDeep, url: "https://github.com/Leviidev/Husk")
-                        divider
-                        credit("UTM", work: String(localized: "Run Windows, Linux and more in virtual machines"),
-                               symbol: "desktopcomputer", tint: Aurora.accentDeep, url: "https://github.com/utmapp/UTM")
-                        divider
-                        credit("MeloNX", work: String(localized: "Nintendo Switch emulator"),
-                               symbol: "gamecontroller.fill", tint: Aurora.accentDeep, url: "https://starforgejo.dev/projects/MeloNX")
-                        divider
-                        credit("willfaust", work: String(localized: "Madeira: Windows PC games on your iPhone"),
-                               symbol: "pc", tint: Aurora.accentDeep, url: "https://github.com/willfaust/Madeira")
-                        divider
-                        credit("doronz88", work: String(localized: "Developer Disk Images for JIT and location"),
-                               symbol: "opticaldisc", tint: Aurora.accentDeep, url: "https://github.com/doronz88/DeveloperDiskImage")
+                NavigationLink {
+                    AuroraScreen { thanksList }
+                        .navigationTitle(String(localized: "Special Thanks"))
+                        .navigationBarTitleDisplayMode(.inline)
+                } label: {
+                    HStack(spacing: 14) {
+                        IconTile(symbol: "heart.fill", tint: Color(red: 0.93, green: 0.40, blue: 0.50), size: 36)
+                        Text("Special Thanks").font(.subheadline.weight(.medium)).foregroundStyle(Aurora.frost)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Aurora.secondaryText)
                     }
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 56)
+                    .contentShape(.rect)
                     .cardSurface()
                 }
+                .buttonStyle(.plain)
 
                 VStack(spacing: 10) {
                     SectionLabel(title: "Legal")
@@ -182,6 +160,48 @@ struct AboutView: View {
             .frame(minHeight: 64)
             .contentShape(.rect)
         }
+    }
+
+    /// Everyone AltLoad builds on, on its own screen.
+    private var thanksList: some View {
+                    VStack(spacing: 0) {
+            credit("Ilúvatar", work: String(localized: "The mobile data modes: installing without Wi-Fi"),
+                   symbol: "cellularbars", tint: Aurora.accent, url: "https://github.com/eruiluvadar")
+            divider
+            credit("jkcoxson", work: String(localized: "idevice: the link from this iPhone to itself"),
+                   symbol: "cable.connector", tint: Aurora.accentDeep, url: "https://github.com/jkcoxson")
+            divider
+            credit("nab138", work: String(localized: "isideload: Apple ID sign-in and code signing"),
+                   symbol: "signature", tint: Aurora.forest, url: "https://github.com/nab138/isideload")
+            divider
+            credit("StephenDev0", work: String(localized: "StikPair and StikDebug: pairing and JIT"),
+                   symbol: "antenna.radiowaves.left.and.right", tint: Color(red: 0.42, green: 0.30, blue: 0.70), url: "https://github.com/StephenDev0")
+            divider
+            credit(String(localized: "Riley Testut"), work: String(localized: "AltStore and the AltServer protocol"),
+                   symbol: "square.stack.3d.up.fill", tint: Color(red: 0.02, green: 0.48, blue: 0.48), url: "https://github.com/altstoreio/AltStore")
+            divider
+            credit(String(localized: "SideStore Team"), work: String(localized: "SideStore and the public anisette servers"),
+                   symbol: "arrow.triangle.2.circlepath", tint: Color(red: 0.55, green: 0.30, blue: 0.62), url: "https://github.com/SideStore")
+            divider
+            credit(String(localized: "LiveContainer"), work: String(localized: "Running apps without installing them"),
+                   symbol: "shippingbox.fill", tint: Color(red: 0.70, green: 0.42, blue: 0.16), url: "https://github.com/LiveContainer/LiveContainer")
+            divider
+            credit("Leviidev", work: String(localized: "Husk: Android apps and games on your iPhone"),
+                   symbol: "gamecontroller.fill", tint: Aurora.accentDeep, url: "https://github.com/Leviidev/Husk")
+            divider
+            credit("UTM", work: String(localized: "Run Windows, Linux and more in virtual machines"),
+                   symbol: "desktopcomputer", tint: Aurora.accentDeep, url: "https://github.com/utmapp/UTM")
+            divider
+            credit("MeloNX", work: String(localized: "Nintendo Switch emulator"),
+                   symbol: "gamecontroller.fill", tint: Aurora.accentDeep, url: "https://starforgejo.dev/projects/MeloNX")
+            divider
+            credit("willfaust", work: String(localized: "Madeira: Windows PC games on your iPhone"),
+                   symbol: "pc", tint: Aurora.accentDeep, url: "https://github.com/willfaust/Madeira")
+            divider
+            credit("doronz88", work: String(localized: "Developer Disk Images for JIT and location"),
+                   symbol: "opticaldisc", tint: Aurora.accentDeep, url: "https://github.com/doronz88/DeveloperDiskImage")
+        }
+        .cardSurface()
     }
 
     private func link(_ title: String, symbol: String, url: String) -> some View {

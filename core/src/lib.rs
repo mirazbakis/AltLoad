@@ -7,9 +7,11 @@
 
 mod announce;
 mod install;
+/// AltLoad's end of the WireGuard loopback tunnel. Public so altpair (iSH) runs the same one.
+pub mod loopback;
 
 pub use announce::altload_set_loopback_announce;
-pub use install::{altload_drop_tunnel, altload_keep_tunnel, altload_tunnel_is_kept};
+pub use install::{altload_drop_tunnel, altload_keep_tunnel, altload_set_own_port, altload_tunnel_is_kept};
 
 /// Stack for the thread that drives a call's top-level future. The FFI entry points
 /// are called on GCD queue threads, whose 512 KB stack is too small for the tunnel
@@ -232,6 +234,22 @@ pub extern "C" fn altload_cancel_host() {
     PAIRING_CANCEL.notify_waiters();
 }
 
+/// Keeps a port marked as AltLoad's own until dropped.
+struct OwnPort(u16);
+
+impl OwnPort {
+    fn new(port: u16) -> Self {
+        install::set_own_port(port, true);
+        Self(port)
+    }
+}
+
+impl Drop for OwnPort {
+    fn drop(&mut self) {
+        install::set_own_port(self.0, false);
+    }
+}
+
 struct Paired {
     name: String,
     model: String,
@@ -259,6 +277,8 @@ async fn run(
         .local_addr()
         .map_err(|e| format!("no local addr: {e}"))?
         .port();
+    // The tunnel search must not take this listener for remotepairingd.
+    let _own = OwnPort::new(port);
 
     // Host identity. A production app should persist both the pairing file and
     // `host_info.alt_irk` so already-paired devices keep working.
@@ -396,4 +416,45 @@ pub unsafe extern "C" fn altload_result_free(r: *mut AltLoadResult) {
         }
     }
     *r = AltLoadResult::empty();
+}
+
+// ---------------------------------------------------------------- loopback (WireGuard)
+
+/// Starts AltLoad's end of the loopback tunnel (127.0.0.1, see `loopback`). Safe to
+/// call any number of times. 0 when it's running, 1 when the port couldn't be
+/// opened (the error is in `altload_loopback_error`).
+#[no_mangle]
+pub extern "C" fn altload_loopback_start() -> i32 {
+    match loopback::start() {
+        Ok(()) => 0,
+        Err(_) => 1,
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn altload_loopback_stop() {
+    loopback::stop();
+}
+
+#[no_mangle]
+pub extern "C" fn altload_loopback_is_running() -> bool {
+    loopback::is_running()
+}
+
+/// Unix time of the last packet AltLoad sent back through the tunnel, 0 if none yet.
+#[no_mangle]
+pub extern "C" fn altload_loopback_last_packet() -> u64 {
+    loopback::last_packet_unix()
+}
+
+/// The WireGuard config to import ("AltLoad" tunnel). Free with altload_string_free.
+#[no_mangle]
+pub extern "C" fn altload_loopback_config() -> *mut c_char {
+    cstr(loopback::wireguard_config())
+}
+
+/// Last error from the loopback, or "". Free with altload_string_free.
+#[no_mangle]
+pub extern "C" fn altload_loopback_error() -> *mut c_char {
+    cstr(loopback::last_error())
 }

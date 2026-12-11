@@ -4,7 +4,7 @@ import AppIntents
 /// the JIT tool does.
 struct EnableJITIntent: AppIntent {
     static let title: LocalizedStringResource = "Enable JIT"
-    static let description = IntentDescription("Opens an app with AltLoad's debugger attached, so it can use JIT. LocalDevVPN has to be on.")
+    static let description = IntentDescription("Opens an app with AltLoad's debugger attached, so it can use JIT. The VPN has to be on.")
     static let openAppWhenRun = true
 
     @Parameter(title: "App Bundle ID", description: "For example com.utmapp.UTM")
@@ -64,7 +64,7 @@ struct JITAppQuery: EntityStringQuery {
 /// apps AltLoad knows instead of a typed bundle ID.
 struct OpenAppWithJITIntent: AppIntent {
     static let title: LocalizedStringResource = "Open App with JIT"
-    static let description = IntentDescription("Opens one of your JIT apps with AltLoad's debugger attached. LocalDevVPN has to be on.")
+    static let description = IntentDescription("Opens one of your JIT apps with AltLoad's debugger attached. The VPN has to be on.")
     static let openAppWhenRun = true
 
     @Parameter(title: "App")

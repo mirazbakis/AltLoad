@@ -45,6 +45,14 @@ plist = "1.8"
 aes-gcm = "0.11.1"
 sha2 = "0.11"
 zip = { version = "8.3", default-features = false, features = ["deflate"] }
+# The WireGuard responder for the loopback tunnel (src/loopback.rs). Same versions
+# the rest of the tree already uses.
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+chacha20poly1305 = "0.10"
+blake2 = "0.10"
+hmac = "0.12"
+rand_core = { version = "0.6", features = ["getrandom"] }
+base64 = "0.22"
 
 # Keychain storage is only read to migrate values saved by older iOS builds. On Linux
 # it would pull in D-Bus (C code, no session bus in a phone shell), so it is left out.

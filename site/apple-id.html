@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Apple ID Install · AltLoad</title>
 <link rel="canonical" href="https://altload.org/apple-id">
-<meta name="description" content="Install AltLoad signed with your own Apple ID, from iSH on your iPhone. No DNS profile, no shared certificate.">
+<meta name="description" content="Install AltLoad signed with your own Apple ID, from iSH on your iPhone. Needs AltLoad DNS and WireGuard. No shared certificate.">
 <meta property="og:title" content="Apple ID Install · AltLoad">
 <meta property="og:description" content="Install AltLoad signed with your own Apple ID, from iSH on your iPhone.">
 <meta property="og:type" content="website">
@@ -170,6 +170,9 @@
   .cmd .cp{flex:none;font-size:13px;font-weight:650;padding:4px 11px;border-radius:99px;border:1px solid var(--edge-hi)}
   .tip{padding:0 16px 14px;font-size:14px;color:var(--ink-2)}
   .tip b{color:var(--ink)}
+  .howp{text-align:center;margin-top:-6px;font-size:14px}
+  .howlink{color:var(--ink-2);font-weight:650;text-underline-offset:3px}
+  .howlink:hover{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -189,8 +192,10 @@
     <a class="back" href="install.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>All install options</a>
     <img class="app" src="AltLoad.png" alt="">
     <h1>Apple ID Install</h1>
-    <div class="meta"><span class="v">No DNS</span><span>Your own Apple ID</span><span>iOS 27 or later</span></div>
+    <div class="meta"><span class="v">Own Apple ID</span><span>No shared certificate</span><span>iOS 27 or later</span></div>
   </div>
+
+  <p class="howp"><a class="howlink" href="how.html">How this works</a></p>
 
   <p class="note desk" id="desk">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
@@ -219,8 +224,8 @@
       </div>
       <div class="row">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3z"/><path d="M9.5 12.5h5M12 10v5"/></svg></span>
-        <div class="t"><b>LocalDevVPN</b><small>Lets the iPhone reach itself</small></div>
-        <a class="pill gated" href="https://apps.apple.com/app/id6755608044" aria-disabled="true">Get</a>
+        <div class="t"><b>WireGuard</b><small>Lets the iPhone reach itself</small></div>
+        <a class="pill gated" href="https://apps.apple.com/app/wireguard/id1441195209" aria-disabled="true">Get</a>
       </div>
     </div>
   </section>
@@ -234,9 +239,32 @@
         <div class="t"><b>Developer Mode on</b><small>Settings › Privacy &amp; Security › Developer Mode</small></div>
       </div>
       <div class="row">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
-        <div class="t"><b>LocalDevVPN connected</b><small>Open it and tap Connect</small></div>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <div class="t"><b>AltLoad DNS</b><small>Keeps installs and refreshes working</small></div>
+        <a class="pill gated" href="AltLoadDNS.mobileconfig" aria-disabled="true">Get</a>
       </div>
+      <details class="how">
+        <summary>Then install it in Settings</summary>
+        <ol>
+          <li>Tap <b>Allow</b> when Safari asks.</li>
+          <li>Settings › General › VPN &amp; Device Management › <b>AltLoad DNS</b> › <b>Install</b>.</li>
+        </ol>
+        <p class="credit">Keep it installed while you use AltLoad.</p>
+      </details>
+      <div class="row">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
+        <div class="t"><b>AltLoad tunnel in WireGuard</b><small>Add it, then switch it on</small></div>
+        <a class="pill gated" href="AltLoad.conf" download aria-disabled="true">Get</a>
+      </div>
+      <details class="how">
+        <summary>Then add it in WireGuard</summary>
+        <ol>
+          <li>Open the downloaded file, or use Share › <b>WireGuard</b>. Or in WireGuard tap <b>+</b> › <b>Create from file</b>.</li>
+          <li>Tap <b>Allow</b> when iOS asks to add VPN configurations.</li>
+          <li>Turn on the <b>AltLoad</b> tunnel.</li>
+          <li>Tip: edit the tunnel and turn on On-Demand for Wi-Fi and Cellular so it stays on by itself. iOS shows the VPN icon while it's on; that's expected.</li>
+        </ol>
+      </details>
     </div>
   </section>
 
@@ -252,7 +280,7 @@
         <ol>
           <li>iSH runs the installer more slowly than a computer would. Give it a minute.</li>
           <li><b>Pair with AltLoad</b> doesn't show up: leave the Developer Mode screen and open it again while the installer waits.</li>
-          <li>It can't reach the iPhone: turn LocalDevVPN off and on, then run the line again.</li>
+          <li>It can't reach the iPhone: turn the AltLoad tunnel in WireGuard off and on, then run the line again.</li>
           <li>Still stuck: run <code>wget -qO- https://altload.org/install.sh | sh -s -- --doctor</code> and open an issue with what it says.</li>
         </ol>
       </details>
@@ -279,6 +307,7 @@
   <div class="wrap">
     <a href="./">Home</a>
     <a href="https://github.com/mirazbakis/AltLoad/releases">Releases</a>
+    <a href="how.html">How it works</a>
     <a href="terms.html">Terms</a>
     <span>© 2026 mirazbakis. Not affiliated with Apple, AltStore, SideStore or LiveContainer.</span>
   </div>

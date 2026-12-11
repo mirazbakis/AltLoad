@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Direct Install · AltLoad</title>
 <link rel="canonical" href="https://altload.org/direct">
-<meta name="description" content="Install AltLoad in about two minutes: add the DNS profile, tap Install, trust it.">
+<meta name="description" content="Install AltLoad in about two minutes: add AltLoad DNS, tap Install, trust it.">
 <meta property="og:title" content="Direct Install · AltLoad">
 <meta property="og:description" content="Install AltLoad in about two minutes from Safari on your iPhone.">
 <meta property="og:type" content="website">
@@ -160,6 +160,9 @@
   footer a:hover{color:var(--ink)}
   footer span{margin-left:auto}
   @media (max-width:640px){footer span{margin-left:0;flex-basis:100%}}
+  .howp{text-align:center;margin-top:-6px;font-size:14px}
+  .howlink{color:var(--ink-2);font-weight:650;text-underline-offset:3px}
+  .howlink:hover{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -182,6 +185,8 @@
     <div class="meta"><span class="v">Version&nbsp;<b id="ver">…</b></span><span>About 2 minutes</span></div>
   </div>
 
+  <p class="howp"><a class="howlink" href="how.html">How this works</a></p>
+
   <p class="note desk" id="desk">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
     <span>Open <code>altload.org/direct</code> in Safari on the iPhone or iPad you're setting up.</span>
@@ -198,13 +203,13 @@
     <span>I've read and accept the <a href="terms.html">Terms of Service</a>.</span>
   </label>
 
-  <!-- 1. DNS profile -->
+  <!-- 1. AltLoad DNS -->
   <section class="step">
-    <div class="step-h"><span class="n">1</span><h2>Add the DNS profile</h2><span class="r">Once</span></div>
+    <div class="step-h"><span class="n">1</span><h2>Add AltLoad DNS</h2><span class="r">Once</span></div>
     <div class="group">
       <div class="row">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3z"/><path d="m9 12 2 2 4-4"/></svg></span>
-        <div class="t"><b>AltLoad DNS</b><small>Keeps the shared certificates working longer</small></div>
+        <div class="t"><b>AltLoad DNS</b><small>Keeps installs and refreshes working</small></div>
         <a class="pill gated" href="AltLoadDNS.mobileconfig" aria-disabled="true">Get</a>
       </div>
       <details class="how">
@@ -212,9 +217,9 @@
         <ol>
           <li>Tap <b>Allow</b> when Safari asks.</li>
           <li>Settings › <b>Profile Downloaded</b> › <b>Install</b>.</li>
-          <li>General › VPN &amp; Device Management › <b>DNS</b> › <b>AltLoad</b>.</li>
+          <li>General › VPN &amp; Device Management › <b>AltLoad DNS</b> › <b>Install</b>.</li>
         </ol>
-        <p class="credit">DNS thanks to madNS by WSF Team.</p>
+        <p class="credit">AltLoad DNS keeps installs and refreshes working. Keep it installed while you use AltLoad.</p>
       </details>
     </div>
   </section>
@@ -245,14 +250,14 @@
     <div class="step-h"><span class="n">3</span><h2>Trust it</h2></div>
     <div class="group">
       <p class="path">Settings › General › <b>VPN &amp; Device Management</b> › the developer under Enterprise App › <b>Trust</b>.</p>
-      <p class="path">Once AltLoad opens, you can delete the DNS profile in the same place.</p>
+      <p class="path">Keep AltLoad DNS installed while you use AltLoad.</p>
     </div>
   </section>
 
   <section class="help">
     <h2>If it doesn't work</h2>
     <div class="group">
-      <details><summary>Tapping Install does nothing.</summary><p>Tick the Terms box above, and make sure you're in Safari, not another browser or an in-app browser. If it still does nothing, add the DNS profile first.</p></details>
+      <details><summary>Tapping Install does nothing.</summary><p>Tick the Terms box above, and make sure you're in Safari, not another browser or an in-app browser. If it still does nothing, add AltLoad DNS first.</p></details>
       <details><summary>"Unable to install AltLoad".</summary><p>That certificate is revoked or full. Tap <b>Install AltLoad</b> again, or pick another certificate from the list.</p></details>
       <details><summary>It installed but won't open.</summary><p>Trust it in step 3. If it closes right away, its certificate was revoked: delete it and install from another certificate.</p></details>
       <details><summary>None of them work.</summary><p>All the shared certificates can be revoked at once. Check back later, or <a href="install.html#other">get AltLoad another way</a>.</p></details>
@@ -264,6 +269,7 @@
   <div class="wrap">
     <a href="./">Home</a>
     <a href="https://github.com/mirazbakis/AltLoad/releases">Releases</a>
+    <a href="how.html">How it works</a>
     <a href="terms.html">Terms</a>
     <span>© 2026 mirazbakis. Not affiliated with Apple, AltStore, SideStore or LiveContainer.</span>
   </div>
@@ -309,7 +315,7 @@
 
   // A certificate is keyed by its app id and version, so a new release starts fresh.
   function key(s){ return (s.bundleId || s.slug) + '@' + (s.version || ''); }
-  // Valid means not expired. A revoked one still installs with the DNS profile.
+  // Valid means not expired. A revoked one still installs with AltLoad DNS.
   function isValid(s){ return s.status === 'valid' || s.status === 'revoked'; }
   function order(a, b){
     return (isValid(b) ? 1 : 0) - (isValid(a) ? 1 : 0) || num(a.slug) - num(b.slug);

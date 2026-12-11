@@ -61,7 +61,8 @@
 추가로 필요한 것:
 
 - [개발자 모드](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) 켜기
-- App Store의 [LocalDevVPN](https://apps.apple.com/app/id6755608044)
+- App Store의 [WireGuard](https://apps.apple.com/app/wireguard/id1441195209). AltLoad가 "AltLoad" 터널을 대신 추가합니다
+- 모든 설치 방법에 필요한 구성 프로파일 **AltLoad DNS**
 - Apple ID. 무료 Apple ID를 사용하면 앱이 7일간 유지됩니다
 
 ## 설치
@@ -77,7 +78,7 @@
 
 **2. iPhone 페어링.** AltLoad에서 **도구 › 페어링**을 열고, **설정 › 개인정보 보호 및 보안 › 개발자 모드 › AltLoad와 페어링**으로 이동하여 코드를 입력하십시오.
 
-**3. 스토어 설치.** LocalDevVPN을 켜고, **설치** 탭에서 스토어를 선택한 뒤 로그인하십시오.
+**3. 스토어 설치.** WireGuard에서 AltLoad 터널을 켜고(AltLoad가 **설정 › VPN** 또는 설치 탭의 VPN 단계에서 추가합니다), **설치** 탭에서 스토어를 선택한 뒤 로그인하십시오.
 
 **4. 앱 추가 설치(선택 사항).** 설치 탭의 **…** 메뉴에서 **소스**를 열어 AltStore 형식의 소스를 추가하고 그 앱을 설치하거나, 가지고 있는 IPA는 **파일에서 IPA 설치…**로 설치하십시오. [Sources](docs/SOURCES.md)(영어)를 참고하십시오.
 
@@ -91,12 +92,13 @@
 - **여러 Apple ID:** 둘 이상 저장하고 로그인할 때 전환. 각 앱은 자신을 서명한 Apple ID를 기억함
 - **권한(Entitlements):** 앱별 기능, 에뮬레이터 및 네트워크 도구용 프리셋, 마지막 프로파일이 실제로 부여한 항목 확인
 - **인증서 이름:** 설정에서 AltLoad가 요청하는 개발용 인증서의 이름 지정
+- **다른 앱의 인증서:** 폐기하는 대신 SideStore, AltStore 또는 컴퓨터 도구가 이미 Apple ID에 만들어 둔 인증서로 서명. SideStore는 자신의 인증서를 넘겨주며, 그 외에는 .p12나 개인 키만 가져올 수 있습니다
 
 **페어링 및 새로 고침**
 - **기기 내 페어링:** iOS 27에서는 Dynamic Island에 표시된 코드를 입력하여 페어링
 - **기기 내 AltServer:** AltStore가 컴퓨터를 찾는 방식 그대로 AltLoad를 찾으며, 백그라운드에서 계속 실행 가능
 - **AltServer 없는 AltStore:** AltLoad가 이 iPhone의 페어링 파일을 AltStore 2.3.1 이상이 찾는 위치에 두므로, AltStore가 스스로 새로 고칠 수 있음
-- **자동 새로 고침:** LocalDevVPN이 켜져 있고 암호가 저장된 경우, 만료 전에 앱을 새로 고치고 폐기된 앱은 백그라운드에서 다시 서명
+- **자동 새로 고침:** 터널이 켜져 있고 암호가 저장된 경우, 만료 전에 앱을 새로 고치고 폐기된 앱은 백그라운드에서 다시 서명
 - **페어링 파일:** 이 iPhone의 페어링 파일을 SideStore, StikDebug 및 기타 사이드로드된 앱에 넣기
 
 **JIT 및 도구**
@@ -114,21 +116,21 @@
 <summary><b>"이 iPhone에 연결할 수 없음" 또는 "Connection refused"</b></summary>
 <br>
 
-LocalDevVPN이 연결되어 있고, 개발자 모드가 켜져 있으며, 이 iPhone이 **도구 › 페어링**에서 페어링되어 있어야 합니다. AltLoad가 요청하면 로컬 네트워크 접근을 허용하십시오. 다른 VPN이나 프록시 앱은 끄십시오. 그래도 실패하면 LocalDevVPN을 껐다 켜거나 다시 페어링하십시오.
+WireGuard에서 AltLoad 터널이 켜져 있고, 개발자 모드가 켜져 있으며, 이 iPhone이 **도구 › 페어링**에서 페어링되어 있어야 합니다. AltLoad가 요청하면 로컬 네트워크 접근을 허용하십시오. 다른 VPN이나 프록시 앱은 끄십시오. 그래도 실패하면 WireGuard에서 AltLoad를 껐다 켜거나 다시 페어링하십시오.
 </details>
 
 <details>
 <summary><b>"Couldn't open a tunnel to this device"</b></summary>
 <br>
 
-페어링 서비스는 응답했지만 다음 연결이 멈췄습니다. LocalDevVPN을 껐다 켜고, 몇 초 기다린 뒤 다시 시도하십시오. AltLoad 1.8.0 이상은 한 번에 하나의 연결만 설정하므로, 설치와 JIT 탭이 서로를 멈추게 하지 않습니다.
+페어링 서비스는 응답했지만 다음 연결이 멈췄습니다. WireGuard에서 AltLoad를 껐다 켜고, 몇 초 기다린 뒤 다시 시도하십시오. AltLoad 1.8.0 이상은 한 번에 하나의 연결만 설정하므로, 설치와 JIT 탭이 서로를 멈추게 하지 않습니다.
 </details>
 
 <details>
 <summary><b>로그인 실패</b></summary>
 <br>
 
-**설정 › Anisette**를 **자동**으로 두십시오. 그래도 로그인이 실패하면 **Anisette 데이터 재설정**을 탭하고 몇 분 뒤 다시 시도하십시오. AltLoad에 로그인이 일시 중지되었다고 표시되면 표시된 시간만큼 기다리십시오.
+**설정 › Anisette**를 **자동**으로 두십시오. 그래도 로그인이 실패하면 **Anisette 데이터 재설정**을 탭하고 몇 분 뒤 다시 시도하십시오. Apple의 로그인 서버가 바쁘다(503)고 표시되면 약 10분 기다리십시오. AltLoad가 그 시간 동안 로그인을 일시 중지합니다. AltLoad에 로그인이 일시 중지되었다고 표시되면 표시된 시간만큼 기다리십시오.
 </details>
 
 <details>
@@ -142,7 +144,7 @@ LocalDevVPN이 연결되어 있고, 개발자 모드가 켜져 있으며, 이 iP
 <summary><b>"인증서 한도에 도달함"</b></summary>
 <br>
 
-무료 Apple ID는 개발용 인증서를 몇 개만 받을 수 있습니다. AltLoad가 폐기할 인증서를 묻습니다. 그 인증서로 다른 곳에서 서명한 앱은 다시 서명되기 전까지 열리지 않습니다.
+무료 Apple ID는 개발용 인증서를 몇 개만 받을 수 있습니다. SideStore나 다른 도구의 인증서가 있다면 **가지고 있는 인증서 사용**을 탭해 아무것도 폐기하지 않고 그 인증서로 서명할 수 있습니다. 그렇지 않으면 AltLoad가 폐기할 인증서를 묻습니다. 그 인증서로 다른 곳에서 서명한 앱은 다시 서명되기 전까지 열리지 않습니다.
 </details>
 
 <details>

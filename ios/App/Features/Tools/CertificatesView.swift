@@ -121,8 +121,11 @@ struct CertificatesView: View {
 
     // MARK: - Another app's certificate
 
-    private static let p12Types: [UTType] = [
+    /// .p12 and bare keys (.pem, .key, or a key file with no extension), so the data fallback stays.
+    static let certificateTypes: [UTType] = [
         .pkcs12, UTType(filenameExtension: "p12"), UTType(filenameExtension: "p12", conformingTo: .data),
+        UTType(filenameExtension: "pfx", conformingTo: .data), UTType(filenameExtension: "pem", conformingTo: .data),
+        UTType(filenameExtension: "key", conformingTo: .data), .x509Certificate, .plainText,
     ].compactMap { $0 } + [.data]
 
     /// Signs with a certificate SideStore or another app made, so it needn't be revoked.
@@ -131,7 +134,7 @@ struct CertificatesView: View {
             SectionLabel(title: "Another App's Certificate")
             GlassCard {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Sign with the certificate SideStore or AltStore already has on this Apple ID instead of revoking it. For AltStore or another app, import the certificate as a .p12.")
+                    Text("Sign with a certificate another app already made on this Apple ID instead of revoking it. SideStore can hand its certificate over. From AltStore, a computer tool or any other sideloading app, import the .p12, or just its private key (.pem or a key file).")
                         .font(.footnote)
                         .foregroundStyle(Aurora.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -145,16 +148,19 @@ struct CertificatesView: View {
                         .buttonStyle(AltLoadButtonStyle())
                     }
                     Button { importing = true } label: {
-                        Label(String(localized: "Import .p12"), systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
+                        Label(String(localized: "Import Certificate or Key"), systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(AltLoadButtonStyle(prominent: false))
                 }
             }
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: Self.p12Types) { result in
+        .fileImporter(isPresented: $importing, allowedContentTypes: Self.certificateTypes) { result in
             guard let url = try? result.get() else { return }
-            importPassword = ""
-            importFile = url
+            // A bare key goes straight in; a .p12 asks for its password first.
+            if handoff.importFile(url, password: nil, for: controller.appleID) == .needsPassword {
+                importPassword = ""
+                importFile = url
+            }
         }
         .alert(String(localized: "Password of the .p12"), isPresented: Binding(get: { importFile != nil }, set: { if !$0 { importFile = nil } })) {
             SecureField(String(localized: "Password"), text: $importPassword)

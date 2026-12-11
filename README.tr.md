@@ -61,7 +61,8 @@ AltLoad'un bilgisayarsız çalışması için iOS 27 veya üzeri gerekir. İçe 
 Ayrıca şunlar gerekir:
 
 - [Geliştirici Modu](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) açık
-- App Store'dan [LocalDevVPN](https://apps.apple.com/app/id6755608044)
+- App Store'dan [WireGuard](https://apps.apple.com/app/wireguard/id1441195209). AltLoad "AltLoad" tünelini sizin için ona ekler
+- Her yükleme yolu için gereken **AltLoad DNS** yapılandırma profili
 - Bir Apple ID. Ücretsiz bir Apple ID ile uygulamalar 7 gün dayanır
 
 ## Yükleme
@@ -76,7 +77,7 @@ Ayrıca şunlar gerekir:
 
 **2. iPhone'unuzu eşleştirin.** iOS 27 ve üzerinde AltLoad'da **Araçlar › Eşleştir** bölümünü açın, ardından **Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu › AltLoad ile Eşleştir** bölümüne gidip kodu girin. iOS 17.4 ile 26'da **Araçlar › Eşleştir** içinde **Eşleştirme Dosyasını İçe Aktar**'a dokunun ve bir bilgisayarda oluşturduğunuz dosyayı seçin.
 
-**3. Bir mağaza yükleyin.** LocalDevVPN'i açın, **Yükle** sekmesinde bir mağaza seçin ve giriş yapın.
+**3. Bir mağaza yükleyin.** WireGuard'da AltLoad tünelini açın (AltLoad onu **Ayarlar › VPN** bölümünden veya Yükle sekmesindeki VPN adımından ekler), **Yükle** sekmesinde bir mağaza seçin ve giriş yapın.
 
 **4. Daha fazla uygulama yükleyin (isteğe bağlı).** Yükle sekmesindeki **…** menüsünde, AltStore biçimli bir kaynak ekleyip uygulamalarını yüklemek için **Kaynaklar**'ı ya da elinizdeki bir IPA için **Dosyalar'dan IPA Yükle**'yi açın. Bkz. [Kaynaklar](docs/SOURCES.md).
 
@@ -89,19 +90,19 @@ Ayrıca şunlar gerekir:
 - **Geliştirici ekibi:** Apple ID'niz birden fazla ekibe aitse hangisinin imzalayacağını seçin
 - **Birden fazla Apple ID:** birden fazlasını kaydedin ve giriş yaparken değiştirin. Her uygulama kendisini imzalayan Apple ID'yi hatırlar
 - **Sertifika adı:** AltLoad'un istediği geliştirme sertifikasına vereceği adı Ayarlar'dan seçin
-- **Başka bir uygulamanın sertifikası:** iptal etmek yerine SideStore veya AltStore'un zaten sahip olduğu sertifikayla imzalayın
+- **Başka bir uygulamanın sertifikası:** iptal etmek yerine SideStore, AltStore veya bir bilgisayar aracının Apple ID'nizde zaten oluşturduğu sertifikayla imzalayın. SideStore kendisininkini devreder; aksi halde bir .p12 veya yalnızca özel anahtarı içe aktarın
 - **Yetkiler:** eklediğiniz IPA'lar kendiliğinden Artırılmış Bellek Sınırı alır; ayrıca uygulama başına yetenekler, emülatörler ve ağ araçları için hazır ayarlar ve son profilin gerçekte neleri verdiği
 
 **Eşleştirme ve yenileme**
 - **Aygıt üzerinde eşleştirme:** iOS 27'de Dynamic Island'ınızdaki bir kodu girerek eşleştirin
 - **Aygıt üzerinde AltServer:** AltStore, AltLoad'u bir bilgisayarı bulduğu gibi bulur ve AltLoad arka planda çalışmaya devam edebilir
 - **AltServer'sız AltStore:** AltLoad, bu iPhone'un eşleştirme dosyasını AltStore 2.3.1 ve sonrasının aradığı yerde bırakır; böylece AltStore kendi kendine yenileyebilir
-- **Otomatik yenileme:** LocalDevVPN açık ve parola kayıtlıyken uygulamaları süresi dolmadan yeniler, iptal edilmiş olanları arka planda yeniden imzalar
+- **Otomatik yenileme:** tünel açık ve parola kayıtlıyken uygulamaları süresi dolmadan yeniler, iptal edilmiş olanları arka planda yeniden imzalar
 - **Eşleştirme dosyaları:** bu iPhone'un eşleştirme dosyasını SideStore'a, StikDebug'a ve diğer yan yüklenmiş uygulamalara yerleştirin
 
 **JIT ve araçlar**
 - **JIT:** uygulamaları Araçlar'dan, Kestirmeler'den, Siri'den veya Ana Ekran'dan JIT ile açın. Kullandıklarınızı sabitleyin, betik çalıştırın ve bağlantılardan gelen istekleri kabul edin
-- **Kestirmeler:** yenileme, yükleme, konum ayarlama veya rota oynatma, LocalDevVPN'i kontrol etme, eşleştirme dosyalarını yerleştirme, SideStore girişini düzeltme ve daha fazlası için eylemler
+- **Kestirmeler:** yenileme, yükleme, konum ayarlama veya rota oynatma, VPN'i kontrol etme, eşleştirme dosyalarını yerleştirme, SideStore girişini düzeltme ve daha fazlası için eylemler
 - **Bağlantılar:** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://pair`, `altload://jit`, `altload://location`, `altload://certificates` ve daha fazlası
 - **Daha fazla araç:** konum simülasyonu, sertifikalar, App ID'ler ve uygulama uzantısı seçenekleri
 - **Günlükler:** Ayarlar'da AltLoad'un neler yaptığını görün ve bir şey başarısız olduğunda rapor kopyalayın. E-postalar maskelenir ve parolalar asla günlüğe yazılmaz
@@ -116,21 +117,21 @@ Bir şey başarısız olduğunda **Ayarlar › Günlükler** bölümünü açıp
 <summary><b>"Bu iPhone'a bağlanılamıyor" veya "Bağlantı reddedildi"</b></summary>
 <br>
 
-LocalDevVPN bağlı, Geliştirici Modu açık olmalı ve bu iPhone **Araçlar › Eşleştir** bölümünde eşleştirilmiş olmalı. AltLoad sorarsa Yerel Ağ erişimine izin verin. Diğer VPN veya proxy uygulamalarını kapatın. Yine de başarısız olursa LocalDevVPN'i kapatıp açın ya da yeniden eşleştirin.
+AltLoad tüneli WireGuard'da açık, Geliştirici Modu açık olmalı ve bu iPhone **Araçlar › Eşleştir** bölümünde eşleştirilmiş olmalı. AltLoad sorarsa Yerel Ağ erişimine izin verin. Diğer VPN veya proxy uygulamalarını kapatın. Yine de başarısız olursa WireGuard'da AltLoad'u kapatıp açın ya da yeniden eşleştirin.
 </details>
 
 <details>
 <summary><b>"Bu aygıta tünel açılamadı"</b></summary>
 <br>
 
-Eşleştirme hizmeti yanıt verdi ama sonraki bağlantı takıldı. LocalDevVPN'i kapatıp açın, birkaç saniye bekleyin ve tekrar deneyin. AltLoad 1.8.0 ve sonrası aynı anda tek bağlantı kurar; böylece bir yükleme ve JIT sekmesi artık birbirini takıltmaz.
+Eşleştirme hizmeti yanıt verdi ama sonraki bağlantı takıldı. WireGuard'da AltLoad'u kapatıp açın, birkaç saniye bekleyin ve tekrar deneyin. AltLoad 1.8.0 ve sonrası aynı anda tek bağlantı kurar; böylece bir yükleme ve JIT sekmesi artık birbirini takıltmaz.
 </details>
 
 <details>
 <summary><b>Giriş başarısız oluyor</b></summary>
 <br>
 
-**Ayarlar › Anisette** seçeneğini **Otomatik** olarak bırakın. Giriş yine başarısız olursa **Anisette Verilerini Sıfırla**'ya dokunun ve birkaç dakika sonra tekrar deneyin. AltLoad girişlerin duraklatıldığını söylerse gösterdiği süreyi bekleyin.
+**Ayarlar › Anisette** seçeneğini **Otomatik** olarak bırakın. Giriş yine başarısız olursa **Anisette Verilerini Sıfırla**'ya dokunun ve birkaç dakika sonra tekrar deneyin. AltLoad, Apple'ın giriş sunucusunun meşgul olduğunu (503) söylerse yaklaşık 10 dakika bekleyin: AltLoad girişleri o süre boyunca duraklatır. AltLoad girişlerin duraklatıldığını söylerse gösterdiği süreyi bekleyin.
 </details>
 
 <details>
@@ -144,7 +145,7 @@ Eşleştirme hizmeti yanıt verdi ama sonraki bağlantı takıldı. LocalDevVPN'
 <summary><b>"Sertifika sınırına ulaşıldı"</b></summary>
 <br>
 
-Ücretsiz Apple ID'ler yalnızca birkaç geliştirme sertifikası alır. AltLoad hangisinin iptal edileceğini sorar. Başka yerde onunla imzalanan uygulamalar yeniden imzalanana kadar açılmaz.
+Ücretsiz Apple ID'ler yalnızca birkaç geliştirme sertifikası alır. SideStore'dan ya da başka bir araçtan bir sertifikanız varsa **Elimdeki Sertifikayı Kullan**'a dokunarak hiçbir şeyi iptal etmeden onunla imzalayın. Aksi halde AltLoad hangisinin iptal edileceğini sorar. Başka yerde onunla imzalanan uygulamalar yeniden imzalanana kadar açılmaz.
 </details>
 
 <details>

@@ -4,7 +4,7 @@ import SwiftUI
 struct AltServerView: View {
     @ObservedObject private var host = AltServerHost.shared
     @ObservedObject private var pairings = PairingStore.shared
-    @State private var vpnActive = LocalDevVPN.isActive
+    @State private var vpnActive = LoopbackVPN.isActive
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -71,7 +71,7 @@ struct AltServerView: View {
                             detail: pairings.selfPairing?.displayName ?? String(localized: "Needed. Create one in Tools › Pair"),
                             state: pairings.selfPairing == nil ? .attention : .done)
                         StatusRow(
-                            title: "LocalDevVPN",
+                            title: "VPN",
                             detail: vpnActive ? String(localized: "Connected") : String(localized: "Turn it on before refreshing in AltStore"),
                             state: vpnActive ? .done : .attention)
                     }
@@ -111,11 +111,11 @@ struct AltServerView: View {
         .animation(.spring(duration: 0.4), value: host.activity)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                vpnActive = LocalDevVPN.isActive
+                vpnActive = LoopbackVPN.isActive
                 host.refresh()
             }
         }
-        .onAppear { vpnActive = LocalDevVPN.isActive }
+        .onAppear { vpnActive = LoopbackVPN.isActive }
     }
 
     private var header: some View {

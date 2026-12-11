@@ -1,3 +1,4 @@
+import AltLoadFFI
 import CryptoKit
 import Foundation
 import Network
@@ -19,7 +20,7 @@ import UIKit
 ///
 /// Requests use AltServer's protocol: a little-endian Int32 length, then JSON.
 /// One request per connection. The device work (installation_proxy, AFC, misagent)
-/// goes through LocalDevVPN via DeviceOps.
+/// goes through the loopback VPN via DeviceOps.
 ///
 /// iOS pauses AltLoad in the background, so it only answers while it's open or kept
 /// awake (silent audio).
@@ -110,8 +111,10 @@ final class AltServerHost: ObservableObject {
         applyKeepAwake()
     }
 
-    private func applyKeepAwake() {
-        if isEnabled && keepAwake {
+    /// Silent audio while AltServer wants it, or while the VPN should keep answering
+    /// other apps in the background.
+    func applyKeepAwake() {
+        if (isEnabled && keepAwake) || LoopbackVPN.keepAnswering {
             keepAlive.startAudio()
         } else {
             keepAlive.stopAudio()
@@ -167,7 +170,10 @@ final class AltServerHost: ObservableObject {
             txt["serverID"] = InstallController.serverID
             listener.service = NWListener.Service(
                 name: "AltLoad (\(UIDevice.current.name))", type: "_altserver._tcp", domain: nil, txtRecord: txt)
-            listener.stateUpdateHandler = { state in
+            listener.stateUpdateHandler = { [weak listener] state in
+                // iOS picks this port from the range remotepairingd's comes from, so the
+                // tunnel search is told to leave it alone while it's in use.
+                Self.markOwnPort(listener?.port, for: state)
                 let text: String
                 switch state {
                 case .ready: text = String(localized: "Advertising")
@@ -193,6 +199,28 @@ final class AltServerHost: ObservableObject {
             self.listener = listener
         } catch {
             wifiState = String(localized: "Failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// The Wi-Fi listener's port, while the core knows it as AltLoad's own.
+    nonisolated(unsafe) private static var ownPort: UInt16?
+
+    /// The Wi-Fi listener's port, which is never this iPhone's pairing service.
+    nonisolated static var wifiPort: UInt16? { ownPort }
+
+    /// Runs on the listener's queue only.
+    nonisolated private static func markOwnPort(_ port: NWEndpoint.Port?, for state: NWListener.State) {
+        switch state {
+        case .ready:
+            guard let port = port?.rawValue, port != ownPort else { return }
+            if let old = ownPort { altload_set_own_port(old, false) }
+            ownPort = port
+            altload_set_own_port(port, true)
+        case .failed, .cancelled:
+            if let old = ownPort { altload_set_own_port(old, false) }
+            ownPort = nil
+        default:
+            break
         }
     }
 

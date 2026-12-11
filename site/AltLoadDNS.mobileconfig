@@ -5,7 +5,7 @@
 	<key>ConsentText</key>
 	<dict>
 		<key>default</key>
-		<string>This is AltLoad's official configuration profile. Feel free to uninstall this as soon as you install AltStore. Uses madNS Install Only by WSF Team.</string>
+		<string>AltLoad DNS. Keep it installed while you use AltLoad: installs and refreshes need it.</string>
 	</dict>
 	<key>PayloadContent</key>
 	<array>
@@ -18,9 +18,9 @@
 				<string>https://dns.nextdns.io/d499e9</string>
 			</dict>
 			<key>PayloadDescription</key>
-			<string>AltLoad</string>
+			<string>AltLoad DNS</string>
 			<key>PayloadDisplayName</key>
-			<string>AltLoad</string>
+			<string>AltLoad DNS</string>
 			<key>PayloadIdentifier</key>
 			<string>com.apple.dnsSettings.managed.58491917-701b-4e8a-bd87-64f543a15d50</string>
 			<key>PayloadType</key>
@@ -32,11 +32,13 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>This is AltLoad's official configuration profile. Feel free to uninstall this as soon as you install AltStore. Uses madNS Install Only by WSF Team.</string>
+	<string>AltLoad DNS. Keep it installed while you use AltLoad: installs and refreshes need it.</string>
 	<key>PayloadDisplayName</key>
-	<string>AltLoad</string>
+	<string>AltLoad DNS</string>
 	<key>PayloadIdentifier</key>
 	<string>be25522a-9d89-480c-8aaf-d4e06ec0408d</string>
+	<key>PayloadOrganization</key>
+	<string>AltLoad</string>
 	<key>PayloadRemovalDisallowed</key>
 	<false/>
 	<key>PayloadType</key>

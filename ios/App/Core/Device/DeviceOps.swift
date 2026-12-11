@@ -2,7 +2,7 @@ import AltLoadFFI
 import Foundation
 
 /// Runs one device operation (install an app, manage provisioning profiles,
-/// list apps, copy a file into an app) through the LocalDevVPN tunnel, with no
+/// list apps, copy a file into an app) through the the loopback VPN tunnel, with no
 /// Apple ID involved. Backs the on-device AltServer and Tools (Pairing File to Apps,
 /// JIT, Location). Operations run one at a time, except a location session, which
 /// holds its tunnel open and so runs on its own queue.
@@ -15,7 +15,7 @@ enum DeviceOps {
         var errorDescription: String? {
             switch self {
             case .noPairing: String(localized: "There's no pairing file for this iPhone yet. Create one in Tools › Pair.")
-            case .vpnOff: String(localized: "LocalDevVPN is off. Turn it on so AltLoad can reach this iPhone.")
+            case .vpnOff: String(localized: "The VPN is off. Turn on AltLoad in WireGuard so AltLoad can reach this iPhone.")
             case .failed(let message): message
             }
         }
@@ -34,7 +34,7 @@ enum DeviceOps {
     ) async throws -> Any {
         let pairingPath: String? = await MainActor.run { PairingStore.shared.selfPairing?.fileURL.path }
         guard let pairingPath else { throw OpError.noPairing }
-        guard LocalDevVPN.isActive else { throw OpError.vpnOff }
+        guard LoopbackVPN.isActive else { throw OpError.vpnOff }
         try await MobileDataLink.shared.ensure(pairingPath: pairingPath, interactive: interactive)
 
         let endpoints = await RemotePairingPort.endpoints()

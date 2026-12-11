@@ -47962,6 +47962,6278 @@
           }
         }
       }
+    },
+    "Turn on the VPN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN einschalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa la VPN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active le VPN"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva la VPN"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPNをオンにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 켜기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ative a VPN"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите VPN"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN'i aç"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 VPN"
+          }
+        }
+      }
+    },
+    "The AltLoad tunnel in WireGuard loops %@ back into this iPhone, so AltLoad can reach it like a computer would. AltLoad answers the tunnel itself, only that one address goes through it, and your normal internet traffic isn't affected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der AltLoad-Tunnel in WireGuard leitet %@ zurück auf dieses iPhone, damit AltLoad es wie ein Computer erreichen kann. AltLoad antwortet dem Tunnel selbst, nur diese eine Adresse läuft darüber, und dein normaler Internetverkehr ist nicht betroffen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El túnel de AltLoad en WireGuard envía %@ de vuelta a este iPhone, para que AltLoad lo alcance como lo haría un ordenador. AltLoad responde al propio túnel, solo esa dirección pasa por él, y tu tráfico normal de internet no se ve afectado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tunnel AltLoad dans WireGuard renvoie %@ vers cet iPhone, pour qu'AltLoad puisse l'atteindre comme le ferait un ordinateur. AltLoad répond au tunnel lui-même, seule cette adresse passe par lui, et ton trafic internet normal n'est pas touché."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tunnel AltLoad in WireGuard riporta %@ su questo iPhone, così AltLoad può raggiungerlo come farebbe un computer. AltLoad risponde al tunnel stesso, solo quell'indirizzo passa per il tunnel, e il tuo normale traffico internet non è toccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard の AltLoad トンネルは %@ をこの iPhone に戻すので、AltLoad はパソコンのように iPhone へ接続できます。AltLoad はトンネル自体に応答し、このアドレスだけがトンネルを通ります。普段のインターネット通信には影響しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard의 AltLoad 터널이 %@를 이 iPhone으로 되돌려 보내서, AltLoad가 컴퓨터처럼 iPhone에 접근할 수 있어요. AltLoad가 터널 자체에 응답하며, 그 주소만 터널을 지나고 평소 인터넷 사용에는 영향이 없어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O túnel do AltLoad no WireGuard envia %@ de volta para este iPhone, para que o AltLoad consiga alcançá-lo como um computador faria. O AltLoad responde ao próprio túnel, só esse endereço passa por ele, e o seu tráfego normal da internet não é afetado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Туннель AltLoad в WireGuard направляет %@ обратно на этот iPhone, поэтому AltLoad может обращаться к нему, как это делает компьютер. AltLoad отвечает самому туннелю, через него проходит только этот адрес, а обычный интернет не затрагивается."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard içindeki AltLoad tüneli %@ adresini bu iPhone'a geri yönlendirir, böylece AltLoad ona bir bilgisayar gibi ulaşabilir. AltLoad tünelin kendisine yanıt verir, yalnızca bu adres tünelden geçer ve normal internet trafiğin etkilenmez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard 中的 AltLoad 隧道会把 %@ 环回到这台 iPhone，让 AltLoad 能像电脑一样访问它。AltLoad 自己响应这个隧道，只有这个地址走隧道，你平时的网络流量不受影响。"
+          }
+        }
+      }
+    },
+    "First time? Tap Set Up VPN. It takes a minute with the free WireGuard app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum ersten Mal? Tippe auf VPN einrichten. Mit der kostenlosen WireGuard-App dauert es eine Minute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Es la primera vez? Toca Configurar VPN. Tarda un minuto con la app gratuita WireGuard."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Première fois ? Touche Configurer le VPN. Ça prend une minute avec l'app gratuite WireGuard."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima volta? Tocca Configura VPN. Ci vuole un minuto con l'app gratuita WireGuard."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初めてですか? 「VPN を設定」をタップしてください。無料の WireGuard アプリで 1 分ほどかかります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "처음이에요? 'VPN 설정'을 눌러 주세요. 무료 WireGuard 앱으로 1분쯤 걸려요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeira vez? Toque em Configurar VPN. Leva um minuto com o app gratuito WireGuard."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Впервые? Нажмите «Настроить VPN». Это займёт минуту с бесплатным приложением WireGuard."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk kez mi? VPN Kur'a dokun. Ücretsiz WireGuard uygulamasıyla bir dakika sürer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一次用？点按“设置 VPN”。用免费的 WireGuard 应用大约需要一分钟。"
+          }
+        }
+      }
+    },
+    "SideStore refreshes apps by itself. Keep the VPN on when it does.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore aktualisiert Apps selbst. Lass das VPN dabei eingeschaltet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore actualiza las apps por sí solo. Mantén la VPN activada cuando lo haga."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore actualise les apps tout seul. Garde le VPN activé quand il le fait."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore aggiorna le app da solo. Tieni attiva la VPN quando lo fa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore はアプリを自動で更新します。更新するときは VPN をオンのままにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore는 앱을 스스로 새로 고쳐요. 그때 VPN을 켜 두세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O SideStore atualiza os apps sozinho. Mantenha a VPN ligada quando isso acontecer."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore обновляет приложения сам. Во время обновления оставьте VPN включённым."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore uygulamaları kendiliğinden yeniler. Yenileme sırasında VPN'in açık kalsın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 会自动刷新应用。刷新时请保持 VPN 开启。"
+          }
+        }
+      }
+    },
+    "Did you get AltLoad from altload.org?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hast du AltLoad von altload.org?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Obtuviste AltLoad desde altload.org?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as obtenu AltLoad sur altload.org ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai scaricato AltLoad da altload.org?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad は altload.org から入手しましたか?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad를 altload.org에서 받으셨나요?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você baixou o AltLoad em altload.org?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ты скачал AltLoad с altload.org?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ı altload.org'dan mı aldın?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你是从 altload.org 获取的 AltLoad 吗？"
+          }
+        }
+      }
+    },
+    "Pair your iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein iPhone koppeln"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empareja tu iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jumelle ton iPhone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbina il tuo iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone をペアリングする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 페어링하기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pareie seu iPhone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создай пару с iPhone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone'unu eşleştir"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对你的 iPhone"
+          }
+        }
+      }
+    },
+    "You're ready!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist fertig!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Estás listo!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu es prêt !"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sei pronto!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備完了です!"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "준비됐어요!"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo pronto!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё готово!"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazırsın!"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准备就绪！"
+          }
+        }
+      }
+    },
+    "Almost ready!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast fertig!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Casi listo!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presque prêt !"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quasi pronto!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もうすぐです!"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거의 다 됐어요!"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quase lá!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почти готово!"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neredeyse hazır!"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快好了！"
+          }
+        }
+      }
+    },
+    "That's where the real AltLoad lives.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort gibt es das echte AltLoad."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahí está el AltLoad de verdad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est là que se trouve le vrai AltLoad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lì si trova il vero AltLoad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本物の AltLoad はこちらです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진짜 AltLoad는 여기에 있어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É aqui que fica o AltLoad de verdade."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настоящий AltLoad находится здесь."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerçek AltLoad burada."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "真正的 AltLoad 在这里。"
+          }
+        }
+      }
+    },
+    "This lets AltLoad put apps on it. You only do it once.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit kann AltLoad Apps auf das iPhone bringen. Das machst du nur einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto permite que AltLoad ponga apps en él. Solo lo haces una vez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela permet à AltLoad de mettre des apps dessus. Tu ne le fais qu'une fois."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo permette ad AltLoad di mettere app sul telefono. Lo fai una volta sola."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これで AltLoad が iPhone にアプリを入れられるようになります。この設定は一度だけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 설정으로 AltLoad가 iPhone에 앱을 넣을 수 있어요. 한 번만 하면 돼요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isso permite que o AltLoad coloque apps nele. Você faz isso só uma vez."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это позволяет AltLoad загружать на него приложения. Делать это нужно только один раз."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, AltLoad'ın iPhone'a uygulama koymasını sağlar. Bunu yalnızca bir kez yaparsın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这样 AltLoad 就能把应用装到 iPhone 上。只需要做一次。"
+          }
+        }
+      }
+    },
+    "AltLoad needs it to reach your iPhone. We'll show you how, one step at a time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad braucht das, um dein iPhone zu erreichen. Wir zeigen dir Schritt für Schritt, wie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad lo necesita para llegar a tu iPhone. Te mostramos cómo, paso a paso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad en a besoin pour atteindre ton iPhone. On te montre comment, étape par étape."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad ne ha bisogno per raggiungere il tuo iPhone. Ti mostriamo come, un passo alla volta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad が iPhone に届くために必要です。やり方を一つずつご案内します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad가 iPhone에 닿으려면 이게 필요해요. 한 단계씩 알려 드릴게요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AltLoad precisa disso para chegar ao seu iPhone. Vamos mostrar como, um passo de cada vez."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad нужно это, чтобы достучаться до твоего iPhone. Мы покажем, как сделать, шаг за шагом."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ın iPhone'una ulaşması için bu gerekli. Adım adım nasıl yapılacağını göstereceğiz."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad 需要它才能连上你的 iPhone。我们会一步一步告诉你怎么做。"
+          }
+        }
+      }
+    },
+    "Pick an app, tap the blue button and sign in with your Apple ID.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle eine App, tippe auf den blauen Knopf und melde dich mit deiner Apple-ID an."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una app, toca el botón azul e inicia sesión con tu Apple ID."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis une app, touche le bouton bleu et connecte-toi avec ton identifiant Apple."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un'app, tocca il pulsante blu e accedi con il tuo ID Apple."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを選び、青いボタンをタップして、Apple ID でサインインしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱을 고르고, 파란 버튼을 누르고, Apple ID로 로그인하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha um app, toque no botão azul e entre com seu ID Apple."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбери приложение, нажми синюю кнопку и войди с Apple ID."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir uygulama seç, mavi düğmeye dokun ve Apple ID'nle giriş yap."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选一个应用，点按蓝色按钮，然后用你的 Apple ID登录。"
+          }
+        }
+      }
+    },
+    "You skipped a step. You'll find it under Setup on the next screen, and it has to be done before you can install.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast einen Schritt übersprungen. Du findest ihn auf der nächsten Seite unter Einrichtung. Er muss erledigt sein, bevor du installieren kannst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te saltaste un paso. Lo encontrarás en Configuración en la siguiente pantalla, y hay que hacerlo antes de poder instalar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as sauté une étape. Tu la trouveras sous Configuration à l'écran suivant, et elle doit être faite avant de pouvoir installer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai saltato un passaggio. Lo trovi in Configurazione nella schermata successiva, e va fatto prima di poter installare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップを飛ばしています。次の画面の「セットアップ」にあります。インストールの前に必ず行ってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 단계를 건너뛰었어요. 다음 화면의 '설정'에서 찾을 수 있어요. 설치하기 전에 꼭 해야 해요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pulou um passo. Ele fica em Configuração na próxima tela, e precisa ser feito antes de instalar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ты пропустил шаг. Он находится в разделе «Настройка» на следующем экране, и его нужно выполнить, прежде чем устанавливать."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir adımı atladın. Bunu sonraki ekranda Kurulum altında bulabilirsin ve yüklemeden önce yapılması gerekir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你跳过了一步。它在下一屏的“设置”下面，必须先完成才能安装。"
+          }
+        }
+      }
+    },
+    "Yes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はい"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "是"
+          }
+        }
+      }
+    },
+    "No, or I'm not sure": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein oder ich bin mir nicht sicher"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, o no estoy seguro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non, ou je ne suis pas sûr"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, o non sono sicuro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いいえ、またはよくわからない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아니요, 또는 잘 모르겠어요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não, ou não tenho certeza"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет или я не уверен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hayır veya emin değilim"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "否，或者我不确定"
+          }
+        }
+      }
+    },
+    "Show Me How": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeig mir wie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muéstrame cómo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montre-moi comment"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrami come"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やり方を見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "방법 보여 줘요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostre como"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покажи, как"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasıl yapılacağını göster"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "告诉我怎么做"
+          }
+        }
+      }
+    },
+    "Pick an App": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine App wählen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir une app"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un'app"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを選ぶ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 고르기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha um app"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбери приложение"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir Uygulama Seç"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择应用"
+          }
+        }
+      }
+    },
+    "Go to AltLoad": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu AltLoad gehen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir a AltLoad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aller dans AltLoad"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai ad AltLoad"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad に移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad로 가기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir para o AltLoad"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти в AltLoad"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'a Git"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前往 AltLoad"
+          }
+        }
+      }
+    },
+    "Read aloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorlesen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer en voz alta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire à voix haute"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi ad alta voce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み上げ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소리 내어 읽기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ler em voz alta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитать вслух"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesli oku"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朗读"
+          }
+        }
+      }
+    },
+    "Step %lld of 4": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt %lld von 4"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso %lld de 4"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape %lld sur 4"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo %lld di 4"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ %lld / 4"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4단계 중 %lld단계"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo %lld de 4"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаг %lld из 4"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 adımdan %lld. adım"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 步，共 4 步"
+          }
+        }
+      }
+    },
+    "Get the real AltLoad": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das echte AltLoad holen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consigue el AltLoad real"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir le vrai AltLoad"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procurati il vero AltLoad"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本物の AltLoad を入手"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진짜 AltLoad 받기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegue o AltLoad de verdade"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получи настоящий AltLoad"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerçek AltLoad'ı al"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取真正的 AltLoad"
+          }
+        }
+      }
+    },
+    "Someone may have changed this copy, and you sign in with your Apple ID here. Delete this app, then install AltLoad from altload.org.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vielleicht wurde diese Kopie verändert, und hier meldest du dich mit deiner Apple-ID an. Lösche diese App und installiere AltLoad dann von altload.org."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguien pudo cambiar esta copia, y aquí inicias sesión con tu Apple ID. Borra esta app y luego instala AltLoad desde altload.org."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette copie a peut-être été modifiée, et tu te connectes ici avec ton identifiant Apple. Supprime cette app, puis installe AltLoad depuis altload.org."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa copia potrebbe essere stata modificata, e qui accedi con il tuo ID Apple. Elimina questa app, poi installa AltLoad da altload.org."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコピーは誰かに変更されている可能性があります。ここでは Apple ID でサインインします。このアプリを削除してから、altload.org から AltLoad をインストールしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 복사본은 누군가 바꿨을 수 있어요. 여기서 Apple ID로 로그인하게 되니까요. 이 앱을 지운 다음, altload.org에서 AltLoad를 설치하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguém pode ter mexido nesta cópia, e aqui você entra com seu ID Apple. Apague este app e depois instale o AltLoad em altload.org."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эту копию могли изменить, а здесь ты входишь с Apple ID. Удали это приложение, затем установи AltLoad с altload.org."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kopya değiştirilmiş olabilir ve burada Apple ID'nle giriş yapıyorsun. Bu uygulamayı sil, sonra AltLoad'ı altload.org'dan yükle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个副本可能被人改过，而你在这里要用 Apple ID登录。请删除此应用，然后从 altload.org 安装 AltLoad。"
+          }
+        }
+      }
+    },
+    "AltLoad's own GitHub page is fine too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die GitHub-Seite von AltLoad ist auch in Ordnung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página de GitHub de AltLoad también sirve."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page GitHub d'AltLoad convient aussi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Va bene anche la pagina GitHub di AltLoad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad の GitHub ページからでも大丈夫です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad의 GitHub 페이지도 괜찮아요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A página do AltLoad no GitHub também serve."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подойдёт и страница AltLoad на GitHub."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ın kendi GitHub sayfası da olur."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad 自己的 GitHub 页面也可以。"
+          }
+        }
+      }
+    },
+    "Open altload.org": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "altload.org öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir altload.org"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir altload.org"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri altload.org"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "altload.org を開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "altload.org 열기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir altload.org"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть altload.org"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "altload.org'u aç"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 altload.org"
+          }
+        }
+      }
+    },
+    "Continue Anyway": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trotzdem weiter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar de todos modos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer quand même"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua comunque"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのまま続ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그래도 계속하기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar mesmo assim"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё равно продолжить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yine de devam et"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍然继续"
+          }
+        }
+      }
+    },
+    "Installs go through the AltLoad tunnel in WireGuard, which loops this address back into the iPhone. AltLoad answers the tunnel itself, so nothing leaves your phone. Only change the address if you changed the tunnel.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installationen laufen über den AltLoad-Tunnel in WireGuard, der diese Adresse zurück auf das iPhone leitet. AltLoad antwortet dem Tunnel selbst, daher verlässt nichts dein Telefon. Ändere die Adresse nur, wenn du den Tunnel geändert hast."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las instalaciones pasan por el túnel de AltLoad en WireGuard, que devuelve esta dirección al iPhone. AltLoad responde al propio túnel, así que nada sale de tu teléfono. Cambia la dirección solo si cambiaste el túnel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les installations passent par le tunnel AltLoad dans WireGuard, qui renvoie cette adresse vers l'iPhone. AltLoad répond au tunnel lui-même, donc rien ne quitte ton téléphone. Ne change l'adresse que si tu as changé le tunnel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le installazioni passano dal tunnel AltLoad in WireGuard, che riporta questo indirizzo sull'iPhone. AltLoad risponde al tunnel stesso, quindi nulla lascia il telefono. Cambia l'indirizzo solo se hai cambiato il tunnel."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストールは WireGuard の AltLoad トンネルを通ります。このトンネルがこのアドレスを iPhone に戻します。AltLoad はトンネル自体に応答するので、スマホの外には何も出ません。トンネルを変更した場合だけ、アドレスを変えてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치는 WireGuard의 AltLoad 터널을 거쳐요. 이 터널이 이 주소를 iPhone으로 되돌려 보내요. AltLoad가 터널 자체에 응답하니 폰 밖으로 아무것도 나가지 않아요. 터널을 바꾼 경우에만 주소를 바꾸세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As instalações passam pelo túnel do AltLoad no WireGuard, que manda este endereço de volta para o iPhone. O AltLoad responde ao próprio túnel, então nada sai do seu celular. Mude o endereço só se você tiver mudado o túnel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установки идут через туннель AltLoad в WireGuard, который направляет этот адрес обратно на iPhone. AltLoad отвечает самому туннелю, поэтому ничего не покидает телефон. Меняй адрес, только если менял туннель."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüklemeler, bu adresi iPhone'a geri yönlendiren WireGuard'daki AltLoad tüneli üzerinden yapılır. AltLoad tünelin kendisine yanıt verir, bu yüzden telefonundan hiçbir şey çıkmaz. Adresi yalnızca tüneli değiştirdiysen değiştir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装会通过 WireGuard 中的 AltLoad 隧道进行，该隧道把这个地址环回到 iPhone。AltLoad 自己响应这个隧道，所以手机上没有任何东西会离开。只有在你改过隧道时才需要更改这个地址。"
+          }
+        }
+      }
+    },
+    "Refreshes apps that expire within two days or whose certificate was revoked. Needs the VPN on and the Apple ID password saved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiert Apps, die in zwei Tagen ablaufen, oder deren Zertifikat widerrufen wurde. Das VPN muss eingeschaltet und das Apple-ID-Passwort gespeichert sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiza las apps que caducan en dos días o cuyo certificado fue revocado. Necesita la VPN activada y la contraseña del Apple ID guardada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualise les apps qui expirent dans deux jours ou dont le certificat a été révoqué. Nécessite que le VPN soit activé et que le mot de passe de l'identifiant Apple soit enregistré."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna le app che scadono entro due giorni o il cui certificato è stato revocato. Richiede la VPN attiva e la password dell'ID Apple salvata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 日以内に期限が切れるアプリや、証明書が取り消されたアプリを更新します。VPN がオンで、Apple ID のパスワードが保存されている必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이틀 안에 만료되거나 인증서가 취소된 앱을 새로 고쳐요. VPN이 켜져 있고 Apple ID 비밀번호가 저장되어 있어야 해요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualiza apps que vencem em dois dias ou cujo certificado foi revogado. Precisa que a VPN esteja ligada e que a senha do ID Apple esteja salva."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновляет приложения, у которых срок истекает в течение двух дней или чей сертификат отозван. Нужно, чтобы VPN был включён и сохранён пароль Apple ID."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki gün içinde süresi dolacak veya sertifikası iptal edilmiş uygulamaları yeniler. VPN'in açık ve Apple ID parolasının kayıtlı olması gerekir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新两天内过期或证书已被吊销的应用。需要打开 VPN，并且已保存 Apple ID密码。"
+          }
+        }
+      }
+    },
+    "Is the AltLoad VPN On": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist das AltLoad-VPN an"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Está activada la VPN de AltLoad?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le VPN AltLoad est-il activé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La VPN AltLoad è attiva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad VPN はオンですか"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad VPN이 켜져 있나요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A VPN do AltLoad está ligada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN AltLoad включён"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad VPN'i açık mı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad VPN 是否已打开"
+          }
+        }
+      }
+    },
+    "Whether AltLoad can reach this iPhone through the AltLoad VPN.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ob AltLoad dieses iPhone über das AltLoad-VPN erreichen kann."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si AltLoad puede llegar a este iPhone a través de la VPN de AltLoad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indique si AltLoad peut atteindre cet iPhone via le VPN AltLoad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se AltLoad può raggiungere questo iPhone tramite la VPN AltLoad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad が AltLoad VPN 経由でこの iPhone に接続できるかどうか。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad가 AltLoad VPN을 통해 이 iPhone에 닿을 수 있는지 알려 줘요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o AltLoad consegue alcançar este iPhone pela VPN do AltLoad."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Может ли AltLoad достучаться до этого iPhone через VPN AltLoad."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ın AltLoad VPN üzerinden bu iPhone'a ulaşıp ulaşamadığı."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad 能否通过 AltLoad VPN 连接到这台 iPhone。"
+          }
+        }
+      }
+    },
+    "Turn On AltLoad VPN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad-VPN einschalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar VPN de AltLoad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer le VPN AltLoad"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva VPN AltLoad"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad VPN をオンにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad VPN 켜기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligar a VPN do AltLoad"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить VPN AltLoad"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad VPN'i Aç"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 AltLoad VPN"
+          }
+        }
+      }
+    },
+    "Turns on the AltLoad VPN with your AltLoad VPN shortcut, or shows how to set it up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schaltet das AltLoad-VPN mit deinem AltLoad-VPN-Kurzbefehl ein oder zeigt, wie man es einrichtet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa la VPN de AltLoad con tu atajo de VPN de AltLoad, o muestra cómo configurarla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active le VPN AltLoad avec ton raccourci VPN AltLoad, ou montre comment le configurer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva la VPN AltLoad con il tuo comando rapido VPN AltLoad, oppure mostra come configurarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad VPN のショートカットで AltLoad VPN をオンにします。または設定方法を表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad VPN 단축어로 AltLoad VPN을 켜거나, 설정 방법을 보여 줘요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liga a VPN do AltLoad com seu atalho da VPN do AltLoad, ou mostra como configurá-lo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включает VPN AltLoad с помощью твоего ярлыка VPN AltLoad или показывает, как его настроить."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad VPN kısayolunla AltLoad VPN'i açar veya nasıl kurulacağını gösterir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用你的“AltLoad VPN”快捷指令打开 AltLoad VPN，或显示如何设置。"
+          }
+        }
+      }
+    },
+    "Is Developer Mode On": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist der Entwicklermodus an"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Está activado el modo de desarrollador?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mode développeur est-il activé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Modalità sviluppatore è attiva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デベロッパモードはオンですか"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개발자 모드가 켜져 있나요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Modo de Desenvolvedor está ligado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Режим разработчика включён"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geliştirici Modu açık mı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发者模式是否已开启"
+          }
+        }
+      }
+    },
+    "Whether Developer Mode is on. The VPN has to be on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ob der Entwicklermodus an ist. Das VPN muss eingeschaltet sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si el modo de desarrollador está activado. La VPN tiene que estar activada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indique si le mode développeur est activé. Le VPN doit être activé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se la Modalità sviluppatore è attiva. La VPN deve essere attiva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デベロッパモードがオンかどうか。VPN がオンである必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개발자 모드가 켜져 있는지 알려 줘요. VPN이 켜져 있어야 해요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o Modo de Desenvolvedor está ligado. A VPN precisa estar ligada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включён ли режим разработчика. VPN должен быть включён."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geliştirici Modu'nun açık olup olmadığı. VPN'in açık olması gerekir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发者模式是否已开启。需要先打开 VPN。"
+          }
+        }
+      }
+    },
+    "Show Developer Mode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entwicklermodus anzeigen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar modo de desarrollador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le mode développeur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra Modalità sviluppatore"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デベロッパモードを表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개발자 모드 보기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar o Modo de Desenvolvedor"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать режим разработчика"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geliştirici Modu'nu göster"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示开发者模式"
+          }
+        }
+      }
+    },
+    "Shows the Developer Mode switch in iOS Settings › Privacy & Security. The VPN has to be on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt den Schalter für den Entwicklermodus unter Einstellungen › Datenschutz & Sicherheit. Das VPN muss eingeschaltet sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra el interruptor del modo de desarrollador en Ajustes › Privacidad y seguridad. La VPN tiene que estar activada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche l'interrupteur du mode développeur dans Réglages › Confidentialité et sécurité. Le VPN doit être activé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra l'interruttore della Modalità sviluppatore in Impostazioni › Privacy e sicurezza. La VPN deve essere attiva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS の「設定」›「プライバシーとセキュリティ」にあるデベロッパモードのスイッチを表示します。VPN がオンである必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 설정 › 개인정보 보호 및 보안에 있는 개발자 모드 스위치를 보여 줘요. VPN이 켜져 있어야 해요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra a chave do Modo de Desenvolvedor em Ajustes › Privacidade e Segurança. A VPN precisa estar ligada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывает переключатель режима разработчика в «Настройки» › «Конфиденциальность и безопасность». VPN должен быть включён."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS Ayarlar › Gizlilik ve Güvenlik altındaki Geliştirici Modu anahtarını gösterir. VPN'in açık olması gerekir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“设置”›“隐私与安全性”中显示开发者模式开关。需要先打开 VPN。"
+          }
+        }
+      }
+    },
+    "idevice: the link from this iPhone to itself": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idevice: die Verbindung von diesem iPhone zu sich selbst"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idevice: el enlace de este iPhone consigo mismo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idevice : le lien de cet iPhone vers lui-même"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idevice: il collegamento di questo iPhone con se stesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idevice: この iPhone から自分自身へのリンク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idevice: 이 iPhone을 자기 자신에 연결하는 링크"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idevice: a ligação deste iPhone com ele mesmo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idevice: связь этого iPhone с самим собой"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idevice: bu iPhone'un kendisiyle bağlantısı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idevice：这台 iPhone 与它自己之间的连接"
+          }
+        }
+      }
+    },
+    "The VPN is off. Turn on AltLoad in WireGuard so AltLoad can reach this iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das VPN ist aus. Schalte AltLoad in WireGuard ein, damit AltLoad dieses iPhone erreichen kann."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La VPN está desactivada. Activa AltLoad en WireGuard para que AltLoad pueda llegar a este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le VPN est désactivé. Active AltLoad dans WireGuard pour qu'AltLoad puisse atteindre cet iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La VPN è disattivata. Attiva AltLoad in WireGuard così AltLoad può raggiungere questo iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN がオフです。AltLoad がこの iPhone に接続できるように、WireGuard で AltLoad をオンにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN이 꺼져 있어요. AltLoad가 이 iPhone에 닿을 수 있게 WireGuard에서 AltLoad를 켜 주세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A VPN está desligada. Ligue o AltLoad no WireGuard para que o AltLoad consiga alcançar este iPhone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN выключен. Включи AltLoad в WireGuard, чтобы AltLoad мог достучаться до этого iPhone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN kapalı. AltLoad'ın bu iPhone'a ulaşabilmesi için WireGuard'da AltLoad'ı aç."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 已关闭。请在 WireGuard 中打开 AltLoad，让 AltLoad 能连上这台 iPhone。"
+          }
+        }
+      }
+    },
+    "That pairing file is missing %@. Make a new one and import it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Kopplungsdatei fehlt: %@. Erstelle eine neue und importiere sie erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta el archivo de emparejamiento %@. Crea uno nuevo e impórtalo otra vez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier de jumelage est introuvable : %@. Crée-en un nouveau et importe-le à nouveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manca il file di abbinamento %@. Creane uno nuovo e importalo di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングファイル %@ が見つかりません。新しく作ってから、もう一度読み込んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 페어링 파일이 없어요. 새로 만든 다음 다시 가져오세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O arquivo de pareamento %@ está faltando. Crie um novo e importe de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл сопряжения %@ отсутствует. Создай новый и импортируй его снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ eşleştirme dosyası eksik. Yeni bir tane oluşturup yeniden içe aktar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺少配对文件 %@。请重新生成一个并再次导入。"
+          }
+        }
+      }
+    },
+    "That file isn't a pairing file. Pick the .plist or .mobiledevicepairing file made for this iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist keine Kopplungsdatei. Wähle die .plist- oder .mobiledevicepairing-Datei, die für dieses iPhone erstellt wurde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese archivo no es de emparejamiento. Elige el archivo .plist o .mobiledevicepairing creado para este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier n'est pas un fichier de jumelage. Choisis le fichier .plist ou .mobiledevicepairing créé pour cet iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è un file di abbinamento. Scegli il file .plist o .mobiledevicepairing creato per questo iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはペアリングファイルではありません。この iPhone 用に作られた .plist または .mobiledevicepairing ファイルを選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 파일이 아니에요. 이 iPhone용으로 만든 .plist 또는 .mobiledevicepairing 파일을 고르세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo não é um arquivo de pareamento. Escolha o arquivo .plist ou .mobiledevicepairing criado para este iPhone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не файл сопряжения. Выбери файл .plist или .mobiledevicepairing, созданный для этого iPhone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya bir eşleştirme dosyası değil. Bu iPhone için oluşturulmuş .plist veya .mobiledevicepairing dosyasını seç."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是配对文件。请选择为这台 iPhone 生成的 .plist 或 .mobiledevicepairing 文件。"
+          }
+        }
+      }
+    },
+    "That file is empty. If it's in iCloud Drive, open it in Files once so it downloads, then import it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei ist leer. Liegt sie in iCloud Drive, öffne sie einmal in Dateien, damit sie geladen wird, und importiere sie dann erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo está vacío. Si está en iCloud Drive, ábrelo una vez en Archivos para que se descargue, y luego impórtalo otra vez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier est vide. S'il est dans iCloud Drive, ouvre-le une fois dans Fichiers pour qu'il se télécharge, puis importe-le à nouveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file è vuoto. Se si trova in iCloud Drive, aprilo una volta in File così viene scaricato, poi importalo di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルは空です。iCloud Drive にある場合は、「ファイル」で一度開いてダウンロードしてから、もう一度読み込んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일이 비어 있어요. iCloud Drive에 있다면, 파일 앱에서 한 번 열어서 내려받은 다음 다시 가져오세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo está vazio. Se ele estiver no iCloud Drive, abra-o uma vez em Arquivos para baixar, e depois importe de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл пустой. Если он в iCloud Drive, открой его один раз в «Файлах», чтобы он загрузился, и импортируй снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya boş. iCloud Drive'daysa, indirilmesi için Dosyalar'da bir kez aç ve sonra yeniden içe aktar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个文件是空的。如果它在 iCloud 云盘中，请先在“文件”中打开一次以下载，然后再次导入。"
+          }
+        }
+      }
+    },
+    "Let's fix it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt beheben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vamos a arreglarlo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrigeons ça"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistemiamolo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直してみる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고쳐 볼게요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vamos resolver"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исправим"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzeltelim"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修复它"
+          }
+        }
+      }
+    },
+    "Step %lld of 3": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt %lld von 3"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso %lld de 3"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape %lld sur 3"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo %lld di 3"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ %lld / 3"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3단계 중 %lld단계"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo %lld de 3"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаг %lld из 3"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 adımdan %lld. adım"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 步，共 3 步"
+          }
+        }
+      }
+    },
+    "Get WireGuard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard laden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtener WireGuard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir WireGuard"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottieni WireGuard"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard を入手"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard 받기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obter WireGuard"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузить WireGuard"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard'ı al"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取 WireGuard"
+          }
+        }
+      }
+    },
+    "Give it AltLoad": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad hinzufügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir AltLoad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter AltLoad"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi AltLoad"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad を追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad 추가하기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar AltLoad"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить AltLoad"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ı ekle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加 AltLoad"
+          }
+        }
+      }
+    },
+    "Flip the switch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalter antippen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el interruptor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche l'interrupteur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca l'interruttore"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スイッチをタップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스위치 누르기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque na chave"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажми переключатель"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtara dokun"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按开关"
+          }
+        }
+      }
+    },
+    "All done!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles erledigt!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Listo!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est prêt !"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto fatto!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて完了です!"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 끝났어요!"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo certo!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё готово!"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hepsi tamam!"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部完成！"
+          }
+        }
+      }
+    },
+    "It's a free app. Tap the blue button, get the app, then come back here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App ist kostenlos. Tippe auf den blauen Knopf, lade die App und komm dann hierher zurück."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es una app gratuita. Toca el botón azul, obtén la app y vuelve aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est une app gratuite. Touche le bouton bleu, obtiens l'app, puis reviens ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È un'app gratuita. Tocca il pulsante blu, ottieni l'app, poi torna qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料のアプリです。青いボタンをタップしてアプリを入手したら、ここに戻ってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무료 앱이에요. 파란 버튼을 눌러 앱을 받은 다음 여기로 돌아오세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É um app gratuito. Toque no botão azul, obtenha o app e volte aqui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это бесплатное приложение. Нажми синюю кнопку, загрузи приложение и вернись сюда."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ücretsiz bir uygulama. Mavi düğmeye dokun, uygulamayı al ve sonra buraya dön."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是一个免费应用。点按蓝色按钮，获取应用后再回到这里。"
+          }
+        }
+      }
+    },
+    "Tap the blue button. Tap WireGuard. If your iPhone asks, tap Allow.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf den blauen Knopf. Tippe auf WireGuard. Wenn dein iPhone fragt, tippe auf Erlauben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el botón azul. Toca WireGuard. Si tu iPhone pregunta, toca Permitir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche le bouton bleu. Touche WireGuard. Si ton iPhone demande, touche Autoriser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca il pulsante blu. Tocca WireGuard. Se il tuo iPhone lo chiede, tocca Consenti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青いボタンをタップし、WireGuard をタップします。iPhone に確認が出たら「許可」をタップしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파란 버튼을 누르세요. WireGuard를 누르세요. iPhone이 물으면 '허용'을 누르세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque no botão azul. Toque em WireGuard. Se o iPhone perguntar, toque em Permitir."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажми синюю кнопку. Нажми WireGuard. Если iPhone спросит, нажми «Разрешить»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mavi düğmeye dokun. WireGuard'a dokun. iPhone sorarsa İzin Ver'e dokun."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按蓝色按钮，点按 WireGuard。如果你的 iPhone 询问，请点按“允许”。"
+          }
+        }
+      }
+    },
+    "Open the WireGuard app. Tap the switch next to AltLoad. Then come back here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne die WireGuard-App. Tippe auf den Schalter neben AltLoad. Komm dann hierher zurück."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la app WireGuard. Toca el interruptor junto a AltLoad. Luego vuelve aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre l'app WireGuard. Touche l'interrupteur à côté d'AltLoad. Ensuite, reviens ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri l'app WireGuard. Tocca l'interruttore accanto ad AltLoad. Poi torna qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard アプリを開き、AltLoad の横のスイッチをタップします。それからここに戻ってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard 앱을 열고, AltLoad 옆의 스위치를 누르세요. 그다음 여기로 돌아오세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o app WireGuard. Toque na chave ao lado de AltLoad. Depois volte aqui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открой приложение WireGuard. Нажми переключатель рядом с AltLoad. Затем вернись сюда."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard uygulamasını aç. AltLoad'ın yanındaki anahtara dokun. Sonra buraya dön."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 WireGuard 应用，点按 AltLoad 旁边的开关。然后回到这里。"
+          }
+        }
+      }
+    },
+    "The VPN is on. You can use AltLoad now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das VPN ist an. Du kannst AltLoad jetzt benutzen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La VPN está activada. Ya puedes usar AltLoad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le VPN est activé. Tu peux utiliser AltLoad maintenant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La VPN è attiva. Ora puoi usare AltLoad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN がオンです。これで AltLoad を使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN이 켜졌어요. 이제 AltLoad를 쓸 수 있어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A VPN está ligada. Você já pode usar o AltLoad."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN включён. Теперь можно пользоваться AltLoad."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN açık. Artık AltLoad'ı kullanabilirsin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 已打开。你现在可以使用 AltLoad 了。"
+          }
+        }
+      }
+    },
+    "Get WireGuard again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard noch einmal laden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtener WireGuard otra vez"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir encore WireGuard"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottieni di nuovo WireGuard"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard をもう一度入手"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard 다시 받기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obter o WireGuard de novo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузить WireGuard ещё раз"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard'ı yeniden al"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次获取 WireGuard"
+          }
+        }
+      }
+    },
+    "Add AltLoad again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad noch einmal hinzufügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir AltLoad otra vez"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rajouter AltLoad"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi di nuovo AltLoad"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad をもう一度追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad 다시 추가하기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar o AltLoad de novo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить AltLoad ещё раз"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ı yeniden ekle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次添加 AltLoad"
+          }
+        }
+      }
+    },
+    "No WireGuard in the list? Slide the row of apps to the left and tap More. If it isn't there either, get the app first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein WireGuard in der Liste? Wische die Reihe der Apps nach links und tippe auf Mehr. Ist es dort auch nicht, lade zuerst die App."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿No ves WireGuard en la lista? Desliza la fila de apps hacia la izquierda y toca Más. Si tampoco está ahí, obtén primero la app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard n'est pas dans la liste ? Glisse la rangée d'apps vers la gauche et touche Plus. S'il n'est pas là non plus, obtiens d'abord l'app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non vedi WireGuard nell'elenco? Scorri la fila di app verso sinistra e tocca Altro. Se non c'è nemmeno lì, prima ottieni l'app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストに WireGuard がありませんか? アプリの列を左にスワイプして「その他」をタップしてください。そこにもなければ、先にアプリを入手してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에 WireGuard가 없나요? 앱 줄을 왼쪽으로 밀고 '더보기'를 누르세요. 거기에도 없으면 먼저 앱을 받으세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não tem WireGuard na lista? Deslize a fileira de apps para a esquerda e toque em Mais. Se também não estiver lá, obtenha o app primeiro."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет WireGuard в списке? Смахни ряд приложений влево и нажми «Ещё». Если его нет и там, сначала загрузи приложение."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listede WireGuard yok mu? Uygulama satırını sola kaydır ve Diğer'e dokun. Orada da yoksa önce uygulamayı al."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表中没有 WireGuard？向左滑动应用行，然后点按“更多”。如果那里也没有，请先获取应用。"
+          }
+        }
+      }
+    },
+    "No AltLoad in WireGuard? Add it again. If the switch turns itself off, turn off any other VPN first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein AltLoad in WireGuard? Füge es noch einmal hinzu. Schaltet sich der Schalter selbst aus, schalte zuerst andere VPNs aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿No está AltLoad en WireGuard? Añádelo otra vez. Si el interruptor se apaga solo, desactiva antes cualquier otra VPN."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad n'est pas dans WireGuard ? Rajoute-le. Si l'interrupteur se désactive tout seul, désactive d'abord les autres VPN."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non c'è AltLoad in WireGuard? Aggiungilo di nuovo. Se l'interruttore si spegne da solo, disattiva prima altre VPN."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard に AltLoad がありませんか? もう一度追加してください。スイッチが勝手にオフになる場合は、ほかの VPN を先にオフにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard에 AltLoad가 없나요? 다시 추가하세요. 스위치가 혼자 꺼지면, 다른 VPN을 먼저 끄세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não tem o AltLoad no WireGuard? Adicione de novo. Se a chave desligar sozinha, desligue antes qualquer outra VPN."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет AltLoad в WireGuard? Добавь его снова. Если переключатель сам выключается, сначала выключи другой VPN."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard'da AltLoad yok mu? Yeniden ekle. Anahtar kendiliğinden kapanıyorsa önce başka VPN'leri kapat."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard 中没有 AltLoad？请再次添加。如果开关自动关闭，请先关闭其他 VPN。"
+          }
+        }
+      }
+    },
+    "I already have it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe es schon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya la tengo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je l'ai déjà"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce l'ho già"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう持っています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 있어요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já tenho"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У меня уже есть"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaten var"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我已经有了"
+          }
+        }
+      }
+    },
+    "Add to WireGuard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu WireGuard hinzufügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir a WireGuard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter à WireGuard"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi a WireGuard"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard に追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard에 추가"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar ao WireGuard"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить в WireGuard"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard'a Ekle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加到 WireGuard"
+          }
+        }
+      }
+    },
+    "I need help": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich brauche Hilfe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesito ayuda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'ai besoin d'aide"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ho bisogno di aiuto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "助けが必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "도움이 필요해요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preciso de ajuda"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужна помощь"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yardıma ihtiyacım var"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我需要帮助"
+          }
+        }
+      }
+    },
+    "More options": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Optionen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más opciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus d'options"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altre opzioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他のオプション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 옵션"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais opções"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другие варианты"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer seçenekler"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多选项"
+          }
+        }
+      }
+    },
+    "Waiting for the switch…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte auf den Schalter…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando el interruptor…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de l'interrupteur…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa dell'interruttore…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スイッチを待っています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스위치를 기다리는 중…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando a chave…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ждём переключатель…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtar bekleniyor…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待开关…"
+          }
+        }
+      }
+    },
+    "Get": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtener"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottieni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入手"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "받기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obter"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取"
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlauben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin Ver"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许"
+          }
+        }
+      }
+    },
+    "VPN Options": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN-Optionen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones de VPN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options du VPN"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opzioni VPN"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN オプション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 옵션"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opções de VPN"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки VPN"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN Seçenekleri"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 选项"
+          }
+        }
+      }
+    },
+    "Only %@ goes through the tunnel. AltLoad answers it on this iPhone, so your browsing and DNS never pass through it and nothing leaves your phone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur %@ läuft durch den Tunnel. AltLoad antwortet darauf auf diesem iPhone, daher gehen dein Surfen und DNS nie hindurch, und nichts verlässt dein Telefon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo %@ pasa por el túnel. AltLoad responde en este iPhone, así que tu navegación y tu DNS nunca pasan por él y nada sale de tu teléfono."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seul %@ passe par le tunnel. AltLoad répond sur cet iPhone, donc ta navigation et ton DNS ne passent jamais par lui, et rien ne quitte ton téléphone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo %@ passa dal tunnel. AltLoad risponde su questo iPhone, quindi la tua navigazione e il DNS non passano mai da lì, e nulla lascia il telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トンネルを通るのは %@ だけです。AltLoad はこの iPhone で応答するので、ブラウジングや DNS はトンネルを通らず、スマホの外には何も出ません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터널을 지나는 건 %@뿐이에요. AltLoad가 이 iPhone에서 응답하므로, 인터넷 탐색과 DNS는 터널을 지나지 않고, 폰 밖으로 아무것도 나가지 않아요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só %@ passa pelo túnel. O AltLoad responde neste iPhone, então sua navegação e seu DNS nunca passam por ele, e nada sai do seu celular."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Через туннель проходит только %@. AltLoad отвечает на этом iPhone, поэтому твой серфинг и DNS через него не идут, и ничего не покидает телефон."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tünelden yalnızca %@ geçer. AltLoad bu iPhone'da yanıt verir, bu yüzden tarama ve DNS trafiğin hiçbir zaman oradan geçmez ve telefonundan hiçbir şey çıkmaz."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有 %@ 会经过隧道。AltLoad 在这台 iPhone 上响应，因此你的浏览和 DNS 从不经过它，手机上也没有任何东西会离开。"
+          }
+        }
+      }
+    },
+    "Keep it on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingeschaltet lassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjala activada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde-le activé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienila attiva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンのままにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "켜 두기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixe ligada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставь включённым"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık Tut"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持开启"
+          }
+        }
+      }
+    },
+    "In WireGuard, tap AltLoad, then Edit. Turn on On-Demand for Wi-Fi and Cellular.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe in WireGuard auf AltLoad und dann auf Bearbeiten. Schalte unter „Aktivierung auf Wunsch“ Mobil und WLAN ein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En WireGuard, toca AltLoad y luego Editar. En «Activación bajo demanda», activa Celular y Wi-Fi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans WireGuard, touche AltLoad, puis Modifier. Sous « Activation à la demande », active Cellulaire et Wi-Fi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In WireGuard, tocca AltLoad, poi Modifica. In «Attivazione su richiesta», attiva Cellulare e Wi-Fi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard で AltLoad をタップし、「編集」をタップします。「オンデマンド有効化」でモバイル回線と Wi-Fi をオンにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard에서 AltLoad를 누르고 '편집'을 누르세요. 'On-Demand Activation'에서 Cellular와 Wi-Fi를 켜세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No WireGuard, toque em AltLoad e depois em Editar. Em “On-Demand Activation”, ative Cellular e Wi-Fi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В WireGuard нажми AltLoad, затем «Править». В разделе «Автоподключение» включи сотовую сеть и Wi-Fi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard'da AltLoad'a dokun, sonra Düzenle'ye dokun. İsteğe Bağlı Etkinleştirme altında Hücresel ve Wi-Fi'yi aç."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 WireGuard 中点按 AltLoad，然后点按“编辑”。在“按需启动”中打开蜂窝数据和 Wi-Fi。"
+          }
+        }
+      }
+    },
+    "Work for other apps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für andere Apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para otras apps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les autres apps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per le altre app"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのアプリのために"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 앱을 위해"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para outros apps"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для других приложений"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer uygulamalar için"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "供其他应用使用"
+          }
+        }
+      }
+    },
+    "Keeps AltLoad running in the background so SideStore, StikDebug and other apps built for LocalDevVPN can use the tunnel too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hält AltLoad im Hintergrund am Laufen, damit SideStore, StikDebug und andere Apps für LocalDevVPN den Tunnel ebenfalls nutzen können."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantiene AltLoad funcionando en segundo plano para que SideStore, StikDebug y otras apps hechas para LocalDevVPN también puedan usar el túnel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde AltLoad actif en arrière-plan pour que SideStore, StikDebug et les autres apps conçues pour LocalDevVPN puissent aussi utiliser le tunnel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiene AltLoad in esecuzione in background così SideStore, StikDebug e le altre app pensate per LocalDevVPN possono usare il tunnel."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad をバックグラウンドで動かし続けるので、SideStore、StikDebug、LocalDevVPN 向けの他のアプリもこのトンネルを使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad를 백그라운드에서 계속 실행해서, SideStore, StikDebug, LocalDevVPN용 다른 앱도 이 터널을 쓸 수 있게 해요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantém o AltLoad rodando em segundo plano para que o SideStore, o StikDebug e outros apps feitos para o LocalDevVPN também possam usar o túnel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Держит AltLoad запущенным в фоне, чтобы SideStore, StikDebug и другие приложения для LocalDevVPN тоже могли использовать туннель."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ı arka planda çalışır tutar, böylece SideStore, StikDebug ve LocalDevVPN için yapılmış diğer uygulamalar da tüneli kullanabilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让 AltLoad 在后台保持运行，这样 SideStore、StikDebug 以及其他为 LocalDevVPN 构建的应用也能使用该隧道。"
+          }
+        }
+      }
+    },
+    "Let AltLoad switch it on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad es einschalten lassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja que AltLoad la active"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laisser AltLoad l'activer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lascia che AltLoad la attivi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad にオンにさせる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad가 켜게 하기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixar o AltLoad ligar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пусть AltLoad включает его"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ın açmasına izin ver"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让 AltLoad 打开它"
+          }
+        }
+      }
+    },
+    "Needs a one-action shortcut. iOS doesn't let one app switch on another app's VPN any other way.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braucht einen Kurzbefehl mit einer einzigen Aktion. iOS erlaubt es einer App sonst nicht, das VPN einer anderen App einzuschalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesita un atajo de una sola acción. iOS no permite que una app active la VPN de otra app de ninguna otra forma."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite un raccourci à une seule action. iOS ne permet pas à une app d'activer le VPN d'une autre app autrement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve un comando rapido con una sola azione. iOS non permette ad un'app di attivare la VPN di un'altra app in nessun altro modo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 回の操作だけのショートカットが必要です。iOS では、ほかのアプリの VPN をオンにするには、この方法しかありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 가지 동작만 하는 단축어가 필요해요. iOS는 다른 앱의 VPN을 켜는 다른 방법을 허용하지 않아요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisa de um atalho com uma única ação. O iOS não permite que um app ligue a VPN de outro app de nenhuma outra forma."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужен ярлык из одного действия. Иначе iOS не позволяет одному приложению включать VPN другого."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek işlemlik bir kısayol gerekir. iOS, bir uygulamanın başka bir uygulamanın VPN'ini açmasına başka türlü izin vermez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要一个只包含一个操作的快捷指令。iOS 不允许应用以其他方式打开另一个应用的 VPN。"
+          }
+        }
+      }
+    },
+    "1. Open Shortcuts and tap +.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Öffne Kurzbefehle und tippe auf +."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Abre Atajos y toca +."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Ouvre Raccourcis et touche +."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Apri Comandi rapidi e tocca +."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. ショートカットを開き、+ をタップします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 단축어를 열고 +를 누르세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Abra Atalhos e toque em +."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Открой «Команды» и нажми +."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Kısayollar'ı aç ve + simgesine dokun."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 打开“快捷指令”，点按 +。"
+          }
+        }
+      }
+    },
+    "2. Add the Set VPN action.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Füge die Aktion VPN festlegen hinzu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Añade la acción Establecer VPN."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Ajoute l'action Définir le VPN."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Aggiungi l'azione Imposta VPN."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 「VPN を設定」アクションを追加します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 'VPN 설정' 동작을 추가하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Adicione a ação Definir VPN."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Добавь действие «Установить VPN»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. VPN Ayarla eylemini ekle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 添加“设定 VPN”操作。"
+          }
+        }
+      }
+    },
+    "3. Set it to Connect, and pick AltLoad.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Stelle auf Verbinden und wähle AltLoad."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Ponla en Conectar y elige AltLoad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Règle sur Connecter et choisis AltLoad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Imposta su Connetti e scegli AltLoad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 「接続」に設定し、AltLoad を選びます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. '연결'로 바꾸고 AltLoad를 고르세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Defina como Conectar e escolha AltLoad."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Поставь «Подключить» и выбери AltLoad."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Bağlan olarak ayarla ve AltLoad'ı seç."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 设为“连接”，然后选择 AltLoad。"
+          }
+        }
+      }
+    },
+    "4. Name the shortcut %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Nenne den Kurzbefehl %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Ponle al atajo el nombre %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Nomme le raccourci %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Chiama il comando rapido %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. ショートカット名を %@ にします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. 단축어 이름을 %@로 정하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Dê ao atalho o nome %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Назови ярлык: %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Kısayola %@ adını ver."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. 将快捷指令命名为 %@。"
+          }
+        }
+      }
+    },
+    "How to make it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So machst du ihn"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo crearlo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment le créer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come crearlo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作り方"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만드는 방법"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como criar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как его создать"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasıl yapılır"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如何制作"
+          }
+        }
+      }
+    },
+    "Connect to the VPN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem VPN verbinden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar a la VPN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter au VPN"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connetti alla VPN"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN に接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN에 연결하기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar à VPN"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключиться к VPN"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN'e bağlan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接到 VPN"
+          }
+        }
+      }
+    },
+    "Opens an app with AltLoad's debugger attached, so it can use JIT. The VPN has to be on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet eine App mit AltLoads Debugger, damit sie JIT nutzen kann. Das VPN muss eingeschaltet sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre una app con el depurador de AltLoad conectado, para que pueda usar JIT. La VPN tiene que estar activada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre une app avec le débogueur d'AltLoad attaché, pour qu'elle puisse utiliser le JIT. Le VPN doit être activé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre un'app con il debugger di AltLoad collegato, così può usare il JIT. La VPN deve essere attiva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad のデバッガを接続した状態でアプリを開き、JIT を使えるようにします。VPN がオンである必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad의 디버거를 붙인 상태로 앱을 열어서 JIT를 쓸 수 있게 해요. VPN이 켜져 있어야 해요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre um app com o depurador do AltLoad conectado, para que ele possa usar o JIT. A VPN precisa estar ligada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает приложение с подключённым отладчиком AltLoad, чтобы оно могло использовать JIT. VPN должен быть включён."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ın hata ayıklayıcısı bağlı olarak bir uygulamayı açar, böylece JIT kullanabilir. VPN'in açık olması gerekir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开一个附带 AltLoad 调试器的应用，使其能够使用 JIT。需要先打开 VPN。"
+          }
+        }
+      }
+    },
+    "Opens one of your JIT apps with AltLoad's debugger attached. The VPN has to be on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet eine deiner JIT-Apps mit AltLoads Debugger. Das VPN muss eingeschaltet sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre una de tus apps JIT con el depurador de AltLoad conectado. La VPN tiene que estar activada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre l'une de tes apps JIT avec le débogueur d'AltLoad attaché. Le VPN doit être activé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre una delle tue app JIT con il debugger di AltLoad collegato. La VPN deve essere attiva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad のデバッガを接続した状態で、JIT 対応のアプリを開きます。VPN がオンである必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad의 디버거를 붙인 상태로 JIT 앱 하나를 열어요. VPN이 켜져 있어야 해요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre um dos seus apps JIT com o depurador do AltLoad conectado. A VPN precisa estar ligada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает одно из твоих приложений с JIT и подключённым отладчиком AltLoad. VPN должен быть включён."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ın hata ayıklayıcısı bağlı olarak JIT uygulamalarından birini açar. VPN'in açık olması gerekir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开一个你的 JIT 应用，并附带 AltLoad 调试器。需要先打开 VPN。"
+          }
+        }
+      }
+    },
+    "The VPN is off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das VPN ist aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La VPN está desactivada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le VPN est désactivé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La VPN è disattivata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN はオフです"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN이 꺼져 있어요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A VPN está desligada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN выключен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN kapalı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 已关闭"
+          }
+        }
+      }
+    },
+    "AltLoad is connected. Turn mobile data back on to go on. Leave the VPN connected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad ist verbunden. Schalte mobile Daten wieder ein, um weiterzumachen. Lass das VPN verbunden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad está conectado. Activa de nuevo los datos móviles para seguir. Deja la VPN conectada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad est connecté. Réactive les données mobiles pour continuer. Laisse le VPN connecté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad è connesso. Riattiva i dati mobili per continuare. Lascia la VPN connessa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad に接続されています。続けるにはモバイルデータをもう一度オンにしてください。VPN は接続したままにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad에 연결됐어요. 계속하려면 모바일 데이터를 다시 켜세요. VPN은 연결된 상태로 두세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AltLoad está conectado. Ligue os dados móveis de novo para continuar. Deixe a VPN conectada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad подключён. Чтобы продолжить, снова включи мобильный интернет. VPN оставь подключённым."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad bağlı. Devam etmek için mobil veriyi yeniden aç. VPN bağlı kalsın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad 已连接。请重新打开蜂窝数据以继续。请保持 VPN 连接。"
+          }
+        }
+      }
+    },
+    "You're on mobile data, where iOS only lets AltLoad connect in Airplane Mode. Open Control Center, turn it on, and leave the VPN connected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du nutzt mobile Daten. Dort lässt iOS AltLoad nur im Flugmodus verbinden. Öffne das Kontrollzentrum, schalte den Flugmodus ein und lass das VPN verbunden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estás con datos móviles, y ahí iOS solo deja que AltLoad se conecte en Modo Avión. Abre el Centro de control, actívalo y deja la VPN conectada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu es en données mobiles, et là iOS ne laisse AltLoad se connecter qu'en mode Avion. Ouvre le Centre de contrôle, active-le et laisse le VPN connecté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sei sui dati mobili, dove iOS permette ad AltLoad di connettersi solo in Modalità aereo. Apri il Centro di Controllo, attivala e lascia la VPN connessa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モバイルデータ通信を使っています。この状態では iOS が AltLoad の接続を機内モードでしか許可しません。コントロールセンターを開いて機内モードをオンにし、VPN は接続したままにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모바일 데이터를 쓰고 있어요. 이 상태에서는 iOS가 비행기 모드에서만 AltLoad 연결을 허용해요. 제어 센터를 열어 비행기 모드를 켜고, VPN은 연결된 상태로 두세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você está nos dados móveis, e aí o iOS só deixa o AltLoad conectar no Modo Avião. Abra a Central de Controle, ligue o Modo Avião e deixe a VPN conectada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ты на мобильном интернете, а здесь iOS разрешает AltLoad подключаться только в режиме «в самолёте». Открой Пункт управления, включи режим «в самолёте» и оставь VPN подключённым."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobil veri kullanıyorsun. iOS burada AltLoad'ın bağlanmasına yalnızca Uçak Modu'nda izin veriyor. Denetim Merkezi'ni aç, Uçak Modu'nu aç ve VPN bağlı kalsın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你正在使用蜂窝数据，而 iOS 在这种情况下只允许 AltLoad 在飞行模式下连接。请打开控制中心，开启飞行模式，并保持 VPN 连接。"
+          }
+        }
+      }
+    },
+    "Use a Certificate I Have": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein vorhandenes Zertifikat verwenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar un certificado que ya tengo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser un certificat que j'ai déjà"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa un certificato che ho già"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持っている証明書を使う"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가지고 있는 인증서 사용"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar um certificado que eu tenho"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать имеющийся сертификат"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sahip Olduğum Bir Sertifikayı Kullan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用我已有的证书"
+          }
+        }
+      }
+    },
+    "Made with another sideloading app or a computer tool? Import its .p12 or private key and AltLoad signs with it. Nothing is revoked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einer anderen Sideloading-App oder einem Computer-Tool erstellt? Importiere dessen .p12 oder privaten Schlüssel, dann signiert AltLoad damit. Nichts wird widerrufen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Hecho con otra app de sideloading o con una herramienta de ordenador? Importa su .p12 o su clave privada y AltLoad firma con ella. No se revoca nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créé avec une autre app de sideloading ou un outil d'ordinateur ? Importe son .p12 ou sa clé privée, et AltLoad signe avec. Rien n'est révoqué."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creato con un'altra app di sideloading o con uno strumento per computer? Importa il suo .p12 o la sua chiave privata e AltLoad firmerà con quello. Non viene revocato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のサイドロードアプリやパソコンのツールで作りましたか? その .p12 または秘密鍵を読み込むと、AltLoad がそれで署名します。何も取り消されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 사이드로딩 앱이나 컴퓨터 도구로 만들었나요? 그 .p12 또는 개인 키를 가져오면 AltLoad가 그걸로 서명해요. 아무것도 취소되지 않아요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feito com outro app de sideload ou com uma ferramenta de computador? Importe o .p12 ou a chave privada dele e o AltLoad assina com ela. Nada é revogado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создан в другом приложении для установки или в инструменте для компьютера? Импортируй его .p12 или закрытый ключ, и AltLoad подпишет этим. Ничего не отзывается."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir yan yükleme uygulamasıyla veya bilgisayar aracıyla mı yaptın? Onun .p12 dosyasını veya özel anahtarını içe aktar, AltLoad onunla imzalasın. Hiçbir şey iptal edilmez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "是用其他侧载应用或电脑工具制作的吗？导入它的 .p12 或私钥，AltLoad 就会用它签名。不会吊销任何东西。"
+          }
+        }
+      }
+    },
+    "That link doesn't lead to a source AltLoad can read.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Link führt zu keiner Quelle, die AltLoad lesen kann."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese enlace no lleva a una fuente que AltLoad pueda leer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien ne mène à aucune source qu'AltLoad peut lire."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel link non porta a una fonte che AltLoad può leggere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリンクは、AltLoad が読み取れるソースにつながっていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 링크는 AltLoad가 읽을 수 있는 소스로 이어지지 않아요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esse link não leva a uma fonte que o AltLoad consegue ler."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта ссылка ведёт не на источник, который AltLoad может прочитать."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bağlantı AltLoad'ın okuyabileceği bir kaynağa götürmüyor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该链接无法指向 AltLoad 能读取的来源。"
+          }
+        }
+      }
+    },
+    "Sign with a certificate another app already made on this Apple ID instead of revoking it. SideStore can hand its certificate over. From AltStore, a computer tool or any other sideloading app, import the .p12, or just its private key (.pem or a key file).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signiere mit einem Zertifikat, das eine andere App mit dieser Apple-ID schon erstellt hat, statt es zu widerrufen. SideStore kann sein Zertifikat weitergeben. Aus AltStore, einem Computer-Tool oder einer anderen Sideloading-App importierst du die .p12 oder nur den privaten Schlüssel (.pem oder eine Schlüsseldatei)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firma con un certificado que otra app ya creó con este Apple ID, en vez de revocarlo. SideStore puede ceder su certificado. Desde AltStore, una herramienta de ordenador o cualquier otra app de sideloading, importa el .p12 o solo su clave privada (.pem o un archivo de clave)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signe avec un certificat qu'une autre app a déjà créé avec cet identifiant Apple, au lieu de le révoquer. SideStore peut transmettre son certificat. Depuis AltStore, un outil d'ordinateur ou une autre app de sideloading, importe le .p12, ou seulement sa clé privée (.pem ou un fichier de clé)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firma con un certificato che un'altra app ha già creato con questo ID Apple, invece di revocarlo. SideStore può cedere il suo certificato. Da AltStore, da uno strumento per computer o da un'altra app di sideloading, importa il .p12, o solo la sua chiave privata (.pem o un file chiave)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り消すのではなく、同じ Apple ID で別のアプリがすでに作った証明書で署名します。SideStore は証明書を渡せます。AltStore、パソコンのツール、または他のサイドロードアプリからは、.p12 を読み込むか、秘密鍵 (.pem またはキーファイル) だけを読み込んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인증서를 취소하지 않고, 같은 Apple ID로 다른 앱이 이미 만든 인증서로 서명해요. SideStore는 자기 인증서를 넘겨줄 수 있어요. AltStore, 컴퓨터 도구 또는 다른 사이드로딩 앱에서 .p12를 가져오거나, 개인 키(.pem 또는 키 파일)만 가져오세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assine com um certificado que outro app já criou com este ID Apple, em vez de revogá-lo. O SideStore pode passar o certificado dele. Pelo AltStore, uma ferramenta de computador ou qualquer outro app de sideload, importe o .p12, ou só a chave privada (.pem ou um arquivo de chave)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подписывай сертификатом, который другое приложение уже создало с этим Apple ID, вместо того чтобы отзывать его. SideStore может передать свой сертификат. Из AltStore, инструмента для компьютера или другого приложения для установки импортируй .p12 или только закрытый ключ (.pem или файл ключа)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir uygulamanın aynı Apple ID ile zaten oluşturduğu bir sertifikayla imzala, iptal etmek yerine. SideStore kendi sertifikasını devredebilir. AltStore, bir bilgisayar aracı veya başka bir yan yükleme uygulamasından .p12 dosyasını veya yalnızca özel anahtarı (.pem veya bir anahtar dosyası) içe aktar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用同一 Apple ID下其他应用已生成的证书进行签名，而不是吊销它。SideStore 可以交出它的证书。从 AltStore、电脑工具或任何其他侧载应用中，导入 .p12，或只导入私钥（.pem 或密钥文件）。"
+          }
+        }
+      }
+    },
+    "Import Certificate or Key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zertifikat oder Schlüssel importieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar certificado o clave"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer un certificat ou une clé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa certificato o chiave"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "証明書またはキーを読み込む"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인증서 또는 키 가져오기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar certificado ou chave"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировать сертификат или ключ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sertifika veya Anahtar İçe Aktar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入证书或密钥"
+          }
+        }
+      }
+    },
+    "This key is protected with a password AltLoad can't open. Export it as a .p12 instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Schlüssel ist mit einem Passwort geschützt, das AltLoad nicht öffnen kann. Exportiere ihn stattdessen als .p12."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta clave está protegida con una contraseña que AltLoad no puede abrir. Expórtala como .p12."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette clé est protégée par un mot de passe qu'AltLoad ne peut pas ouvrir. Exporte-la en .p12 à la place."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa chiave è protetta da una password che AltLoad non può aprire. Esportala come .p12."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このキーは、AltLoad が開けないパスワードで保護されています。代わりに .p12 として書き出してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 키는 AltLoad가 열 수 없는 암호로 보호되어 있어요. 대신 .p12로 내보내 주세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta chave está protegida por uma senha que o AltLoad não consegue abrir. Exporte como .p12."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот ключ защищён паролем, который AltLoad не может открыть. Экспортируй его как .p12."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu anahtar, AltLoad'ın açamayacağı bir parolayla korunuyor. Bunun yerine .p12 olarak dışa aktar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个密钥受密码保护，AltLoad 无法打开。请改为导出为 .p12。"
+          }
+        }
+      }
+    },
+    "Turn on the AltLoad VPN in WireGuard, then open AltLoad, and it refreshes by itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte das AltLoad-VPN in WireGuard ein, öffne dann AltLoad, und es aktualisiert sich selbst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa la VPN de AltLoad en WireGuard, luego abre AltLoad y se actualiza solo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active le VPN AltLoad dans WireGuard, puis ouvre AltLoad, et il s'actualise tout seul."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva la VPN AltLoad in WireGuard, poi apri AltLoad e si aggiorna da solo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard で AltLoad VPN をオンにしてから AltLoad を開くと、自動で更新されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard에서 AltLoad VPN을 켜고 AltLoad를 열면 자동으로 새로 고쳐져요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligue a VPN do AltLoad no WireGuard, depois abra o AltLoad, e ele se atualiza sozinho."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включи VPN AltLoad в WireGuard, затем открой AltLoad, и он обновится сам."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard'da AltLoad VPN'i aç, sonra AltLoad'ı aç; kendiliğinden yenilenir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 WireGuard 中打开 AltLoad VPN，然后打开 AltLoad，它就会自动刷新。"
+          }
+        }
+      }
+    },
+    "%@ is installed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist installiert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está instalada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est installé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è installato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ がインストールされています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 설치됨"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está instalado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ установлено"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ yüklü"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已安装"
+          }
+        }
+      }
+    },
+    "Activate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効化"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "활성화"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активировать"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etkinleştir"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "激活"
+          }
+        }
+      }
+    },
+    "Deactivate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deaktivieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無効化"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비활성화"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деактивировать"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devre Dışı Bırak"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用"
+          }
+        }
+      }
+    },
+    "Deactivated: frees a slot, keeps its data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deaktiviert: gibt einen Platz frei, behält die Daten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivada: libera un espacio, conserva sus datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé : libère une place, garde ses données"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivato: libera uno slot, conserva i dati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無効: 枠が空きますが、データは残ります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비활성화: 자리를 비우지만 데이터는 남아요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativado: libera uma vaga, mantém os dados"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деактивировано: освобождает место, данные сохраняются"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devre dışı: bir yuva boşaltır, verileri saklar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停用：释放一个名额，保留其数据"
+          }
+        }
+      }
+    },
+    "Inactive": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inaktiv"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inactiva"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inactif"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inattivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無効"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비활성"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inativo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неактивно"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etkin Değil"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未激活"
+          }
+        }
+      }
+    },
+    "Turn On VPN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN einschalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar VPN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer le VPN"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva VPN"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN をオンにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 켜기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligar VPN"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить VPN"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN'i Aç"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 VPN"
+          }
+        }
+      }
+    },
+    "Set Up VPN": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN einrichten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar VPN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer le VPN"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura VPN"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN を設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 설정"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar VPN"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить VPN"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN Kur"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置 VPN"
+          }
+        }
+      }
+    },
+    "Sideloaded apps and JIT need Developer Mode. AltLoad needs the VPN on and this iPhone's pairing file to change it. iOS doesn't let it be turned on from here while a passcode is set.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sideloaded-Apps und JIT brauchen den Entwicklermodus. AltLoad braucht das eingeschaltete VPN und die Kopplungsdatei dieses iPhones, um ihn zu ändern. iOS erlaubt das Einschalten von hier aus nicht, solange ein Code gesetzt ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las apps sideloaded y JIT necesitan el modo de desarrollador. AltLoad necesita la VPN activada y el archivo de emparejamiento de este iPhone para cambiarlo. iOS no permite activarlo desde aquí mientras haya un código."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les apps sideloadées et le JIT ont besoin du mode développeur. AltLoad a besoin que le VPN soit activé et du fichier de jumelage de cet iPhone pour le changer. iOS ne permet pas de l'activer depuis ici tant qu'un code est défini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le app sideload e il JIT richiedono la Modalità sviluppatore. AltLoad ha bisogno della VPN attiva e del file di abbinamento di questo iPhone per cambiarla. iOS non consente di attivarla da qui mentre è impostato un codice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドロードしたアプリと JIT にはデベロッパモードが必要です。AltLoad がこれを変更するには、VPN がオンで、この iPhone のペアリングファイルが必要です。パスコードが設定されていると、ここからはオンにできません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이드로드한 앱과 JIT에는 개발자 모드가 필요해요. AltLoad가 이를 바꾸려면 VPN이 켜져 있고 이 iPhone의 페어링 파일이 필요해요. 암호가 설정되어 있으면 여기서는 켤 수 없어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps sideload e o JIT precisam do Modo de Desenvolvedor. O AltLoad precisa da VPN ligada e do arquivo de pareamento deste iPhone para mudá-lo. O iOS não permite ligá-lo daqui enquanto houver uma senha definida."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложениям, установленным через подпись, и JIT нужен режим разработчика. Чтобы его изменить, AltLoad нужны включённый VPN и файл сопряжения этого iPhone. Пока установлен код-пароль, iOS не позволяет включить его отсюда."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yan yüklenen uygulamalar ve JIT, Geliştirici Modu gerektirir. AltLoad bunu değiştirmek için VPN'in açık olmasına ve bu iPhone'un eşleştirme dosyasına ihtiyaç duyar. Parola ayarlıysa iOS, bunu buradan açmaya izin vermez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "侧载应用和 JIT 需要开发者模式。AltLoad 需要打开 VPN 并使用这台 iPhone 的配对文件才能更改它。设置了密码后，iOS 不允许从这里将其打开。"
+          }
+        }
+      }
+    },
+    "%@: the VPN is off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: das VPN ist aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: la VPN está desactivada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : le VPN est désactivé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: la VPN è disattivata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: VPN はオフです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: VPN이 꺼져 있어요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: a VPN está desligada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: VPN выключен."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: VPN kapalı."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：VPN 已关闭。"
+          }
+        }
+      }
+    },
+    "Refreshes every app AltLoad signed, in the background. The VPN has to be on and the Apple ID's password saved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiert im Hintergrund jede App, die AltLoad signiert hat. Das VPN muss eingeschaltet und das Apple-ID-Passwort gespeichert sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiza en segundo plano cada app que AltLoad firmó. La VPN tiene que estar activada y la contraseña del Apple ID guardada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualise en arrière-plan toutes les apps signées par AltLoad. Le VPN doit être activé et le mot de passe de l'identifiant Apple enregistré."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna in background ogni app firmata da AltLoad. La VPN deve essere attiva e la password dell'ID Apple salvata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad が署名したすべてのアプリをバックグラウンドで更新します。VPN がオンで、Apple ID のパスワードが保存されている必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad가 서명한 앱을 모두 백그라운드에서 새로 고쳐요. VPN이 켜져 있고 Apple ID 비밀번호가 저장되어 있어야 해요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualiza em segundo plano todos os apps que o AltLoad assinou. A VPN precisa estar ligada e a senha do ID Apple salva."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновляет в фоне все приложения, которые подписал AltLoad. VPN должен быть включён и сохранён пароль Apple ID."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ın imzaladığı tüm uygulamaları arka planda yeniler. VPN'in açık ve Apple ID parolasının kayıtlı olması gerekir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在后台刷新 AltLoad 签名的所有应用。需要打开 VPN，并且已保存 Apple ID密码。"
+          }
+        }
+      }
+    },
+    "Refreshes one app AltLoad signed, in the background. The VPN has to be on and the Apple ID's password saved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiert im Hintergrund eine App, die AltLoad signiert hat. Das VPN muss eingeschaltet und das Apple-ID-Passwort gespeichert sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiza en segundo plano una app que AltLoad firmó. La VPN tiene que estar activada y la contraseña del Apple ID guardada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualise en arrière-plan une app signée par AltLoad. Le VPN doit être activé et le mot de passe de l'identifiant Apple enregistré."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna in background un'app firmata da AltLoad. La VPN deve essere attiva e la password dell'ID Apple salvata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad が署名したアプリを 1 つバックグラウンドで更新します。VPN がオンで、Apple ID のパスワードが保存されている必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad가 서명한 앱 하나를 백그라운드에서 새로 고쳐요. VPN이 켜져 있고 Apple ID 비밀번호가 저장되어 있어야 해요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualiza em segundo plano um app que o AltLoad assinou. A VPN precisa estar ligada e a senha do ID Apple salva."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновляет в фоне одно приложение, которое подписал AltLoad. VPN должен быть включён и сохранён пароль Apple ID."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad'ın imzaladığı bir uygulamayı arka planda yeniler. VPN'in açık ve Apple ID parolasının kayıtlı olması gerekir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在后台刷新一个 AltLoad 签名的应用。需要打开 VPN，并且已保存 Apple ID密码。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

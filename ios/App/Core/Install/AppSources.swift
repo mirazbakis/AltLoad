@@ -304,6 +304,73 @@ final class AppSources: ObservableObject {
     }
 
     nonisolated static func parse(_ data: Data, url: URL) throws -> AppSource {
+        if let source = try? parseAltStore(data, url: url), !source.apps.isEmpty { return source }
+        if let source = parseOtherFormats(data, url: url), !source.apps.isEmpty { return source }
+        return try parseAltStore(data, url: url)
+    }
+
+    /// Repos in other common layouts: ESign-style lists, Scarlet-style category
+    /// arrays under any key, or a bare array of apps. Any dictionary with a name
+    /// and an IPA link counts as an app; field names vary, so several are tried.
+    nonisolated static func parseOtherFormats(_ data: Data, url: URL) -> AppSource? {
+        guard let root = try? JSONSerialization.jsonObject(with: data) else { return nil }
+        func str(_ d: [String: Any], _ keys: [String]) -> String? {
+            for k in keys { if let v = d[k] as? String, !v.isEmpty { return v } }
+            return nil
+        }
+        func link(_ d: [String: Any], _ keys: [String]) -> URL? {
+            str(d, keys).flatMap { URL(string: $0.trimmingCharacters(in: .whitespaces)) }.flatMap { $0.scheme == nil ? nil : $0 }
+        }
+        var found: [[String: Any]] = []
+        func walk(_ any: Any, depth: Int) {
+            guard depth < 4 else { return }
+            if let list = any as? [Any] {
+                for item in list { walk(item, depth: depth + 1) }
+            } else if let d = any as? [String: Any] {
+                if str(d, ["name", "title", "appName"]) != nil,
+                   link(d, ["downloadURL", "down", "download", "ipa", "url", "link"]) != nil {
+                    found.append(d)
+                } else {
+                    for value in d.values { walk(value, depth: depth + 1) }
+                }
+            }
+        }
+        walk(root, depth: 0)
+        guard !found.isEmpty else { return nil }
+
+        var byBundle: [String: (app: [String: Any], versions: [SourceVersion])] = [:]
+        var order: [String] = []
+        for d in found {
+            guard let name = str(d, ["name", "title", "appName"]),
+                  let download = link(d, ["downloadURL", "down", "download", "ipa", "url", "link"]) else { continue }
+            let bundle = str(d, ["bundleIdentifier", "bundleID", "bundleId", "identifier", "bundle"])
+                ?? "source." + name.lowercased().filter { $0.isLetter || $0.isNumber }
+            let size = (d["size"] as? Int) ?? (d["size"] as? String).flatMap(Int.init)
+            let version = SourceVersion(version: str(d, ["version", "appVersion"]) ?? "1.0",
+                                        date: str(d, ["versionDate", "date", "updated"]), downloadURL: download, size: size,
+                                        minOSVersion: str(d, ["minOSVersion", "minIOS"]),
+                                        notes: str(d, ["versionDescription", "changelog"]))
+            if byBundle[bundle] == nil { order.append(bundle); byBundle[bundle] = (d, []) }
+            byBundle[bundle]?.versions.append(version)
+        }
+        let apps: [SourceApp] = order.compactMap { bundle in
+            guard let entry = byBundle[bundle] else { return nil }
+            let d = entry.app
+            let versions = entry.versions.sorted { isNewer($0.version, than: $1.version) }
+            return SourceApp(sourceURL: url, name: str(d, ["name", "title", "appName"]) ?? bundle, bundleIdentifier: bundle,
+                             developer: str(d, ["developerName", "developer", "dev", "author"]),
+                             subtitle: str(d, ["subtitle"]),
+                             description: str(d, ["localizedDescription", "description", "appDescription"]),
+                             iconURL: link(d, ["iconURL", "icon", "appIcon", "image"]), versions: versions)
+        }
+        let top = root as? [String: Any] ?? [:]
+        let meta = top["META"] as? [String: Any] ?? [:]
+        let name = str(top, ["name", "repoName", "title"]) ?? str(meta, ["repoName", "name"]) ?? url.host ?? url.absoluteString
+        let icon = link(top, ["iconURL", "sourceicon", "icon", "repoIcon"]) ?? link(meta, ["repoIcon", "icon"])
+        return AppSource(url: url, name: name, iconURL: icon, apps: apps)
+    }
+
+    nonisolated static func parseAltStore(_ data: Data, url: URL) throws -> AppSource {
         guard let raw = try? JSONDecoder().decode(RawSource.self, from: data) else { throw SourceError.notASource }
         let apps: [SourceApp] = raw.apps.compactMap { item in
             guard let app = item.value, let bundleID = app.bundleIdentifier, !bundleID.isEmpty else { return nil }
@@ -380,7 +447,7 @@ final class AppSources: ObservableObject {
             switch self {
             case .badLink: String(localized: "That isn't a source link. Paste an https link, or an altstore:// or sidestore:// source link.")
             case .alreadyAdded: String(localized: "That source is already added.")
-            case .notASource: String(localized: "That link doesn't lead to an AltStore-format source.")
+            case .notASource: String(localized: "That link doesn't lead to a source AltLoad can read.")
             case .http(let code): String(localized: "The source returned HTTP \(code).")
             case .notAnIPA: String(localized: "The download wasn't an IPA. The source's link may be broken.")
             case .busy: String(localized: "Another download is running.")
