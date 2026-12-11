@@ -172,6 +172,12 @@
   .tip b{color:var(--ink)}
 
   /* ---- how page ---- */
+  .easy .row{padding:18px 16px;min-height:84px}
+  .easy .num{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#000;font-size:20px;font-weight:800}
+  .easy .t b{font-size:18px}
+  .easy .t small{font-size:14.5px;color:var(--ink-2)}
+  .sw{flex:none;width:56px;height:34px;border-radius:99px;background:var(--mint);position:relative}
+  .sw::after{content:"";position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;background:#fff}
   .lead{font-size:16px;color:var(--ink-2);text-align:center;margin-top:12px}
   .prose{padding:16px;font-size:14.5px;color:var(--ink-2);display:grid;gap:10px}
   .prose b{color:var(--ink)}
@@ -203,8 +209,35 @@
   <div class="head">
     <a class="back" href="install.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>All install options</a>
     <h1>How this works</h1>
-    <p class="lead">AltLoad needs two small things on your iPhone. Here is what they are and why.</p>
+    <p class="lead">Turn on the VPN in three steps. AltLoad DNS is right below it.</p>
   </div>
+
+  <section class="step easy">
+    <div class="group">
+      <div class="row">
+        <span class="num">1</span>
+        <div class="t"><b>Get WireGuard</b><small>It's a free app.</small></div>
+        <a class="pill" href="https://apps.apple.com/app/wireguard/id1441195209">Get</a>
+      </div>
+      <div class="row">
+        <span class="num">2</span>
+        <div class="t"><b>Give it AltLoad</b><small>In AltLoad, tap VPN, then Add to WireGuard. Tap WireGuard, then Allow.</small></div>
+      </div>
+      <div class="row">
+        <span class="num">3</span>
+        <div class="t"><b>Flip the switch</b><small>In WireGuard, tap the switch next to AltLoad.</small></div>
+        <span class="sw" aria-hidden="true"></span>
+      </div>
+      <details class="how">
+        <summary>I don't have AltLoad yet</summary>
+        <ol>
+          <li>Tap <a href="AltLoad.conf" download><b>AltLoad.conf</b></a> to download it.</li>
+          <li>Open the <b>Files</b> app, then <b>Downloads</b>, and hold your finger on the file.</li>
+          <li>Tap <b>Share</b>, then <b>WireGuard</b>, then <b>Allow</b>.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
 
   <section class="step">
     <div class="step-h"><h2>What you need</h2></div>
@@ -242,13 +275,6 @@
       <div class="prose" style="border-top:1px solid var(--edge)">
         <p><b>What goes through it.</b> Only <code>10.7.0.1</code>. Nothing else: not your browsing, not your DNS.</p>
         <p><b>Who is on the other end.</b> AltLoad itself, on the phone. There is no server. During the first install from iSH, the installer answers the tunnel instead.</p>
-        <p><b>How to add it.</b></p>
-        <ul>
-          <li>Install WireGuard from the App Store.</li>
-          <li>Open <a href="AltLoad.conf" download>AltLoad.conf</a>, or use Share › WireGuard. Or in WireGuard tap + › Create from file.</li>
-          <li>Tap Allow when iOS asks to add VPN configurations.</li>
-          <li>Switch the <b>AltLoad</b> tunnel on.</li>
-        </ul>
         <p><b>How to keep it on.</b> In WireGuard, edit the AltLoad tunnel and turn on On-Demand for Wi-Fi and Cellular. Then it stays on by itself.</p>
         <p>AltLoad can be open or in the background when it installs or refreshes, as long as the tunnel is on.</p>
       </div>
