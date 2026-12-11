@@ -10,6 +10,7 @@ struct VPNGuideView: View {
     @Environment(\.openURL) private var openURL
     @State private var active = LoopbackVPN.isActive
     @State private var usesShortcut = LoopbackVPN.usesShortcut
+    @State private var keepAnswering = LoopbackVPN.keepAnswering
     @State private var showShortcutSteps = false
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -36,6 +37,17 @@ struct VPNGuideView: View {
                         }
                     }
                     shortcutSection
+                    Toggle(isOn: $keepAnswering) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Work for other apps").font(.body.weight(.semibold))
+                            Text("Keeps AltLoad running in the background so SideStore, StikDebug and other apps built for LocalDevVPN can use the tunnel too.")
+                                .font(.subheadline)
+                                .foregroundStyle(Aurora.secondaryText)
+                        }
+                    }
+                    .onChange(of: keepAnswering) { _, on in LoopbackVPN.keepAnswering = on }
+                    .padding(16)
+                    .cardSurface(radius: 18)
                     Text("Only \(LoopbackVPN.targetIP) goes through the tunnel. AltLoad answers it on this iPhone, so your browsing and DNS never pass through it and nothing leaves your phone.")
                         .font(.footnote)
                         .foregroundStyle(Aurora.secondaryText)
@@ -57,6 +69,12 @@ struct VPNGuideView: View {
             withAnimation(.spring(duration: 0.35)) { active = now }
             if now {
                 LoopbackVPN.logState()
+                // An app asked through localdevvpn://: go back to it, as LocalDevVPN did.
+                if let back = VPNGuide.shared.returnTo {
+                    VPNGuide.shared.returnTo = nil
+                    LoopbackVPN.returnAfterAMoment(to: back)
+                    dismiss()
+                }
                 if let onConnected {
                     onConnected()
                     dismiss()

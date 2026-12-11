@@ -71,6 +71,9 @@
             <key>CFBundleURLSchemes</key>
             <array>
                 <string>altload</string>
+                <!-- Apps built for LocalDevVPN turn it on with localdevvpn://enable?scheme=…;
+                     AltLoad answers that now that LocalDevVPN is off the App Store. -->
+                <string>localdevvpn</string>
             </array>
         </dict>
     </array>

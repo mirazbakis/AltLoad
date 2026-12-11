@@ -13,7 +13,8 @@ import UIKit
 /// The tunnel is the "AltLoad" tunnel in the WireGuard app (App Store). Its other
 /// end is AltLoad itself: the Rust core answers WireGuard on 127.0.0.1
 /// (`core/src/loopback.rs`), so nothing leaves the phone. LocalDevVPN did the same
-/// job until it left the App Store; it still works for people who have it.
+/// job until it left the App Store. To other apps AltLoad looks like it: same
+/// addresses, and it answers `localdevvpn://enable?scheme=…` the way LocalDevVPN did.
 enum LoopbackVPN {
     static let wireGuardAppStoreURL = URL(string: "https://apps.apple.com/app/wireguard/id1441195209")!
     static let defaultTargetIP = "10.7.0.1"
@@ -65,10 +66,15 @@ enum LoopbackVPN {
 
     // MARK: - State
 
-    /// LocalDevVPN, for people who installed it before it left the App Store.
-    @MainActor
-    static var hasLocalDevVPN: Bool {
-        UIApplication.shared.canOpenURL(URL(string: "localdevvpn://")!)
+    /// Keeps AltLoad running in the background (silent audio, shared with AltServer)
+    /// so other apps can use the tunnel while AltLoad isn't on screen, like they
+    /// could with LocalDevVPN. On by default.
+    static var keepAnswering: Bool {
+        get { UserDefaults.standard.object(forKey: "vpn.keepAnswering") as? Bool ?? true }
+        set {
+            UserDefaults.standard.set(newValue, forKey: "vpn.keepAnswering")
+            Task { @MainActor in AltServerHost.shared.applyKeepAwake() }
+        }
     }
 
     /// Set once the VPN has been seen on, so buttons say "Turn On" instead of "Set Up".
@@ -113,25 +119,57 @@ enum LoopbackVPN {
     /// "Turn On VPN" once it has been set up, "Set Up VPN" before.
     @MainActor
     static var actionTitle: String {
-        (wasSetUp || hasLocalDevVPN) ? String(localized: "Turn On VPN") : String(localized: "Set Up VPN")
+        wasSetUp ? String(localized: "Turn On VPN") : String(localized: "Set Up VPN")
     }
 
     // MARK: - Turning it on
 
     /// Switches the tunnel on where AltLoad can, or shows how. iOS doesn't let one
     /// app switch another app's VPN, so AltLoad goes through the user's
-    /// "AltLoad VPN" shortcut when they made one, or LocalDevVPN's link.
+    /// "AltLoad VPN" shortcut when they made one. (AltLoad answers localdevvpn://
+    /// itself now, so that link can't reach the real LocalDevVPN any more.)
     @MainActor
     static func turnOn() {
         startResponder()
         if usesShortcut, let url = shortcutURL {
             AppLog.shared.info(.vpn, "Running the \(shortcutName) shortcut to turn the VPN on")
             UIApplication.shared.open(url)
-        } else if !wasSetUp, hasLocalDevVPN {
-            AppLog.shared.info(.vpn, "Opening LocalDevVPN to turn it on")
-            UIApplication.shared.open(URL(string: "localdevvpn://enable?scheme=altload")!)
         } else {
             VPNGuide.shared.isPresented = true
+        }
+    }
+
+    // MARK: - Standing in for LocalDevVPN
+
+    /// `localdevvpn://enable?scheme=sidestore` and `disable`, as apps built for
+    /// LocalDevVPN send them: make sure the tunnel works, then go back to that app
+    /// through `<scheme>://`. AltLoad can't switch WireGuard off, so `disable` only
+    /// goes back.
+    @MainActor
+    static func handleLocalDevVPNLink(_ url: URL) {
+        let back = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first(where: { $0.name == "scheme" })?.value
+            .flatMap { URL(string: "\($0)://") }
+        AppLog.shared.info(.vpn, "Another app asked for LocalDevVPN (\(url.host() ?? "open"))")
+        startResponder()
+        AltServerHost.shared.applyKeepAwake()
+        guard url.host() == "enable", !isActive else {
+            returnAfterAMoment(to: back)
+            return
+        }
+        VPNGuide.shared.returnTo = back
+        turnOn()
+    }
+
+    /// Goes back to the app that asked, a second after the tunnel is up, as
+    /// LocalDevVPN did. Gives up waiting after a few seconds and goes back anyway.
+    @MainActor
+    static func returnAfterAMoment(to url: URL?) {
+        guard let url else { return }
+        Task { @MainActor in
+            for _ in 0..<12 where !isActive { try? await Task.sleep(for: .milliseconds(500)) }
+            try? await Task.sleep(for: .seconds(1))
+            await UIApplication.shared.open(url)
         }
     }
 
@@ -152,6 +190,10 @@ enum LoopbackVPN {
     static func handle(_ url: URL) -> Bool {
         switch url.host() {
         case "vpn-on":
+            if let back = VPNGuide.shared.returnTo {
+                VPNGuide.shared.returnTo = nil
+                returnAfterAMoment(to: back)
+            }
             return true
         case "vpn-shortcut-missing":
             AppLog.shared.info(.vpn, "The \(shortcutName) shortcut didn't run")
@@ -181,4 +223,6 @@ enum LoopbackVPN {
 final class VPNGuide: ObservableObject {
     static let shared = VPNGuide()
     @Published var isPresented = false
+    /// The app to go back to once the tunnel is on, when one asked through localdevvpn://.
+    var returnTo: URL?
 }

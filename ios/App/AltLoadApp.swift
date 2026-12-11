@@ -73,6 +73,11 @@ struct RootView: View {
                 }
         }
         .onOpenURL { url in
+            // Apps built for LocalDevVPN ask through its link; AltLoad answers it now.
+            if url.scheme == "localdevvpn" {
+                LoopbackVPN.handleLocalDevVPNLink(url)
+                return
+            }
             guard url.scheme == "altload" else { return }
             // altload://enable-jit asks for a JIT session; AltLoad confirms first.
             if jit.handle(url: url) { return }
@@ -165,6 +170,8 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
+                // iOS can take a suspended app's socket away; this brings it back.
+                LoopbackVPN.startResponder()
                 LoopbackVPN.logState()
                 JITFavorites.shared.updateQuickActions()
                 AltServerHost.shared.refresh()
