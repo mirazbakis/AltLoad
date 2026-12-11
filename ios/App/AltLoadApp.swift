@@ -39,13 +39,21 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @AppStorage("welcome.seen") private var welcomeSeen = false
+    /// Past the welcome screen and into the first steps; `welcomeSeen` comes after those.
+    @AppStorage("onboarding.started") private var onboarding = false
 
     var body: some View {
         if welcomeSeen {
             tabs
+        } else if onboarding {
+            OnboardingView {
+                tab = .install
+                withAnimation(.easeInOut(duration: 0.35)) { welcomeSeen = true }
+            }
+            .transition(.opacity)
         } else {
             WelcomeView {
-                withAnimation(.easeInOut(duration: 0.35)) { welcomeSeen = true }
+                withAnimation(.easeInOut(duration: 0.35)) { onboarding = true }
             }
             .transition(.opacity)
         }
