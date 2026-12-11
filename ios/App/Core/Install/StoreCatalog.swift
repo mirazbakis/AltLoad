@@ -22,6 +22,20 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
 
     var id: String { rawValue }
 
+    static let stores: [StoreApp] = [.altstore, .altstoreBeta, .sidestore, .sidestoreNightly, .sidestoreLC, .sidestoreLCNightly]
+    static let emulators: [StoreApp] = [.husk, .utm, .melonx, .madeira]
+
+    /// Name under a grid icon.
+    var shortName: String {
+        switch self {
+        case .altstoreBeta: "AltStore Beta"
+        case .sidestoreNightly: "SideStore Nightly"
+        case .sidestoreLC: "SideStore + LC"
+        case .sidestoreLCNightly: "SideStore LC Nightly"
+        default: name
+        }
+    }
+
     static let defaultsKey = "store.selected"
 
     /// The store picked on the Install tab. AltStore unless the user changed it.

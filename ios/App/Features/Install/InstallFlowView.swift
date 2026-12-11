@@ -432,6 +432,10 @@ struct InstallFlowView: View {
     /// The version and what happens to extensions, folded away until they're needed.
     private var advancedOptions: some View {
         VStack(spacing: 0) {
+            if let store = target.store, !store.isNightly {
+                versionPicker(store)
+                optionDivider
+            }
             Button {
                 withAnimation(.spring(duration: 0.35)) { showAdvanced.toggle() }
             } label: {
@@ -457,10 +461,6 @@ struct InstallFlowView: View {
             .accessibilityValue(showAdvanced ? String(localized: "Expanded") : String(localized: "Collapsed"))
 
             if showAdvanced {
-                if let store = target.store, !store.isNightly {
-                    optionDivider
-                    versionPicker(store)
-                }
                 optionDivider
                 extensionsPicker
             }
