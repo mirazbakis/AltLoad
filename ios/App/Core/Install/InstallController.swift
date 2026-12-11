@@ -451,7 +451,6 @@ final class InstallController: ObservableObject {
         }
     }
 
-    /// Stops listing an app. It stays on the iPhone until the user deletes it there.
     // MARK: - Deactivating
 
     /// Apps whose profiles were taken off to free one of a free Apple ID's three
@@ -473,15 +472,17 @@ final class InstallController: ObservableObject {
         AppLog.shared.info(.install, "Deactivated \(app.name)")
     }
 
-    /// Signs the app again, which gives it a new profile.
+    /// Signs the app again, which gives it a new profile. It counts as active once
+    /// that worked, whichever way it was signed.
     func activate(_ app: InstalledApp) {
         guard let target = app.refreshTarget else { return }
-        setDeactivated(app.bundleID, false)
         begin(target)
     }
 
+    /// Stops listing an app. It stays on the iPhone until the user deletes it there.
     func forget(_ app: InstalledApp) {
         apps.removeAll { $0.bundleID == app.bundleID }
+        setDeactivated(app.bundleID, false)
         save()
         if let store = app.store { pin(nil, for: store) }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminderID(app)])
@@ -742,6 +743,7 @@ final class InstallController: ObservableObject {
                 apps.removeAll { $0.bundleID == app.bundleID }
                 apps.insert(app, at: 0)
                 save()
+                setDeactivated(app.bundleID, false)
                 scheduleExpiryReminder(for: app)
                 if case .store(let store) = target { pin(chosen, for: store) }
                 lastInstallDuration = Date().timeIntervalSince(started)
@@ -860,6 +862,7 @@ final class InstallController: ObservableObject {
             apps.removeAll { $0.bundleID == app.bundleID }
             apps.insert(app, at: 0)
             save()
+            setDeactivated(app.bundleID, false)
             scheduleExpiryReminder(for: app)
             if let store = app.store { presence[store.base] = .installed(version: app.version) }
             lastInstallDuration = Date().timeIntervalSince(started)
