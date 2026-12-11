@@ -2,7 +2,7 @@
 # Installs altpair, then runs it to install AltLoad onto the iPhone this runs on,
 # signed with your own Apple ID.
 #
-# In a Linux shell on the iPhone (Open Minis, iSH or ViSH), with LocalDevVPN connected:
+# In a Linux shell on the iPhone (Open Minis, iSH or ViSH), with the AltLoad tunnel on in WireGuard:
 #
 #   wget -qO- https://altload.org/install.sh | sh
 #
@@ -96,7 +96,7 @@ echo "Checking altpair…"
 if ! fetch "$BASE/$BIN_NAME.sha256" "$TMP/$BIN_NAME.sha256" 2>/dev/null &&
     { BASE="$MIRROR"; ! fetch "$BASE/$BIN_NAME.sha256" "$TMP/$BIN_NAME.sha256"; }; then
     if ! fetch "https://github.com" "$TMP/probe" 2>/dev/null; then
-        use_existing "can't reach github.com. Check Wi-Fi, and that LocalDevVPN isn't blocking DNS." "$@"
+        use_existing "can't reach github.com. Check Wi-Fi, and turn off any other VPN." "$@"
     fi
     use_existing "this release has no $BIN_NAME.sha256 yet. Try again later." "$@"
 fi
