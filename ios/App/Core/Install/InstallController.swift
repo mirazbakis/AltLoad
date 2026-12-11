@@ -452,6 +452,34 @@ final class InstallController: ObservableObject {
     }
 
     /// Stops listing an app. It stays on the iPhone until the user deletes it there.
+    // MARK: - Deactivating
+
+    /// Apps whose profiles were taken off to free one of a free Apple ID's three
+    /// slots. iOS keeps the app and its data but won't open it until it's activated
+    /// (signed again). Auto refresh leaves these alone.
+    @Published private(set) var deactivated: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "apps.deactivated") ?? [])
+
+    func isDeactivated(_ app: InstalledApp) -> Bool { deactivated.contains(app.bundleID) }
+
+    private func setDeactivated(_ id: String, _ on: Bool) {
+        if on { deactivated.insert(id) } else { deactivated.remove(id) }
+        UserDefaults.standard.set(Array(deactivated), forKey: "apps.deactivated")
+    }
+
+    /// Takes the app's provisioning profiles (its extensions' too) off the iPhone.
+    func deactivate(_ app: InstalledApp) async throws {
+        try await DeviceOps.run(["op": "remove_profiles", "appIds": [app.bundleID]])
+        setDeactivated(app.bundleID, true)
+        AppLog.shared.info(.install, "Deactivated \(app.name)")
+    }
+
+    /// Signs the app again, which gives it a new profile.
+    func activate(_ app: InstalledApp) {
+        guard let target = app.refreshTarget else { return }
+        setDeactivated(app.bundleID, false)
+        begin(target)
+    }
+
     func forget(_ app: InstalledApp) {
         apps.removeAll { $0.bundleID == app.bundleID }
         save()

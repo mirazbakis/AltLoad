@@ -102,7 +102,8 @@ final class AutoRefresh: ObservableObject {
         await checkCertificates(controller.apps)
 
         let due = controller.apps.filter { app in
-            app.refreshTarget != nil && (revoked.contains(app.bundleID) || needsRefresh(app, by: .now.addingTimeInterval(app.refreshWindow)))
+            if controller.deactivated.contains(app.bundleID) { return false }
+            return app.refreshTarget != nil && (revoked.contains(app.bundleID) || needsRefresh(app, by: .now.addingTimeInterval(app.refreshWindow)))
         }
         for app in due {
             if Task.isCancelled { return }

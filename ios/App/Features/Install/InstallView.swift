@@ -23,7 +23,7 @@ struct InstallView: View {
     @AppStorage(StoreApp.defaultsKey) private var selectedRaw = StoreApp.altstore.rawValue
     @State private var showImporter = false
     @State private var showSources = false
-    @State private var showPicker = false
+    @ObservedObject private var menuIcons = StoreMenuIcons.shared
     @State private var importError: String?
     @ObservedObject private var link = InstallLink.shared
     @State private var vpnActive = LoopbackVPN.isActive
@@ -173,34 +173,59 @@ struct InstallView: View {
         .accessibilityValue(done ? String(localized: "Done") : String(localized: "Not done"))
     }
 
-    /// The picked app as a field; tapping it opens the list.
+    /// The picked app as a field. Tapping it drops a menu down in place: every app
+    /// with its icon, grouped, and the version of the picked one.
     private var storeField: some View {
-        Button { showPicker = true } label: {
-            HStack(spacing: 10) {
+        Menu {
+            Picker(String(localized: "Stores"), selection: $selectedRaw) {
+                ForEach(StoreApp.stores) { menuItem($0) }
+            }
+            Section(String(localized: "Emulators")) {
+                Picker(String(localized: "Emulators"), selection: $selectedRaw) {
+                    ForEach(StoreApp.emulators) { menuItem($0) }
+                }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                AppIconView(url: controller.releases[store]?.iconURL ?? store.defaultIconURL, symbol: store.fallbackSymbol, size: 30)
+                    .id(store)
+                    .transition(.opacity)
                 Text(store.name)
-                    .font(.system(size: 19, weight: .semibold))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Aurora.frost)
                     .lineLimit(1)
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Aurora.secondaryText)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Aurora.sky)
+                    .frame(width: 26, height: 26)
+                    .background(Circle().fill(Aurora.accent.opacity(0.16)))
             }
-            .padding(.horizontal, 18)
+            .padding(.leading, 12)
+            .padding(.trailing, 14)
             .frame(maxWidth: .infinity, minHeight: 56)
             .cardSurface(radius: 18)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .menuOrder(.fixed)
         .sensoryFeedback(.selection, trigger: selectedRaw)
         .accessibilityLabel(String(localized: "App"))
         .accessibilityValue(store.name)
-        .sheet(isPresented: $showPicker) {
-            StorePicker(selectedRaw: $selectedRaw)
-                .auroraTheme()
-                .presentationBackground(Aurora.night)
-                .presentationDragIndicator(.visible)
+        .task(id: controller.releases.count) { await StoreMenuIcons.shared.load(StoreApp.allCases.map { (controller.releases[$0]?.iconURL ?? $0.defaultIconURL, $0) }) }
+    }
+
+    private func menuItem(_ option: StoreApp) -> some View {
+        Label {
+            Text(option.name)
+            if controller.isInstalledChannel(option) { Text("Installed") }
+        } icon: {
+            if let icon = menuIcons.images[option] {
+                Image(uiImage: icon)
+            } else {
+                Image(systemName: option.fallbackSymbol)
+            }
         }
+        .tag(option.rawValue)
     }
 
     private func installFromLink() {
@@ -325,8 +350,20 @@ struct InstallView: View {
                 appRow(app)
                     .contextMenu {
                         if let target = app.refreshTarget {
-                            Button(String(localized: "Refresh"), systemImage: "arrow.triangle.2.circlepath") {
-                                controller.begin(target)
+                            if controller.isDeactivated(app) {
+                                Button(String(localized: "Activate"), systemImage: "power") { controller.activate(app) }
+                            } else {
+                                Button(String(localized: "Refresh"), systemImage: "arrow.triangle.2.circlepath") {
+                                    controller.begin(target)
+                                }
+                            }
+                        }
+                        if !controller.isDeactivated(app), app.bundleID != Bundle.main.bundleIdentifier {
+                            Button(String(localized: "Deactivate"), systemImage: "moon.zzz") {
+                                Task {
+                                    do { try await controller.deactivate(app) }
+                                    catch { sourceError = error.localizedDescription }
+                                }
                             }
                         }
                         Button(String(localized: "Stop Tracking"), systemImage: "minus.circle", role: .destructive) {
@@ -345,7 +382,9 @@ struct InstallView: View {
             iconURL: app.store.flatMap { controller.releases[$0]?.iconURL ?? $0.defaultIconURL } ?? sources.sourceApp(for: app)?.iconURL,
             symbol: app.store?.fallbackSymbol ?? "app.fill"
         ) {
-            if let target = app.refreshTarget {
+            if controller.isDeactivated(app), app.refreshTarget != nil {
+                PillButton(caption: String(localized: "Inactive"), title: String(localized: "Activate"), prominent: false) { controller.activate(app) }
+            } else if let target = app.refreshTarget {
                 if app.isExpired {
                     PillButton(caption: String(localized: "Expired"), title: String(localized: "Refresh"), tint: Aurora.danger) { controller.begin(target) }
                 } else if let store = app.store, controller.updateAvailable(store) {
@@ -369,6 +408,7 @@ struct InstallView: View {
     }
 
     private func appDetail(_ app: InstalledApp) -> String {
+        if controller.isDeactivated(app) { return String(localized: "Deactivated: frees a slot, keeps its data") }
         if autoRefresh.revoked.contains(app.bundleID) { return String(localized: "Certificate revoked") }
         if app.store == nil && app.refreshTarget == nil { return String(localized: "Add the IPA again to refresh") }
         let version = String(localized: "Version \(app.version)")
