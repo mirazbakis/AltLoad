@@ -16,6 +16,9 @@ struct SettingsView: View {
     @State private var addingAccount = false
     @State private var targetIP = LoopbackVPN.targetIP
     @State private var vpnActive = LoopbackVPN.isActive
+    @State private var checkingLoopback = false
+    @State private var loopback: LoopbackCheck.Result?
+    @AppStorage(PauseForVPN.defaultsKey) private var pausesForVPN = false
     @State private var showSignIn = false
     @State private var anisetteReset = false
     @State private var language = AppLanguage.current
@@ -293,6 +296,30 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(AltLoadButtonStyle(prominent: false))
+            Button {
+                checkingLoopback = true
+                Task {
+                    loopback = await LoopbackCheck.run()
+                    vpnActive = LoopbackVPN.isActive
+                    checkingLoopback = false
+                }
+            } label: {
+                Label(checkingLoopback ? String(localized: "Checking…") : String(localized: "Check Loopback"), systemImage: "stethoscope")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(AltLoadButtonStyle(prominent: false))
+            .disabled(checkingLoopback)
+            if let loopback {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(loopback.title, systemImage: loopback.isGood ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(loopback.isGood ? Aurora.success : Aurora.danger)
+                    footnote(loopback.detail)
+                }
+            }
+            Toggle(String(localized: "Pause to switch VPNs"), systemImage: "arrow.left.arrow.right", isOn: $pausesForVPN)
+                .frame(minHeight: 44)
+            footnote(String(localized: "For when you need another VPN to reach Apple. AltLoad does everything from Apple first, then waits while you switch to its tunnel. Automatic refreshes don't pause."))
             footnote(String(localized: "Installs go through the AltLoad tunnel in WireGuard, which loops this address back into the iPhone. AltLoad answers the tunnel itself, so nothing leaves your phone. Only change the address if you changed the tunnel."))
         }
     }

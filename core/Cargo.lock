@@ -81,6 +81,7 @@ dependencies = [
  "rand_core 0.6.4",
  "rootcause",
  "rustls",
+ "serde",
  "serde_json",
  "sha2 0.11.1",
  "tokio",

@@ -20,6 +20,7 @@ struct InstallFlowView: View {
     @State private var logCopied = false
     @ObservedObject private var jit = JITCenter.shared
     @AppStorage(ExtensionsMode.defaultsKey) private var extensionsRaw = ExtensionsMode.keep.rawValue
+    @AppStorage(SignInHandover.defaultsKey) private var handOver = true
     @State private var showAdvanced = false
     @FocusState private var focus: Field?
 
@@ -79,11 +80,17 @@ struct InstallFlowView: View {
             }
         }
         .sheet(isPresented: $vpnGuide.isPresented) {
-            VPNGuideView { controller.resumeWhenVPNReady() }.auroraTheme()
+            VPNGuideView {
+                controller.resumeWhenVPNReady()
+                controller.resumeIfTunnelIsUp()
+            }.auroraTheme()
         }
         .onChange(of: scenePhase) { _, phase in
             // Back from the loopback VPN with the VPN on: carry on automatically.
-            if phase == .active { controller.resumeWhenVPNReady() }
+            if phase == .active {
+                controller.resumeWhenVPNReady()
+                controller.resumeIfTunnelIsUp()
+            }
         }
         .animation(.spring(duration: 0.5, bounce: 0.2), value: controller.phase)
         .sensoryFeedback(trigger: controller.phase) { _, newPhase in
@@ -196,6 +203,23 @@ struct InstallFlowView: View {
                 }
             }
 
+        case .switchVPN(let need):
+            VStack(spacing: 16) {
+                stepsCard(detail: nil)
+                GlassCard(tint: Aurora.accent) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label(need == .tunnel ? String(localized: "Switch to the AltLoad tunnel") : String(localized: "Switch to your own VPN"),
+                              systemImage: "arrow.left.arrow.right")
+                            .font(.headline)
+                        Text(need == .tunnel
+                             ? String(localized: "Turn your own VPN off and the AltLoad tunnel in WireGuard on. Everything from Apple is done; the rest happens on this iPhone.")
+                             : String(localized: "Turn the AltLoad tunnel off and the VPN you need for Apple on, then continue. AltLoad says when to switch back."))
+                            .font(.subheadline)
+                            .foregroundStyle(Aurora.secondaryText)
+                    }
+                }
+            }
+
         case .working(let stage, _):
             stepsCard(detail: stage)
 
@@ -233,6 +257,11 @@ struct InstallFlowView: View {
                         }
                         if let note = controller.pairingNote {
                             Label(note, systemImage: "doc.badge.gearshape")
+                                .font(.footnote)
+                                .foregroundStyle(Aurora.mist)
+                        }
+                        ForEach(controller.notes, id: \.self) { note in
+                            Label(note, systemImage: "checkmark.seal")
                                 .font(.footnote)
                                 .foregroundStyle(Aurora.mist)
                         }
@@ -303,7 +332,7 @@ struct InstallFlowView: View {
 
     private func stepRow(_ item: InstallStep) -> some View {
         let current = controller.step
-        let waitingForVPN = controller.phase == .needsVPN && item == .vpn
+        let waitingForVPN = (controller.phase == .needsVPN || controller.phase == .switchVPN(.tunnel)) && item == .vpn
         return HStack(spacing: 12) {
             ZStack {
                 if item < current {
@@ -411,18 +440,33 @@ struct InstallFlowView: View {
                     .font(.system(size: 17, weight: .semibold))
                     .padding(.horizontal, 16)
                     .frame(minHeight: 50)
+                if let store = target.store, store.takesSignIn {
+                    Divider()
+                        .overlay(Color.white.opacity(0.15))
+                        .padding(.horizontal, 16)
+                    Toggle(String(localized: "Sign in to \(store.name) too"), isOn: $handOver)
+                        .font(.system(size: 17, weight: .semibold))
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 50)
+                }
             }
             .cardSurface(radius: 18)
 
             advancedOptions
                 .padding(.top, 8)
 
-            Text("Your password goes only to Apple, and a remembered one stays in this iPhone's Keychain. Apple also needs device-identity headers (\"anisette\"), which AltLoad gets from \(anisetteHost). \(limitNote)")
+            (Text("Your password goes only to Apple, and a remembered one stays in this iPhone's Keychain. Apple also needs device-identity headers (\"anisette\"), which AltLoad gets from \(anisetteHost). \(limitNote)")
+                + Text(verbatim: handedOverNote))
                 .font(.system(size: 13))
                 .foregroundStyle(Aurora.secondaryText)
                 .padding(.horizontal, 4)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var handedOverNote: String {
+        guard handOver, let store = target.store, store.takesSignIn else { return "" }
+        return " " + String(localized: "\(store.name) on this iPhone gets it too, so you don't have to type it there.")
     }
 
     private var extensionsMode: ExtensionsMode {
@@ -600,6 +644,19 @@ struct InstallFlowView: View {
                 }
             }
 
+        case .switchVPN(let need):
+            VStack(spacing: 12) {
+                if need == .tunnel {
+                    GlassActionButton(title: LocalizedStringKey(LoopbackVPN.actionTitle), systemImage: "power", prominent: true) {
+                        LoopbackVPN.turnOn()
+                    }
+                }
+                GlassActionButton(title: "It's On, Continue", systemImage: "arrow.right", prominent: need == .internet) {
+                    controller.vpnSwitched()
+                }
+                GlassActionButton(title: "Cancel", systemImage: "xmark") { controller.cancel() }
+            }
+
         case .success(let app):
             VStack(spacing: 12) {
                 if app.store?.needsJIT == true {
@@ -646,6 +703,7 @@ struct InstallFlowView: View {
         case .checking: "checking"
         case .downloading: "downloading"
         case .needsVPN: "vpn"
+        case .switchVPN(let need): "switch-\(need.rawValue)"
         case .working: "working"
         case .success: "success"
         case .failed: "failed"

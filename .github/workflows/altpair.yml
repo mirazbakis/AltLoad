@@ -35,11 +35,18 @@ jobs:
             name: altpair-aarch64
             arch: ARM aarch64
             cc: musl-gcc
+            flags: ""
           - runner: ubuntu-24.04
-            target: i686-unknown-linux-musl
+            # iSH gets the SSE instruction shufps wrong (it reads the register it is
+            # writing), which sent WireGuard's packets back to the wrong address. The
+            # i586 standard library has no SSE, and these flags keep the compiler from
+            # choosing it. ring only builds with sse and sse2 on. The file keeps the
+            # name install.sh asks for.
+            target: i586-unknown-linux-musl
             name: altpair-i686
-            arch: Intel (i386|80386|i686)
+            arch: Intel (i386|80386|i586|i686)
             cc: gcc -m32
+            flags: -C target-feature=+sse,+sse2 -C no-vectorize-slp -C no-vectorize-loops
     runs-on: ${{ matrix.runner }}
 
     steps:
@@ -74,9 +81,9 @@ jobs:
       - name: Build
         working-directory: altpair/installer
         env:
-          RUSTFLAGS: -C target-feature=+crt-static
+          RUSTFLAGS: -C target-feature=+crt-static ${{ matrix.flags }}
           CC_aarch64_unknown_linux_musl: ${{ matrix.cc }}
-          CC_i686_unknown_linux_musl: ${{ matrix.cc }}
+          CC_i586_unknown_linux_musl: ${{ matrix.cc }}
         run: cargo build --target ${{ matrix.target }} --release --locked
 
       - name: Check and package

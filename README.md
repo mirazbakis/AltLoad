@@ -89,7 +89,7 @@ You also need:
 - **Another iPhone:** pair a friend's iPhone on iOS 27 and install on it from yours
 - **Sources:** add AltStore-format sources from an https, `altstore://` or `sidestore://` link or a .json file, browse their apps, read release notes, install older versions, and see when an update is out
 - **More source formats:** ESign, Scarlet and plain app lists work too
-- **Deactivate and activate:** free one of a free Apple ID's app slots and keep the app and its data, then activate it again later
+- **Deactivate and activate:** take an app off the iPhone to free one of a free Apple ID's slots. AltLoad saves its data first and puts it back when you activate it again
 - **Developer team:** pick which team signs, if your Apple ID belongs to more than one
 - **Several Apple IDs:** save more than one and switch when you sign in. Each app remembers the Apple ID that signed it
 - **Certificate name:** choose the name AltLoad gives the development certificate it requests, in Settings

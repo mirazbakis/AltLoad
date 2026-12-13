@@ -268,6 +268,7 @@ pub(super) fn read_installed(app: &Path) -> Installed {
         entitlements: profile.entitlements,
         team: serde_json::Value::Null,
         team_note: None,
+        sign_in: None,
     }
 }
 

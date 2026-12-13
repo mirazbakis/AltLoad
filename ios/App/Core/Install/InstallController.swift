@@ -208,6 +208,23 @@ struct TwoFactorPrompt: Identifiable, Equatable {
     let selectedNumberID: Int?
 }
 
+/// The VPN the next step needs, for people who need another one to reach Apple.
+enum VPNNeed: String {
+    case tunnel, internet
+}
+
+/// Whether installs pause so the user can switch VPNs. Off by default.
+enum PauseForVPN {
+    static let defaultsKey = "vpn.pauseToSwitch"
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: defaultsKey) }
+}
+
+/// Whether AltStore and SideStore are signed in with the Apple ID that signs them.
+enum SignInHandover {
+    static let defaultsKey = "signIn.handOver"
+    static var isOn: Bool { UserDefaults.standard.object(forKey: defaultsKey) as? Bool ?? true }
+}
+
 struct RevokePrompt: Identifiable, Equatable {
     struct Certificate: Identifiable, Equatable, Decodable {
         let serial: String
@@ -232,6 +249,8 @@ final class InstallController: ObservableObject {
         case downloading(Double)
         /// Waiting for the loopback VPN to be switched on. The install resumes from here.
         case needsVPN
+        /// Paused until the other VPN is on (`PauseForVPN`). The install is still running.
+        case switchVPN(VPNNeed)
         case working(String, Double?)
         case success(InstalledApp)
         case failed(String)
@@ -264,6 +283,8 @@ final class InstallController: ObservableObject {
     @Published private(set) var steps: [InstallStep] = InstallStep.allCases
     /// Set after installing a SideStore-family app: whether the pairing file went in.
     @Published private(set) var pairingNote: String?
+    /// What else there is to say after an install: the app's sign-in and its old data.
+    @Published private(set) var notes: [String] = []
     @Published private(set) var lastInstallDuration: TimeInterval?
     /// Whether each store is really on this iPhone, from the last device check.
     @Published private(set) var presence: [StoreApp: DevicePresence] = [:]
@@ -298,9 +319,10 @@ final class InstallController: ObservableObject {
     private let legacyInstalledKey = "installed.altstore"
 
     var isBusy: Bool {
+        if moving != nil { return true }
         switch phase {
-        case .checking, .downloading, .working: true
-        default: false
+        case .checking, .downloading, .working, .switchVPN: return true
+        default: return false
         }
     }
 
@@ -428,6 +450,7 @@ final class InstallController: ObservableObject {
 
         if PairingStore.shared.selfPairing != nil, LoopbackVPN.isActive,
            let deviceApps = try? await DeviceOps.listApps(interactive: false) {
+            settle(installed: deviceApps)
             if let app = deviceApps.first(where: { StoreApp.matching(bundleID: $0.bundleID) == store }) {
                 presence[store] = .installed(version: app.version)
             } else {
@@ -453,9 +476,8 @@ final class InstallController: ObservableObject {
 
     // MARK: - Deactivating
 
-    /// Apps whose profiles were taken off to free one of a free Apple ID's three
-    /// slots. iOS keeps the app and its data but won't open it until it's activated
-    /// (signed again). Auto refresh leaves these alone.
+    /// Apps taken off to free one of a free Apple ID's three slots, with their data
+    /// kept in AltLoad until they're activated. Auto refresh leaves these alone.
     @Published private(set) var deactivated: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "apps.deactivated") ?? [])
 
     func isDeactivated(_ app: InstalledApp) -> Bool { deactivated.contains(app.bundleID) }
@@ -465,24 +487,122 @@ final class InstallController: ObservableObject {
         UserDefaults.standard.set(Array(deactivated), forKey: "apps.deactivated")
     }
 
-    /// Takes the app's provisioning profiles (its extensions' too) off the iPhone.
-    func deactivate(_ app: InstalledApp) async throws {
-        try await DeviceOps.run(["op": "remove_profiles", "appIds": [app.bundleID]])
+    /// AltLoad 2.2.0 only took an app's profile away. iOS still counts those, so they
+    /// can be deactivated once more to really free the slot.
+    func stillTakesSlot(_ app: InstalledApp) -> Bool { isDeactivated(app) && !AppData.isSaved(app.bundleID) }
+
+    /// Apps whose removal started and wasn't seen through, after a crash or a lost
+    /// connection. `settle` finds out what became of them.
+    private var unsettled: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: "apps.takingOff") ?? []) }
+        set { UserDefaults.standard.set(Array(newValue), forKey: "apps.takingOff") }
+    }
+
+    private func settle(installed: [DeviceOps.DeviceApp]) {
+        guard !unsettled.isEmpty, moving == nil else { return }
+        for id in unsettled {
+            if installed.contains(where: { $0.bundleID == id }) {
+                // Still there with its data, so a copy of it would only get old.
+                AppData.delete(id)
+            } else if AppData.isSaved(id) {
+                setDeactivated(id, true)
+                AppLog.shared.info(.install, "\(id) had been taken off after all; its data is kept")
+            }
+        }
+        unsettled = []
+    }
+
+    /// The app being taken off or given its data back, and how far along that is.
+    @Published private(set) var moving: (bundleID: String, stage: String, fraction: Double?)?
+
+    /// Takes the app off the iPhone, which is what frees its place: iOS counts every
+    /// installed app. Its data is saved in AltLoad first. Returns false, with nothing
+    /// done, when it keeps data in an app group and `allowShared` isn't set.
+    func deactivate(_ app: InstalledApp, allowShared: Bool = false) async throws -> Bool {
+        guard !isBusy, !AutoRefresh.shared.running else { throw Busy() }
+        // Without its IPA it couldn't come back, and data still waiting to go back in
+        // would be replaced by what's in the app now.
+        guard app.refreshTarget != nil, !hasDataWaiting(app) else { return true }
+        unsettled.insert(app.bundleID)
+        defer { moving = nil }
+        moving = (app.bundleID, String(localized: "Saving its data…"), nil)
+        UIApplication.shared.isIdleTimerDisabled = true
+        defer { UIApplication.shared.isIdleTimerDisabled = false }
+        let outcome: AppData.Outcome
+        do {
+            outcome = try await AppData.takeOff(app.bundleID, allowShared: allowShared) { [weak self] _, fraction in
+                self?.moving?.fraction = fraction
+            }
+        } catch {
+            AppLog.shared.error(.install, "\(app.name) couldn't be taken off: \(error.localizedDescription)")
+            // The connection may have gone right after the app did.
+            if let installed = try? await DeviceOps.listApps(interactive: false) {
+                moving = nil
+                settle(installed: installed)
+                if !stillTakesSlot(app), isDeactivated(app) { return true }
+            }
+            throw error
+        }
+        unsettled.remove(app.bundleID)
+        guard case .removed = outcome else { return false }
         setDeactivated(app.bundleID, true)
-        AppLog.shared.info(.install, "Deactivated \(app.name)")
+        if let store = app.store { presence[store.base] = .missing }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminderID(app)])
+        AppLog.shared.info(.install, "Took \(app.name) off and kept its data")
+        return true
+    }
+
+    /// Whether `app` is installed again but its saved data couldn't go back in yet.
+    func hasDataWaiting(_ app: InstalledApp) -> Bool {
+        !isDeactivated(app) && AppData.isSaved(app.bundleID)
+    }
+
+    /// Another try at `hasDataWaiting`.
+    func putDataBack(_ app: InstalledApp) async throws {
+        guard !isBusy else { throw Busy() }
+        defer { moving = nil }
+        moving = (app.bundleID, String(localized: "Putting its data back…"), nil)
+        try await AppData.putBack(app.bundleID) { [weak self] _, fraction in self?.moving?.fraction = fraction }
+        AppLog.shared.info(.install, "Put \(app.name)'s data back")
+    }
+
+    /// Gives a reinstalled app the data it was taken off with.
+    private func restoreData(of app: InstalledApp) async {
+        guard deactivated.contains(app.bundleID), AppData.isSaved(app.bundleID) else { return }
+        enter(.install)
+        phase = .working(String(localized: "Putting its data back…"), nil)
+        do {
+            try await AppData.putBack(app.bundleID) { [weak self] _, fraction in
+                self?.phase = .working(String(localized: "Putting its data back…"), fraction)
+            }
+            notes.append(String(localized: "Its data is back too."))
+        } catch {
+            AppLog.shared.error(.install, "\(app.name)'s data couldn't go back: \(error.localizedDescription)")
+            notes.append(String(localized: "Its data couldn't go back yet, but AltLoad still has it. Before you use the app, touch and hold it in Your Apps and choose Put Data Back."))
+        }
     }
 
     /// Signs the app again, which gives it a new profile. It counts as active once
     /// that worked, whichever way it was signed.
     func activate(_ app: InstalledApp) {
-        guard let target = app.refreshTarget else { return }
+        guard !isBusy, let target = app.refreshTarget else { return }
         begin(target)
+        // With the password saved there's nothing to ask, so it starts right away.
+        let email = app.appleID ?? AppleIDStore.email
+        guard PairingStore.shared.selfPairing != nil, let password = AppleIDStore.password(for: email) else { return }
+        Task { await run(AppleIDCredentials(email: email, password: password), target: target) }
+    }
+
+    struct Busy: LocalizedError {
+        var errorDescription: String? { String(localized: "AltLoad is busy with another install.") }
     }
 
     /// Stops listing an app. It stays on the iPhone until the user deletes it there.
     func forget(_ app: InstalledApp) {
         apps.removeAll { $0.bundleID == app.bundleID }
         setDeactivated(app.bundleID, false)
+        unsettled.remove(app.bundleID)
+        AppData.delete(app.bundleID)
         save()
         if let store = app.store { pin(nil, for: store) }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminderID(app)])
@@ -513,6 +633,7 @@ final class InstallController: ObservableObject {
         pending = nil
         phase = .idle
         pairingNote = nil
+        notes = []
         flowRelease = nil
         if device == nil, case .store(let store) = target, isOnDevice(store) { flowRelease = pinned[store] }
         configureSteps(for: target)
@@ -622,6 +743,47 @@ final class InstallController: ObservableObject {
         }
     }
 
+    private static let udidKey = "device.udid"
+    private var switching: CheckedContinuation<Bool, Never>?
+
+    /// Pauses the install until the VPN that `need` is about is on. False when cancelled.
+    private func switchVPN(to need: VPNNeed) async -> Bool {
+        endSwitch(false)
+        if need == .tunnel { enter(.vpn) }
+        AppLog.shared.info(.vpn, "Paused to switch VPNs: needs the \(need.rawValue)")
+        phase = .switchVPN(need)
+        guard await withCheckedContinuation({ switching = $0 }) else { return false }
+        phase = .working(String(localized: "Connecting to this device…"), nil)
+        guard need == .tunnel, let pairing = PairingStore.shared.selfPairing else { return true }
+        // A refusal shows up as the install's own connection error.
+        do { try await MobileDataLink.shared.ensure(pairingPath: pairing.fileURL.path, interactive: true) }
+        catch MobileDataLink.LinkError.cancelled { return false }
+        catch {}
+        return true
+    }
+
+    private func endSwitch(_ goOn: Bool) {
+        let waiting = switching
+        switching = nil
+        waiting?.resume(returning: goOn)
+    }
+
+    /// The user has switched VPNs.
+    func vpnSwitched() { endSwitch(true) }
+
+    /// Back in AltLoad: goes on by itself once the tunnel is up. When the internet is
+    /// needed only the user can tell.
+    func resumeIfTunnelIsUp() {
+        guard case .switchVPN(.tunnel) = phase else { return }
+        Task {
+            for _ in 0..<12 {
+                guard case .switchVPN(.tunnel) = phase else { return }
+                if LoopbackVPN.isActive { return endSwitch(true) }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
+    }
+
     /// Continue an install parked at `.needsVPN`, e.g. when the loopback VPN sends
     /// the user back via `altload://`.
     func resumeAfterVPN(skipCheck: Bool = false) {
@@ -672,6 +834,7 @@ final class InstallController: ObservableObject {
     func cancel() {
         twoFactor = nil
         revoke = nil
+        endSwitch(false)
         if let session { altload_install_session_cancel(session) }
     }
 
@@ -712,15 +875,24 @@ final class InstallController: ObservableObject {
         lastInstallDuration = nil
         phase = .checking
         pairingNote = nil
+        notes = []
         enter(.download)
         UIApplication.shared.isIdleTimerDisabled = true
         defer { UIApplication.shared.isIdleTimerDisabled = false }
 
         // 0. An app that's already signed may only need a new profile.
         let other = otherDevice
+        let pauses = PauseForVPN.isOn && other == nil && !quiet
+        if pauses, LoopbackVPN.isActive {
+            guard await switchVPN(to: .internet) else {
+                phase = .idle
+                return
+            }
+            phase = .checking
+        }
         let chosen = chosenRelease(for: target)
         if let chosen { AppLog.shared.info(.install, "Version \(chosen.version) was picked") }
-        if other == nil, let existing, ipaOverride == nil, await canRenew(existing, target: target, credentials: credentials) {
+        if other == nil, !pauses, let existing, !deactivated.contains(existing.bundleID), !unsettled.contains(existing.bundleID), ipaOverride == nil, await canRenew(existing, target: target, credentials: credentials) {
             enter(.vpn)
             guard skipVPNCheck || LoopbackVPN.isActive else {
                 pending = (credentials, target, nil)
@@ -775,7 +947,7 @@ final class InstallController: ObservableObject {
                 if chosen == nil, releases[store] == nil { await loadCatalog(store) }
                 if let release = chosen ?? releases[store] {
                     do {
-                        ipa = try await StoreCatalog.download(store, release) { [weak self] fraction in
+                        ipa = try await StoreCatalog.download(store, release, exactly: chosen != nil) { [weak self] fraction in
                             Task { @MainActor in
                                 self?.phase = .downloading(fraction)
                                 self?.enter(.download, fraction)
@@ -799,8 +971,8 @@ final class InstallController: ObservableObject {
         }
 
         // 2. the loopback VPN has to be on so 10.7.0.1 loops back into this iPhone.
-        enter(.vpn)
-        if other == nil && !skipVPNCheck && !LoopbackVPN.isActive {
+        if !pauses { enter(.vpn) }
+        if other == nil && !pauses && !skipVPNCheck && !LoopbackVPN.isActive {
             pending = (credentials, target, ipa)
             phase = .needsVPN
             return
@@ -811,7 +983,7 @@ final class InstallController: ObservableObject {
             return
         }
 
-        if other == nil {
+        if other == nil, !pauses {
             do {
                 try await MobileDataLink.shared.ensure(pairingPath: pairing.fileURL.path, interactive: !quiet)
             } catch MobileDataLink.LinkError.cancelled {
@@ -833,7 +1005,9 @@ final class InstallController: ObservableObject {
             ipa: ipa,
             fallbackName: target.title,
             existingBundleID: existing?.bundleID,
-            customIPA: target.store == nil)
+            customIPA: target.store == nil,
+            pauses: pauses,
+            handsOver: target.store?.takesSignIn == true && SignInHandover.isOn)
 
         switch outcome {
         case .installed(var app, let teamNote):
@@ -854,6 +1028,7 @@ final class InstallController: ObservableObject {
             // Husk need this iPhone's pairing file in their Documents.
             // An app with its own JIT helper is told apart by the store that was
             // picked, since its bundle ID is whatever its build chose.
+            await restoreData(of: app)
             var builtInJIT = false
             if case .store(let store) = target { builtInJIT = store.hasBuiltInJIT }
             if PairingDestination.placesAutomatically(app.bundleID) || builtInJIT {
@@ -863,6 +1038,8 @@ final class InstallController: ObservableObject {
             apps.insert(app, at: 0)
             save()
             setDeactivated(app.bundleID, false)
+            // Newly installed, so a copy from a removal that broke off may be the only one.
+            unsettled.remove(app.bundleID)
             scheduleExpiryReminder(for: app)
             if let store = app.store { presence[store.base] = .installed(version: app.version) }
             lastInstallDuration = Date().timeIntervalSince(started)
@@ -1007,6 +1184,8 @@ final class InstallController: ObservableObject {
     private struct InstallDetails {
         let teamName: String?
         let teamNote: String?
+        /// "given", why the app couldn't be signed in, or nil when it takes no sign-in.
+        let signIn: String?
         let entitlements: [String]
 
         init?(session: OpaquePointer) {
@@ -1019,6 +1198,7 @@ final class InstallController: ObservableObject {
             let id = team?["id"] as? String ?? ""
             teamName = name.isEmpty ? (id.isEmpty ? nil : id) : name
             teamNote = json["teamNote"] as? String
+            signIn = json["signIn"] as? String
             entitlements = (json["entitlements"] as? [String: Any])?.keys.sorted() ?? []
         }
     }
@@ -1039,7 +1219,7 @@ final class InstallController: ObservableObject {
             AppLog.shared.error(.install, "Install failed at \(step): \(message)")
         case .idle:
             switch old {
-            case .checking, .downloading, .working: AppLog.shared.info(.install, "Install cancelled")
+            case .checking, .downloading, .working, .switchVPN: AppLog.shared.info(.install, "Install cancelled")
             default: break
             }
         default:
@@ -1054,7 +1234,9 @@ final class InstallController: ObservableObject {
         ipa: URL,
         fallbackName: String,
         existingBundleID: String?,
-        customIPA: Bool
+        customIPA: Bool,
+        pauses: Bool,
+        handsOver: Bool
     ) async -> Outcome {
         guard let session = altload_install_session_new() else {
             return .failed(String(localized: "Couldn't start an install session."))
@@ -1075,6 +1257,9 @@ final class InstallController: ObservableObject {
         if let teamID {
             teamID.withCString { altload_install_session_set_team(session, $0) }
         }
+        altload_install_session_give_sign_in(session, handsOver)
+        // Off when null. The UDID saves a switch; the core looks in the pairing file too.
+        if pauses { (UserDefaults.standard.string(forKey: Self.udidKey) ?? "").withCString { altload_install_session_pause_for_vpn(session, $0) } }
         // A friend's signing key isn't left on this iPhone.
         if otherDevice != nil, !AppleIDStore.accounts.contains(where: { $0.caseInsensitiveCompare(credentials.email) == .orderedSame }) {
             let folder = Self.friendFolder.appendingPathComponent(credentials.email.lowercased().filter { $0.isLetter || $0.isNumber }, isDirectory: true)
@@ -1082,10 +1267,11 @@ final class InstallController: ObservableObject {
             folder.path.withCString { altload_install_session_set_private_folder(session, $0) }
         }
 
-        let outcome: Outcome = await withCheckedContinuation { continuation in
+        let isFriend = otherDevice != nil
+        let (outcome, signIn): (Outcome, String?) = await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 guard let session = OpaquePointer(bitPattern: sessionBits) else {
-                    continuation.resume(returning: .failed(String(localized: "Invalid session.")))
+                    continuation.resume(returning: (.failed(String(localized: "Invalid session.")), nil))
                     return
                 }
                 var owned: [UnsafeMutablePointer<CChar>] = []
@@ -1126,6 +1312,7 @@ final class InstallController: ObservableObject {
                     UnsafeMutableRawPointer(bitPattern: ctxBits), &result)
 
                 let outcome: Outcome
+                var signIn: String?
                 if rc == 0 {
                     let expiry = result.expiration_unix > 0
                         ? Date(timeIntervalSince1970: TimeInterval(result.expiration_unix))
@@ -1143,6 +1330,9 @@ final class InstallController: ObservableObject {
                     let details = InstallDetails(session: session)
                     app.grantedEntitlements = details?.entitlements
                     app.teamName = details?.teamName
+                    let udid = string(result.udid)
+                    if !isFriend, !udid.isEmpty { UserDefaults.standard.set(udid, forKey: Self.udidKey) }
+                    signIn = details?.signIn
                     outcome = .installed(app, details?.teamNote)
                 } else {
                     let message = string(result.error)
@@ -1156,7 +1346,7 @@ final class InstallController: ObservableObject {
                     free(p)
                 }
                 endpointBuffer.deallocate()
-                continuation.resume(returning: outcome)
+                continuation.resume(returning: (outcome, signIn))
             }
         }
 
@@ -1165,6 +1355,12 @@ final class InstallController: ObservableObject {
         Unmanaged<InstallController>.fromOpaque(ctx).release()
         twoFactor = nil
         revoke = nil
+        if let signIn {
+            AppLog.shared.info(.install, "Sign-in for the app: \(signIn)")
+            notes.append(signIn == "given"
+                ? String(localized: "It gets your Apple ID when you first open it, so you don't have to type it there. Apple may still ask for a code once.")
+                : String(localized: "Your Apple ID couldn't be given to the app, so sign in there yourself."))
+        }
         return outcome
     }
 
@@ -1199,6 +1395,8 @@ final class InstallController: ObservableObject {
         if lower.hasPrefix("signing in") || lower.hasPrefix("registering")
             || lower.hasPrefix("loading your developer") || lower.hasPrefix("using team") || lower.hasPrefix("team ") {
             enter(.signIn, value)
+        } else if lower.hasPrefix("signing the app in") {
+            enter(.install, value)
         } else if lower.hasPrefix("signing") || lower.hasPrefix("enabling entitlements")
                     || lower.hasPrefix("preparing altstore") {
             enter(.sign, value)
@@ -1211,6 +1409,11 @@ final class InstallController: ObservableObject {
     }
 
     fileprivate func presentPrompt(kind: Int32, json: Data) {
+        if kind == 4 {
+            let need = (try? JSONDecoder().decode([String: String].self, from: json))?["need"].flatMap(VPNNeed.init) ?? .tunnel
+            Task { respond(await switchVPN(to: need) ? "go" : "abort") }
+            return
+        }
         AppLog.shared.info(.install, kind == 1 ? "Apple asked for a two-factor code" : "No free certificate slot, asking which to revoke")
         if quiet {
             quietStop = kind == 1

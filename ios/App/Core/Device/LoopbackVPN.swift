@@ -10,7 +10,8 @@ import UIKit
 /// 10.7.0.1 is routed into a tunnel that sends each packet back with source and
 /// destination swapped, and the connection arrives from an "external" host.
 ///
-/// The tunnel is the "AltLoad" tunnel in the WireGuard app (App Store). Its other
+/// The tunnel is the "AltLoad" tunnel in the WireGuard app (App Store), the same one
+/// SideStore uses, so either app can answer it. Its other
 /// end is AltLoad itself: the Rust core answers WireGuard on 127.0.0.1
 /// (`core/src/loopback.rs`), so nothing leaves the phone. LocalDevVPN did the same
 /// job until it left the App Store. To other apps AltLoad looks like it: same
@@ -48,6 +49,17 @@ enum LoopbackVPN {
             let error = takeString(altload_loopback_error())
             AppLog.shared.info(.vpn, "AltLoad's tunnel end couldn't start: \(error)")
         }
+    }
+
+    /// Lets another app (SideStore, say) answer the tunnel while AltLoad is in the
+    /// background with nothing to do. Suspended, AltLoad would hold the port without
+    /// answering. `startResponder` takes it back.
+    @MainActor
+    static func releaseIfIdle() {
+        guard !AltServerHost.shared.staysAwake, !InstallController.shared.isBusy,
+              !PairingController.shared.isRunning, !AutoRefresh.shared.running,
+              !LocationSpoofer.shared.isRunning else { return }
+        altload_loopback_stop()
     }
 
     /// The WireGuard config, written to a file the share sheet can hand to WireGuard.
@@ -90,7 +102,7 @@ enum LoopbackVPN {
     }
 
     /// True when a VPN interface (utun*) holds an address in the same /16 as the
-    /// target (the AltLoad tunnel: interface 10.7.1.1, peer 10.7.0.1).
+    /// target (the AltLoad tunnel: interface 10.7.0.10, peer 10.7.0.1).
     static var isActive: Bool {
         let prefix = targetIP.split(separator: ".").prefix(2).joined(separator: ".") + "."
         var head: UnsafeMutablePointer<ifaddrs>?

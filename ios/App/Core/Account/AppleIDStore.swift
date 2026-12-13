@@ -77,6 +77,20 @@ enum AppleIDStore {
         SecItemDelete(query as CFDictionary)
     }
 
+    /// Takes the Apple ID altpair (or another AltLoad) signed this app with, left in
+    /// a file AltLoad deletes here. What's already saved stays as it is.
+    static func takeHandedOverSignIn() {
+        let file = URL.libraryDirectory.appending(path: "altload-signin.json")
+        guard let data = try? Data(contentsOf: file) else { return }
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard let json = try? JSONDecoder().decode([String: String?].self, from: data),
+              let account = json["email"] ?? nil, let password = json["password"] ?? nil, !account.isEmpty, !password.isEmpty else { return }
+        if email.isEmpty { email = account }
+        guard self.password(for: account) == nil, email.caseInsensitiveCompare(account) == .orderedSame else { return }
+        savePassword(password, for: email)
+        AppLog.shared.info(.app, "Signed in with the Apple ID that installed AltLoad")
+    }
+
     static func forgetAll() {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

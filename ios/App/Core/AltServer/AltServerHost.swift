@@ -111,10 +111,12 @@ final class AltServerHost: ObservableObject {
         applyKeepAwake()
     }
 
-    /// Silent audio while AltServer wants it, or while the VPN should keep answering
-    /// other apps in the background.
+    /// AltServer wants to run in the background, or the VPN should keep answering other apps.
+    var staysAwake: Bool { (isEnabled && keepAwake) || LoopbackVPN.keepAnswering }
+
+    /// Silent audio while `staysAwake`.
     func applyKeepAwake() {
-        if (isEnabled && keepAwake) || LoopbackVPN.keepAnswering {
+        if staysAwake {
             keepAlive.startAudio()
         } else {
             keepAlive.stopAudio()

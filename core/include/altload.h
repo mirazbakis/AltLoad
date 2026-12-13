@@ -118,6 +118,13 @@ void altload_install_session_set_team(AltLoadInstallSession *session, const char
 void altload_install_session_ask_team(AltLoadInstallSession *session, bool ask);
 /* Keeps the next install's signing files in this folder; NULL for AltLoad's own. */
 void altload_install_session_set_private_folder(AltLoadInstallSession *session, const char *path);
+/* Signs AltLoad, AltStore, SideStore or Catalyst in with the install's own Apple ID.
+   The details' "signIn" is "given", why it couldn't be, or null for other apps. */
+void altload_install_session_give_sign_in(AltLoadInstallSession *session, bool give);
+/* Does what needs the internet first and asks (prompt kind 4, {"need":"tunnel"} or
+   {"need":"internet"}) before the other VPN is needed. Answer "go" or "abort".
+   udid: this device's, "" if not known; NULL turns it off. */
+void altload_install_session_pause_for_vpn(AltLoadInstallSession *session, const char *udid);
 /* After a successful install: {"team":{"id","name","type","kind"},"teamNote":…,
    "entitlements":{…the profile's entitlements…}}, or NULL. kind is "free",
    "individual", "organization" or "unknown". Free with altload_string_free. */
@@ -174,7 +181,8 @@ int32_t altload_renew_profiles_run(AltLoadInstallSession *session,
 
 /* Opens the tunnel from config (pairing_file_path, host_name, endpoints; the
    Apple ID fields are ignored) and runs one op from request_json:
-   install_app, install_profiles, remove_profiles, remove_app, list_apps, place_file.
+   install_app, install_profiles, remove_profiles, remove_app, take_off_app,
+   restore_app_data, list_apps, place_file.
    Returns 0 with result JSON in *out_json, or 1 with an error message.
    Free *out_json with altload_string_free. Blocking. */
 int32_t altload_device_run(const AltLoadInstallConfig *config,

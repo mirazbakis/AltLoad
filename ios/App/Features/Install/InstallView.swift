@@ -20,6 +20,10 @@ struct InstallView: View {
     @ObservedObject private var autoRefresh = AutoRefresh.shared
     @ObservedObject private var sources = AppSources.shared
     @State private var sourceError: String?
+    @State private var takingOff: InstalledApp?
+    @State private var takingOffShared: InstalledApp?
+    @State private var forgetting: InstalledApp?
+    @State private var movingError: String?
     @AppStorage(StoreApp.defaultsKey) private var selectedRaw = StoreApp.altstore.rawValue
     @State private var showImporter = false
     @State private var showSources = false
@@ -346,6 +350,29 @@ struct InstallView: View {
     private var yourApps: some View {
         VStack(spacing: 10) {
             SectionLabel(title: "Your Apps", trailing: "\(controller.apps.count)")
+                .alert(String(localized: "Deactivate \(takingOff?.name ?? "")?"), isPresented: presence(of: $takingOff), presenting: takingOff) { app in
+                    Button(String(localized: "Deactivate")) { deactivate(app) }
+                    Button(String(localized: "Cancel"), role: .cancel) {}
+                } message: { _ in
+                    Text("It leaves your Home Screen, which frees its place for another app. AltLoad saves its data first and puts it back when you tap Activate. Close the app first, and don't delete AltLoad in the meantime.")
+                }
+                .alert(String(localized: "Some data can't be kept"), isPresented: presence(of: $takingOffShared), presenting: takingOffShared) { app in
+                    Button(String(localized: "Deactivate Anyway"), role: .destructive) { deactivate(app, allowShared: true) }
+                    Button(String(localized: "Cancel"), role: .cancel) {}
+                } message: { app in
+                    Text("\(app.name) also keeps data in a shared folder that iOS deletes with the app. AltStore and SideStore keep their list of apps there. Nothing was removed yet.")
+                }
+                .alert(String(localized: "Delete its saved data?"), isPresented: presence(of: $forgetting), presenting: forgetting) { app in
+                    Button(String(localized: "Delete"), role: .destructive) { controller.forget(app) }
+                    Button(String(localized: "Cancel"), role: .cancel) {}
+                } message: { app in
+                    Text("AltLoad holds the only copy of \(app.name)'s data. It's deleted when you stop tracking the app.")
+                }
+                .alert(String(localized: "That didn't work"), isPresented: Binding(get: { movingError != nil }, set: { if !$0 { movingError = nil } })) {
+                    Button(String(localized: "OK")) { movingError = nil }
+                } message: {
+                    Text(movingError ?? "")
+                }
             ForEach(controller.apps) { app in
                 appRow(app)
                     .contextMenu {
@@ -358,20 +385,43 @@ struct InstallView: View {
                                 }
                             }
                         }
-                        if !controller.isDeactivated(app), app.bundleID != Bundle.main.bundleIdentifier {
-                            Button(String(localized: "Deactivate"), systemImage: "moon.zzz") {
-                                Task {
-                                    do { try await controller.deactivate(app) }
-                                    catch { sourceError = error.localizedDescription }
+                        if !controller.isDeactivated(app) || controller.stillTakesSlot(app), app.bundleID != Bundle.main.bundleIdentifier {
+                            if app.refreshTarget != nil, !controller.hasDataWaiting(app) {
+                                Button(controller.stillTakesSlot(app) ? String(localized: "Free up a slot") : String(localized: "Deactivate"),
+                                       systemImage: "moon.zzz") { takingOff = app }
+                                    .disabled(controller.moving != nil || controller.isBusy)
+                            }
+                            if controller.hasDataWaiting(app) {
+                                Button(String(localized: "Put Data Back"), systemImage: "arrow.down.doc") {
+                                    Task {
+                                        do { try await controller.putDataBack(app) }
+                                        catch { movingError = error.localizedDescription }
+                                    }
                                 }
+                                .disabled(controller.isBusy)
                             }
                         }
                         Button(String(localized: "Stop Tracking"), systemImage: "minus.circle", role: .destructive) {
-                            controller.forget(app)
+                            if AppData.isSaved(app.bundleID) { forgetting = app } else { controller.forget(app) }
                         }
+                        .disabled(controller.moving != nil)
                     }
             }
         }
+    }
+
+    private func deactivate(_ app: InstalledApp, allowShared: Bool = false) {
+        Task {
+            do {
+                if try await !controller.deactivate(app, allowShared: allowShared) { takingOffShared = app }
+            } catch {
+                movingError = error.localizedDescription
+            }
+        }
+    }
+
+    private func presence(of app: Binding<InstalledApp?>) -> Binding<Bool> {
+        Binding(get: { app.wrappedValue != nil }, set: { if !$0 { app.wrappedValue = nil } })
     }
 
     private func appRow(_ app: InstalledApp) -> some View {
@@ -408,7 +458,11 @@ struct InstallView: View {
     }
 
     private func appDetail(_ app: InstalledApp) -> String {
-        if controller.isDeactivated(app) { return String(localized: "Deactivated: frees a slot, keeps its data") }
+        if let moving = controller.moving, moving.bundleID == app.bundleID {
+            return moving.fraction.map { "\(moving.stage) \($0.formatted(.percent.precision(.fractionLength(0))))" } ?? moving.stage
+        }
+        if controller.isDeactivated(app), !controller.stillTakesSlot(app) { return String(localized: "Deactivated: frees a slot, keeps its data") }
+        if controller.hasDataWaiting(app) { return String(localized: "Its old data is waiting in AltLoad") }
         if autoRefresh.revoked.contains(app.bundleID) { return String(localized: "Certificate revoked") }
         if app.store == nil && app.refreshTarget == nil { return String(localized: "Add the IPA again to refresh") }
         let version = String(localized: "Version \(app.version)")

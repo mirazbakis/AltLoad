@@ -110,6 +110,9 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// Has its own Apple sign-in, which AltLoad can fill in.
+    var takesSignIn: Bool { isSideStore || self == .altstore || self == .altstoreBeta }
+
     /// Emulators that only run with a debugger's help. AltLoad offers to open them with JIT.
     var needsJIT: Bool { self == .utm || self == .melonx }
 
@@ -163,8 +166,18 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
     /// releases and a known-good build to fall back on.
     var fallbackFeeds: [StoreFeed] {
         switch self {
-        case .altstore, .altstoreBeta:
-            []
+        // Their pages move now and then. The file host has the same source, and the
+        // pinned builds are on it too.
+        case .altstore:
+            [
+                .source(URL(string: "https://cdn.altstore.io/file/altstore/apps.json")!),
+                .pinned(version: "2.3.4", url: URL(string: "https://cdn.altstore.io/file/altstore/apps/altstore/2_3_4.ipa")!)
+            ]
+        case .altstoreBeta:
+            [
+                .source(URL(string: "https://cdn.altstore.io/file/altstore/apps.json")!),
+                .pinned(version: "2.3.4b", url: URL(string: "https://cdn.altstore.io/file/altstore/apps/altstore/2_3_4_b.ipa")!)
+            ]
         case .sidestore:
             [
                 .source(URL(string: "https://sidestore.io/apps.json")!),
@@ -326,14 +339,55 @@ enum StoreCatalog {
         let primary = primaryFeed(store)
         var firstError: Error?
         for feed in [primary] + store.fallbackFeeds {
+            // What was listed last time is better than a build fixed into AltLoad.
+            if case .pinned = feed, let last = lastSeen(store) { return last }
             do {
-                return try await release(of: store, from: feed)
+                let found = try await release(of: store, from: feed)
+                if case .pinned = feed {} else { remember(found, for: store) }
+                return found
             } catch {
                 if firstError == nil { firstError = error }
             }
         }
         if store.isSideStore, firstError != nil { throw CatalogError.repositoryDown(store) }
         throw firstError ?? CatalogError.notListed(store)
+    }
+
+    private static func seenKey(_ store: StoreApp) -> String { "catalog.lastSeen.\(store.rawValue)" }
+
+    /// The newest release any feed listed, for when none answers. Only for the source
+    /// it came from, so changing the source in Settings doesn't bring an old one back.
+    private static func lastSeen(_ store: StoreApp) -> StoreRelease? {
+        guard let data = UserDefaults.standard.data(forKey: seenKey(store)),
+              let seen = try? JSONDecoder().decode([String: StoreRelease].self, from: data) else { return nil }
+        return seen[store.sourceURL().absoluteString]
+    }
+
+    private static func remember(_ release: StoreRelease, for store: StoreApp) {
+        let seen = [store.sourceURL().absoluteString: release]
+        UserDefaults.standard.set(try? JSONEncoder().encode(seen), forKey: seenKey(store))
+    }
+
+    /// Downloads `release`, or the same app from somewhere else when its file doesn't
+    /// arrive. `exactly` keeps to that version, for one the user picked.
+    static func download(_ store: StoreApp, _ release: StoreRelease, exactly: Bool,
+                         progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
+        do {
+            return try await download(store, release, progress: progress)
+        } catch {
+            if Task.isCancelled { throw error }
+            AppLog.shared.error(.install, "\(store.name) \(release.version) didn't download from \(release.downloadURL.host() ?? "?"): \(error.localizedDescription)")
+            var tried: Set<URL> = [release.downloadURL]
+            for feed in [primaryFeed(store)] + store.fallbackFeeds {
+                guard let other = try? await self.release(of: store, from: feed), tried.insert(other.downloadURL).inserted,
+                      !exactly || other.version == release.version else { continue }
+                if let ipa = try? await download(store, other, progress: progress) {
+                    AppLog.shared.info(.install, "Using \(store.name) \(other.version) from \(other.downloadURL.host() ?? "?") instead")
+                    return ipa
+                }
+            }
+            throw error
+        }
     }
 
     private static func primaryFeed(_ store: StoreApp) -> StoreFeed {
@@ -558,6 +612,10 @@ enum StoreCatalog {
         let (temp, response) = try await URLSession.shared.download(from: release.downloadURL, delegate: observer)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw CatalogError.http(store, http.statusCode)
+        }
+        // A sign-in or error page saved as an IPA would be reused until the next version.
+        guard let file = try? FileHandle(forReadingFrom: temp), (try? file.read(upToCount: 2)) == Data("PK".utf8) else {
+            throw CatalogError.notAnIPA
         }
         let destination = cacheDirectory.appendingPathComponent(fileName(store, version: release.version))
         try? FileManager.default.removeItem(at: destination)

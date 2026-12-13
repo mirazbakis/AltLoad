@@ -1,9 +1,13 @@
 //! AltLoad's loopback: the other end of the "AltLoad" tunnel in the WireGuard app.
+//! It is the tunnel of SideStore's em_proxy (SideStore.conf: the same keys, addresses
+//! and port), so whichever app is open answers it, and one tunnel does for all of them.
+//! The tunnel AltLoad 2.2.0 handed out, with keys and a port of its own, is still
+//! answered as well.
 //!
 //! An app can't reach its own iPhone's device services directly: iOS hands a
 //! connection to its own address over loopback, and remotepairingd doesn't take
 //! those as coming from another machine. The WireGuard app (App Store) can route
-//! one address, 10.7.0.1, into a tunnel whose peer is 127.0.0.1:LOOPBACK_PORT.
+//! one address, 10.7.0.1, into a tunnel whose peer is 127.0.0.1.
 //! This module is that peer. It completes WireGuard's handshake as the responder,
 //! decrypts each packet, swaps its source and destination addresses and sends it
 //! back. iOS then sees AltLoad's connection to 10.7.0.1 arrive from 10.7.0.1, an
@@ -17,14 +21,15 @@
 //! is nothing for a key to protect. Fixed keys let the site and the app hand out
 //! one config that works everywhere.
 //!
-//! The protocol is WireGuard's (Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s), written
-//! here for the responder side only, with no cookies: nothing but this iPhone can
-//! send to the socket.
+//! The protocol is WireGuard's (Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s), with no
+//! cookies: nothing but this iPhone can send to the socket. WireGuard starts the
+//! handshakes, except when a packet comes for a session made with another app (or an
+//! earlier run): then this side starts one, as WireGuard would wait 15 seconds.
 
 use std::collections::HashMap;
 use std::net::{SocketAddr, UdpSocket};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Mutex, OnceLock};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use base64::Engine as _;
@@ -35,32 +40,43 @@ use chacha20poly1305::{ChaCha20Poly1305, Key, Nonce};
 use hmac::SimpleHmac;
 use x25519_dalek::{PublicKey, StaticSecret};
 
-/// UDP port on 127.0.0.1 the WireGuard config points at.
-pub const LOOPBACK_PORT: u16 = 51842;
-/// The tunnel's own address on this iPhone, and the one address it routes.
-/// Same numbers LocalDevVPN used, so the rest of AltLoad (and the address
-/// setting) doesn't change.
-pub const INTERFACE_ADDRESS: &str = "10.7.1.1";
-pub const TARGET_ADDRESS: &str = "10.7.0.1";
+/// A tunnel this module answers.
+struct Tunnel {
+    /// UDP port on 127.0.0.1 its config points at.
+    port: u16,
+    private: &'static str,
+    client_public: &'static str,
+}
 
-const RESPONDER_PRIVATE: &str = "iJU2L6Bg7SxuIwQujmilmLQuo84/LWwDeYk7GqH0e2k=";
-const RESPONDER_PUBLIC: &str = "Y+ZLuEAvsIpcGKqRIOKJmFnoai6t1qpG6X7/dlZzTyw=";
-const CLIENT_PRIVATE: &str = "uMezcxmmMCu2upwlaviYBuHqyhonOeGNU4lx9zFIpks=";
-const CLIENT_PUBLIC: &str = "rAkolwZ7R8FS6vLmxxb3BZSjBFKY21RrTbNP/T8c3hI=";
+/// SideStore's, the one in `wireguard_config`.
+const SHARED: Tunnel = Tunnel {
+    port: 51820,
+    private: "UI+sCDEketXDq6vOAidLe0mYiHogMh1TA2zg3CqlxEA=",
+    client_public: "ow01dGyrgRSrjln9bGb6fx0FwY5XKSVMTaoKQ2GDSkM=",
+};
+/// The one from AltLoad 2.2.0.
+const OLDER: Tunnel = Tunnel {
+    port: 51842,
+    private: "iJU2L6Bg7SxuIwQujmilmLQuo84/LWwDeYk7GqH0e2k=",
+    client_public: "rAkolwZ7R8FS6vLmxxb3BZSjBFKY21RrTbNP/T8c3hI=",
+};
+const TUNNELS: [Tunnel; 2] = [SHARED, OLDER];
 
-/// The config to import into WireGuard. No DNS line, so the tunnel never touches
-/// DNS (AltLoad DNS keeps doing that), and only 10.7.0.1 goes through it.
+/// The config to import into WireGuard: SideStore.conf without its PersistentKeepalive,
+/// which would have WireGuard call every few seconds with no app open to answer. No DNS
+/// line, so the tunnel never touches DNS (AltLoad DNS keeps doing that), and only
+/// 10.7.0.1 goes through it.
 pub fn wireguard_config() -> String {
     format!(
         "[Interface]\n\
-         PrivateKey = {CLIENT_PRIVATE}\n\
-         Address = {INTERFACE_ADDRESS}/32\n\
-         MTU = 1420\n\
+         PrivateKey = AIIeeUDvk3NeAFJ9BWCQvPJize/9WZibMnGJ/0rt5k4=\n\
+         Address = 10.7.0.10/24\n\
          \n\
          [Peer]\n\
-         PublicKey = {RESPONDER_PUBLIC}\n\
-         AllowedIPs = {TARGET_ADDRESS}/32\n\
-         Endpoint = 127.0.0.1:{LOOPBACK_PORT}\n"
+         PublicKey = kHDoekeYhBvfW9a9UQ+UCmpbG423eejTjcjW+DT+JF0=\n\
+         AllowedIPs = 10.7.0.1/32\n\
+         Endpoint = 127.0.0.1:{}\n",
+        SHARED.port
     )
 }
 
@@ -157,6 +173,19 @@ impl Session {
         self.recv_window |= 1 << back;
         true
     }
+
+    /// `packet`, already padded, as a message of this session.
+    fn seal_packet(&mut self, packet: &[u8]) -> Vec<u8> {
+        let c = self.send_counter;
+        self.send_counter += 1;
+        let sealed = seal(&self.send_key, c, packet, &[]);
+        let mut out = Vec::with_capacity(16 + sealed.len());
+        out.extend_from_slice(&[4, 0, 0, 0]);
+        out.extend_from_slice(&self.their_index.to_le_bytes());
+        out.extend_from_slice(&c.to_le_bytes());
+        out.extend_from_slice(&sealed);
+        out
+    }
 }
 
 struct Responder {
@@ -170,14 +199,27 @@ struct Responder {
     sessions: HashMap<u32, Session>,
     /// Newest TAI64N timestamp from the peer, so a replayed handshake is ignored.
     last_timestamp: [u8; 12],
+    /// The handshake this side started, until it's answered.
+    pending: Option<Pending>,
+    last_initiation: Option<Instant>,
 }
 
+/// A handshake of ours on its way: what its answer is checked with.
+struct Pending {
+    our_index: u32,
+    ephemeral: StaticSecret,
+    c: [u8; 32],
+    h: [u8; 32],
+}
+
+/// At least this long between handshakes started here.
+const INITIATE_EVERY: Duration = Duration::from_secs(2);
+
 impl Responder {
-    fn new() -> Self {
-        let private = StaticSecret::from(key32(RESPONDER_PRIVATE));
+    fn new(tunnel: &Tunnel) -> Self {
+        let private = StaticSecret::from(key32(tunnel.private));
         let public = PublicKey::from(&private).to_bytes();
-        debug_assert_eq!(public, key32(RESPONDER_PUBLIC));
-        let peer_public = key32(CLIENT_PUBLIC);
+        let peer_public = key32(tunnel.client_public);
         Self {
             private,
             public,
@@ -186,6 +228,8 @@ impl Responder {
             peer_mac1_key: hash(&[LABEL_MAC1, &peer_public]),
             sessions: HashMap::new(),
             last_timestamp: [0; 12],
+            pending: None,
+            last_initiation: None,
         }
     }
 
@@ -193,6 +237,7 @@ impl Responder {
     fn handle(&mut self, data: &[u8], from: SocketAddr) -> Option<Vec<u8>> {
         match data.first()? {
             1 if data.len() == 148 => self.initiation(data, from),
+            2 if data.len() == 92 => self.response(data, from),
             4 if data.len() >= 32 => self.transport(data, from),
             _ => None,
         }
@@ -244,10 +289,7 @@ impl Responder {
         h = hash(&[&h, &tau]);
         let empty = seal(&k, 0, &[], &h);
 
-        let mut our_index: u32 = rand_index();
-        while self.sessions.contains_key(&our_index) {
-            our_index = rand_index();
-        }
+        let our_index = self.free_index();
         let mut out = Vec::with_capacity(92);
         out.extend_from_slice(&[2, 0, 0, 0]);
         out.extend_from_slice(&our_index.to_le_bytes());
@@ -260,23 +302,105 @@ impl Responder {
 
         // Initiator→responder is the first key, responder→initiator the second.
         let [recv_key, send_key] = kdf::<2>(&c, &[]);
+        self.keep(our_index, their_index, send_key, recv_key, from);
+        Some(out)
+    }
+
+    fn free_index(&self) -> u32 {
+        loop {
+            let i = rand_index();
+            if !self.sessions.contains_key(&i) && self.pending.as_ref().is_none_or(|p| p.our_index != i) {
+                return i;
+            }
+        }
+    }
+
+    /// Adds a session, dropping the ones too old to be used.
+    fn keep(&mut self, our_index: u32, their_index: u32, send_key: [u8; 32], recv_key: [u8; 32], peer: SocketAddr) {
         let now = Instant::now();
         self.sessions.retain(|_, s| now.duration_since(s.created) < Duration::from_secs(200));
         while self.sessions.len() >= 3 {
-            let oldest = *self.sessions.iter().min_by_key(|(_, s)| s.created).map(|(i, _)| i)?;
+            let Some(oldest) = self.sessions.iter().min_by_key(|(_, s)| s.created).map(|(i, _)| *i) else { break };
             self.sessions.remove(&oldest);
         }
         self.sessions.insert(
             our_index,
-            Session { their_index, send_key, recv_key, send_counter: 0, recv_max: 0, recv_window: 0, peer: from, created: now },
+            Session { their_index, send_key, recv_key, send_counter: 0, recv_max: 0, recv_window: 0, peer, created: now },
         );
+    }
+
+    /// A handshake from this side, for a WireGuard that still uses a session this
+    /// doesn't have.
+    fn initiate(&mut self) -> Option<Vec<u8>> {
+        if self.last_initiation.is_some_and(|t| t.elapsed() < INITIATE_EVERY) {
+            return None;
+        }
+        self.last_initiation = Some(Instant::now());
+        let our_index = self.free_index();
+        let ephemeral = StaticSecret::random_from_rng(rand_core::OsRng);
+        let ephemeral_public = PublicKey::from(&ephemeral).to_bytes();
+        let peer = PublicKey::from(self.peer_public);
+
+        let mut c = hash(&[CONSTRUCTION]);
+        let mut h = hash(&[&c, IDENTIFIER]);
+        h = hash(&[&h, &self.peer_public]);
+        [c] = kdf::<1>(&c, &ephemeral_public);
+        h = hash(&[&h, &ephemeral_public]);
+        let [c2, k] = kdf::<2>(&c, ephemeral.diffie_hellman(&peer).as_bytes());
+        let enc_static = seal(&k, 0, &self.public, &h);
+        h = hash(&[&h, &enc_static]);
+        let [c3, k] = kdf::<2>(&c2, self.private.diffie_hellman(&peer).as_bytes());
+        let enc_time = seal(&k, 0, &tai64n(), &h);
+        h = hash(&[&h, &enc_time]);
+
+        let mut out = Vec::with_capacity(148);
+        out.extend_from_slice(&[1, 0, 0, 0]);
+        out.extend_from_slice(&our_index.to_le_bytes());
+        out.extend_from_slice(&ephemeral_public);
+        out.extend_from_slice(&enc_static);
+        out.extend_from_slice(&enc_time);
+        let m1 = mac1(&self.peer_mac1_key, &out);
+        out.extend_from_slice(&m1);
+        out.extend_from_slice(&[0u8; 16]);
+        self.pending = Some(Pending { our_index, ephemeral, c: c3, h });
         Some(out)
+    }
+
+    /// WireGuard's answer to `initiate`. An empty packet goes back, as WireGuard only
+    /// uses the session once something came through it.
+    fn response(&mut self, msg: &[u8], from: SocketAddr) -> Option<Vec<u8>> {
+        if mac1(&self.mac1_key, &msg[..60]) != msg[60..76] {
+            return None;
+        }
+        let pending = self.pending.as_ref()?;
+        if u32::from_le_bytes(msg[8..12].try_into().ok()?) != pending.our_index {
+            return None;
+        }
+        let their_index = u32::from_le_bytes(msg[4..8].try_into().ok()?);
+        let their_ephemeral: [u8; 32] = msg[12..44].try_into().ok()?;
+        let theirs = PublicKey::from(their_ephemeral);
+
+        let [c] = kdf::<1>(&pending.c, &their_ephemeral);
+        let mut h = hash(&[&pending.h, &their_ephemeral]);
+        let [c] = kdf::<1>(&c, pending.ephemeral.diffie_hellman(&theirs).as_bytes());
+        let [c] = kdf::<1>(&c, self.private.diffie_hellman(&theirs).as_bytes());
+        let [c, tau, k] = kdf::<3>(&c, &[0u8; 32]); // no preshared key
+        h = hash(&[&h, &tau]);
+        open(&k, 0, &msg[44..60], &h)?;
+
+        let our_index = pending.our_index;
+        self.pending = None;
+        let [send_key, recv_key] = kdf::<2>(&c, &[]);
+        self.keep(our_index, their_index, send_key, recv_key, from);
+        self.sessions.get_mut(&our_index).map(|s| s.seal_packet(&[]))
     }
 
     fn transport(&mut self, msg: &[u8], from: SocketAddr) -> Option<Vec<u8>> {
         let our_index = u32::from_le_bytes(msg[4..8].try_into().ok()?);
         let counter = u64::from_le_bytes(msg[8..16].try_into().ok()?);
-        let session = self.sessions.get_mut(&our_index)?;
+        let Some(session) = self.sessions.get_mut(&our_index) else {
+            return self.initiate();
+        };
         let mut packet = open(&session.recv_key, counter, &msg[16..], &[])?;
         if !session.accept_counter(counter) {
             return None;
@@ -291,15 +415,7 @@ impl Responder {
         // the IP header's length.
         let padded = packet.len().div_ceil(16) * 16;
         packet.resize(padded, 0);
-        let c = session.send_counter;
-        session.send_counter += 1;
-        let sealed = seal(&session.send_key, c, &packet, &[]);
-        let mut out = Vec::with_capacity(16 + sealed.len());
-        out.extend_from_slice(&[4, 0, 0, 0]);
-        out.extend_from_slice(&session.their_index.to_le_bytes());
-        out.extend_from_slice(&c.to_le_bytes());
-        out.extend_from_slice(&sealed);
-        Some(out)
+        Some(session.seal_packet(&packet))
     }
 }
 
@@ -319,6 +435,15 @@ fn reflect(packet: &mut Vec<u8>) -> Option<()> {
     Some(())
 }
 
+/// The time as WireGuard sends it.
+fn tai64n() -> [u8; 12] {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+    let mut t = [0u8; 12];
+    t[..8].copy_from_slice(&(0x4000_0000_0000_000a + now.as_secs()).to_be_bytes());
+    t[8..].copy_from_slice(&now.subsec_nanos().to_be_bytes());
+    t
+}
+
 fn rand_index() -> u32 {
     let mut b = [0u8; 4];
     rand_core::RngCore::fill_bytes(&mut rand_core::OsRng, &mut b);
@@ -328,99 +453,169 @@ fn rand_index() -> u32 {
 // ---------------------------------------------------------------- running it
 
 static RUNNING: AtomicBool = AtomicBool::new(false);
-static STOP: AtomicBool = AtomicBool::new(false);
+/// Goes up with every start and stop; a thread ends when it's no longer its own.
+static RUN: AtomicU64 = AtomicU64::new(0);
 /// Unix time (seconds) of the last packet reflected, 0 before the first.
 static LAST_PACKET: AtomicU64 = AtomicU64::new(0);
-static LAST_ERROR: OnceLock<Mutex<String>> = OnceLock::new();
+/// Why each of `TUNNELS` isn't answered here, or "".
+static ERRORS: Mutex<[String; 2]> = Mutex::new([String::new(), String::new()]);
 
-fn set_error(e: String) {
-    *LAST_ERROR.get_or_init(|| Mutex::new(String::new())).lock().unwrap() = e;
+/// Between tries while another app has the port.
+const BIND_RETRY: Duration = Duration::from_millis(700);
+
+fn set_error(tunnel: usize, e: String) {
+    ERRORS.lock().unwrap_or_else(|p| p.into_inner())[tunnel] = e;
 }
 
-/// Starts the loopback on a thread of its own, if it isn't running yet. Cheap
-/// to call before every connection. Returns an error when the port is taken,
-/// which on an iPhone means another copy (AltLoad in iSH, say) already answers.
-pub fn start() -> Result<(), String> {
-    if RUNNING.swap(true, Ordering::SeqCst) {
-        return Ok(());
-    }
-    let socket = match UdpSocket::bind(("127.0.0.1", LOOPBACK_PORT)) {
-        Ok(s) => s,
-        Err(e) => {
-            RUNNING.store(false, Ordering::SeqCst);
-            let msg = format!("127.0.0.1:{LOOPBACK_PORT}: {e}");
-            set_error(msg.clone());
-            return Err(msg);
+fn bind(tunnel: usize) -> Option<UdpSocket> {
+    let port = TUNNELS[tunnel].port;
+    match UdpSocket::bind(("127.0.0.1", port)) {
+        Ok(socket) => {
+            let _ = socket.set_read_timeout(Some(Duration::from_millis(500)));
+            set_error(tunnel, String::new());
+            Some(socket)
         }
-    };
-    let _ = socket.set_read_timeout(Some(Duration::from_millis(500)));
-    STOP.store(false, Ordering::SeqCst);
-    std::thread::Builder::new()
-        .name("altload-loopback".into())
-        .spawn(move || {
-            let mut responder = Responder::new();
-            let mut buf = vec![0u8; 65_536];
-            while !STOP.load(Ordering::SeqCst) {
-                let (n, from) = match socket.recv_from(&mut buf) {
-                    Ok(r) => r,
-                    Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => continue,
-                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
-                    Err(e) => {
-                        // iOS can take a suspended app's socket away. Rebinding on the
-                        // next start() brings it back.
-                        set_error(format!("loopback stopped: {e}"));
-                        break;
-                    }
-                };
-                if !from.ip().is_loopback() {
-                    continue;
-                }
-                if let Some(reply) = responder.handle(&buf[..n], from) {
-                    if reply[0] == 4 {
-                        let now = std::time::SystemTime::now()
-                            .duration_since(std::time::UNIX_EPOCH)
-                            .map(|d| d.as_secs())
-                            .unwrap_or(0);
-                        LAST_PACKET.store(now, Ordering::Relaxed);
-                    }
-                    let _ = socket.send_to(&reply, from);
-                }
+        Err(e) => {
+            set_error(tunnel, format!("127.0.0.1:{port}: {e}"));
+            None
+        }
+    }
+}
+
+/// Starts answering, if this isn't running yet. Cheap to call before every connection.
+/// Returns an error when another app (SideStore, say, or altpair) has the port of the
+/// shared tunnel. That app then answers it, and this takes over when it lets go.
+pub fn start() -> Result<(), String> {
+    if !RUNNING.swap(true, Ordering::SeqCst) {
+        let run = RUN.fetch_add(1, Ordering::SeqCst) + 1;
+        for tunnel in 0..TUNNELS.len() {
+            let socket = bind(tunnel);
+            let spawned = std::thread::Builder::new()
+                .name("altload-loopback".into())
+                .spawn(move || serve(tunnel, run, socket));
+            if let Err(e) = spawned {
+                stop();
+                return Err(e.to_string());
             }
-            RUNNING.store(false, Ordering::SeqCst);
-        })
-        .map_err(|e| {
-            RUNNING.store(false, Ordering::SeqCst);
-            e.to_string()
-        })?;
-    Ok(())
+        }
+    }
+    match last_error() {
+        e if e.is_empty() => Ok(()),
+        e => Err(e),
+    }
 }
 
+/// Answers one tunnel until `stop`, opening its socket again whenever it's lost.
+fn serve(tunnel: usize, run: u64, mut socket: Option<UdpSocket>) {
+    let wanted = || RUN.load(Ordering::SeqCst) == run;
+    let mut responder = Responder::new(&TUNNELS[tunnel]);
+    let mut buf = vec![0u8; 65_536];
+    while wanted() {
+        let Some(open) = &socket else {
+            std::thread::sleep(BIND_RETRY);
+            if wanted() {
+                socket = bind(tunnel);
+            }
+            continue;
+        };
+        let (n, from) = match open.recv_from(&mut buf) {
+            Ok(r) => r,
+            Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut | std::io::ErrorKind::Interrupted) => continue,
+            Err(e) => {
+                // iOS can take a suspended app's socket away.
+                set_error(tunnel, format!("loopback stopped: {e}"));
+                socket = None;
+                continue;
+            }
+        };
+        if !from.ip().is_loopback() {
+            continue;
+        }
+        if let Some(reply) = responder.handle(&buf[..n], from) {
+            // More than an empty packet.
+            if reply[0] == 4 && reply.len() > 32 {
+                let now = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_secs())
+                    .unwrap_or(0);
+                LAST_PACKET.store(now, Ordering::Relaxed);
+            }
+            let _ = open.send_to(&reply, from);
+        }
+    }
+}
+
+/// Lets the ports go, for other apps to answer.
 pub fn stop() {
-    STOP.store(true, Ordering::SeqCst);
+    if RUNNING.swap(false, Ordering::SeqCst) {
+        RUN.fetch_add(1, Ordering::SeqCst);
+    }
 }
 
+/// Whether this answers the shared tunnel.
 pub fn is_running() -> bool {
-    RUNNING.load(Ordering::SeqCst)
+    RUNNING.load(Ordering::SeqCst) && last_error().is_empty()
 }
 
 pub fn last_packet_unix() -> u64 {
     LAST_PACKET.load(Ordering::Relaxed)
 }
 
+/// Why the shared tunnel isn't answered here, or "".
 pub fn last_error() -> String {
-    LAST_ERROR.get().map(|m| m.lock().unwrap().clone()).unwrap_or_default()
+    ERRORS.lock().unwrap_or_else(|p| p.into_inner())[0].clone()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// The config's keys are the ones the shared tunnel is answered with.
     #[test]
     fn built_in_keys_match() {
-        let r = StaticSecret::from(key32(RESPONDER_PRIVATE));
-        assert_eq!(PublicKey::from(&r).to_bytes(), key32(RESPONDER_PUBLIC));
-        let c = StaticSecret::from(key32(CLIENT_PRIVATE));
-        assert_eq!(PublicKey::from(&c).to_bytes(), key32(CLIENT_PUBLIC));
+        let conf = wireguard_config();
+        let get = |k: &str| conf.lines().find_map(|l| l.strip_prefix(&format!("{k} = "))).unwrap().to_string();
+        let public = |private: &str| PublicKey::from(&StaticSecret::from(key32(private))).to_bytes();
+        assert_eq!(public(SHARED.private), key32(&get("PublicKey")));
+        assert_eq!(public(&get("PrivateKey")), key32(SHARED.client_public));
+        assert_eq!(get("Endpoint"), "127.0.0.1:51820");
+    }
+
+    /// The file on the site is the one the app shares.
+    #[test]
+    fn site_has_the_same_config() {
+        assert_eq!(include_str!("../../site/AltLoad.conf"), wireguard_config());
+    }
+
+    /// A packet for a session from before gets a handshake, then goes through. The other
+    /// side is a second Responder with the keys swapped, as WireGuard would be.
+    #[test]
+    fn starts_over_with_an_unknown_session() {
+        const APP: Tunnel = Tunnel {
+            port: 0,
+            private: "AIIeeUDvk3NeAFJ9BWCQvPJize/9WZibMnGJ/0rt5k4=",
+            client_public: "kHDoekeYhBvfW9a9UQ+UCmpbG423eejTjcjW+DT+JF0=",
+        };
+        let from: SocketAddr = "127.0.0.1:1".parse().unwrap();
+        let (mut ours, mut app) = (Responder::new(&SHARED), Responder::new(&APP));
+        let mut stale = vec![0u8; 48];
+        stale[0] = 4;
+        let initiation = ours.handle(&stale, from).unwrap();
+        assert_eq!(initiation.len(), 148);
+        assert!(ours.handle(&stale, from).is_none(), "one at a time");
+        let response = app.handle(&initiation, from).unwrap();
+        let confirm = ours.handle(&response, from).unwrap();
+        assert_eq!(confirm.len(), 32);
+        assert!(app.handle(&confirm, from).is_none());
+
+        let mut packet = vec![0x45, 0, 0, 20, 0, 0, 0, 0, 64, 6, 0, 0, 10, 7, 0, 10, 10, 7, 0, 1];
+        packet.resize(32, 0);
+        let session = app.sessions.values_mut().next().unwrap();
+        let sent = session.seal_packet(&packet);
+        let back = ours.handle(&sent, from).unwrap();
+        let session = app.sessions.values().next().unwrap();
+        let plain = open(&session.recv_key, u64::from_le_bytes(back[8..16].try_into().unwrap()), &back[16..], &[]).unwrap();
+        assert_eq!(&plain[12..20], &[10, 7, 0, 1, 10, 7, 0, 10]);
     }
 
     #[test]

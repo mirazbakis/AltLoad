@@ -6,6 +6,7 @@ struct AltLoadApp: App {
 
     init() {
         AppLog.shared.info(.app, "Launched: \(AppLog.deviceSummary)")
+        AppleIDStore.takeHandedOverSignIn()
         PairingController.shared.registerBackgroundTask()
         AutoRefresh.shared.registerBackgroundTask()
         // AltLoad's end of the WireGuard tunnel, so the VPN works whenever AltLoad runs.
@@ -185,6 +186,8 @@ struct RootView: View {
                 AltServerHost.shared.refresh()
                 AutoRefresh.shared.checkIfDue()
                 Task { await updates.check() }
+            } else if phase == .background {
+                LoopbackVPN.releaseIfIdle()
             }
         }
         .task { await updates.check() }

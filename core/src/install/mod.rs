@@ -57,6 +57,7 @@ use tokio::sync::{mpsc, Mutex as AsyncMutex};
 
 mod account;
 mod borrowed;
+mod appdata;
 mod bundle;
 mod device;
 mod extensions;
@@ -64,6 +65,7 @@ mod jit;
 mod prompts;
 mod refresh;
 mod sign_in;
+mod signin;
 mod storage;
 mod teams;
 mod tunnel;
@@ -93,6 +95,8 @@ const PROMPT_TWO_FACTOR: i32 = 1;
 const PROMPT_REVOKE_CERTS: i32 = 2;
 /// Only with `altload_install_session_ask_team`.
 const PROMPT_TEAM: i32 = 3;
+/// Only with `altload_install_session_pause_for_vpn`.
+const PROMPT_VPN: i32 = 4;
 
 #[repr(C)]
 pub struct AltLoadEndpoint {
@@ -161,6 +165,11 @@ pub struct AltLoadInstallSession {
     /// JSON about the last successful install, for `altload_install_session_details`.
     details: Mutex<Option<String>>,
     private_folder: Mutex<Option<PathBuf>>,
+    /// Set with `altload_install_session_give_sign_in`.
+    give_sign_in: AtomicBool,
+    /// Set with `altload_install_session_pause_for_vpn`: this device's UDID, or "" when
+    /// it isn't known yet.
+    pause_for_vpn: Mutex<Option<String>>,
 }
 
 // MARK: - Helpers
@@ -287,6 +296,7 @@ struct Installed {
     /// The team that signed it and why, for the details JSON.
     team: serde_json::Value,
     team_note: Option<String>,
+    sign_in: Option<String>,
 }
 
 impl Installed {
@@ -295,6 +305,7 @@ impl Installed {
             "team": self.team,
             "teamNote": self.team_note,
             "entitlements": self.entitlements,
+            "signIn": self.sign_in,
         })
         .to_string()
     }
@@ -319,6 +330,8 @@ pub extern "C" fn altload_install_session_new() -> *mut AltLoadInstallSession {
         team_id: Mutex::new(None),
         ask_team: AtomicBool::new(false),
         private_folder: Mutex::new(None),
+        give_sign_in: AtomicBool::new(false),
+        pause_for_vpn: Mutex::new(None),
         details: Mutex::new(None),
     }))
 }
@@ -362,8 +375,29 @@ pub unsafe extern "C" fn altload_install_session_set_private_folder(
     *(*session).private_folder.lock().unwrap() = (!path.is_empty()).then(|| PathBuf::from(path));
 }
 
+/// Signs the installed app in with the install's own Apple ID, when it's AltLoad,
+/// AltStore, SideStore or Catalyst. Off by default. `details` says how it went.
+#[no_mangle]
+pub unsafe extern "C" fn altload_install_session_give_sign_in(session: *mut AltLoadInstallSession, give: bool) {
+    if !session.is_null() {
+        (*session).give_sign_in.store(give, Ordering::SeqCst);
+    }
+}
+
+/// For people who need another VPN to reach Apple: does everything that needs the
+/// internet first, and asks (prompt kind 4, {"need":"tunnel"} or {"need":"internet"})
+/// whenever the other VPN has to be on. Answer with "go" or "abort". `udid` is this
+/// device's, if known: without it there is one switch more. NULL turns it off.
+#[no_mangle]
+pub unsafe extern "C" fn altload_install_session_pause_for_vpn(session: *mut AltLoadInstallSession, udid: *const c_char) {
+    if !session.is_null() {
+        *(*session).pause_for_vpn.lock().unwrap() = (!udid.is_null()).then(|| opt(udid, ""));
+    }
+}
+
 /// JSON about the last successful install on this session:
-/// {"team":{id,name,type,kind},"teamNote":…,"entitlements":{…}}, or NULL.
+/// {"team":{id,name,type,kind},"teamNote":…,"entitlements":{…},"signIn":…}, or NULL.
+/// signIn is "given", why it couldn't be, or null when the app takes none.
 /// Free with `altload_string_free`.
 #[no_mangle]
 pub unsafe extern "C" fn altload_install_session_details(session: *mut AltLoadInstallSession) -> *mut c_char {
@@ -409,6 +443,10 @@ pub unsafe extern "C" fn altload_install_session_run(
     let team_id = session.team_id.lock().unwrap().clone();
     let ask_team = session.ask_team.load(Ordering::SeqCst);
     let private = session.private_folder.lock().unwrap().clone();
+    let extras = Extras {
+        give_sign_in: session.give_sign_in.load(Ordering::SeqCst),
+        pause_for_vpn: session.pause_for_vpn.lock().unwrap().clone(),
+    };
 
     let cbs = Callbacks {
         progress: progress_cb,
@@ -428,7 +466,7 @@ pub unsafe extern "C" fn altload_install_session_run(
     };
 
     let result = crate::block_on(&rt, || async {
-        let run = run_install(cfg, team_id, ask_team, cbs, Arc::new(AsyncMutex::new(rx)), &session.cancelled);
+        let run = run_install(cfg, team_id, ask_team, extras, cbs, Arc::new(AsyncMutex::new(rx)), &session.cancelled);
         match private {
             Some(dir) => PRIVATE_FOLDER.scope(dir, Box::pin(run)).await,
             None => Box::pin(run).await,
@@ -516,10 +554,48 @@ pub unsafe extern "C" fn altload_install_result_free(r: *mut AltLoadInstallResul
 
 type Replies = Arc<AsyncMutex<mpsc::UnboundedReceiver<String>>>;
 
+/// What a session can ask of an install beyond its config.
+struct Extras {
+    give_sign_in: bool,
+    pause_for_vpn: Option<String>,
+}
+
+/// The tunnel an install goes through: already open, or opened once the user has
+/// switched to it.
+enum Link {
+    Open(AdapterHandle, RsdHandshake),
+    Later,
+}
+
+fn udid_of(handshake: &RsdHandshake) -> Result<String, String> {
+    handshake
+        .properties
+        .get("UniqueDeviceID")
+        .and_then(|v| v.as_string())
+        .map(str::to_string)
+        .ok_or_else(|| "This device didn't report its UDID over RSD.".to_string())
+}
+
+/// Waits until the user has the VPN on that the next step needs: "tunnel" or "internet".
+async fn switch_vpn(need: &str, cbs: Callbacks, replies: &Replies) -> Result<(), String> {
+    cbs.prompt(PROMPT_VPN, &serde_json::json!({ "need": need }).to_string());
+    match replies.lock().await.recv().await.as_deref() {
+        Some("go") => Ok(()),
+        _ => Err("Cancelled.".to_string()),
+    }
+}
+
+/// The UDID in the pairing file, which altpair and AltLoad put there.
+fn udid_in_pairing_file(path: &str) -> Option<String> {
+    let record = plist::from_file::<_, plist::Dictionary>(path).ok()?;
+    record.get("UDID")?.as_string().filter(|u| !u.is_empty()).map(str::to_string)
+}
+
 async fn run_install(
     cfg: Config,
     team_id: Option<String>,
     ask_team: bool,
+    extras: Extras,
     cbs: Callbacks,
     replies: Replies,
     cancelled: &AtomicBool,
@@ -544,6 +620,32 @@ async fn run_install(
         // 1. Apple ID and the tunnel to this device, at the same time. A sign-in
         // problem is still reported first and straight away.
         cbs.progress("Signing in to Apple…", -1.0);
+        if let Some(known) = &extras.pause_for_vpn {
+            let mut dev_session = sign_in(&cfg.apple_id, &cfg.password, &cfg.anisette_url, cbs, replies.clone()).await?;
+            check()?;
+            let team_id = match team_id {
+                None if ask_team => Some(ask_for_team(&mut dev_session, cbs, replies.clone()).await?.0.team.team_id),
+                team_id => team_id,
+            };
+            let known = Some(known.clone()).filter(|u| !u.is_empty()).or_else(|| udid_in_pairing_file(&cfg.pairing_file_path));
+            let udid = match known {
+                Some(udid) => udid,
+                None => {
+                    switch_vpn("tunnel", cbs, &replies).await?;
+                    cbs.progress("Connecting to this device…", -1.0);
+                    let udid = udid_of(&open_tunnel(&cfg).await?.1)?;
+                    switch_vpn("internet", cbs, &replies).await?;
+                    udid
+                }
+            };
+            check()?;
+            cbs.progress("Preparing the app…", -1.0);
+            let handle = unpack.take().ok_or("The IPA unpack was already collected.")?;
+            let (work, app_dir) = handle.await.map_err(|e| err("Couldn't unpack the IPA", e))??;
+            work_dir = Some(work);
+            stamp_app(&app_dir, &udid, &cfg.server_id)?;
+            return sign_and_install(&cfg, team_id.as_deref(), dev_session, &extras, cbs, replies, &check, &udid, app_dir, Link::Later).await;
+        }
         let started = std::time::Instant::now();
         let link = async { (open_tunnel(&cfg).await, std::time::Instant::now()) };
         let signing_in = sign_in(&cfg.apple_id, &cfg.password, &cfg.anisette_url, cbs, replies.clone());
@@ -577,7 +679,7 @@ async fn run_install(
             None => link.await,
         };
         let fresh = at.elapsed() < Duration::from_secs(20);
-        let (mut adapter, mut handshake) = match opened {
+        let (adapter, handshake) = match opened {
             Ok(tunnel) if fresh => tunnel,
             Err(e) if fresh || started.elapsed() < Duration::from_secs(20) => return Err(e),
             stale => {
@@ -585,12 +687,7 @@ async fn run_install(
                 open_tunnel(&cfg).await?
             }
         };
-        let udid = handshake
-            .properties
-            .get("UniqueDeviceID")
-            .and_then(|v| v.as_string())
-            .map(str::to_string)
-            .ok_or("This device didn't report its UDID over RSD.")?;
+        let udid = udid_of(&handshake)?;
         check()?;
 
         // 3. Wait for the unpacked IPA and add AltStore's device keys.
@@ -601,7 +698,7 @@ async fn run_install(
             .map_err(|e| err("Couldn't unpack the IPA", e))??;
         work_dir = Some(work);
         stamp_app(&app_dir, &udid, &cfg.server_id)?;
-        sign_and_install(&cfg, team_id.as_deref(), dev_session, cbs, replies, &check, &udid, app_dir, &mut adapter, &mut handshake).await
+        sign_and_install(&cfg, team_id.as_deref(), dev_session, &extras, cbs, replies, &check, &udid, app_dir, Link::Open(adapter, handshake)).await
     }
     .await;
 
@@ -623,13 +720,13 @@ async fn sign_and_install(
     cfg: &Config,
     team_id: Option<&str>,
     dev_session: DeveloperSession,
+    extras: &Extras,
     cbs: Callbacks,
     replies: Replies,
     check: &impl Fn() -> Result<(), String>,
     udid: &str,
     app_dir: PathBuf,
-    adapter: &mut AdapterHandle,
-    handshake: &mut RsdHandshake,
+    link: Link,
 ) -> Result<Installed, String> {
     check()?;
 
@@ -704,6 +801,12 @@ async fn sign_and_install(
         check()?;
     }
 
+    // 4d. The app's way of taking the sign-in. It installs without it too.
+    let takes_sign_in = match extras.give_sign_in {
+        true => signin::prepare(&app_dir),
+        false => Ok(false),
+    };
+
     // 5. Certificates, App IDs, profiles, signing.
     cbs.progress("Signing…", 0.0);
     if cfg.extensions == ExtensionsMode::Remove {
@@ -744,8 +847,20 @@ async fn sign_and_install(
     check()?;
 
     // 6. AFC upload + installation_proxy, through the tunnel.
+    let (mut adapter, mut handshake) = match link {
+        Link::Open(adapter, handshake) => (adapter, handshake),
+        Link::Later => {
+            switch_vpn("tunnel", cbs, &replies).await?;
+            cbs.progress("Connecting to this device…", -1.0);
+            let (adapter, handshake) = open_tunnel(cfg).await?;
+            if !udid_of(&handshake)?.eq_ignore_ascii_case(udid) {
+                return Err("The app was signed for another device. Pair this one again, then try once more.".into());
+            }
+            (adapter, handshake)
+        }
+    };
     cbs.progress("Installing…", 0.0);
-    install_signed(adapter, handshake, &signed_dir, |f| cbs.progress("Installing…", f.clamp(0.0, 1.0)))
+    install_signed(&mut adapter, &mut handshake, &signed_dir, |f| cbs.progress("Installing…", f.clamp(0.0, 1.0)))
     .await
     .map_err(|e| err("Install failed", e))?;
 
@@ -756,5 +871,14 @@ async fn sign_and_install(
     }
     installed.team = chosen.json();
     installed.team_note = team_note;
+    installed.sign_in = match takes_sign_in {
+        Ok(false) => None,
+        Ok(true) => {
+            cbs.progress("Signing the app in…", -1.0);
+            let given = signin::hand_over(&mut adapter, &mut handshake, &installed.bundle_id, &cfg.apple_id, &cfg.password).await;
+            Some(given.map_or_else(|e| e, |()| "given".to_string()))
+        }
+        Err(e) => Some(e),
+    };
     Ok(installed)
 }

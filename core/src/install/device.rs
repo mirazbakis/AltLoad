@@ -50,6 +50,11 @@ use super::{
 ///   {"op":"install_profiles","paths":["/…/a.mobileprovision",…],"activeProfiles":[…]|null}
 ///   {"op":"remove_profiles","bundleIds":["com.x",…]}
 ///   {"op":"remove_app","bundleId":"com.x"}
+///   {"op":"take_off_app","bundleId":"com.x","dir":"/…","allowShared":bool}: copies the
+///   app's data to `dir`, then uninstalls it → {"removed":true,"bytes":n}, or {"shared":true}
+///   with nothing done when the app has app-group data, which can't be copied
+///   {"op":"restore_app_data","bundleId":"com.x","dir":"/…"}: puts it back into the app
+///   and deletes `dir` → {"bytes":n}
 ///   {"op":"ddi_status"} → {"mounted":bool}
 ///   {"op":"mount_ddi","dir":"/…/DDI"} (BuildManifest.plist + the cryptex files)
 ///   {"op":"simulate_location","lat":f,"lon":f,"ddiDir":"/…/DDI"}: blocks, re-sending
@@ -212,6 +217,20 @@ async fn run(
                 .await
                 .map_err(|e| err("Couldn't remove the app", e))?;
             Ok(serde_json::json!({ "ok": true }))
+        }
+        "take_off_app" => {
+            let bundle_id = string_field(&request, "bundleId")?;
+            let dir = string_field(&request, "dir")?;
+            if protect.contains(&bundle_id) {
+                return Err("AltLoad can't take itself off.".into());
+            }
+            let shared = request.get("allowShared").and_then(|v| v.as_bool()).unwrap_or(false);
+            super::appdata::take_off(&mut adapter, &mut handshake, &bundle_id, Path::new(&dir), shared, cbs).await
+        }
+        "restore_app_data" => {
+            let bundle_id = string_field(&request, "bundleId")?;
+            let dir = string_field(&request, "dir")?;
+            super::appdata::restore(&mut adapter, &mut handshake, &bundle_id, Path::new(&dir), cbs).await
         }
         "ddi_status" => {
             let mounted = installed_ddi(&mut adapter, &mut handshake)

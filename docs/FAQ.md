@@ -2,7 +2,7 @@
 
 ### Is my Apple ID password safe?
 
-Your password goes to Apple only. AltLoad keeps it in the iPhone's Keychain if you choose to save it, so automatic refresh can sign apps again. The anisette server AltLoad uses for sign-in never sees it. Download AltLoad only from [altload.org](https://altload.org/) or this repository: a copy from anywhere else could be modified to steal it.
+Over the internet, your password goes to Apple only. AltLoad keeps it in the iPhone's Keychain if you choose to save it, so automatic refresh can sign apps again. The anisette server AltLoad uses for sign-in never sees it. When you install AltStore or SideStore, AltLoad also signs that app in on your iPhone, so you don't type the password twice; turn off "Sign in to … too" to leave that out. No other app gets it. Download AltLoad only from [altload.org](https://altload.org/) or this repository: a copy from anywhere else could be modified to steal it.
 
 ### Do I need a computer?
 
