@@ -58,6 +58,7 @@ We won't pursue or support legal action against anyone who researches and report
 - **Development certificate and key:** stored in the Keychain.
 - **Pairing files:** stored in the app's Documents folder. Anyone with a pairing file can connect to your device, so share them only with apps you trust.
 - **Loopback tunnel:** the AltLoad tunnel in WireGuard only routes 10.7.0.1 and ends in AltLoad itself, which listens on 127.0.0.1 only. Its keys are published in the config on purpose, because the tunnel can only reach the same iPhone. Nothing leaves the phone, and browsing and DNS don't go through it.
+- **AltServer:** only answers apps on this iPhone. Connections from other devices on the network are dropped before anything they send is read.
 - **Connections to the device:** go through an encrypted TLS-PSK tunnel that only a valid pairing file can open.
 - **No tracking:** AltLoad has no analytics or telemetry and doesn't send data to the AltLoad developers.
 - **Repository:** `.gitignore` blocks certificates, keys, provisioning profiles, `.env` files and pairing files from being committed. CI builds are unsigned and use no secrets.

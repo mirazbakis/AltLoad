@@ -17,6 +17,8 @@ import UIKit
 ///    picks it before any AltServer on the network.
 /// 2. **Wi-Fi.** A Bonjour `_altserver._tcp` service whose TXT `serverID` matches the
 ///    ALTServerID AltLoad wrote into AltStore, which makes it AltStore's preferred server.
+///    The protocol has no sign-in and the service is visible to the whole network, so
+///    only connections from this iPhone are answered.
 ///
 /// Requests use AltServer's protocol: a little-endian Int32 length, then JSON.
 /// One request per connection. The device work (installation_proxy, AFC, misagent)
@@ -194,7 +196,7 @@ final class AltServerHost: ObservableObject {
             }
             listener.newConnectionHandler = { connection in
                 DispatchQueue.main.async {
-                    MainActor.assumeIsolated { AltServerHost.shared.serve(connection, via: "Wi-Fi") }
+                    MainActor.assumeIsolated { AltServerHost.shared.acceptWiFi(connection) }
                 }
             }
             listener.start(queue: queue)
@@ -202,6 +204,27 @@ final class AltServerHost: ObservableObject {
         } catch {
             wifiState = String(localized: "Failed: \(error.localizedDescription)")
         }
+    }
+
+    /// Serves apps on this iPhone and drops everyone else before reading anything:
+    /// a request can delete apps, install them or hand out anisette data.
+    private func acceptWiFi(_ connection: NWConnection) {
+        guard isRunning, NetworkStatus.isThisDevice(connection.endpoint) else {
+            connection.cancel()
+            logBlocked()
+            return
+        }
+        serve(connection, via: "Wi-Fi")
+    }
+
+    private var lastBlockedLog: Date?
+
+    /// At most once a minute, so another device can't flood the log.
+    private func logBlocked() {
+        guard isRunning else { return }
+        if let last = lastBlockedLog, Date.now.timeIntervalSince(last) < 60 { return }
+        lastBlockedLog = .now
+        log("Blocked another device", detail: "Only AltStore on this iPhone can use AltLoad's AltServer.", kind: .info)
     }
 
     /// The Wi-Fi listener's port, while the core knows it as AltLoad's own.

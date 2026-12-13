@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import Network
 
 /// What this iPhone is connected with. Pairing normally announces itself on Wi-Fi;
 /// without it, AltLoad talks to this iPhone's own Bonjour responder instead.
@@ -38,5 +39,57 @@ enum NetworkStatus {
             }
         }
         return result
+    }
+
+    /// Whether a connection's other end is this iPhone itself: loopback, or one of its
+    /// own addresses. An app here that connects to a service this iPhone advertises
+    /// comes from the same address it connects to. Anything unclear counts as outside.
+    static func isThisDevice(_ endpoint: NWEndpoint) -> Bool {
+        guard case .hostPort(let host, _) = endpoint else { return false }
+        let address: Data
+        switch host {
+        case .ipv4(let ip): address = ip.rawValue
+        // An IPv4 connection can arrive on an IPv6 socket as ::ffff:a.b.c.d.
+        case .ipv6(let ip): address = ip.asIPv4?.rawValue ?? comparable(ip.rawValue)
+        default: return false
+        }
+        if address.count == 4, address.first == 127 { return true }
+        if address == IPv6Address.loopback.rawValue { return true }
+        return ownRawAddresses.contains(address)
+    }
+
+    /// This iPhone's own IPv4 and IPv6 addresses as raw bytes.
+    private static var ownRawAddresses: Set<Data> {
+        var result: Set<Data> = []
+        var head: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&head) == 0, let first = head else { return result }
+        defer { freeifaddrs(head) }
+        var cursor: UnsafeMutablePointer<ifaddrs>? = first
+        while let entry = cursor {
+            defer { cursor = entry.pointee.ifa_next }
+            guard let addr = entry.pointee.ifa_addr else { continue }
+            switch Int32(addr.pointee.sa_family) {
+            case AF_INET:
+                let ip = UnsafeRawPointer(addr).loadUnaligned(as: sockaddr_in.self).sin_addr
+                result.insert(withUnsafeBytes(of: ip) { Data($0) })
+            case AF_INET6:
+                let ip = UnsafeRawPointer(addr).loadUnaligned(as: sockaddr_in6.self).sin6_addr
+                result.insert(comparable(withUnsafeBytes(of: ip) { Data($0) }))
+            default:
+                continue
+            }
+        }
+        return result
+    }
+
+    /// Link-local addresses (fe80::) can carry the interface number in bytes 2 and 3,
+    /// depending on who reports them, so it's cleared before comparing.
+    private static func comparable(_ ipv6: Data) -> Data {
+        var bytes = [UInt8](ipv6)
+        if bytes.count == 16, bytes[0] == 0xfe, bytes[1] & 0xc0 == 0x80 {
+            bytes[2] = 0
+            bytes[3] = 0
+        }
+        return Data(bytes)
     }
 }
