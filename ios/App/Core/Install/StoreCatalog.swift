@@ -608,8 +608,7 @@ enum StoreCatalog {
 
     static func download(_ store: StoreApp, _ release: StoreRelease, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
         if let cached = cachedIPA(store, version: release.version) { return cached }
-        let observer = DownloadProgressObserver(onProgress: progress)
-        let (temp, response) = try await URLSession.shared.download(from: release.downloadURL, delegate: observer)
+        let (temp, response) = try await ResumableDownload.fetch(release.downloadURL, progress: progress)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw CatalogError.http(store, http.statusCode)
         }
@@ -670,22 +669,6 @@ enum StoreCatalog {
             case .http(let store, let code): String(localized: "The \(store.name) source returned HTTP \(code).")
             case .notListed(let store): String(localized: "\(store.name) isn't listed in the configured source.")
             }
-        }
-    }
-}
-
-/// Reports download progress for the async `URLSession.download(from:delegate:)`.
-final class DownloadProgressObserver: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-    private let onProgress: @Sendable (Double) -> Void
-    private var observation: NSKeyValueObservation?
-
-    init(onProgress: @escaping @Sendable (Double) -> Void) {
-        self.onProgress = onProgress
-    }
-
-    func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
-        observation = task.progress.observe(\.fractionCompleted) { [onProgress] progress, _ in
-            onProgress(progress.fractionCompleted)
         }
     }
 }

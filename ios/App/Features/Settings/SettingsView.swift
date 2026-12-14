@@ -3,6 +3,9 @@ import SwiftUI
 /// Settings, opened from the gear at the top right of every tab.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var health = HealthCheck.shared
+    @State private var showVPNGuide = false
     @StateObject private var pairing = PairingController.shared
     @StateObject private var install = InstallController.shared
     @StateObject private var anisette = AnisetteServers.shared
@@ -31,24 +34,62 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            AuroraScreen {
-                appleIDCard
-                refreshCard
-                anisetteCard
-                vpnCard
-                DeveloperModeCard()
-                languageCard
-                LinkCard(title: "Advanced", symbol: "slider.horizontal.3") {
-                    AuroraScreen {
-                        certificateCard
-                        keepAliveCard
-                        sourcesCard
+            List {
+                Section { accountRow }.auroraRow()
+
+                Section {
+                    row("Fix My Connection", icon: .init("repairassistant", symbol: "stethoscope", color: .green), value: healthValue) {
+                        HealthCheckView { dismiss() }
                     }
-                    .navigationTitle(String(localized: "Advanced"))
-                    .navigationBarTitleDisplayMode(.inline)
+                } footer: {
+                    Text("Checks everything an install needs and helps you fix what's wrong.")
                 }
-                logsCard
+                .auroraRow()
+
+                Section {
+                    row("VPN", icon: .init("vpn", symbol: "network.badge.shield.half.filled", color: .blue),
+                        value: vpnActive ? String(localized: "Connected") : String(localized: "Not connected")) {
+                        page("VPN") { vpnCard }
+                    }
+                    row("Developer Mode", icon: .init("developer-tools", symbol: "hammer.fill", color: .gray)) {
+                        page("Developer Mode") { DeveloperModeCard() }
+                    }
+                    row("Anisette", icon: .init("secure-element", symbol: "server.rack", color: .purple), value: anisetteValue) {
+                        page("Anisette") { anisetteCard }
+                    }
+                }
+                .auroraRow()
+
+                Section {
+                    row("Refreshing", icon: .init("background-app-refresh", symbol: "arrow.clockwise", color: .green),
+                        value: autoRefresh.enabled ? String(localized: "Automatic") : String(localized: "By hand")) {
+                        page("Refreshing") { refreshCard }
+                    }
+                    row("Sources", icon: .init("app-installation", symbol: "shippingbox.fill", color: .orange)) {
+                        page("Sources") { sourcesCard }
+                    }
+                    row("Certificate Name", icon: .init("person-passkey", symbol: "checkmark.seal.fill", color: .teal), value: certificateName) {
+                        page("Certificate Name") { certificateCard }
+                    }
+                }
+                .auroraRow()
+
+                Section {
+                    languageRow
+                    row("Background Keep-Alive", icon: .init("battery", symbol: "bolt.horizontal.fill", color: .yellow)) {
+                        page("Background Keep-Alive") { keepAliveCard }
+                    }
+                    row("Backup & Restore", icon: .init("icloud-backup", symbol: "externaldrive.fill", color: .indigo)) {
+                        BackupView()
+                    }
+                    row("Logs", icon: .init("analytics-and-improvements", symbol: "terminal.fill", color: .gray)) {
+                        page("Logs") { logsCard }
+                    }
+                }
+                .auroraRow()
             }
+            .listSectionSpacing(22)
+            .auroraListBackground()
             .navigationTitle(String(localized: "Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -66,6 +107,12 @@ struct SettingsView: View {
                 syncAccounts()
                 vpnActive = LoopbackVPN.isActive
             }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { vpnActive = LoopbackVPN.isActive }
+            }
+            .sheet(isPresented: $showVPNGuide, onDismiss: { vpnActive = LoopbackVPN.isActive }) {
+                VPNGuideView().auroraTheme()
+            }
             .onChange(of: account.phase) { _, _ in syncAccounts() }
             .fullScreenCover(isPresented: $showSignIn) {
                 SignInSheet(anisetteURL: install.anisetteURL, email: addingAccount ? "" : AppleIDStore.email) { credentials, remember in
@@ -80,6 +127,67 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Rows
+
+    /// The Apple ID in use, at the top like in iOS Settings.
+    private var accountRow: some View {
+        NavigationLink {
+            page("Apple IDs") { appleIDCard }
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "person.crop.circle.fill")
+                    .font(.system(size: 52))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(Aurora.sky)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(appleID.isEmpty ? String(localized: "Sign in") : appleID)
+                        .font(.title3.weight(.medium))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Text(accounts.count > 1 ? String(localized: "\(accounts.count) Apple IDs saved") : String(localized: "Apple ID for signing apps"))
+                        .font(.footnote)
+                        .foregroundStyle(Aurora.secondaryText)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+    }
+
+    private func row<Destination: View>(_ title: LocalizedStringKey, icon: SettingsIcon, value: String? = nil,
+                                        @ViewBuilder destination: @escaping () -> Destination) -> some View {
+        NavigationLink(destination: destination) {
+            HStack(spacing: 14) {
+                icon
+                Text(title)
+                Spacer(minLength: 8)
+                if let value {
+                    Text(value)
+                        .foregroundStyle(Aurora.secondaryText)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
+        }
+    }
+
+    private func page<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+        AuroraScreen(content: content)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var healthValue: String? {
+        guard health.lastRun != nil, !health.running else { return nil }
+        return health.problems == 0 ? String(localized: "All good") : String(localized: "Needs fixing")
+    }
+
+    private var anisetteValue: String {
+        let chosen = install.anisetteURL
+        if chosen == AnisetteServers.automatic { return String(localized: "Automatic") }
+        return anisette.name(for: chosen) ?? String(localized: "Custom")
+    }
+
     // MARK: - Apple ID
 
     private var appleIDCard: some View {
@@ -88,7 +196,7 @@ struct SettingsView: View {
                 InfoRow(title: "Account", value: String(localized: "Not signed in"))
             }
             ForEach(accounts, id: \.self) { saved in
-                accountRow(saved)
+                savedAccountRow(saved)
             }
             accountStatus
 
@@ -121,7 +229,7 @@ struct SettingsView: View {
     }
 
     /// One saved Apple ID: tap to make it the default, or forget it.
-    private func accountRow(_ saved: String) -> some View {
+    private func savedAccountRow(_ saved: String) -> some View {
         let isDefault = saved.caseInsensitiveCompare(appleID) == .orderedSame
         return HStack(spacing: 12) {
             Button {
@@ -290,7 +398,8 @@ struct SettingsView: View {
                 .inputField()
                 .onChange(of: targetIP) { _, value in LoopbackVPN.targetIP = value }
             Button {
-                LoopbackVPN.turnOn()
+                // The guide can't open behind Settings, so it opens from here.
+                if LoopbackVPN.usesShortcut { LoopbackVPN.turnOn() } else { showVPNGuide = true }
             } label: {
                 Label(LoopbackVPN.actionTitle, systemImage: "power")
                     .frame(maxWidth: .infinity)
@@ -400,26 +509,26 @@ struct SettingsView: View {
         }
     }
 
-    private var languageCard: some View {
-        CardSection(title: "Language", symbol: "globe") {
+    private var languageRow: some View {
+        HStack(spacing: 14) {
+            SettingsIcon("language", symbol: "globe", color: .blue)
             Picker(String(localized: "Language"), selection: $language) {
                 Text("Same as iPhone").tag("")
                 ForEach(AppLanguage.all, id: \.code) { Text($0.name).tag($0.code) }
             }
             .pickerStyle(.menu)
-            .tint(Aurora.sky)
-            .frame(minHeight: 44)
-            .onChange(of: language) { _, code in
-                AppLanguage.current = code
-                languageChanged = true
-            }
-            .alert(String(localized: "Close AltLoad?"), isPresented: $languageChanged) {
-                Button(String(localized: "Close AltLoad")) { AppLanguage.closeApp() }
-                    .disabled(install.isBusy)
-                Button(String(localized: "Later"), role: .cancel) {}
-            } message: {
-                Text("The language changes the next time AltLoad opens.")
-            }
+            .tint(Aurora.secondaryText)
+        }
+        .onChange(of: language) { _, code in
+            AppLanguage.current = code
+            languageChanged = true
+        }
+        .alert(String(localized: "Close AltLoad?"), isPresented: $languageChanged) {
+            Button(String(localized: "Close AltLoad")) { AppLanguage.closeApp() }
+                .disabled(install.isBusy)
+            Button(String(localized: "Later"), role: .cancel) {}
+        } message: {
+            Text("The language changes the next time AltLoad opens.")
         }
     }
 

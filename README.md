@@ -98,6 +98,7 @@ You also need:
 
 **Pairing and refresh**
 - **Renew in place:** a refresh can get a new profile instead of downloading and reinstalling the app
+- **Downloads that carry on:** one that breaks off, or stops because AltLoad was closed, goes on from where it was
 - **My Apps:** every sideloaded app and when it expires
 - **Mobile data (beta):** without Wi-Fi, connect in Airplane Mode, then go on with mobile data
 - **On-device pairing:** on iOS 27, pair by entering a code from your Dynamic Island
@@ -112,6 +113,8 @@ You also need:
 - **Links:** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://pair`, `altload://jit`, `altload://location`, `altload://certificates` and more
 - **Location:** simulate a place, save places, and play routes from GPX, KML, GeoJSON, CSV and text files
 - **More tools:** certificates (with password-protected .p12 export), App IDs, and app extension options
+- **Fix My Connection:** one button in Settings checks the internet, VPN, pairing, Developer Mode, Apple ID and anisette server, and helps fix what's wrong
+- **Backup and restore:** save your settings, sources and Apple ID emails to a file and bring them back later. Passwords, certificates and pairing files are never in it
 - **Logs and reports:** in Settings, see what AltLoad did, copy a report when something fails, or open a filled-in GitHub issue with **Report a Problem**. Emails are masked and passwords are never logged
 
 **Languages:** English, Chinese, French, German, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish and Turkish.

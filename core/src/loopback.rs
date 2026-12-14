@@ -472,6 +472,9 @@ fn bind(tunnel: usize) -> Option<UdpSocket> {
     match UdpSocket::bind(("127.0.0.1", port)) {
         Ok(socket) => {
             let _ = socket.set_read_timeout(Some(Duration::from_millis(500)));
+            // After `readable`, reading must never wait.
+            #[cfg(target_os = "linux")]
+            let _ = socket.set_nonblocking(true);
             set_error(tunnel, String::new());
             Some(socket)
         }
@@ -505,19 +508,52 @@ pub fn start() -> Result<(), String> {
     }
 }
 
+/// A socket with no datagram for this long is opened again in a Linux shell app.
+/// iOS takes the sockets of a suspended app away (while the user is in WireGuard, say).
+/// The app gets an error for that, but a shell that emulates Linux can leave the program
+/// waiting on the dead socket for good, with the tunnel on and nothing answering it.
+#[cfg(target_os = "linux")]
+const REOPEN_IDLE: Option<Duration> = Some(Duration::from_secs(4));
+#[cfg(not(target_os = "linux"))]
+const REOPEN_IDLE: Option<Duration> = None;
+
+/// Whether a datagram is there to read, waiting half a second at most. Asked with poll
+/// in a Linux shell, as iSH may not keep to a socket's read timeout.
+#[cfg(target_os = "linux")]
+fn readable(socket: &UdpSocket) -> bool {
+    use std::os::fd::AsRawFd;
+    let mut wanted = libc::pollfd { fd: socket.as_raw_fd(), events: libc::POLLIN, revents: 0 };
+    unsafe { libc::poll(&mut wanted, 1, 500) > 0 }
+}
+#[cfg(not(target_os = "linux"))]
+fn readable(_: &UdpSocket) -> bool {
+    true
+}
+
 /// Answers one tunnel until `stop`, opening its socket again whenever it's lost.
 fn serve(tunnel: usize, run: u64, mut socket: Option<UdpSocket>) {
     let wanted = || RUN.load(Ordering::SeqCst) == run;
     let mut responder = Responder::new(&TUNNELS[tunnel]);
     let mut buf = vec![0u8; 65_536];
+    let mut heard = Instant::now();
     while wanted() {
         let Some(open) = &socket else {
             std::thread::sleep(BIND_RETRY);
             if wanted() {
                 socket = bind(tunnel);
+                heard = Instant::now();
             }
             continue;
         };
+        if !readable(open) {
+            if REOPEN_IDLE.is_some_and(|limit| heard.elapsed() >= limit) {
+                // Closed first: the port can't be opened twice.
+                drop(socket.take());
+                socket = bind(tunnel);
+                heard = Instant::now();
+            }
+            continue;
+        }
         let (n, from) = match open.recv_from(&mut buf) {
             Ok(r) => r,
             Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut | std::io::ErrorKind::Interrupted) => continue,
@@ -528,6 +564,7 @@ fn serve(tunnel: usize, run: u64, mut socket: Option<UdpSocket>) {
                 continue;
             }
         };
+        heard = Instant::now();
         if !from.ip().is_loopback() {
             continue;
         }

@@ -6,6 +6,7 @@ struct AltLoadApp: App {
 
     init() {
         AppLog.shared.info(.app, "Launched: \(AppLog.deviceSummary)")
+        AppleIDStore.restoreLostAccounts()
         AppleIDStore.takeHandedOverSignIn()
         PairingController.shared.registerBackgroundTask()
         AutoRefresh.shared.registerBackgroundTask()

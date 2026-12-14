@@ -69,6 +69,7 @@ name = "altload_ffi"
 version = "0.2.0"
 dependencies = [
  "aes-gcm",
+ "async-trait",
  "base64 0.22.1",
  "blake2",
  "chacha20poly1305",

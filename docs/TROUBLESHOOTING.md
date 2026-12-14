@@ -1,6 +1,8 @@
 # Troubleshooting
 
-When something fails, open **Settings › Logs** (the gear at the top right) and tap **Copy**, or tap **Copy Log** on the error screen. Paste it into an [issue](https://github.com/mirazbakis/AltLoad/issues). Emails are masked, and passwords, codes, tokens and pairing files are never logged.
+When something doesn't work, start with **Settings › Fix My Connection**. It checks everything an install needs and shows what to do about each problem.
+
+If it still fails, open **Settings › Logs** (the gear at the top right) and tap **Copy**, or tap **Copy Log** on the error screen. Paste it into an [issue](https://github.com/mirazbakis/AltLoad/issues). Emails are masked, and passwords, codes, tokens and pairing files are never logged.
 
 ## Connecting to this iPhone
 

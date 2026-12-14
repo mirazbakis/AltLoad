@@ -208,6 +208,8 @@ async fn open_new_tunnel(
     let mut last_error = String::new();
     let mut reached_service = false;
     let mut scanned = false;
+    // What the search found, kept apart so a later refusal can't hide it.
+    let mut scan_result = String::new();
     let mut lockdown_error = String::new();
     for attempt in 1..=ATTEMPTS {
         for ep in &endpoints {
@@ -253,15 +255,15 @@ async fn open_new_tunnel(
             if let Some(first) = endpoints.first() {
                 let tried: Vec<u16> = endpoints.iter().map(|ep| ep.port).collect();
                 match scan_for_pairing_service(first, &tried, host_name, &mut rpf).await {
-                    Ok(Some(tunnel)) => return Ok(tunnel),
-                    Ok(None) => {
-                        last_error = format!(
-                            "{}: nothing answered as the pairing service on ports {}–{}",
-                            first.host,
-                            SCAN_PORTS.start(),
-                            SCAN_PORTS.end()
-                        );
+                    Ok(Scan::Tunnel(tunnel)) => return Ok(tunnel),
+                    // Found, but the tunnel stalled: the next tries go straight there.
+                    Ok(Scan::Stalled { port, error }) => {
+                        last_error = format!("{}:{port}: {error}", first.host);
+                        reached_service = true;
+                        let found = Endpoint { port, identifier: String::new(), auth_tag: String::new(), ..first.clone() };
+                        endpoints.insert(0, found);
                     }
+                    Ok(Scan::Nothing { open }) => scan_result = nothing_found(&open),
                     Err(e) => {
                         let steps = if e.contains("no longer accepts the pairing file") { REPAIR_STEPS } else { TUNNEL_STEPS };
                         return Err(format!("Couldn't open a tunnel to this device ({e}).\n\n{steps}"));
@@ -275,13 +277,30 @@ async fn open_new_tunnel(
         }
     }
     Err(format!(
-        "Couldn't open a tunnel to this device after {ATTEMPTS} tries ({last_error}{lockdown_error}).\n\n{TUNNEL_STEPS}"
+        "Couldn't open a tunnel to this device after {ATTEMPTS} tries ({last_error}{scan_result}{lockdown_error}).\n\n{TUNNEL_STEPS}"
     ))
+}
+
+/// The end of the error when the search found nothing, with what the open ports said,
+/// so a problem report tells a closed service from one that answers oddly.
+fn nothing_found(open: &[(u16, String)]) -> String {
+    let mut text = format!(
+        "; nothing answered as the pairing service on the other ports {}–{}",
+        SCAN_PORTS.start(),
+        SCAN_PORTS.end()
+    );
+    if open.is_empty() {
+        text.push_str(", and none of them is open");
+    } else {
+        let shown: Vec<String> = open.iter().take(4).map(|(port, e)| format!("{port}: {e}")).collect();
+        text.push_str(&format!(" ({} open; {})", open.len(), shown.join(", ")));
+    }
+    text
 }
 
 /// What to try, in order, when the tunnel can't be opened.
 const TUNNEL_STEPS: &str = "Try these in order:\n\
-    1. Turn LocalDevVPN off and on again, then try again.\n\
+    1. In WireGuard, turn AltLoad off and on again (or LocalDevVPN, if you use that), then try again.\n\
     2. Turn off any other VPN, proxy or DNS-filter app.\n\
     3. Check that Developer Mode is on (Settings › Privacy & Security).\n\
     4. Close AltLoad from the app switcher and open it again.\n\
@@ -385,18 +404,26 @@ fn past_pair_verify(e: &str) -> bool {
         .any(|step| e.contains(step))
 }
 
+/// What `scan_for_pairing_service` found.
+enum Scan {
+    Tunnel(Tunnel),
+    /// The pairing service is on `port`, but the tunnel after it didn't open.
+    Stalled { port: u16, error: String },
+    /// None of the open ports is the pairing service; what each of them said.
+    Nothing { open: Vec<(u16, String)> },
+}
+
 /// Knocks on every port in `SCAN_PORTS` (32 at a time; a closed one refuses at
-/// once), then tries the pairing handshake on each one that's open. Ok(None) when
-/// none of them is the pairing service.
+/// once), then tries the pairing handshake on each one that's open.
 async fn scan_for_pairing_service(
     like: &Endpoint,
     tried: &[u16],
     host_name: &str,
     rpf: &mut RpPairingFile,
-) -> Result<Option<(AdapterHandle, RsdHandshake)>, String> {
+) -> Result<Scan, String> {
     let ip = match tokio::net::lookup_host((like.host.as_str(), 0)).await.ok().and_then(|mut a| a.next()) {
         Some(addr) => addr.ip(),
-        None => return Ok(None),
+        None => return Ok(Scan::Nothing { open: Vec::new() }),
     };
 
     // Not even a knock on AltLoad's own listeners: connecting to the pairing host
@@ -405,20 +432,23 @@ async fn scan_for_pairing_service(
     if THIS_IPHONE.contains(&like.host.as_str()) {
         skip.extend(OWN_PORTS.lock().unwrap().iter().copied());
     }
-    let open = open_ports(ip, &skip).await;
-
-    for port in open {
+    let mut answers = Vec::new();
+    for port in open_ports(ip, &skip).await {
         let ep = Endpoint { port, identifier: String::new(), auth_tag: String::new(), ..like.clone() };
         match connect_endpoint(&ep, host_name, rpf).await {
             Ok(tunnel) => {
                 remember_port(&like.host, port);
-                return Ok(Some(tunnel));
+                return Ok(Scan::Tunnel(tunnel));
             }
             Err(e) if e.contains("no longer accepts the pairing file") => return Err(e),
-            Err(_) => {}
+            Err(error) if past_pair_verify(&error) => {
+                remember_port(&like.host, port);
+                return Ok(Scan::Stalled { port, error });
+            }
+            Err(error) => answers.push((port, error)),
         }
     }
-    Ok(None)
+    Ok(Scan::Nothing { open: answers })
 }
 
 /// The ports in `SCAN_PORTS` that accept a connection, skipping `tried` and
@@ -490,6 +520,15 @@ mod scan_tests {
         println!("scanned in {:?}, open: {open:?}", started.elapsed());
         assert!(open.contains(&port));
         assert!(started.elapsed() < Duration::from_secs(30));
+    }
+
+    #[test]
+    fn the_error_says_what_the_open_ports_answered() {
+        assert!(nothing_found(&[]).contains("none of them is open"));
+        // altpair goes by these words.
+        assert!(nothing_found(&[]).contains("nothing answered"));
+        let some = nothing_found(&[(50000, "pair-verify timed out".into()), (50001, "refused".into())]);
+        assert!(some.contains("2 open; 50000: pair-verify timed out, 50001: refused"), "{some}");
     }
 
     #[test]

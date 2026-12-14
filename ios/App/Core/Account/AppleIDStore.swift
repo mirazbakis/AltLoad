@@ -13,10 +13,14 @@ enum AppleIDStore {
     static var email: String {
         get { UserDefaults.standard.string(forKey: emailKey) ?? "" }
         set {
+            // Read before the default changes: `accounts` always includes the default, so
+            // afterwards a new Apple ID looks saved already and the old one is gone (#36).
+            var list = accounts
             UserDefaults.standard.set(newValue, forKey: emailKey)
-            if !newValue.isEmpty, !accounts.contains(where: { $0.caseInsensitiveCompare(newValue) == .orderedSame }) {
-                UserDefaults.standard.set(accounts + [newValue], forKey: accountsKey)
+            if !newValue.isEmpty, !list.contains(where: { $0.caseInsensitiveCompare(newValue) == .orderedSame }) {
+                list.append(newValue)
             }
+            UserDefaults.standard.set(list, forKey: accountsKey)
         }
     }
 
@@ -75,6 +79,34 @@ enum AppleIDStore {
             kSecAttrAccount as String: email
         ]
         SecItemDelete(query as CFDictionary)
+    }
+
+    /// Brings back Apple IDs that AltLoad 2.3.1 and earlier dropped from the list when
+    /// another one was used. Their passwords stayed in the Keychain, which is where
+    /// they're found. Runs once, and not on a new install.
+    static func restoreLostAccounts() {
+        let doneKey = "appleID.restoredLost"
+        guard !UserDefaults.standard.bool(forKey: doneKey) else { return }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitAll
+        ]
+        var list = accounts
+        if !list.isEmpty {
+            var items: CFTypeRef?
+            let status = SecItemCopyMatching(query as CFDictionary, &items)
+            // Started in the background while locked: try again next time.
+            guard status == errSecSuccess || status == errSecItemNotFound else { return }
+            for item in items as? [[String: Any]] ?? [] {
+                guard let account = item[kSecAttrAccount as String] as? String, !account.isEmpty,
+                      !list.contains(where: { $0.caseInsensitiveCompare(account) == .orderedSame }) else { continue }
+                list.append(account)
+            }
+            UserDefaults.standard.set(list, forKey: accountsKey)
+        }
+        UserDefaults.standard.set(true, forKey: doneKey)
     }
 
     /// Takes the Apple ID altpair (or another AltLoad) signed this app with, left in

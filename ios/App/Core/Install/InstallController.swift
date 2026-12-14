@@ -996,6 +996,9 @@ final class InstallController: ObservableObject {
         }
 
         // 3. Rust does the rest.
+        if other == nil {
+            AppLog.shared.info(.vpn, "Network: \(MobileDataLink.shared.summary) · pairing ports to try: \(endpoints.map { String($0.port) }.joined(separator: ", "))")
+        }
         enter(.link)
         phase = .working(String(localized: "Connecting to this device…"), nil)
         let outcome = await runSession(

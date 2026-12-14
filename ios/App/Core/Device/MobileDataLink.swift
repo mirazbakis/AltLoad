@@ -51,6 +51,11 @@ final class MobileDataLink: ObservableObject {
     /// Mobile data without Wi-Fi: new tunnels are refused.
     var isNeeded: Bool { !NetworkStatus.hasLocalNetwork && cellularOn }
 
+    /// For the log: iOS refuses tunnels on mobile data, so a failed one needs this.
+    var summary: String {
+        "\(NetworkStatus.hasLocalNetwork ? "Wi-Fi or hotspot" : "no Wi-Fi"), mobile data \(cellularOn ? "on" : "off")"
+    }
+
     enum LinkError: LocalizedError {
         case cancelled
         case notInteractive

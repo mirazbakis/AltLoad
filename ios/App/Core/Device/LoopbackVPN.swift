@@ -51,6 +51,12 @@ enum LoopbackVPN {
         }
     }
 
+    /// Opens AltLoad's end again from scratch, for when it's running but doesn't answer.
+    static func restartResponder() {
+        altload_loopback_stop()
+        startResponder()
+    }
+
     /// Lets another app (SideStore, say) answer the tunnel while AltLoad is in the
     /// background with nothing to do. Suspended, AltLoad would hold the port without
     /// answering. `startResponder` takes it back.

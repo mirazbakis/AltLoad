@@ -2,6 +2,50 @@
 
 use super::*;
 
+use isideload::anisette::{AnisetteClientInfo, AnisetteDataResponse, AnisetteProvider};
+use isideload::auth::grandslam::GrandSlam;
+
+/// What the servers Apple accepts say they are.
+const ACCEPTED_CLIENT_INFO: &str = "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>";
+const ACCEPTED_USER_AGENT: &str = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0";
+
+/// Apple answers every sign-in with 503 when the Mac is described as "macOS" or the
+/// app as Xcode, which older anisette servers still do. That looks like a busy Apple, so
+/// sign-ins were paused and the other servers never tried, though waiting doesn't help
+/// (#34). Described like this, Apple's real answer comes through and decides.
+fn accepted_client_info(info: AnisetteClientInfo) -> AnisetteClientInfo {
+    if info.client_info.contains("<macOS;") || info.client_info.contains("com.apple.dt.Xcode") {
+        return AnisetteClientInfo {
+            client_info: ACCEPTED_CLIENT_INFO.to_string(),
+            user_agent: ACCEPTED_USER_AGENT.to_string(),
+        };
+    }
+    info
+}
+
+/// A v3 anisette server whose description of itself is replaced when Apple would
+/// refuse it. Everything else comes from the server as before.
+struct AcceptedProvider(RemoteV3AnisetteProvider);
+
+#[async_trait::async_trait]
+impl AnisetteProvider for AcceptedProvider {
+    async fn get_anisette_data(&self) -> Result<AnisetteDataResponse, rootcause::Report> {
+        self.0.get_anisette_data().await
+    }
+
+    async fn resync(&self, sim: &str) -> Result<AnisetteDataResponse, rootcause::Report> {
+        self.0.resync(sim).await
+    }
+
+    async fn get_client_info(&self) -> Result<AnisetteClientInfo, rootcause::Report> {
+        self.0.get_client_info().await.map(accepted_client_info)
+    }
+
+    async fn provision(&mut self, gs: &Arc<GrandSlam>, force_recheck: bool) -> Result<(), rootcause::Report> {
+        self.0.provision(gs, force_recheck).await
+    }
+}
+
 /// Signs in to the Apple ID (GSA + anisette, 2FA through the prompt callback)
 /// and opens a developer-services session. Shared by installs and the
 /// certificate manager.
@@ -152,7 +196,7 @@ pub(super) async fn sign_in_with(
     };
 
     let mut account = AppleAccount::builder(apple_id)
-        .anisette_provider(anisette)
+        .anisette_provider(AcceptedProvider(anisette))
         .login(password, two_factor)
         .await
         .map_err(|e| (err("Apple ID sign-in failed", &e), format!("{e} {e:?}")))?;
@@ -397,6 +441,25 @@ mod tests {
         assert_eq!(classify_failure("Failed to get anisette data for 2FA"), SignInFailure::Other);
         assert_eq!(classify_failure("No 2FA code provided, aborting"), SignInFailure::Other);
         assert_eq!(classify_failure("Received 429 Too Many Requests, no retries left"), SignInFailure::RateLimited);
+    }
+
+    fn info(client_info: &str) -> AnisetteClientInfo {
+        AnisetteClientInfo { client_info: client_info.into(), user_agent: "akd/1.0 CFNetwork/808.1.4".into() }
+    }
+
+    #[test]
+    fn only_descriptions_apple_refuses_are_replaced() {
+        for refused in [
+            "<MacBookPro13,2> <macOS;13.1;22C65> <com.apple.AuthKit/1 (com.apple.dt.Xcode/3594.4.19)>",
+            "<MacBookPro13,2> <macOS;13.1;22C65> <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
+            "<MacBookPro13,2> <Mac OS X;13.1;22C65> <com.apple.AuthKit/1 (com.apple.dt.Xcode/3594.4.19)>",
+        ] {
+            assert_eq!(accepted_client_info(info(refused)).client_info, ACCEPTED_CLIENT_INFO);
+        }
+        let good = "<MacBookPro17,1> <Mac OS X;27.2.1;26B131> <com.apple.AuthKit/1 (com.apple.akd/1.0)>";
+        let kept = accepted_client_info(info(good));
+        assert_eq!(kept.client_info, good);
+        assert_eq!(kept.user_agent, "akd/1.0 CFNetwork/808.1.4");
     }
 
     #[test]

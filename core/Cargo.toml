@@ -36,6 +36,8 @@ idevice = { version = "0.1.61", default-features = false, features = [
 # states, so it resets them, takes client info from the server and re-provisions on -45061.
 isideload = { version = "0.4.6", default-features = false, features = ["install", "tokio-mt"] }
 rootcause = "0.12.0"
+# For the anisette provider in sign_in.rs, whose trait isideload declares with it.
+async-trait = "0.1"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "fs", "time", "sync", "io-util"] }
 serde = { version = "1", features = ["derive"] }

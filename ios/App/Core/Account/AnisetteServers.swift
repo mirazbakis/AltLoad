@@ -89,7 +89,8 @@ final class AnisetteServers: ObservableObject {
             group.cancelAll()
             return results
         }
-        // Apple turns away the second kind, so they're a last resort.
+        // The core corrects how the second kind describes itself, but the first needs
+        // no correcting, so it goes first.
         var picked = candidates.filter { health[$0] == .good } + candidates.filter { health[$0] == .turnedAway }
         // A server the user chose is always tried, even if the check missed it.
         if pinned {
@@ -97,6 +98,9 @@ final class AnisetteServers: ObservableObject {
             picked.insert(preferred, at: 0)
         }
         if picked.isEmpty { picked = Array(candidates.prefix(3)) }
+        // Problem reports need this to tell Apple's answer from the server's.
+        let hosts = picked.prefix(4).map { URL(string: $0)?.host() ?? $0 }
+        AppLog.shared.info(.account, "Anisette servers\(pinned ? " (picked in Settings)" : ""): \(hosts.joined(separator: ", "))")
         return picked.prefix(4).joined(separator: "\n")
     }
 
@@ -128,6 +132,11 @@ final class AnisetteServers: ObservableObject {
     nonisolated static func serverForSideStore() async -> String {
         for address in forSideStore where await check(address) == .good { return address }
         return forSideStore[0]
+    }
+
+    /// Whether one server answers in a way Apple accepts.
+    nonisolated static func works(_ address: String) async -> Bool {
+        await check(address) == .good
     }
 
     private enum Health {

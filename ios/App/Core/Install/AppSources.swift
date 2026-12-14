@@ -186,12 +186,12 @@ final class AppSources: ObservableObject {
         AppLog.shared.info(.install, "Downloading \(app.name) \(version.version) from its source")
 
         let appID = app.id
-        let observer = DownloadProgressObserver { fraction in
+        let onProgress: @Sendable (Double) -> Void = { fraction in
             Task { @MainActor in
                 if AppSources.shared.download?.appID == appID { AppSources.shared.download = (appID, fraction) }
             }
         }
-        let (temp, response) = try await URLSession.shared.download(from: version.downloadURL, delegate: observer)
+        let (temp, response) = try await ResumableDownload.fetch(version.downloadURL, progress: onProgress)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw SourceError.http(http.statusCode)
         }
@@ -223,12 +223,12 @@ final class AppSources: ObservableObject {
         defer { download = nil }
         AppLog.shared.info(.install, "Downloading an IPA from \(url.host ?? "a link")")
         let id = url.absoluteString
-        let observer = DownloadProgressObserver { fraction in
+        let onProgress: @Sendable (Double) -> Void = { fraction in
             Task { @MainActor in
                 if AppSources.shared.download?.appID == id { AppSources.shared.download = (id, fraction) }
             }
         }
-        let (temp, response) = try await URLSession.shared.download(from: url, delegate: observer)
+        let (temp, response) = try await ResumableDownload.fetch(url, progress: onProgress)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw SourceError.http(http.statusCode)
         }
