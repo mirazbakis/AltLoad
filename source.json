@@ -21,6 +21,14 @@
       "category": "developer",
       "versions": [
         {
+          "version": "2.4.0",
+          "date": "2026-12-14T17:18:48Z",
+          "localizedDescription": "## AltLoad 2.4.0\n\nA button that finds what's wrong with your connection, backups, downloads that carry on, and a new Settings.\n\n### New\n- **Fix My Connection.** In Settings. It checks the internet, VPN, pairing, Developer Mode, Apple ID and anisette server, says what's wrong and helps you fix it.\n- **Backup & Restore.** Save your settings, sources, Apple ID emails and JIT scripts to a file, and bring them back later. Passwords, certificates and pairing files are never in it.\n- **Downloads that carry on.** When a download breaks off, or AltLoad is closed, it goes on from where it stopped, if the server allows it.\n- **A new Settings.** Everything has its own page, and the list shows what's on and what's chosen.\n\n### Fixed\n- **Saved Apple IDs disappeared** when switching between them. AltLoad brings back the ones it lost, if their password was saved. (#36)\n- **Sign-in stopped with a 503.** Apple refuses the sign-in data of some anisette servers with the same error it uses for \"busy\". AltLoad now goes on to the next server instead of making you wait. (#34)\n- **\"Nothing answered as the pairing service\".** When the iPhone's pairing service is slow to answer, AltLoad tries it again. If it still fails, the error says more about why. (#35)",
+          "downloadURL": "https://github.com/mirazbakis/AltLoad/releases/download/v2.4.0/AltLoad.ipa",
+          "size": 12985681,
+          "minOSVersion": "27.0"
+        },
+        {
           "version": "2.3.1",
           "date": "2026-12-13T16:20:55Z",
           "localizedDescription": "## AltLoad 2.3.1\n\nA small update to AltServer. Updating is recommended for everyone.\n\n### Changed\n- **AltServer only answers this iPhone.** Apps on this iPhone, such as AltStore, can use AltLoad's AltServer. Other devices on the same Wi-Fi can't. There's nothing to set up.",
