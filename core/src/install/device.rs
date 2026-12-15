@@ -409,9 +409,13 @@ async fn install_unpacked(
     }
 
     cbs.progress("Installing…", 0.0);
-    let install = super::install_signed(adapter, handshake, app_dir, |f| {
-        cbs.progress("Installing…", f.clamp(0.0, 1.0));
-    })
+    let install = super::install_signed(
+        adapter,
+        handshake,
+        app_dir,
+        |f| cbs.progress("Installing…", f.clamp(0.0, 1.0)),
+        |why| cbs.progress(why, -1.0),
+    )
     .await
     .map_err(|e| err("Install failed", e));
 

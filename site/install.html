@@ -23,6 +23,7 @@
     <nav>
       <a href="./#faq">Help</a>
       <a href="https://github.com/mirazbakis/AltLoad">GitHub</a>
+      <a class="beta-only" href="beta.html" hidden>Beta</a>
       <a class="go" href="install.html">Install</a>
     </nav>
   </div>
@@ -67,6 +68,12 @@
   </div>
 
 
+  <div class="box beta beta-only" id="beta" hidden>
+    <h3>Try the beta<span>BETA</span></h3>
+    <p>AltLoad <span class="beta-name"></span> has the newest features before everyone else, and it can have bugs. Help find them before the full release.</p>
+    <div class="row"><a class="btn gated" href="beta.html">Get the Beta</a></div>
+  </div>
+
   <span class="ok">You need iOS 27 or later with Developer Mode on: Settings › Privacy &amp; Security › Developer Mode. iOS 17.4 to 26 also works with a pairing file made once on a computer with <a href="https://github.com/nab138/iloader">iloader</a> or <a href="https://github.com/jkcoxson/idevice_pair">idevice_pair</a> (a remote pairing file from iOS 26.4).</span>
 </main>
 
@@ -98,6 +105,17 @@
   }); });
   gate();
 })();
+</script>
+<script>
+// Shows the beta links while a beta is running (beta-build/release.json names it).
+fetch('beta-build/release.json', {cache:'no-store'})
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(rel){
+    if(!rel || !rel.tag) return;
+    var name = rel.tag.replace(/^v/, '').replace(/-(beta|rc)\./, ' $1 ');
+    [].forEach.call(document.querySelectorAll('.beta-only'), function(el){ el.hidden = false; });
+    [].forEach.call(document.querySelectorAll('.beta-name'), function(el){ el.textContent = name; });
+  }).catch(function(){});
 </script>
 </body>
 </html>

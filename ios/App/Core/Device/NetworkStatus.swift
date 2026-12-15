@@ -18,6 +18,10 @@ enum NetworkStatus {
                   let addr = entry.pointee.ifa_addr,
                   addr.pointee.sa_family == sa_family_t(AF_INET),
                   (entry.pointee.ifa_flags & UInt32(IFF_UP)) != 0 else { continue }
+            // 169.254.x.x is an address a network link gives itself when nothing hands
+            // one out, such as the link to a Mac. It isn't a network to pair or connect on.
+            let ip = UnsafeRawPointer(addr).loadUnaligned(as: sockaddr_in.self).sin_addr.s_addr
+            if UInt32(bigEndian: ip) >> 16 == 0xA9FE { continue }
             return true
         }
         return false

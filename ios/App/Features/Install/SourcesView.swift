@@ -12,6 +12,10 @@ struct SourcesView: View {
     @State private var addError: String?
     @State private var installError: String?
     @State private var importing = false
+    @State private var query = ""
+    @State private var selecting = false
+    @State private var selected: [String] = []
+    @StateObject private var queue = InstallQueue.shared
 
     private static let jsonTypes: [UTType] = [
         .json, UTType(filenameExtension: "json"), UTType(filenameExtension: "json", conformingTo: .data),
@@ -19,6 +23,130 @@ struct SourcesView: View {
 
     var body: some View {
         AuroraScreen {
+            if searching {
+                searchResults
+            } else {
+                browsing
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if selecting { queueBar }
+        }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search All Sources"))
+        .toolbar {
+            if !sources.sources.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(selecting ? String(localized: "Cancel") : String(localized: "Select")) {
+                        selecting.toggle()
+                        selected = []
+                    }
+                    .disabled(queue.isActive)
+                }
+            }
+        }
+        .navigationTitle(String(localized: "Sources"))
+        .toolbarTitleDisplayMode(.inline)
+        .navigationDestination(for: SourceAppRoute.self) { route in
+            SourceAppView(appID: route.id, installError: $installError)
+        }
+        .refreshable { await sources.refresh() }
+        .task {
+            if sources.sources.isEmpty, !sources.urls.isEmpty { await sources.refresh() }
+        }
+        .alert(String(localized: "Couldn't install the app"), isPresented: Binding(get: { installError != nil }, set: { if !$0 { installError = nil } })) {
+            Button(String(localized: "OK")) { installError = nil }
+        } message: {
+            Text(installError ?? "")
+        }
+    }
+
+    // MARK: - Search
+
+    private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// Every source's apps that match, best matches first: a name that starts with
+    /// the words, then one that has them, then the developer, subtitle or bundle ID.
+    private var matches: [SourceApp] {
+        let words = query.lowercased().split(separator: " ").map(String.init)
+        guard !words.isEmpty else { return [] }
+        func rank(_ app: SourceApp) -> Int? {
+            let name = app.name.lowercased()
+            let rest = [app.developer, app.subtitle, app.bundleIdentifier].compactMap { $0?.lowercased() }.joined(separator: " ")
+            guard words.allSatisfy({ name.contains($0) || rest.contains($0) }) else { return nil }
+            if name.hasPrefix(words[0]) { return 0 }
+            if words.allSatisfy(name.contains) { return 1 }
+            return 2
+        }
+        var ranked: [(app: SourceApp, rank: Int)] = []
+        for app in sources.sources.flatMap(\.apps) {
+            if let r = rank(app) { ranked.append((app, r)) }
+        }
+        ranked.sort { a, b in
+            if a.rank != b.rank { return a.rank < b.rank }
+            return a.app.name.localizedStandardCompare(b.app.name) == .orderedAscending
+        }
+        return ranked.map(\.app)
+    }
+
+    @ViewBuilder
+    private var searchResults: some View {
+        let found = matches
+        VStack(spacing: 10) {
+            SectionLabel(title: "Results", trailing: "\(found.count)")
+            if found.isEmpty {
+                GlassCard {
+                    Text(sources.sources.isEmpty
+                         ? String(localized: "Add a source first, then search its apps here.")
+                         : String(localized: "No app in your sources matches “\(query)”."))
+                        .font(.subheadline)
+                        .foregroundStyle(Aurora.secondaryText)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            ForEach(found) { appRow($0, showSource: true) }
+        }
+    }
+
+    // MARK: - Queue
+
+    private var queueBar: some View {
+        let all: [SourceApp] = sources.sources.flatMap(\.apps)
+        let apps: [SourceApp] = selected.compactMap { id in all.first { $0.id == id } }
+        return VStack(spacing: 6) {
+            Button {
+                selecting = false
+                selected = []
+                queue.start(apps)
+            } label: {
+                Label(apps.isEmpty ? String(localized: "Pick Apps to Install")
+                      : apps.count == 1 ? String(localized: "Install 1 App") : String(localized: "Install \(apps.count) Apps"),
+                      systemImage: "square.and.arrow.down.on.square")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(AltLoadButtonStyle())
+            .disabled(apps.isEmpty || controller.isBusy || pairings.selfPairing == nil)
+            Text("They install one after another, in the order you picked them. You sign in once.")
+                .font(.caption)
+                .foregroundStyle(Aurora.secondaryText)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(.ultraThinMaterial)
+    }
+
+    private func toggle(_ app: SourceApp) {
+        if let i = selected.firstIndex(of: app.id) {
+            selected.remove(at: i)
+        } else {
+            selected.append(app.id)
+        }
+    }
+
+    // MARK: - Browse
+
+    @ViewBuilder
+    private var browsing: some View {
             addCard
 
             if !sources.updates.isEmpty {
@@ -45,21 +173,6 @@ struct SourcesView: View {
             if !sources.urls.isEmpty {
                 yourSources
             }
-        }
-        .navigationTitle(String(localized: "Sources"))
-        .toolbarTitleDisplayMode(.inline)
-        .navigationDestination(for: SourceAppRoute.self) { route in
-            SourceAppView(appID: route.id, installError: $installError)
-        }
-        .refreshable { await sources.refresh() }
-        .task {
-            if sources.sources.isEmpty, !sources.urls.isEmpty { await sources.refresh() }
-        }
-        .alert(String(localized: "Couldn't install the app"), isPresented: Binding(get: { installError != nil }, set: { if !$0 { installError = nil } })) {
-            Button(String(localized: "OK")) { installError = nil }
-        } message: {
-            Text(installError ?? "")
-        }
     }
 
     // MARK: - Add
@@ -152,19 +265,45 @@ struct SourcesView: View {
 
     // MARK: - Apps
 
-    private func appRow(_ app: SourceApp) -> some View {
-        NavigationLink(value: SourceAppRoute(id: app.id)) {
-            AppBannerRow(name: app.name, detail: detail(app), iconURL: app.iconURL) {
-                SourceInstallPill(app: app, installError: $installError)
+    @ViewBuilder
+    private func appRow(_ app: SourceApp, showSource: Bool = false) -> some View {
+        if selecting {
+            let order = selected.firstIndex(of: app.id)
+            Button { toggle(app) } label: {
+                AppBannerRow(name: app.name, detail: detail(app, showSource: showSource), iconURL: app.iconURL) {
+                    ZStack {
+                        Circle()
+                            .strokeBorder(order == nil ? Aurora.hairline : Aurora.frost, lineWidth: 2)
+                            .background(Circle().fill(order == nil ? Color.clear : Aurora.frost))
+                        if let order {
+                            Text("\(order + 1)")
+                                .font(.footnote.weight(.bold))
+                                .foregroundStyle(.black)
+                        }
+                    }
+                    .frame(width: 28, height: 28)
+                }
             }
+            .buttonStyle(.plain)
+            .disabled(app.latest == nil)
+            .accessibilityAddTraits(order == nil ? [] : .isSelected)
+        } else {
+            NavigationLink(value: SourceAppRoute(id: app.id)) {
+                AppBannerRow(name: app.name, detail: detail(app, showSource: showSource), iconURL: app.iconURL) {
+                    SourceInstallPill(app: app, installError: $installError)
+                }
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
     }
 
-    private func detail(_ app: SourceApp) -> String {
-        let version = app.latest?.version ?? ""
-        if let developer = app.developer, !developer.isEmpty { return "\(developer) · \(version)" }
-        return version
+    private func detail(_ app: SourceApp, showSource: Bool = false) -> String {
+        var parts: [String] = []
+        if let developer = app.developer, !developer.isEmpty { parts.append(developer) }
+        if let version = app.latest?.version { parts.append(version) }
+        // In search results apps from every source are mixed, so each says where it's from.
+        if showSource, let source = sources.sources.first(where: { $0.url == app.sourceURL }) { parts.append(source.name) }
+        return parts.joined(separator: " · ")
     }
 
     // MARK: - Your sources
@@ -244,7 +383,7 @@ private struct SourceInstallPill: View {
     }
 
     private var canInstall: Bool {
-        pairings.selfPairing != nil && !controller.isBusy && sources.download == nil
+        pairings.selfPairing != nil && !controller.isBusy && sources.download == nil && !InstallQueue.shared.isActive
     }
 
     private func start() {

@@ -22,6 +22,8 @@ final class MobileDataLink: ObservableObject {
 
     private let monitor = NWPathMonitor()
     private let cellular = NWPathMonitor(requiredInterfaceType: .cellular)
+    private let wifi = NWPathMonitor(requiredInterfaceType: .wifi)
+    private let wired = NWPathMonitor(requiredInterfaceType: .wiredEthernet)
     private var path: NWPath?
     private var cellularPath: NWPath?
     private var skipWait = false
@@ -30,14 +32,22 @@ final class MobileDataLink: ObservableObject {
     private init() {
         monitor.pathUpdateHandler = { path in Task { @MainActor in self.update(path) } }
         cellular.pathUpdateHandler = { path in Task { @MainActor in self.cellularPath = path } }
+        wifi.pathUpdateHandler = { path in
+            Task { @MainActor in
+                // Joining Wi-Fi settles the question for this network.
+                if path.status == .satisfied { self.doubtsLocalNetwork = false }
+            }
+        }
         monitor.start(queue: .main)
         cellular.start(queue: .main)
+        wifi.start(queue: .main)
+        wired.start(queue: .main)
     }
 
     private func update(_ path: NWPath) {
         self.path = path
         // Wi-Fi opens new tunnels, so the kept one isn't needed any more.
-        if NetworkStatus.hasLocalNetwork, kept {
+        if hasLocalNetwork, kept {
             kept = false
             DispatchQueue.global().async { altload_drop_tunnel() }
         }
@@ -48,12 +58,32 @@ final class MobileDataLink: ObservableObject {
     private var cellularOn: Bool { (cellularPath ?? cellular.currentPath).status == .satisfied }
     private var online: Bool { (path ?? monitor.currentPath).status == .satisfied }
 
+    /// Set when a local network that isn't Wi-Fi (this iPhone's own Personal Hotspot,
+    /// say) was taken for one, and iOS still refused the tunnel. Joining Wi-Fi clears it.
+    private var doubtsLocalNetwork = false
+
+    private var wifiJoined: Bool { wifi.currentPath.status == .satisfied || wired.currentPath.status == .satisfied }
+
+    /// A network to open tunnels on, as far as AltLoad can tell.
+    private var hasLocalNetwork: Bool { NetworkStatus.hasLocalNetwork && !doubtsLocalNetwork }
+
     /// Mobile data without Wi-Fi: new tunnels are refused.
-    var isNeeded: Bool { !NetworkStatus.hasLocalNetwork && cellularOn }
+    var isNeeded: Bool { !hasLocalNetwork && cellularOn }
+
+    /// After iOS refused the tunnel: whether that may be because what looked like Wi-Fi
+    /// isn't, so the Airplane Mode steps are worth a try. True at most once per network.
+    func shouldDoubtLocalNetwork(after message: String) -> Bool {
+        guard cellularOn, hasLocalNetwork, !wifiJoined,
+              message.contains("Connection refused") || message.contains("nothing answered") else { return false }
+        doubtsLocalNetwork = true
+        AppLog.shared.info(.vpn, "The tunnel was refused on a network that isn't Wi-Fi; trying the mobile data steps")
+        return true
+    }
 
     /// For the log: iOS refuses tunnels on mobile data, so a failed one needs this.
     var summary: String {
-        "\(NetworkStatus.hasLocalNetwork ? "Wi-Fi or hotspot" : "no Wi-Fi"), mobile data \(cellularOn ? "on" : "off")"
+        let network = wifiJoined ? "Wi-Fi" : NetworkStatus.hasLocalNetwork ? "a local network that isn't Wi-Fi" : "no Wi-Fi"
+        return "\(network)\(doubtsLocalNetwork ? " (treated as none)" : ""), mobile data \(cellularOn ? "on" : "off")"
     }
 
     enum LinkError: LocalizedError {
@@ -90,9 +120,9 @@ final class MobileDataLink: ObservableObject {
         step = .turnOn
         try await wait {
             self.vpnOff = !LoopbackVPN.isActive
-            return (!self.cellularOn || NetworkStatus.hasLocalNetwork) && LoopbackVPN.isActive
+            return (!self.cellularOn || self.hasLocalNetwork) && LoopbackVPN.isActive
         }
-        guard !NetworkStatus.hasLocalNetwork else { return }
+        guard !hasLocalNetwork else { return }
 
         step = .connecting
         // The listener takes a moment to open.

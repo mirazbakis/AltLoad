@@ -115,3 +115,12 @@ footer a:hover{color:var(--ink)}footer span{margin-left:auto}
   }
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.agree.nudge{transition:none;animation:none}}
+
+/* Beta links: hidden until beta-build/release.json names a running beta. */
+.beta-only[hidden]{display:none!important}
+.beta-pill{display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;padding:7px 14px 7px 8px;border-radius:99px;border:1px solid rgba(255,213,74,.4);background:rgba(255,213,74,.08);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
+.beta-pill b{padding:2px 8px;border-radius:99px;background:#ffd54a;color:#0b0b0b;font-size:12px;letter-spacing:.03em}
+.beta-pill:hover{border-color:#ffd54a}
+.box.beta{border-color:rgba(255,213,74,.4)}
+.box.beta h3 span{margin-left:8px;padding:2px 8px;border-radius:99px;background:#ffd54a;color:#0b0b0b;font-size:12px;letter-spacing:.03em;vertical-align:middle}
+@media (max-width:420px){.nav nav a.beta-only{display:none!important}}

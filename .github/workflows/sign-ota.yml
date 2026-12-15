@@ -145,6 +145,59 @@ jobs:
             echo "::warning::No cert pack could be signed. Deploying the site without install buttons."
           fi
 
+      # A beta newer than the latest full release is signed with the same packs for
+      # altload.org/beta. Once its full release is out, the beta list is empty and
+      # the page says there's no beta. Its files live in beta-build/, apart from
+      # beta.html, so the two never clash.
+      - name: Sign the beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          set +e
+          set -uo pipefail
+          OUT="_site/beta-build"
+          mkdir -p "$OUT/installs"
+          STABLE="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null)"
+          BETA="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" \
+            --jq '[.[] | select(.prerelease and (.draft | not) and (.tag_name | test("-(beta|rc)[.]")))][0].tag_name // empty' 2>/dev/null)"
+          B="${BETA#v}"; B="${B%%-*}"; S="${STABLE#v}"
+          # 2.5.0-beta.1 is still a beta while the full release is older than 2.5.0.
+          if [ -n "$BETA" ] && [ "$B" != "$S" ] && [ "$(printf '%s\n%s\n' "$B" "$S" | sort -V | tail -n1)" = "$B" ]; then
+            echo ">> Beta $BETA (full release: ${STABLE:-none})"
+            if curl -fL --retry 3 -o "$RUNNER_TEMP/AltLoad-beta.ipa" \
+                 "https://github.com/$GITHUB_REPOSITORY/releases/download/$BETA/AltLoad.ipa"; then
+              for dir in signing/certs/*/; do
+                n="$(basename "$dir")"; slug="altload$n"; LOG="$RUNNER_TEMP/beta-$n.log"
+                (
+                  set -euo pipefail
+                  signing/scripts/sign-pack.sh "$dir" "$RUNNER_TEMP/AltLoad-beta.ipa" "AUTO" "$RUNNER_TEMP/beta-$slug.ipa"
+                  signing/scripts/build-manifest.sh "$RUNNER_TEMP/beta-$slug.ipa" "$BASE_URL/beta-build" "$OUT" "$slug" "site/AltLoad.png" "AltLoad Beta"
+                ) > "$LOG" 2>&1
+                if [ $? -eq 0 ]; then
+                  st="$(grep '^STATUS=' "$LOG" | tail -n1 | cut -d= -f2)"
+                  echo "STATUS=${st:-valid}" >> "$OUT/installs/$slug/meta.txt"
+                  rm -f "$RUNNER_TEMP/beta-$slug.ipa"
+                else
+                  rm -rf "$OUT/installs/$slug"
+                  echo "::warning title=Beta pack $n skipped::$(grep -v '^>>' "$LOG" | tail -n 3 | tr '\n' ' ' | cut -c1-300)"
+                fi
+              done
+            else
+              echo "::warning::Couldn't download the $BETA IPA; the beta page shows no copies."
+              BETA=""
+            fi
+          else
+            echo ">> No beta newer than ${STABLE:-the full release}"
+            BETA=""
+          fi
+          printf '{"tag": "%s", "notes": "%s"}\n' "$BETA" "${BETA:+https://github.com/$GITHUB_REPOSITORY/releases/tag/$BETA}" > "$OUT/release.json"
+          EMPTY="$(mktemp -d)"
+          signing/scripts/build-site.sh "$EMPTY" "$OUT"
+          exit 0
+
       - name: Build OTA site
         run: |
           set -euo pipefail

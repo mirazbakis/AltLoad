@@ -92,6 +92,12 @@ pub(super) async fn sign_in(
     while i < urls.len() {
         let url = urls[i];
         if i > 0 {
+            // Says why the last server was left, for the log: going on can ask for a
+            // second code, and without this nobody can tell why.
+            if let Some(why) = failures.last() {
+                let short: String = why.lines().next().unwrap_or("").chars().take(140).collect();
+                cbs.progress(&format!("Note: sign-in didn't work with {short}"), -1.0);
+            }
             cbs.progress(&format!("Signing in to Apple (trying {})…", host_of(url)), -1.0);
         }
         match sign_in_with(apple_id, password, url, cbs, replies.clone(), note.take()).await {

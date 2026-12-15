@@ -24,6 +24,7 @@
       <a href="how.html">How it works</a>
       <a href="./#faq">Help</a>
       <a href="https://github.com/mirazbakis/AltLoad">GitHub</a>
+      <a class="beta-only" href="beta.html" hidden>Beta</a>
       <a class="go" href="install.html">Install</a>
     </nav>
   </div>
@@ -32,6 +33,7 @@
 <main>
   <section class="hero">
     <div class="wrap">
+      <a class="beta-pill beta-only" href="beta.html" hidden><b>BETA</b>Try AltLoad <span class="beta-name"></span></a>
       <h1>Your iPhone is<br><span>the computer now.</span></h1>
       <p class="lede">AltLoad pairs, signs and installs your apps on the phone. No cable, no Mac, no PC.</p>
       <div class="cta">
@@ -158,6 +160,17 @@ fetch('installs/index.json', {cache:'no-store'})
     if(!v) return;
     document.getElementById('ver').textContent = v;
     document.getElementById('verWrap').hidden = false;
+  }).catch(function(){});
+</script>
+<script>
+// Shows the beta links while a beta is running (beta-build/release.json names it).
+fetch('beta-build/release.json', {cache:'no-store'})
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(rel){
+    if(!rel || !rel.tag) return;
+    var name = rel.tag.replace(/^v/, '').replace(/-(beta|rc)\./, ' $1 ');
+    [].forEach.call(document.querySelectorAll('.beta-only'), function(el){ el.hidden = false; });
+    [].forEach.call(document.querySelectorAll('.beta-name'), function(el){ el.textContent = name; });
   }).catch(function(){});
 </script>
 </body>

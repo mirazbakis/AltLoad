@@ -16,6 +16,8 @@ struct InstallFlowView: View {
     @State private var email = InstallController.shared.flowAppleID ?? AppleIDStore.email
     @State private var password = ""
     @State private var remember = true
+    @State private var checkingConnection = false
+    @ObservedObject private var queue = InstallQueue.shared
     @State private var reporting = false
     @State private var logCopied = false
     @ObservedObject private var jit = JITCenter.shared
@@ -117,13 +119,21 @@ struct InstallFlowView: View {
                     .font(.subheadline)
                     .foregroundStyle(Aurora.secondaryText)
                     .multilineTextAlignment(.center)
+                if queue.isActive {
+                    Text(String(localized: "App \(queue.position) of \(queue.total)"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Aurora.frost)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Aurora.raised, in: .capsule)
+                }
             }
         }
         .padding(.top, 8)
     }
 
     private var iconURL: URL? {
-        target.store.flatMap { controller.releases[$0]?.iconURL }
+        target.store.flatMap { controller.releases[$0]?.iconURL } ?? (queue.isActive ? queue.current?.iconURL : nil)
     }
 
     private var symbol: String {
@@ -657,8 +667,26 @@ struct InstallFlowView: View {
                 GlassActionButton(title: "Cancel", systemImage: "xmark") { controller.cancel() }
             }
 
+        case .success(let app) where queue.hasNext:
+            VStack(spacing: 12) {
+                GlassActionButton(title: LocalizedStringKey(String(localized: "Next: \(queue.waiting.first?.name ?? "")")), systemImage: "forward.fill", prominent: true) {
+                    queue.skipToNext()
+                }
+                GlassActionButton(title: "Stop the Queue", systemImage: "stop.fill") { controller.finish() }
+                Text(String(localized: "\(app.name) is installed. The next app starts in a moment."))
+                    .font(.footnote)
+                    .foregroundStyle(Aurora.secondaryText)
+                    .multilineTextAlignment(.center)
+            }
+
         case .success(let app):
             VStack(spacing: 12) {
+                if !queue.skipped.isEmpty {
+                    Text(String(localized: "Not installed, because the download didn't work: \(queue.skipped.map(\.name).joined(separator: ", "))"))
+                        .font(.footnote)
+                        .foregroundStyle(Aurora.danger)
+                        .multilineTextAlignment(.center)
+                }
                 if app.store?.needsJIT == true {
                     GlassActionButton(title: "Open with JIT", systemImage: "bolt.fill", prominent: true) {
                         jit.start(bundleID: app.bundleID, appName: app.name)
@@ -681,6 +709,22 @@ struct InstallFlowView: View {
                 GlassActionButton(title: "Try Again", systemImage: "arrow.clockwise", prominent: true) {
                     controller.reset()
                 }
+                // The checks find what's wrong faster than the steps in the message.
+                if Self.isConnectionProblem(message) {
+                    GlassActionButton(title: "Fix My Connection", systemImage: "stethoscope") { checkingConnection = true }
+                        .sheet(isPresented: $checkingConnection) {
+                            NavigationStack {
+                                HealthCheckView {
+                                    checkingConnection = false
+                                    controller.finish()
+                                }
+                                .toolbar {
+                                    ToolbarItem(placement: .cancellationAction) { CloseButton { checkingConnection = false } }
+                                }
+                            }
+                            .auroraTheme()
+                        }
+                }
                 GlassActionButton(title: logCopied ? "Copied" : "Copy Log",
                                   systemImage: logCopied ? "checkmark" : "doc.on.doc") {
                     UIPasteboard.general.string = AppLog.shared.report(error: message)
@@ -690,11 +734,18 @@ struct InstallFlowView: View {
                         logCopied = false
                     }
                 }
+                if queue.hasNext {
+                    GlassActionButton(title: "Skip to the Next App", systemImage: "forward.fill") { queue.skipToNext() }
+                }
                 GlassActionButton(title: "Report a Problem", systemImage: "exclamationmark.bubble") { reporting = true }
                     .problemReport(isPresented: $reporting, error: message)
                 GlassActionButton(title: "Close") { controller.finish() }
             }
         }
+    }
+
+    private static func isConnectionProblem(_ message: String) -> Bool {
+        ["tunnel", "pairing", "VPN", "Developer Mode", "this device", "Connection refused"].contains { message.contains($0) }
     }
 
     private var phaseKey: String {

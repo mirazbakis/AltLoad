@@ -71,7 +71,14 @@ jobs:
         run: xcodegen generate
 
       - name: Build (Release, unsigned)
+        env:
+          PUBLISH: ${{ inputs.publish }}
+          VERSION: ${{ inputs.version }}
         run: |
+          # A beta tag (v2.5.0-beta.1) marks the app as "beta.1": About shows it, and the
+          # app says thank you once the full 2.5.0 is out.
+          PRE=""
+          if [[ "$PUBLISH" == Release && "$VERSION" == *-* ]]; then PRE="${VERSION#*-}"; fi
           xcodebuild \
             -project AltLoad.xcodeproj \
             -scheme AltLoad \
@@ -83,6 +90,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
+            ALTLOAD_PRERELEASE="$PRE" \
             build
 
       - name: Package IPA
@@ -153,9 +161,10 @@ jobs:
 
       # A release made with the workflow token doesn't fire the "release" event, so
       # sign-ota.yml's own trigger never sees it. Start it here instead: it
-      # re-signs the new stable IPA and redeploys the site as github-actions[bot].
+      # re-signs the stable IPA, and a beta newer than it for altload.org/beta, and
+      # redeploys the site as github-actions[bot].
       - name: Refresh the install site
-        if: inputs.publish == 'Release' && !contains(inputs.version, '-')
+        if: inputs.publish == 'Release'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run sign-ota.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"

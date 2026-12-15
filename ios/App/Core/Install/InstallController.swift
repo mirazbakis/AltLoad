@@ -257,7 +257,10 @@ final class InstallController: ObservableObject {
     }
 
     @Published var phase: Phase = .idle {
-        didSet { logPhase(oldValue) }
+        didSet {
+            logPhase(oldValue)
+            if case .success = phase { InstallQueue.shared.didInstall() }
+        }
     }
     /// The install flow on screen (full-screen cover), or nil.
     @Published var flow: InstallTarget?
@@ -671,6 +674,7 @@ final class InstallController: ObservableObject {
         flowRelease = nil
         otherDevice = nil
         Self.clearFriendFiles()
+        InstallQueue.shared.flowClosed()
     }
 
     /// Signing files of other people's Apple IDs, kept only while their install is open.
@@ -691,11 +695,19 @@ final class InstallController: ObservableObject {
             return
         }
         AppleIDStore.email = credentials.email
+        InstallQueue.shared.remember(credentials)
         if remember {
             AppleIDStore.savePassword(credentials.password, for: credentials.email)
         } else {
             AppleIDStore.deletePassword(for: credentials.email)
         }
+        Task { await run(credentials, target: target) }
+    }
+
+    /// The next app of a queue, with the Apple ID given for the first one. Nothing about
+    /// the saved accounts changes.
+    func installQueued(with credentials: AppleIDCredentials) {
+        guard !isBusy, let target = flow, otherDevice == nil else { return }
         Task { await run(credentials, target: target) }
     }
 
@@ -977,7 +989,7 @@ final class InstallController: ObservableObject {
             phase = .needsVPN
             return
         }
-        let endpoints = other == nil ? await RemotePairingPort.endpoints() : await otherEndpoints()
+        var endpoints = other == nil ? await RemotePairingPort.endpoints() : await otherEndpoints()
         if other != nil && endpoints.isEmpty {
             phase = .failed(String(localized: "Couldn't find the other iPhone. Keep it unlocked and on the same Wi-Fi as this one, or type its IP address, then try again."))
             return
@@ -1001,16 +1013,49 @@ final class InstallController: ObservableObject {
         }
         enter(.link)
         phase = .working(String(localized: "Connecting to this device…"), nil)
-        let outcome = await runSession(
-            credentials: credentials,
-            pairingPath: pairing.fileURL.path,
-            endpoints: endpoints,
-            ipa: ipa,
-            fallbackName: target.title,
-            existingBundleID: existing?.bundleID,
-            customIPA: target.store == nil,
-            pauses: pauses,
-            handsOver: target.store?.takesSignIn == true && SignInHandover.isOn)
+        func session() async -> Outcome {
+            await runSession(
+                credentials: credentials,
+                pairingPath: pairing.fileURL.path,
+                endpoints: endpoints,
+                ipa: ipa,
+                fallbackName: target.title,
+                existingBundleID: existing?.bundleID,
+                customIPA: target.store == nil,
+                pauses: pauses,
+                handsOver: target.store?.takesSignIn == true && SignInHandover.isOn)
+        }
+        var outcome = await session()
+        if other == nil, !pauses, case .failed(let message) = outcome, message.contains("Couldn't open a tunnel") {
+            // Each fallback is tried at most once. The Apple sign-in is kept for a while,
+            // so going again doesn't ask for a code, and the download is already here.
+            if !quiet, MobileDataLink.shared.shouldDoubtLocalNetwork(after: message) {
+                // A Personal Hotspot or a cable can look like Wi-Fi, but iOS treats it as
+                // mobile data and refuses the tunnel; the Airplane Mode steps work (#37).
+                do {
+                    try await MobileDataLink.shared.ensure(pairingPath: pairing.fileURL.path, interactive: true)
+                } catch MobileDataLink.LinkError.cancelled {
+                    phase = .idle
+                    return
+                } catch {
+                    phase = .failed(error.localizedDescription)
+                    return
+                }
+            } else if LoopbackVPN.isActive {
+                // iOS may have taken AltLoad's end of the tunnel away in the background,
+                // or the iPhone moved its pairing service to another port.
+                AppLog.shared.info(.vpn, "Couldn't connect; restarting AltLoad's tunnel end and looking for the port again")
+                LoopbackVPN.restartResponder()
+                try? await Task.sleep(for: .seconds(1.5))
+                endpoints = await RemotePairingPort.endpoints()
+            }
+            if LoopbackVPN.isActive || MobileDataLink.shared.isNeeded {
+                enter(.link)
+                phase = .working(String(localized: "Connecting to this device…"), nil)
+                outcome = await session()
+                if case .failed = outcome { AppLog.shared.info(.vpn, "The second try didn't connect either") }
+            }
+        }
 
         switch outcome {
         case .installed(var app, let teamNote):
@@ -1393,6 +1438,8 @@ final class InstallController: ObservableObject {
             lastLoggedStage = stage
             AppLog.shared.info(.install, stage)
         }
+        // Said for the log only; the screen keeps the step it's on.
+        if stage.hasPrefix("Note: ") { return }
         let value: Double? = fraction < 0 ? nil : fraction
         let lower = stage.lowercased()
         if lower.hasPrefix("signing in") || lower.hasPrefix("registering")

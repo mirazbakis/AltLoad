@@ -192,6 +192,15 @@ struct RootView: View {
             }
         }
         .task { await updates.check() }
+        .fullScreenCover(isPresented: Binding(
+            get: { updates.betaEnded != nil && install.flow == nil },
+            set: { _ in }
+        )) {
+            BetaThanksView(version: updates.betaEnded ?? "") { getIt in
+                updates.dismissBetaThanks()
+                if getIt { openURL(UpdateChecker.installPage) }
+            }
+        }
         // Waits until an install isn't covering the screen.
         .alert("Update available", isPresented: Binding(
             get: { updates.available != nil && install.flow == nil },
