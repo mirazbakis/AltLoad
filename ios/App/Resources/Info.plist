@@ -16,6 +16,8 @@
         <string>pt-BR</string>
         <string>tr</string>
         <string>vi</string>
+        <string>id</string>
+        <string>zh-Hant</string>
     </array>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>

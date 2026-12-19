@@ -69,6 +69,18 @@
             "state": "translated",
             "value": "AltLoad dùng mạng cục bộ của bạn để tìm thiết bị và hoàn tất việc ghép đôi."
           }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad menggunakan jaringan lokal Anda untuk menemukan perangkat dan menyelesaikan pemasangan."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad 使用你的區域網路來探索裝置並完成配對。"
+          }
         }
       }
     },
@@ -140,6 +152,18 @@
             "state": "translated",
             "value": "AltLoad có thể dùng vị trí để tiếp tục chạy ở chế độ nền trong khi bạn hoàn tất ghép đôi trong Cài đặt."
           }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad dapat menggunakan lokasi agar tetap berjalan di latar belakang selagi Anda menyelesaikan pemasangan di Pengaturan."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad 可在你於「設定」中完成配對時，使用位置以在背景保持執行。"
+          }
         }
       }
     },
@@ -210,6 +234,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "AltLoad có thể dùng vị trí để tiếp tục chạy ở chế độ nền trong khi bạn hoàn tất ghép đôi trong Cài đặt."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad dapat menggunakan lokasi agar tetap berjalan di latar belakang selagi Anda menyelesaikan pemasangan di Pengaturan."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad 可在你於「設定」中完成配對時，使用位置以在背景保持執行。"
           }
         }
       }
