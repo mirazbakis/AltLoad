@@ -1,6 +1,7 @@
 name: Build altpair
 
-# Builds altpair from the altpair submodule (github.com/mirazbakis/AltPair): one
+# Builds the Linux altpair (backups/linux in the altpair submodule,
+# github.com/mirazbakis/AltPair; the a-Shell one is Python and isn't built here): one
 # static Linux program, for ARM64 shells (Open Minis, ViSH) and for i686 (iSH).
 # Runs by hand (Actions › Build altpair › Run workflow) and when a release is
 # published; on a release the files are attached to it, so install.sh finds them
@@ -71,15 +72,15 @@ jobs:
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: altpair/installer
+          workspaces: altpair/backups/linux/installer
           key: ${{ matrix.target }}
 
       - name: Test
-        working-directory: altpair/installer
+        working-directory: altpair/backups/linux/installer
         run: cargo test --locked
 
       - name: Build
-        working-directory: altpair/installer
+        working-directory: altpair/backups/linux/installer
         env:
           RUSTFLAGS: -C target-feature=+crt-static ${{ matrix.flags }}
           CC_aarch64_unknown_linux_musl: ${{ matrix.cc }}
@@ -92,7 +93,7 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          BIN=altpair/installer/target/${{ matrix.target }}/release/altpair
+          BIN=altpair/backups/linux/installer/target/${{ matrix.target }}/release/altpair
           INFO="$(file -b "$BIN")"
           echo "$INFO"
           grep -Eq "$ARCH" <<<"$INFO" || { echo "::error::altpair is for the wrong CPU"; exit 1; }

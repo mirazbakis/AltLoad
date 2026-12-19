@@ -53,7 +53,7 @@ fn panic_message(panic: &(dyn std::any::Any + Send)) -> String {
     text.or_else(|| panic.downcast_ref::<String>().cloned()).unwrap_or_else(|| "unknown".into())
 }
 
-// The install API, for Rust callers that link this crate as an rlib (altpair/installer).
+// The install API, for Rust callers that link this crate as an rlib (altpair/backups/linux/installer).
 pub use install::{
     altload_account_session_run, altload_install_result_free, altload_install_session_cancel,
     altload_install_session_details, altload_install_session_free, altload_install_session_new,

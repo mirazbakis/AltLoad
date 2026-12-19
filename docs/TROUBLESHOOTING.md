@@ -87,10 +87,10 @@ Without Wi-Fi, iOS only lets AltLoad connect in Airplane Mode. Follow AltLoad's 
 
 ### **Pair with AltLoad** doesn't appear
 
-Check Developer Mode is on, leave the Developer Mode screen and open it again while altpair waits. If the shell app was closed in the background, run `altpair --repair`.
+Check Developer Mode is on, leave the Developer Mode screen and open it again while altpair waits. If a-Shell was closed in the background, open altpair and pair again. In iSH, run `altpair --repair`.
 
 ### "The VPN isn't connected"
 
-Open WireGuard and switch AltLoad on, then run `altpair` again. If it is connected, add `--verbose` and include the output in an issue.
+Switch on AltLoad in WireGuard, or LocalDevVPN if you use a-Shell, then try again. If it is connected, run `altpair --doctor` in a-Shell, or `altpair --verbose` in iSH, and include the output in an issue.
 
 More detail is in [altpair/README.md](../altpair/README.md).

@@ -20,7 +20,7 @@ all: ipa
 
 test:
 	cd core && cargo test
-	cd altpair/installer && cargo test
+	cd altpair/backups/linux/installer && cargo test
 
 rust:
 	bash scripts/build-rust.sh
@@ -48,7 +48,7 @@ ipa: rust project
 	@echo "IPA: $(IPA)"
 
 altpair:
-	cd altpair/installer && cargo build --release
+	cd altpair/backups/linux/installer && cargo build --release
 
 clean:
 	rm -rf $(BUILD)
