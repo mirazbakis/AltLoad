@@ -33,7 +33,7 @@ English · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) �
 - **Works where you are.** Wi-Fi or mobile data (beta), and it can install onto a friend's iPhone too
 - **Fixes what others leave broken.** SideStore's 503 at sign-in is handled when you install it, or on one you already have
 - **Install it yourself, too.** [altpair](https://github.com/mirazbakis/AltPair) puts AltLoad on your iPhone with one command and your own Apple ID, guided step by step
-- **11 languages**, free, with no ads
+- **12 languages**, free, with no ads
 
 ## What it does
 
@@ -117,7 +117,7 @@ You also need:
 - **Backup and restore:** save your settings, sources and Apple ID emails to a file and bring them back later. Passwords, certificates and pairing files are never in it
 - **Logs and reports:** in Settings, see what AltLoad did, copy a report when something fails, or open a filled-in GitHub issue with **Report a Problem**. Emails are masked and passwords are never logged
 
-**Languages:** English, Chinese, French, German, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish and Turkish.
+**Languages:** English, Chinese, French, German, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish, Turkish and Vietnamese.
 
 ## Troubleshooting
 

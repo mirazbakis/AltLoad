@@ -54,10 +54,7 @@ struct InstallView: View {
                     yourApps
                 }
             }
-            .refreshable {
-                await controller.loadCatalogs()
-                await controller.checkDevice(store)
-            }
+            .pullToRefresh { await reload() }
             .navigationTitle(String(localized: "Install"))
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
@@ -67,6 +64,10 @@ struct InstallView: View {
                         Button(String(localized: "IPA from Link"), systemImage: "link") { link.isPresented = true }
                         Divider()
                         Button(String(localized: "Sources"), systemImage: "square.stack.3d.down.right") { showSources = true }
+                        if #unavailable(iOS 18) {
+                            Divider()
+                            Button(String(localized: "Refresh"), systemImage: "arrow.clockwise") { Task { await reload() } }
+                        }
                     } label: {
                         Label(String(localized: "Add"), systemImage: "plus")
                     }
@@ -230,6 +231,11 @@ struct InstallView: View {
             }
         }
         .tag(option.rawValue)
+    }
+
+    private func reload() async {
+        await controller.loadCatalogs()
+        await controller.checkDevice(store)
     }
 
     private func installFromLink() {
@@ -468,5 +474,18 @@ struct InstallView: View {
         let version = String(localized: "Version \(app.version)")
         if let store = app.store, store.isNightly { return "\(store.channel) · \(version)" }
         return version
+    }
+}
+
+private extension View {
+    /// On iOS 17 this screen could stop scrolling after launch (#38). The tabs without
+    /// pull to refresh didn't, so there Refresh is in the + menu instead.
+    @ViewBuilder
+    func pullToRefresh(_ action: @escaping @Sendable () async -> Void) -> some View {
+        if #available(iOS 18, *) {
+            refreshable(action: action)
+        } else {
+            self
+        }
     }
 }

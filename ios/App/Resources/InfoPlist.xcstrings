@@ -63,6 +63,12 @@
             "state": "translated",
             "value": "AltLoad, aygıtları bulmak ve eşleştirmeyi tamamlamak için yerel ağınızı kullanır."
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad dùng mạng cục bộ của bạn để tìm thiết bị và hoàn tất việc ghép đôi."
+          }
         }
       }
     },
@@ -128,6 +134,12 @@
             "state": "translated",
             "value": "AltLoad, siz Ayarlar’da eşleştirmeyi tamamlarken arka planda çalışmaya devam etmek için konumu kullanabilir."
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad có thể dùng vị trí để tiếp tục chạy ở chế độ nền trong khi bạn hoàn tất ghép đôi trong Cài đặt."
+          }
         }
       }
     },
@@ -192,6 +204,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "AltLoad, siz Ayarlar’da eşleştirmeyi tamamlarken arka planda çalışmaya devam etmek için konumu kullanabilir."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad có thể dùng vị trí để tiếp tục chạy ở chế độ nền trong khi bạn hoàn tất ghép đôi trong Cài đặt."
           }
         }
       }
