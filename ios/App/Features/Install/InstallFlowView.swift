@@ -15,6 +15,8 @@ struct InstallFlowView: View {
 
     @State private var email = InstallController.shared.flowAppleID ?? AppleIDStore.email
     @State private var password = ""
+    @ObservedObject private var certStore = CertStore.shared
+    @State private var showCertPicker = false
     @State private var remember = true
     @State private var checkingConnection = false
     @ObservedObject private var queue = InstallQueue.shared
@@ -414,63 +416,152 @@ struct InstallFlowView: View {
 
     private var signInForm: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                SectionLabel(title: "Apple ID")
-                Spacer()
-                accountMenu
+            // Custom IPAs can be signed with a picked certificate instead of an Apple ID.
+            if target.store == nil {
+                signingSourcePicker
             }
-            VStack(spacing: 0) {
-                TextField(String(localized: "Apple ID email"), text: $email)
-                    .textContentType(.username)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .focused($focus, equals: .email)
-                    .submitLabel(.next)
-                    .onSubmit { focus = .password }
-                    .onChange(of: email) { _, value in
-                        if let saved = AppleIDStore.password(for: value) { password = saved }
-                    }
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 50)
-                Divider()
-                    .overlay(Color.white.opacity(0.15))
-                    .padding(.horizontal, 16)
-                SecureField(String(localized: "Password"), text: $password)
-                    .textContentType(.password)
-                    .focused($focus, equals: .password)
-                    .submitLabel(.go)
-                    .onSubmit(start)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 50)
-                Divider()
-                    .overlay(Color.white.opacity(0.15))
-                    .padding(.horizontal, 16)
-                Toggle(String(localized: "Remember password"), isOn: $remember)
-                    .font(.system(size: 17, weight: .semibold))
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 50)
-                if let store = target.store, store.takesSignIn {
+
+            if let cert = controller.signingCert {
+                certSigningCard(cert)
+            } else {
+                HStack {
+                    SectionLabel(title: "Apple ID")
+                    Spacer()
+                    accountMenu
+                }
+                VStack(spacing: 0) {
+                    TextField(String(localized: "Apple ID email"), text: $email)
+                        .textContentType(.username)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($focus, equals: .email)
+                        .submitLabel(.next)
+                        .onSubmit { focus = .password }
+                        .onChange(of: email) { _, value in
+                            if let saved = AppleIDStore.password(for: value) { password = saved }
+                        }
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 50)
                     Divider()
                         .overlay(Color.white.opacity(0.15))
                         .padding(.horizontal, 16)
-                    Toggle(String(localized: "Sign in to \(store.name) too"), isOn: $handOver)
+                    SecureField(String(localized: "Password"), text: $password)
+                        .textContentType(.password)
+                        .focused($focus, equals: .password)
+                        .submitLabel(.go)
+                        .onSubmit(start)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 50)
+                    Divider()
+                        .overlay(Color.white.opacity(0.15))
+                        .padding(.horizontal, 16)
+                    Toggle(String(localized: "Remember password"), isOn: $remember)
                         .font(.system(size: 17, weight: .semibold))
                         .padding(.horizontal, 16)
                         .frame(minHeight: 50)
+                    if let store = target.store, store.takesSignIn {
+                        Divider()
+                            .overlay(Color.white.opacity(0.15))
+                            .padding(.horizontal, 16)
+                        Toggle(String(localized: "Sign in to \(store.name) too"), isOn: $handOver)
+                            .font(.system(size: 17, weight: .semibold))
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 50)
+                    }
                 }
+                .cardSurface(radius: 18)
             }
-            .cardSurface(radius: 18)
 
             advancedOptions
                 .padding(.top, 8)
 
-            (Text("Your password goes only to Apple, and a remembered one stays in this iPhone's Keychain. Apple also needs device-identity headers (\"anisette\"), which AltLoad gets from \(anisetteHost). \(limitNote)")
-                + Text(verbatim: handedOverNote))
-                .font(.system(size: 13))
-                .foregroundStyle(Aurora.secondaryText)
-                .padding(.horizontal, 4)
-                .fixedSize(horizontal: false, vertical: true)
+            if controller.signingCert == nil {
+                (Text("Your password goes only to Apple, and a remembered one stays in this iPhone's Keychain. Apple also needs device-identity headers (\"anisette\"), which AltLoad gets from \(anisetteHost). \(limitNote)")
+                    + Text(verbatim: handedOverNote))
+                    .font(.system(size: 13))
+                    .foregroundStyle(Aurora.secondaryText)
+                    .padding(.horizontal, 4)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("AltLoad signs \(target.title) with this certificate and installs it on this iPhone. No Apple ID or sign-in needed.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Aurora.secondaryText)
+                    .padding(.horizontal, 4)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .sheet(isPresented: $showCertPicker) {
+            CertPickerSheet { cert in controller.signingCert = cert }
+                .auroraTheme()
+        }
+    }
+
+    /// For a custom IPA: choose the Apple ID, an imported certificate, or pick one
+    /// from the AltLoad Installs.
+    private var signingSourcePicker: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel(title: "Sign with")
+            Menu {
+                Button {
+                    controller.signingCert = nil
+                } label: {
+                    Label(String(localized: "Your Apple ID"),
+                          systemImage: controller.signingCert == nil ? "checkmark" : "person.crop.circle")
+                }
+                if !certStore.certs.isEmpty {
+                    Divider()
+                    ForEach(certStore.certs) { cert in
+                        Button {
+                            controller.signingCert = cert
+                        } label: {
+                            if controller.signingCert == cert {
+                                Label(cert.name, systemImage: "checkmark")
+                            } else {
+                                Text(cert.name)
+                            }
+                        }
+                    }
+                }
+                Divider()
+                Button {
+                    showCertPicker = true
+                } label: {
+                    Label(String(localized: "Pick a certificate from the AltLoad Installs"), systemImage: "square.and.arrow.down")
+                }
+            } label: {
+                optionLabel("signature",
+                            controller.signingCert?.name ?? String(localized: "Your Apple ID"),
+                            controller.signingCert == nil
+                                ? String(localized: "Signs \(target.title) with your Apple ID.")
+                                : String(localized: "Signs \(target.title) with this certificate."))
+            }
+            .buttonStyle(.plain)
+            .cardSurface(radius: 18)
+        }
+    }
+
+    private func certSigningCard(_ cert: PickedCertificate) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel(title: "Certificate")
+            GlassCard {
+                HStack(spacing: 12) {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.title3)
+                        .foregroundStyle(Aurora.accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(cert.name)
+                            .font(.headline)
+                            .lineLimit(2)
+                        Text(cert.fromInstalls
+                             ? String(localized: "From the AltLoad Installs")
+                             : String(localized: "Imported certificate"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
         }
     }
 
@@ -609,12 +700,17 @@ struct InstallFlowView: View {
     }
 
     private var canStart: Bool {
-        !email.trimmingCharacters(in: .whitespaces).isEmpty && !password.isEmpty
+        if controller.signingCert != nil { return true }
+        return !email.trimmingCharacters(in: .whitespaces).isEmpty && !password.isEmpty
     }
 
     private func start() {
         guard canStart else { return }
         focus = nil
+        if let cert = controller.signingCert {
+            controller.installWithCertificate(cert)
+            return
+        }
         controller.install(
             with: AppleIDCredentials(email: email.trimmingCharacters(in: .whitespaces), password: password),
             remember: remember)

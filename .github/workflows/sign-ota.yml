@@ -202,6 +202,19 @@ jobs:
         run: |
           set -euo pipefail
           signing/scripts/build-site.sh "site" "_site"
+          # Publish each signing pack so AltLoad can download a certificate to sign a
+          # custom IPA with: certs/altload<N>/cert.p12 and profile.mobileprovision, the
+          # same slugs the install slots use. Plain copies; the files aren't inspected.
+          for dir in signing/certs/*/; do
+            [ -d "$dir" ] || continue
+            n="$(basename "$dir")"
+            p12="$(ls "$dir"*.p12 2>/dev/null | head -n1)"
+            prof="$(ls "$dir"*.mobileprovision 2>/dev/null | head -n1)"
+            [ -n "$p12" ] && [ -n "$prof" ] || continue
+            mkdir -p "_site/certs/altload$n"
+            cp "$p12" "_site/certs/altload$n/cert.p12"
+            cp "$prof" "_site/certs/altload$n/profile.mobileprovision"
+          done
           # A mirror of altpair's downloads, for where GitHub's don't answer. Optional.
           mkdir -p _site/altpair
           for f in AltLoad.ipa altpair-aarch64 altpair-i686; do

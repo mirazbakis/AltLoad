@@ -103,6 +103,8 @@ final class AutoRefresh: ObservableObject {
 
         let due = controller.apps.filter { app in
             if controller.deactivated.contains(app.bundleID) { return false }
+            // Certificate-signed custom apps aren't refreshed through an Apple ID.
+            if app.signingCertID != nil { return false }
             return app.refreshTarget != nil && (revoked.contains(app.bundleID) || needsRefresh(app, by: .now.addingTimeInterval(app.refreshWindow)))
         }
         for app in due {
@@ -121,7 +123,7 @@ final class AutoRefresh: ObservableObject {
     private func checkCertificates(_ apps: [InstalledApp]) async {
         var checks = UserDefaults.standard.dictionary(forKey: Self.accountChecksKey) as? [String: Date] ?? [:]
         var found = revoked
-        let byAccount = Dictionary(grouping: apps.filter { $0.certificates?.isEmpty == false && $0.refreshTarget != nil }) {
+        let byAccount = Dictionary(grouping: apps.filter { $0.certificates?.isEmpty == false && $0.refreshTarget != nil && $0.signingCertID == nil }) {
             ($0.appleID ?? AppleIDStore.email).lowercased()
         }
         for (account, accountApps) in byAccount where !account.isEmpty {

@@ -117,6 +117,11 @@ struct InstalledApp: Codable, Equatable, Identifiable {
     var teamName: String? = nil
     /// When its profile was last renewed in place.
     var signedAt: Date? = nil
+    /// The picked certificate it was signed with (CertStore id), for a custom IPA
+    /// signed with a certificate instead of an Apple ID. nil for the Apple ID flow.
+    var signingCertID: String? = nil
+    /// That certificate's name, for display.
+    var certName: String? = nil
 
     var id: String { bundleID }
 
@@ -272,6 +277,9 @@ final class InstallController: ObservableObject {
     @Published private(set) var pinned: [StoreApp: StoreRelease] = InstallController.savedPins
     /// The version the open flow installs, or nil for the latest.
     @Published var flowRelease: StoreRelease?
+    /// For a custom IPA: the picked certificate the flow signs with, or nil for the
+    /// Apple ID. Only ever set when the flow's target is an imported IPA.
+    @Published var signingCert: PickedCertificate?
     @Published private(set) var catalogErrors: [StoreApp: String] = [:]
     /// Everything AltLoad installed, newest first.
     @Published private(set) var apps: [InstalledApp] = []
@@ -318,6 +326,8 @@ final class InstallController: ObservableObject {
     private var lastLoggedStage: String?
     /// Install parked at `.needsVPN`, with the IPA already downloaded.
     private var pending: (credentials: AppleIDCredentials, target: InstallTarget, ipa: URL?)?
+    /// Certificate install parked at `.needsVPN`.
+    private var pendingCert: (cert: PickedCertificate, ipa: URL)?
     private let appsKey = "installed.apps"
     private let legacyInstalledKey = "installed.altstore"
 
@@ -639,6 +649,13 @@ final class InstallController: ObservableObject {
         notes = []
         flowRelease = nil
         if device == nil, case .store(let store) = target, isOnDevice(store) { flowRelease = pinned[store] }
+        // A custom IPA signed with a certificate before reopens on that certificate.
+        signingCert = nil
+        if device == nil, case .ipa = target,
+           let record = apps.first(where: { $0.refreshTarget == target }),
+           let certID = record.signingCertID {
+            signingCert = CertStore.shared.cert(id: certID)
+        }
         configureSteps(for: target)
         flow = target
     }
@@ -668,6 +685,8 @@ final class InstallController: ObservableObject {
     func finish() {
         guard !isBusy else { return }
         pending = nil
+        pendingCert = nil
+        signingCert = nil
         current = nil
         phase = .idle
         flow = nil
@@ -799,7 +818,13 @@ final class InstallController: ObservableObject {
     /// Continue an install parked at `.needsVPN`, e.g. when the loopback VPN sends
     /// the user back via `altload://`.
     func resumeAfterVPN(skipCheck: Bool = false) {
-        guard case .needsVPN = phase, let pending else { return }
+        guard case .needsVPN = phase else { return }
+        if let pendingCert {
+            self.pendingCert = nil
+            Task { await runCert(pendingCert.cert, ipa: pendingCert.ipa, skipVPNCheck: skipCheck) }
+            return
+        }
+        guard let pending else { return }
         self.pending = nil
         Task { await run(pending.credentials, target: pending.target, ipaOverride: pending.ipa, skipVPNCheck: skipCheck) }
     }
@@ -870,6 +895,170 @@ final class InstallController: ObservableObject {
         guard let current, flow == current.target, !isBusy, otherDevice == nil else { return }
         if case .success = phase { return }
         Task { await run(current.credentials, target: current.target) }
+    }
+
+    // MARK: - Install with a picked certificate
+
+    /// Signs and installs the open custom-IPA flow with a certificate the user picked,
+    /// instead of an Apple ID. No sign-in: the certificate and its profile are enough.
+    func installWithCertificate(_ cert: PickedCertificate) {
+        guard !isBusy, let target = flow, case .ipa(let url) = target else { return }
+        signingCert = cert
+        Task { await runCert(cert, ipa: url) }
+    }
+
+    private func runCert(_ cert: PickedCertificate, ipa: URL, skipVPNCheck: Bool = false) async {
+        current = nil
+        AppLog.shared.info(.install, "Install of \(ipa.lastPathComponent) started with the certificate “\(cert.name)”")
+        LoopbackVPN.logState()
+        lastLoggedStage = nil
+        guard let pairing = PairingStore.shared.selfPairing else {
+            phase = .failed(String(localized: "There's no pairing file for this iPhone yet. Create one in Tools › Pair first."))
+            return
+        }
+
+        let started = Date()
+        lastInstallDuration = nil
+        pairingNote = nil
+        notes = []
+        // A certificate install has no download or sign-in step.
+        steps = [.vpn, .link, .sign, .install]
+        step = .vpn
+        stepFraction = nil
+        UIApplication.shared.isIdleTimerDisabled = true
+        defer { UIApplication.shared.isIdleTimerDisabled = false }
+
+        // The loopback VPN has to be on so the tunnel reaches this iPhone.
+        enter(.vpn)
+        guard skipVPNCheck || LoopbackVPN.isActive else {
+            pendingCert = (cert, ipa)
+            phase = .needsVPN
+            return
+        }
+        do {
+            try await MobileDataLink.shared.ensure(pairingPath: pairing.fileURL.path, interactive: true)
+        } catch MobileDataLink.LinkError.cancelled {
+            phase = .idle
+            return
+        } catch {
+            phase = .failed(error.localizedDescription)
+            return
+        }
+
+        let endpoints = await RemotePairingPort.endpoints()
+        AppLog.shared.info(.vpn, "Network: \(MobileDataLink.shared.summary) · pairing ports to try: \(endpoints.map { String($0.port) }.joined(separator: ", "))")
+        enter(.link)
+        phase = .working(String(localized: "Connecting to this device…"), nil)
+        let outcome = await runCertSession(cert: cert, ipa: ipa, pairingPath: pairing.fileURL.path, endpoints: endpoints)
+        switch outcome {
+        case .installed(var app, _):
+            app.ipaFile = ipa.lastPathComponent
+            app.appleID = nil
+            app.signingCertID = cert.id
+            app.certName = cert.name
+            apps.removeAll { $0.bundleID == app.bundleID }
+            apps.insert(app, at: 0)
+            save()
+            setDeactivated(app.bundleID, false)
+            unsettled.remove(app.bundleID)
+            scheduleExpiryReminder(for: app)
+            lastInstallDuration = Date().timeIntervalSince(started)
+            phase = .success(app)
+        case .failed(let message):
+            AppLog.shared.error(.install, "Certificate install failed at \(step): \(message)")
+            phase = message == "Cancelled." ? .idle : .failed(message)
+        }
+    }
+
+    private func runCertSession(cert: PickedCertificate, ipa: URL, pairingPath: String, endpoints: [SelfEndpoint]) async -> Outcome {
+        guard let session = altload_install_session_new() else {
+            return .failed(String(localized: "Couldn't start an install session."))
+        }
+        self.session = session
+        let ctx = Unmanaged.passRetained(self).toOpaque()
+        let ctxBits = UInt(bitPattern: ctx)
+        let sessionBits = UInt(bitPattern: session)
+        let deviceName = UIDevice.current.name
+        let extensionsMode = Int32(ExtensionsMode.saved.rawValue)
+        let p12Path = CertStore.p12URL(cert.id).path
+        let profilePath = CertStore.profileURL(cert.id).path
+        let password = cert.password
+
+        let outcome: Outcome = await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                guard let session = OpaquePointer(bitPattern: sessionBits) else {
+                    continuation.resume(returning: .failed(String(localized: "Invalid session.")))
+                    return
+                }
+                var owned: [UnsafeMutablePointer<CChar>] = []
+                func c(_ s: String) -> UnsafePointer<CChar>? {
+                    guard let p = strdup(s) else { return nil }
+                    owned.append(p)
+                    return UnsafePointer(p)
+                }
+
+                let endpointBuffer = UnsafeMutablePointer<AltLoadEndpoint>.allocate(capacity: max(endpoints.count, 1))
+                for (i, e) in endpoints.enumerated() {
+                    endpointBuffer[i] = AltLoadEndpoint(
+                        host: c(e.host),
+                        port: UInt16(clamping: e.port),
+                        identifier: e.identifier.flatMap { c($0) },
+                        auth_tag: e.authTag.flatMap { c($0) })
+                }
+
+                var config = AltLoadCertInstallConfig(
+                    p12_path: c(p12Path),
+                    p12_password: c(password),
+                    profile_path: c(profilePath),
+                    pairing_file_path: c(pairingPath),
+                    host_name: c("AltLoad"),
+                    endpoints: UnsafePointer(endpointBuffer),
+                    endpoint_count: endpoints.count,
+                    ipa_path: c(ipa.path),
+                    device_name: c(deviceName),
+                    extensions_mode: extensionsMode)
+
+                var result = AltLoadInstallResult()
+                let rc = altload_cert_install_session_run(
+                    session, &config,
+                    installProgressCallback,
+                    UnsafeMutableRawPointer(bitPattern: ctxBits), &result)
+
+                let outcome: Outcome
+                if rc == 0 {
+                    let expiry = result.expiration_unix > 0
+                        ? Date(timeIntervalSince1970: TimeInterval(result.expiration_unix))
+                        : nil
+                    var app = InstalledApp(
+                        bundleID: string(result.bundle_id),
+                        name: string(result.app_name).isEmpty ? ipa.deletingPathExtension().lastPathComponent : string(result.app_name),
+                        version: string(result.app_version),
+                        teamID: string(result.team_id),
+                        expiration: expiry,
+                        installedAt: .now)
+                    app.certificates = string(result.certificates)
+                        .split(separator: ",")
+                        .compactMap { Data(hex: String($0)) }
+                    outcome = .installed(app, nil)
+                } else {
+                    let message = string(result.error)
+                    outcome = .failed(message.isEmpty ? String(localized: "Install failed (code \(rc)).") : message)
+                }
+                altload_install_result_free(&result)
+
+                for p in owned {
+                    memset(p, 0, strlen(p))
+                    free(p)
+                }
+                endpointBuffer.deallocate()
+                continuation.resume(returning: outcome)
+            }
+        }
+
+        altload_install_session_free(session)
+        self.session = nil
+        Unmanaged<InstallController>.fromOpaque(ctx).release()
+        return outcome
     }
 
     private func run(_ credentials: AppleIDCredentials, target: InstallTarget, ipaOverride: URL? = nil, skipVPNCheck: Bool = false) async {

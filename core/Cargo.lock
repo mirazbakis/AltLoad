@@ -69,6 +69,7 @@ name = "altload_ffi"
 version = "0.2.0"
 dependencies = [
  "aes-gcm",
+ "apple-codesign-quick",
  "async-trait",
  "base64 0.22.1",
  "blake2",
@@ -77,6 +78,7 @@ dependencies = [
  "hmac 0.12.1",
  "idevice",
  "isideload",
+ "isideload-p12-keystore",
  "libc",
  "plist",
  "rand_core 0.6.4",

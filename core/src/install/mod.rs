@@ -59,6 +59,7 @@ mod account;
 mod borrowed;
 mod appdata;
 mod bundle;
+mod cert_sign;
 mod device;
 mod extensions;
 mod jit;

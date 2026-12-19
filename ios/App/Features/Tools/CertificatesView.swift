@@ -16,6 +16,28 @@ struct CertificatesView: View {
     @State private var importFile: URL?
     @State private var importPassword = ""
 
+    // Certificates for signing custom apps (picked from the AltLoad Installs or imported).
+    @ObservedObject private var certStore = CertStore.shared
+    @State private var showCertPicker = false
+    @State private var pickP12 = false
+    @State private var pickProfile = false
+    @State private var pendingP12: URL?
+    @State private var pendingProfile: URL?
+    @State private var newCertPassword = ""
+    @State private var newCertName = ""
+    @State private var askNewCert = false
+    @State private var certError: String?
+
+    /// .p12 types, as for the Apple ID handoff importer.
+    private static let p12Types: [UTType] = [
+        .pkcs12, UTType(filenameExtension: "p12"), UTType(filenameExtension: "p12", conformingTo: .data),
+        UTType(filenameExtension: "pfx", conformingTo: .data),
+    ].compactMap { $0 } + [.data]
+    private static let profileTypes: [UTType] = [
+        UTType(filenameExtension: "mobileprovision", conformingTo: .data),
+        UTType(filenameExtension: "provisionprofile", conformingTo: .data),
+    ].compactMap { $0 } + [.data]
+
     var body: some View {
         AuroraScreen {
             header
@@ -34,6 +56,8 @@ struct CertificatesView: View {
             case .failed(let message):
                 failure(message)
             }
+
+            pickedCertificatesSection
         }
         .navigationTitle(String(localized: "Certificates"))
         .toolbarTitleDisplayMode(.inlineLarge)
@@ -79,6 +103,107 @@ struct CertificatesView: View {
         } message: {
             Text(teams.fallbackNote ?? "")
         }
+        .sheet(isPresented: $showCertPicker) {
+            CertPickerSheet { _ in }.auroraTheme()
+        }
+        .fileImporter(isPresented: $pickP12, allowedContentTypes: Self.p12Types) { result in
+            guard let url = try? result.get() else { return }
+            pendingP12 = url
+            // Then ask for the matching provisioning profile.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { pickProfile = true }
+        }
+        .fileImporter(isPresented: $pickProfile, allowedContentTypes: Self.profileTypes) { result in
+            guard let url = try? result.get() else { pendingP12 = nil; return }
+            pendingProfile = url
+            newCertPassword = ""
+            newCertName = ""
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { askNewCert = true }
+        }
+        .alert(String(localized: "Name this certificate"), isPresented: $askNewCert) {
+            TextField(String(localized: "Name (optional)"), text: $newCertName)
+            SecureField(String(localized: "Password (default 1)"), text: $newCertPassword)
+            Button(String(localized: "Add")) { addImportedCertificate() }
+            Button(String(localized: "Cancel"), role: .cancel) { pendingP12 = nil; pendingProfile = nil }
+        } message: {
+            Text("Enter the certificate's password if it has one, and a name to tell it apart from others.")
+        }
+        .alert(String(localized: "Couldn't add the certificate"), isPresented: Binding(get: { certError != nil }, set: { if !$0 { certError = nil } })) {
+            Button("OK", role: .cancel) { certError = nil }
+        } message: {
+            Text(certError ?? "")
+        }
+    }
+
+    // MARK: - Certificates for custom apps
+
+    private var pickedCertificatesSection: some View {
+        VStack(spacing: 10) {
+            SectionLabel(title: "Certificates for custom apps", trailing: certStore.certs.isEmpty ? nil : "\(certStore.certs.count)")
+            GlassCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Sign a custom IPA with a certificate instead of your Apple ID. Pick one from the AltLoad Installs, or import your own. Choose it on the install screen under “Sign with”.")
+                        .font(.footnote)
+                        .foregroundStyle(Aurora.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        showCertPicker = true
+                    } label: {
+                        Label(String(localized: "Pick a certificate from the AltLoad Installs"), systemImage: "square.and.arrow.down.on.square")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(AltLoadButtonStyle())
+                    Button {
+                        pendingP12 = nil
+                        pendingProfile = nil
+                        pickP12 = true
+                    } label: {
+                        Label(String(localized: "Import Certificate…"), systemImage: "folder")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(AltLoadButtonStyle(prominent: false))
+                }
+            }
+            ForEach(certStore.certs) { cert in
+                pickedCertificateCard(cert)
+            }
+        }
+    }
+
+    private func pickedCertificateCard(_ cert: PickedCertificate) -> some View {
+        GlassCard {
+            HStack(spacing: 12) {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.title3)
+                    .foregroundStyle(Aurora.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(cert.name)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(2)
+                    Text(cert.fromInstalls ? String(localized: "From the AltLoad Installs") : String(localized: "Imported"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Button(role: .destructive) {
+                    certStore.remove(cert)
+                } label: {
+                    Image(systemName: "trash")
+                        .foregroundStyle(Aurora.danger)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func addImportedCertificate() {
+        guard let p12 = pendingP12, let profile = pendingProfile else { return }
+        do {
+            _ = try certStore.importPair(p12URL: p12, profileURL: profile, password: newCertPassword, name: newCertName)
+        } catch {
+            certError = error.localizedDescription
+        }
+        pendingP12 = nil
+        pendingProfile = nil
     }
 
     // MARK: - Export

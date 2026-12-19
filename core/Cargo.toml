@@ -48,6 +48,10 @@ plist = "1.8"
 aes-gcm = "0.11.1"
 sha2 = "0.11"
 zip = { version = "8.3", default-features = false, features = ["deflate"] }
+# Signing a custom IPA with a certificate the user picked (core/src/install/cert_sign.rs):
+# the same signer and PKCS#12 reader isideload uses, so the versions unify.
+apple-codesign-quick = "0.1.0"
+p12-keystore = { version = "0.3.0-rc4", package = "isideload-p12-keystore" }
 # The WireGuard responder for the loopback tunnel (src/loopback.rs). Same versions
 # the rest of the tree already uses.
 x25519-dalek = { version = "2", features = ["static_secrets"] }

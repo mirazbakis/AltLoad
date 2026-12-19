@@ -135,6 +135,30 @@ char *altload_install_session_details(AltLoadInstallSession *session);
    Apple ID. The next install signs with it if Apple lists that certificate. 0 on success. */
 int32_t altload_offer_signing_key(const char *apple_id, const uint8_t *key, size_t len);
 
+/* ---- Sign a custom IPA with a picked certificate (core/src/install/cert_sign.rs) ----
+   A .p12 (certificate + key) and its .mobileprovision, with no Apple ID: the app is
+   signed with the certificate and installed over the tunnel. Reuses an
+   AltLoadInstallSession for cancel; no prompts. */
+typedef struct {
+    const char *p12_path;      /* the certificate + private key, a .p12 file */
+    const char *p12_password;  /* NULL for the default ("1") */
+    const char *profile_path;  /* the .mobileprovision that goes with it */
+    const char *pairing_file_path;
+    const char *host_name;
+    const AltLoadEndpoint *endpoints;
+    size_t endpoint_count;
+    const char *ipa_path;
+    const char *device_name;
+    /* App extensions: 0 keep, 1 keep and sign with the main profile, 2 remove. */
+    int32_t extensions_mode;
+} AltLoadCertInstallConfig;
+
+int32_t altload_cert_install_session_run(AltLoadInstallSession *session,
+                                         const AltLoadCertInstallConfig *config,
+                                         AltLoadProgressCb progress_cb,
+                                         void *ctx,
+                                         AltLoadInstallResult *out);
+
 /* ---- Certificate manager: your own Apple ID (core/src/install/mod.rs) ---- */
 
 /* Runs {"op":"overview"}, {"op":"revoke","serials":[...]} or
