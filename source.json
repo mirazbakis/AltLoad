@@ -21,6 +21,14 @@
       "category": "developer",
       "versions": [
         {
+          "version": "2.6.0",
+          "date": "2026-12-19T05:55:12Z",
+          "localizedDescription": "## AltLoad 2.6.0\n\nThree new languages, and a fix for the Install screen on iOS 17.\n\n### New\n- **Vietnamese, Indonesian and Traditional Chinese.** AltLoad is now in 14 languages. Pick yours in Settings › Language.\n- **Nothing left in English.** The newer texts are now translated in German, French, Italian, Russian, Simplified Chinese, Spanish, Portuguese (Brazil), Japanese and Korean too.\n- **altpair 3.0 is out of beta.** Install AltLoad with your own Apple ID from a-Shell, no computer needed: [altload.org/altpair](https://altload.org/altpair/).\n\n### Fixed\n- **The Install screen could stop scrolling on iOS 17** after AltLoad was closed and opened again. This should fix it; if it still happens, tell us in #38. On iOS 17, Refresh is now in the + menu instead of pulling down. (#38)\n\nFound a translation that sounds wrong? Open an issue and tell us.",
+          "downloadURL": "https://github.com/mirazbakis/AltLoad/releases/download/v2.6.0/AltLoad.ipa",
+          "size": 13624072,
+          "minOSVersion": "27.0"
+        },
+        {
           "version": "2.5.0",
           "date": "2026-12-18T05:28:34Z",
           "localizedDescription": "## AltLoad 2.5.0\n\nInstall several apps in one go, search every source at once, and faster installs.\n\n### New\n- **Install queue.** In Sources, tap Select, pick several apps and install them in one go. You sign in once, and the next app downloads while the one before it installs.\n- **Search all sources.** One search box for the apps in every source you added.\n- **Faster installs.** AltLoad sends the app to your iPhone as one file instead of thousands of small ones. If iOS doesn't take it, AltLoad sends it the old way.\n- **Fix My Connection after a failed install.** When an install can't connect, the button is right there on the error screen.\n- **altpair 3.0 beta.** Install AltLoad with your own Apple ID from a-Shell, no computer needed: [altload.org/altpair](https://altload.org/altpair/).\n\n### Fixed\n- **Installs on mobile data were refused** when a Personal Hotspot or cable connection was taken for Wi-Fi. AltLoad now checks for real Wi-Fi, and goes through the Airplane Mode steps when it's needed. (#37)\n- **Connecting fails less often.** When the first try doesn't connect, AltLoad restarts its end of the tunnel, looks for the iPhone's port again and tries once more, without asking for a new code.\n- **The log says why a sign-in server was left**, when AltLoad moves on to the next one and Apple asks for a second code.\n\n### Updating\nIf you're on the 2.5.0 beta, install this one from [altload.org](https://altload.org) to get back on the regular releases.",
