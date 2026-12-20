@@ -33,7 +33,7 @@
 - **Partout avec vous.** Wi-Fi ou données mobiles (bêta), et même installation sur l'iPhone d'un ami
 - **Répare ce que d'autres laissent cassé.** L'erreur 503 de SideStore à la connexion est traitée à l'installation, ou sur celui que vous avez déjà
 - **Installez-le aussi vous-même.** [altpair](https://github.com/mirazbakis/AltPair) met AltLoad sur votre iPhone en une commande, avec votre identifiant Apple et un guide pas à pas
-- **14 langues**, gratuit et sans publicité
+- **17 langues**, gratuit et sans publicité
 
 ## Ce qu'il fait
 

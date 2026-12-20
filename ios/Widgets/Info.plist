@@ -18,6 +18,9 @@
         <string>vi</string>
         <string>id</string>
         <string>zh-Hant</string>
+        <string>hi</string>
+        <string>bn</string>
+        <string>ta</string>
     </array>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
