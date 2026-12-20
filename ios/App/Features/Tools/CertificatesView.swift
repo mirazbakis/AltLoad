@@ -628,7 +628,7 @@ struct CertificatesView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.tertiary)
             }
             .frame(minHeight: 44)
             .contentShape(.rect)

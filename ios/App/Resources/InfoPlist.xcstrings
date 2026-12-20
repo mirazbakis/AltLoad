@@ -141,6 +141,12 @@
             "state": "translated",
             "value": "AltLoad folosește rețeaua locală pentru a găsi dispozitive și a finaliza asocierea."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم AltLoad شبكتك المحلية لاكتشاف الأجهزة وإكمال الاقتران."
+          }
         }
       }
     },
@@ -284,6 +290,12 @@
             "state": "translated",
             "value": "AltLoad poate folosi localizarea pentru a rula în continuare în fundal cât timp finalizezi asocierea în Configurări."
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن أن يستخدم AltLoad الموقع لمواصلة العمل في الخلفية أثناء إكمال الاقتران في الإعدادات."
+          }
         }
       }
     },
@@ -426,6 +438,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "AltLoad poate folosi localizarea pentru a rula în continuare în fundal cât timp finalizezi asocierea în Configurări."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن أن يستخدم AltLoad الموقع لمواصلة العمل في الخلفية أثناء إكمال الاقتران في الإعدادات."
           }
         }
       }

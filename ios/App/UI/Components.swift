@@ -244,7 +244,7 @@ struct LinkCard<Destination: View>: View {
                 if let value {
                     Text(value).font(.subheadline).foregroundStyle(Aurora.secondaryText)
                 }
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(Aurora.secondaryText.opacity(0.6))
             }

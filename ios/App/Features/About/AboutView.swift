@@ -35,7 +35,7 @@ struct AboutView: View {
                         IconTile(symbol: "heart.fill", tint: Color(red: 0.93, green: 0.40, blue: 0.50), size: 36)
                         Text("Special Thanks").font(.subheadline.weight(.medium)).foregroundStyle(Aurora.frost)
                         Spacer()
-                        Image(systemName: "chevron.right")
+                        Image(systemName: "chevron.forward")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(Aurora.secondaryText)
                     }
@@ -70,7 +70,7 @@ struct AboutView: View {
                                 IconTile(symbol: "sparkles", tint: Aurora.mist, size: 36)
                                 Text("Release Notes").font(.subheadline.weight(.medium)).foregroundStyle(Aurora.frost)
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Aurora.secondaryText)
+                                Image(systemName: "chevron.forward").font(.caption.weight(.bold)).foregroundStyle(Aurora.secondaryText)
                             }
                             .padding(.horizontal, 16)
                             .frame(minHeight: 56)
@@ -87,7 +87,7 @@ struct AboutView: View {
                                 IconTile(symbol: "exclamationmark.bubble", tint: Aurora.mist, size: 36)
                                 Text("Report a Problem").font(.subheadline.weight(.medium)).foregroundStyle(Aurora.frost)
                                 Spacer()
-                                Image(systemName: "arrow.up.right").font(.caption.weight(.bold)).foregroundStyle(Aurora.secondaryText)
+                                Image(systemName: "arrow.up.right").flipsForRightToLeftLayoutDirection(true).font(.caption.weight(.bold)).foregroundStyle(Aurora.secondaryText)
                             }
                             .padding(.horizontal, 16)
                             .frame(minHeight: 56)
@@ -152,7 +152,7 @@ struct AboutView: View {
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "arrow.up.right")
+                Image(systemName: "arrow.up.right").flipsForRightToLeftLayoutDirection(true)
                     .font(.caption.weight(.bold))
                     .foregroundStyle(Aurora.secondaryText)
             }
@@ -210,7 +210,7 @@ struct AboutView: View {
                 IconTile(symbol: symbol, tint: Aurora.mist, size: 36)
                 Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Aurora.frost)
                 Spacer()
-                Image(systemName: "arrow.up.right")
+                Image(systemName: "arrow.up.right").flipsForRightToLeftLayoutDirection(true)
                     .font(.caption.weight(.bold))
                     .foregroundStyle(Aurora.secondaryText)
             }
