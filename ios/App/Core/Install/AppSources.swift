@@ -208,9 +208,14 @@ final class AppSources: ObservableObject {
         try FileManager.default.moveItem(at: temp, to: destination)
         // Only the newest download of each app is kept.
         let old = (try? FileManager.default.contentsOfDirectory(at: StoreCatalog.cacheDirectory, includingPropertiesForKeys: nil)) ?? []
+        let before = old.filter { $0 != destination && $0.lastPathComponent.hasPrefix("Imported-\(base) ") && $0.pathExtension == "ipa" }
+        if let changed = before.filter({ !Customization.load(for: $0).isEmpty }).max(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            Customization.carryOver(from: changed, to: destination)
+        }
         for file in old where file != destination && file.lastPathComponent.hasPrefix("Imported-\(base) ") && file.pathExtension == "ipa" {
             if !InstallController.shared.apps.contains(where: { $0.ipaFile == file.lastPathComponent }) {
                 try? FileManager.default.removeItem(at: file)
+                Customization.remove(for: file)
             }
         }
         return destination

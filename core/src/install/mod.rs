@@ -60,9 +60,11 @@ mod borrowed;
 mod appdata;
 mod bundle;
 mod cert_sign;
+mod customize;
 mod device;
 mod extensions;
 mod jit;
+mod macho;
 mod prompts;
 mod refresh;
 mod sign_in;
@@ -172,6 +174,9 @@ pub struct AltLoadInstallSession {
     /// Set with `altload_install_session_pause_for_vpn`: this device's UDID, or "" when
     /// it isn't known yet.
     pause_for_vpn: Mutex<Option<String>>,
+    /// Set with `altload_install_session_customize`: the folder with the user's changes
+    /// to a custom IPA, and ElleKit's .deb.
+    customize: Mutex<Option<(PathBuf, PathBuf)>>,
 }
 
 // MARK: - Helpers
@@ -335,6 +340,7 @@ pub extern "C" fn altload_install_session_new() -> *mut AltLoadInstallSession {
         give_sign_in: AtomicBool::new(false),
         pause_for_vpn: Mutex::new(None),
         details: Mutex::new(None),
+        customize: Mutex::new(None),
     }))
 }
 
@@ -448,6 +454,13 @@ pub unsafe extern "C" fn altload_install_session_run(
     let extras = Extras {
         give_sign_in: session.give_sign_in.load(Ordering::SeqCst),
         pause_for_vpn: session.pause_for_vpn.lock().unwrap().clone(),
+        customize: match session.customization() {
+            Ok(custom) => custom,
+            Err(e) => {
+                (*out).error = cstr(e);
+                return 1;
+            }
+        },
     };
 
     let cbs = Callbacks {
@@ -560,6 +573,28 @@ type Replies = Arc<AsyncMutex<mpsc::UnboundedReceiver<String>>>;
 struct Extras {
     give_sign_in: bool,
     pause_for_vpn: Option<String>,
+    customize: Option<customize::Customization>,
+}
+
+impl AltLoadInstallSession {
+    fn customization(&self) -> Result<Option<customize::Customization>, String> {
+        let chosen = self.customize.lock().unwrap().clone();
+        chosen.map(|(folder, ellekit)| customize::Customization::load(&folder, &ellekit)).transpose()
+    }
+}
+
+/// Makes the changes the user chose, and reports what they should know.
+async fn customize_app(custom: Option<&customize::Customization>, app: &Path, cbs: Callbacks) -> Result<(), String> {
+    let Some(custom) = custom.cloned() else { return Ok(()) };
+    cbs.progress("Customizing the app…", -1.0);
+    let app = app.to_path_buf();
+    let notes = tokio::task::spawn_blocking(move || custom.apply(&app))
+        .await
+        .map_err(|e| err("Couldn't customize the app", e))??;
+    for note in notes {
+        cbs.progress(&format!("Warning: {note}"), -1.0);
+    }
+    Ok(())
 }
 
 /// The tunnel an install goes through: already open, or opened once the user has
@@ -645,6 +680,7 @@ async fn run_install(
             let handle = unpack.take().ok_or("The IPA unpack was already collected.")?;
             let (work, app_dir) = handle.await.map_err(|e| err("Couldn't unpack the IPA", e))??;
             work_dir = Some(work);
+            customize_app(extras.customize.as_ref(), &app_dir, cbs).await?;
             stamp_app(&app_dir, &udid, &cfg.server_id)?;
             return sign_and_install(&cfg, team_id.as_deref(), dev_session, &extras, cbs, replies, &check, &udid, app_dir, Link::Later).await;
         }
@@ -699,6 +735,7 @@ async fn run_install(
             .await
             .map_err(|e| err("Couldn't unpack the IPA", e))??;
         work_dir = Some(work);
+        customize_app(extras.customize.as_ref(), &app_dir, cbs).await?;
         stamp_app(&app_dir, &udid, &cfg.server_id)?;
         sign_and_install(&cfg, team_id.as_deref(), dev_session, &extras, cbs, replies, &check, &udid, app_dir, Link::Open(adapter, handshake)).await
     }
@@ -920,6 +957,19 @@ async fn sign_and_install(
     };
     check()?;
 
+    // 5b. Signed once more when the user changed the entitlements or hides the profile.
+    let mut installed = read_installed(&signed_dir);
+    let mut profiles = Vec::new();
+    if let Some(custom) = extras.customize.as_ref().filter(|c| c.changes_signing()) {
+        let cert = account::export_certificate(sideloader.get_dev_session(), &team, &cfg.apple_id).await?;
+        let p12 = cert.as_p12("altload").await.map_err(|e| err("Couldn't export the certificate", e))?;
+        let (custom, dir) = (custom.clone(), signed_dir.clone());
+        profiles = tokio::task::spawn_blocking(move || cert_sign::sign_again(&dir, &p12, "altload", &custom))
+            .await
+            .map_err(|e| err("Signing failed", e))??;
+    }
+    check()?;
+
     // 6. AFC upload + installation_proxy, through the tunnel.
     let (mut adapter, mut handshake) = match link {
         Link::Open(adapter, handshake) => (adapter, handshake),
@@ -933,6 +983,7 @@ async fn sign_and_install(
             (adapter, handshake)
         }
     };
+    cert_sign::install_profiles(&mut adapter, &mut handshake, profiles).await?;
     cbs.progress("Installing…", 0.0);
     install_signed(
         &mut adapter,
@@ -944,7 +995,6 @@ async fn sign_and_install(
     .await
     .map_err(|e| err("Install failed", e))?;
 
-    let mut installed = read_installed(&signed_dir);
     installed.udid = udid.to_string();
     if installed.team_id.is_empty() {
         installed.team_id = team.team_id.clone();

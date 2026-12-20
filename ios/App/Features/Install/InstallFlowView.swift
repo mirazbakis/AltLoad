@@ -17,6 +17,8 @@ struct InstallFlowView: View {
     @State private var password = ""
     @ObservedObject private var certStore = CertStore.shared
     @State private var showCertPicker = false
+    @State private var showCustomize = false
+    @State private var customized = false
     @State private var remember = true
     @State private var checkingConnection = false
     @ObservedObject private var queue = InstallQueue.shared
@@ -419,6 +421,8 @@ struct InstallFlowView: View {
             // Custom IPAs can be signed with a picked certificate instead of an Apple ID.
             if target.store == nil {
                 signingSourcePicker
+                customizeRow
+                    .padding(.bottom, 8)
             }
 
             if let cert = controller.signingCert {
@@ -541,6 +545,28 @@ struct InstallFlowView: View {
         }
     }
 
+    /// Opens the changes to a custom IPA. The stores are always installed as they are.
+    @ViewBuilder
+    private var customizeRow: some View {
+        if case .ipa(let url) = target {
+            Button { showCustomize = true } label: {
+                optionLabel("paintbrush.pointed.fill", String(localized: "Customize"),
+                            customized
+                                ? String(localized: "Your changes are added when it's signed.")
+                                : String(localized: "Name, icon, bundle ID, tweaks, Info.plist and more."),
+                            trailing: "chevron.right")
+            }
+            .buttonStyle(.plain)
+            .cardSurface(radius: 18)
+            .onAppear { customized = !Customization.load(for: controller.workingIPA(url)).isEmpty }
+            .fullScreenCover(isPresented: $showCustomize) {
+                customized = !Customization.load(for: controller.workingIPA(url)).isEmpty
+            } content: {
+                CustomizeView(ipa: controller.workingIPA(url)).auroraTheme()
+            }
+        }
+    }
+
     private func certSigningCard(_ cert: PickedCertificate) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel(title: "Certificate")
@@ -619,7 +645,7 @@ struct InstallFlowView: View {
             .padding(.horizontal, 16)
     }
 
-    private func optionLabel(_ symbol: String, _ title: String, _ detail: String) -> some View {
+    private func optionLabel(_ symbol: String, _ title: String, _ detail: String, trailing: String = "chevron.up.chevron.down") -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.system(size: 18, weight: .semibold))
@@ -635,7 +661,7 @@ struct InstallFlowView: View {
                     .multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.up.chevron.down")
+            Image(systemName: trailing)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Aurora.secondaryText)
         }

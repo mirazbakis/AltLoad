@@ -119,9 +119,10 @@ final class JITCenter: ObservableObject {
     // MARK: - Links
 
     /// Takes altload://enable-jit?bundle-id=…[&pid=…][&script-name=…][&script-data=<base64>].
-    /// Returns false for any other link.
+    /// stikjit:// links say the same, so apps made for StikDebug, such as LiveContainer, can
+    /// ask AltLoad. Returns false for any other link.
     func handle(url: URL) -> Bool {
-        guard url.scheme?.lowercased() == "altload" else { return false }
+        guard let scheme = url.scheme?.lowercased(), ["altload", "stikjit"].contains(scheme) else { return false }
         let action = (url.host ?? url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))).lowercased()
         guard action == "enable-jit" else { return false }
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []

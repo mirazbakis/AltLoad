@@ -83,6 +83,8 @@
                 <!-- Apps built for LocalDevVPN turn it on with localdevvpn://enable?scheme=…;
                      AltLoad answers that now that LocalDevVPN is off the App Store. -->
                 <string>localdevvpn</string>
+                <!-- Apps that ask StikDebug for JIT, such as LiveContainer. -->
+                <string>stikjit</string>
             </array>
         </dict>
     </array>
@@ -152,6 +154,40 @@
                 <key>public.mime-type</key>
                 <array>
                     <string>application/octet-stream</string>
+                </array>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>org.debian.deb-archive</string>
+            <key>UTTypeDescription</key>
+            <string>Debian Package</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>deb</string>
+                </array>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>com.apple.mach-o-dylib</string>
+            <key>UTTypeDescription</key>
+            <string>Dynamic Library</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>dylib</string>
                 </array>
             </dict>
         </dict>

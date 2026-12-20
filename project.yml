@@ -27,9 +27,12 @@ targets:
         excludes:
           - Resources/AltLoad.icon
           - Resources/JIT
+          - Resources/Tweaks
       - path: ios/App/Resources/AltLoad.icon
         buildPhase: resources
       - path: ios/App/Resources/JIT
+        buildPhase: resources
+      - path: ios/App/Resources/Tweaks
         buildPhase: resources
       - path: ios/Shared
     dependencies:

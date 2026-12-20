@@ -15,7 +15,13 @@ use std::sync::atomic::Ordering;
 use apple_codesign_quick::{sign_bundle, BundleSigningSettings, ProvisioningProfile, RustCryptoCmsSigner};
 use p12_keystore::{KeyStore, Pkcs12ImportPolicy};
 
+use idevice::rsd::RsdHandshake;
+use idevice::tcp::handle::AdapterHandle;
+
+use super::customize::{executable_of, Customization};
+use super::device::misagent;
 use super::{
+    bundle_id_of, customize_app, macho, profile_from_bytes,
     err, init_once, install_signed, open_tunnel_to, opt, read_installed, remove_extensions,
     remove_extensionkit, req, udid_of, unpack_ipa, AltLoadEndpoint, AltLoadInstallResult,
     AltLoadInstallSession, AltLoadProgressCb, Callbacks, Endpoint, ExtensionsMode, Installed,
@@ -92,6 +98,7 @@ fn sign_with_cert(
     passwords: &[String],
     profile_bytes: &[u8],
     mode: ExtensionsMode,
+    custom: Option<&Customization>,
     cbs: Callbacks,
 ) -> Result<PathBuf, String> {
     cbs.progress("Signing…", 0.1);
@@ -110,7 +117,38 @@ fn sign_with_cert(
         .map_err(|e| err("Couldn't read the provisioning profile", e))?;
     let team_id = profile.team_id().to_string();
     let entitlements = profile.entitlements().clone();
+    let mut main_entitlements = entitlements.clone();
+    let mut embeds = true;
+    if let Some(custom) = custom {
+        custom.change_entitlements(&mut main_entitlements);
+        embeds = !custom.hides_profile();
+    }
 
+    let signer = signer_from(p12, passwords, profile.certificate_chain_der())?;
+
+    let mut settings = BundleSigningSettings::new(&team_id, main_entitlements, Some(&signer));
+    if embeds {
+        settings.embedded_mobileprovision = Some(profile_bytes);
+    } else {
+        remove_profiles(app_dir);
+    }
+    // Each extension gets the same profile and entitlements. apple-codesign-quick
+    // only embeds a profile in a sub-bundle when it's named here.
+    let plugin_ids = plugin_bundle_ids(app_dir);
+    for id in &plugin_ids {
+        if embeds {
+            settings.embedded_mobileprovisions_by_bundle_id.insert(id.clone(), profile_bytes);
+        }
+        settings.entitlements_by_bundle_id.insert(id.clone(), entitlements.clone());
+    }
+
+    cbs.progress("Signing…", 0.3);
+    sign_bundle(app_dir, &settings).map_err(|e| err("Signing failed", e))?;
+    Ok(app_dir.to_path_buf())
+}
+
+/// The signer in a .p12, with the certificates that vouch for it.
+fn signer_from(p12: &[u8], passwords: &[String], profile_chain: &[Vec<u8>]) -> Result<RustCryptoCmsSigner, String> {
     let keystore = passwords
         .iter()
         .find_map(|pw| KeyStore::from_pkcs12(p12, pw, Pkcs12ImportPolicy::Relaxed).ok())
@@ -128,24 +166,72 @@ fn sign_with_cert(
     // The .p12's own intermediates, then the profile's chain. RustCryptoCmsSigner
     // adds Apple's WWDR and root itself and builds the ordered chain from these.
     let mut chain_der: Vec<Vec<u8>> = certs.iter().skip(1).map(|c| c.as_der().to_vec()).collect();
-    chain_der.extend(profile.certificate_chain_der().iter().cloned());
+    chain_der.extend(profile_chain.iter().cloned());
 
-    let signer = RustCryptoCmsSigner::from_der(&key_der, &leaf_der, chain_der.iter().map(Vec::as_slice))
-        .map_err(|e| err("That certificate can't be used for signing", e))?;
+    RustCryptoCmsSigner::from_der(&key_der, &leaf_der, chain_der.iter().map(Vec::as_slice))
+        .map_err(|e| err("That certificate can't be used for signing", e))
+}
 
-    let mut settings = BundleSigningSettings::new(&team_id, entitlements.clone(), Some(&signer));
-    settings.embedded_mobileprovision = Some(profile_bytes);
-    // Each extension gets the same profile and entitlements. apple-codesign-quick
-    // only embeds a profile in a sub-bundle when it's named here.
-    let plugin_ids = plugin_bundle_ids(app_dir);
-    for id in &plugin_ids {
-        settings.embedded_mobileprovisions_by_bundle_id.insert(id.clone(), profile_bytes);
-        settings.entitlements_by_bundle_id.insert(id.clone(), entitlements.clone());
+/// The app and its extensions: every bundle with entitlements and a profile of its own.
+fn signed_parts(app_dir: &Path) -> Vec<PathBuf> {
+    let mut parts = vec![app_dir.to_path_buf()];
+    let plugins = std::fs::read_dir(app_dir.join("PlugIns")).into_iter().flatten().filter_map(Result::ok).map(|e| e.path());
+    parts.extend(plugins.filter(|p| p.extension().is_some_and(|x| x == "appex")));
+    parts
+}
+
+/// Takes the profiles out of the app and returns them.
+fn remove_profiles(app_dir: &Path) -> Vec<Vec<u8>> {
+    let mut found = Vec::new();
+    for part in signed_parts(app_dir) {
+        let path = part.join("embedded.mobileprovision");
+        if let Ok(data) = std::fs::read(&path) {
+            let _ = std::fs::remove_file(&path);
+            if !found.contains(&data) {
+                found.push(data);
+            }
+        }
     }
+    found
+}
 
-    cbs.progress("Signing…", 0.3);
+/// Signs an app that's already signed once more, with the user's entitlements and
+/// without its profiles if they hide them. Returns the profiles that were taken out.
+pub(super) fn sign_again(app_dir: &Path, p12: &[u8], password: &str, custom: &Customization) -> Result<Vec<Vec<u8>>, String> {
+    let profile_bytes = std::fs::read(app_dir.join("embedded.mobileprovision"))
+        .map_err(|e| err("Couldn't read the provisioning profile", e))?;
+    let profile = ProvisioningProfile::parse(&profile_bytes).map_err(|e| err("Couldn't read the provisioning profile", e))?;
+    let signer = signer_from(p12, &[password.to_string()], profile.certificate_chain_der())?;
+
+    let entitlements_of = |part: &Path| {
+        macho::entitlements(&executable_of(part)?).ok_or("Couldn't read the app's entitlements.".to_string())
+    };
+    let mut entitlements = entitlements_of(app_dir)?;
+    custom.change_entitlements(&mut entitlements);
+    let mut settings = BundleSigningSettings::new(profile.team_id(), entitlements, Some(&signer));
+    for part in signed_parts(app_dir).iter().skip(1) {
+        settings.entitlements_by_bundle_id.insert(bundle_id_of(part), entitlements_of(part)?);
+    }
+    // Without new ones in the settings, the profiles that are there stay.
+    let removed = if custom.hides_profile() { remove_profiles(app_dir) } else { Vec::new() };
     sign_bundle(app_dir, &settings).map_err(|e| err("Signing failed", e))?;
-    Ok(app_dir.to_path_buf())
+    Ok(removed)
+}
+
+/// Gives iOS the profiles that aren't in the app, so it still accepts it.
+pub(super) async fn install_profiles(
+    adapter: &mut AdapterHandle,
+    handshake: &mut RsdHandshake,
+    profiles: Vec<Vec<u8>>,
+) -> Result<(), String> {
+    if profiles.is_empty() {
+        return Ok(());
+    }
+    let mut mis = misagent(adapter, handshake).await?;
+    for profile in profiles {
+        mis.install(profile).await.map_err(|e| err("Couldn't install the provisioning profile", e))?;
+    }
+    Ok(())
 }
 
 /// The bundle identifiers of the app's extensions (PlugIns/*.appex).
@@ -168,6 +254,7 @@ fn plugin_bundle_ids(app_dir: &Path) -> Vec<String> {
 
 async fn run_cert_install(
     cfg: CertConfig,
+    custom: Option<Customization>,
     cbs: Callbacks,
     cancelled: &std::sync::atomic::AtomicBool,
 ) -> Result<Installed, String> {
@@ -201,16 +288,21 @@ async fn run_cert_install(
             let profile = std::fs::read(&cfg.profile_path)
                 .map_err(|e| err("Couldn't read the provisioning profile", e))?;
             check()?;
+            customize_app(custom.as_ref(), &app_dir, cbs).await?;
+            check()?;
 
             cbs.progress("Signing…", 0.0);
+            let details = profile_from_bytes(&profile);
+            let hidden = if custom.as_ref().is_some_and(Customization::hides_profile) { vec![profile.clone()] } else { Vec::new() };
             let signed = {
                 let (app, passwords, mode) = (app_dir.clone(), cfg.passwords.clone(), cfg.extensions);
-                tokio::task::spawn_blocking(move || sign_with_cert(&app, &p12, &passwords, &profile, mode, cbs))
+                tokio::task::spawn_blocking(move || sign_with_cert(&app, &p12, &passwords, &profile, mode, custom.as_ref(), cbs))
                     .await
                     .map_err(|e| err("Signing failed", e))??
             };
             check()?;
 
+            install_profiles(&mut adapter, &mut handshake, hidden).await?;
             cbs.progress("Installing…", 0.0);
             install_signed(
                 &mut adapter,
@@ -223,6 +315,10 @@ async fn run_cert_install(
             .map_err(|e| err("Install failed", e))?;
 
             let mut installed = read_installed(&signed);
+            // From the certificate's own profile: the one in the app may be hidden.
+            installed.team_id = details.team_id;
+            installed.expiration_unix = details.expiration_unix;
+            installed.certificates = details.certificates;
             installed.udid = udid.clone();
             Ok(installed)
         }
@@ -264,6 +360,13 @@ pub unsafe extern "C" fn altload_cert_install_session_run(
     let session = &*session;
     session.cancelled.store(false, Ordering::SeqCst);
 
+    let custom = match session.customization() {
+        Ok(custom) => custom,
+        Err(e) => {
+            (*out).error = super::cstr(e);
+            return 1;
+        }
+    };
     let cbs = Callbacks { progress: progress_cb, prompt: None, ctx };
 
     let rt = match tokio::runtime::Builder::new_multi_thread().enable_all().build() {
@@ -275,7 +378,7 @@ pub unsafe extern "C" fn altload_cert_install_session_run(
     };
 
     let result = crate::block_on(&rt, || async {
-        run_cert_install(cfg, cbs, &session.cancelled).await
+        run_cert_install(cfg, custom, cbs, &session.cancelled).await
     });
 
     match result {

@@ -88,9 +88,9 @@ struct RootView: View {
                 LoopbackVPN.handleLocalDevVPNLink(url)
                 return
             }
-            guard url.scheme == "altload" else { return }
-            // altload://enable-jit asks for a JIT session; AltLoad confirms first.
+            // altload:// or stikjit://enable-jit asks for a JIT session; AltLoad confirms first.
             if jit.handle(url: url) { return }
+            guard url.scheme == "altload" else { return }
             // SideStore's certificate, when AltLoad asked for it.
             if handoff.handle(url) { return }
             // altload://source?url=…, refresh, pair, jit, location, certificates.

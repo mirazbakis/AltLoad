@@ -122,6 +122,10 @@ struct InstalledApp: Codable, Equatable, Identifiable {
     var signingCertID: String? = nil
     /// That certificate's name, for display.
     var certName: String? = nil
+    /// For a customized IPA: the revision of the changes it was signed with, and the
+    /// bundle ID they gave it.
+    var customRevision: String? = nil
+    var customBundleID: String? = nil
 
     var id: String { bundleID }
 
@@ -644,6 +648,7 @@ final class InstallController: ObservableObject {
         guard !isBusy else { return }
         otherDevice = device
         otherHost = ""
+        separation = nil
         flowAppleID = apps.first { $0.refreshTarget == target }?.appleID
         pending = nil
         phase = .idle
@@ -705,11 +710,65 @@ final class InstallController: ObservableObject {
         try? FileManager.default.removeItem(at: friendFolder)
     }
 
+    // MARK: - Customized IPAs
+
+    /// The open flow's IPA and the copy its changes moved to, if they did.
+    private var separation: (from: InstallTarget, copy: URL)?
+
+    /// The IPA the open flow signs, for the Customize screen.
+    func workingIPA(_ url: URL) -> URL {
+        separation.flatMap { $0.from == .ipa(url) ? $0.copy : nil } ?? url
+    }
+
+    /// A new bundle ID makes a second app. The installed one keeps its IPA and changes, and
+    /// the new one gets a copy, so each refreshes as itself.
+    private func separated(_ target: InstallTarget) -> InstallTarget {
+        // Trying again after a failure goes on with the same copy.
+        if let separation, separation.from == target { return .ipa(separation.copy) }
+        guard otherDevice == nil, case .ipa(let url) = target, let app = apps.first(where: { $0.refreshTarget == target }) else { return target }
+        let id = Customization.load(for: url).bundleId
+        guard id != app.customBundleID ?? "" else { return target }
+        let base = url.deletingPathExtension().lastPathComponent
+        let copy = url.deletingLastPathComponent().appendingPathComponent("\(base) (\(id.isEmpty ? "original" : id)).ipa")
+        do {
+            if !FileManager.default.fileExists(atPath: copy.path) { try FileManager.default.copyItem(at: url, to: copy) }
+        } catch {
+            AppLog.shared.error(.install, "Couldn't copy the IPA for its new bundle ID: \(error.localizedDescription)")
+            return target
+        }
+        Customization.move(from: url, to: copy)
+        separation = (target, copy)
+        return .ipa(copy)
+    }
+
+    /// Tells the core about the IPA's changes, if there are any.
+    private func customize(_ session: OpaquePointer, ipa: URL) {
+        // An automatic refresh keeps the app as it is; newer changes wait for the user.
+        let folder = quiet ? Customization.installedFolder(for: ipa) : Customization.folder(for: ipa)
+        let options = Customization.load(from: folder)
+        guard !options.isEmpty else { return }
+        AppLog.shared.info(.install, "Customized: \(options.tweaks.count) tweaks\(options.bundleId.isEmpty ? "" : ", bundle ID \(options.bundleId)")")
+        altload_install_session_customize(session, folder.path, Customization.ellekitPath)
+    }
+
+    private func recordChanges(of ipa: URL, in app: inout InstalledApp) {
+        if quiet {
+            let before = apps.first { $0.ipaFile == ipa.lastPathComponent }
+            app.customRevision = before?.customRevision
+            app.customBundleID = before?.customBundleID
+            return
+        }
+        let options = Customization.load(for: ipa)
+        app.customRevision = options.isEmpty ? nil : options.revision
+        app.customBundleID = options.bundleId.isEmpty ? nil : options.bundleId
+        Customization.installed(ipa)
+    }
+
     // MARK: - Install
 
     /// Signs and installs the flow's target with this Apple ID.
     func install(with credentials: AppleIDCredentials, remember: Bool) {
-        guard !isBusy, let target = flow else { return }
+        guard !isBusy, let target = flow.map(separated) else { return }
         // A friend's Apple ID isn't saved here or made the default.
         if otherDevice != nil {
             Task { await run(credentials, target: target) }
@@ -728,7 +787,7 @@ final class InstallController: ObservableObject {
     /// The next app of a queue, with the Apple ID given for the first one. Nothing about
     /// the saved accounts changes.
     func installQueued(with credentials: AppleIDCredentials) {
-        guard !isBusy, let target = flow, otherDevice == nil else { return }
+        guard !isBusy, let target = flow.map(separated), otherDevice == nil else { return }
         Task { await run(credentials, target: target) }
     }
 
@@ -894,7 +953,7 @@ final class InstallController: ObservableObject {
     }
 
     func retryAfterCertificate() {
-        guard let current, flow == current.target, !isBusy, otherDevice == nil else { return }
+        guard let current, flow == current.target || flow == separation?.from, !isBusy, otherDevice == nil else { return }
         if case .success = phase { return }
         Task { await run(current.credentials, target: current.target) }
     }
@@ -904,7 +963,7 @@ final class InstallController: ObservableObject {
     /// Signs and installs the open custom-IPA flow with a certificate the user picked,
     /// instead of an Apple ID. No sign-in: the certificate and its profile are enough.
     func installWithCertificate(_ cert: PickedCertificate) {
-        guard !isBusy, let target = flow, case .ipa(let url) = target else { return }
+        guard !isBusy, let target = flow.map(separated), case .ipa(let url) = target else { return }
         signingCert = cert
         Task { await runCert(cert, ipa: url) }
     }
@@ -955,6 +1014,7 @@ final class InstallController: ObservableObject {
         switch outcome {
         case .installed(var app, _):
             app.ipaFile = ipa.lastPathComponent
+            recordChanges(of: ipa, in: &app)
             app.appleID = nil
             app.signingCertID = cert.id
             app.certName = cert.name
@@ -982,6 +1042,7 @@ final class InstallController: ObservableObject {
         let sessionBits = UInt(bitPattern: session)
         let deviceName = UIDevice.current.name
         let extensionsMode = Int32(ExtensionsMode.saved.rawValue)
+        customize(session, ipa: ipa)
         let p12Path = CertStore.p12URL(cert.id).path
         let profilePath = CertStore.profileURL(cert.id).path
         let password = cert.password
@@ -1251,7 +1312,10 @@ final class InstallController: ObservableObject {
         switch outcome {
         case .installed(var app, let teamNote):
             if let teamNote { TeamSettings.shared.fallBack(for: credentials.email, note: teamNote) }
-            if case .ipa(let url) = target { app.ipaFile = url.lastPathComponent }
+            if case .ipa(let url) = target {
+                app.ipaFile = url.lastPathComponent
+                recordChanges(of: url, in: &app)
+            }
             if case .store(let store) = target {
                 app.channel = store.rawValue
                 if other == nil { pin(chosen, for: store) }
@@ -1311,7 +1375,13 @@ final class InstallController: ObservableObject {
               let signer = app.appleID, signer.caseInsensitiveCompare(credentials.email) == .orderedSame else { return false }
         let freeTeam = TeamSettings.shared.isFreeTeam(for: credentials.email)
         guard EntitlementSettings.shared.requestValue(for: app.bundleID, freeTeam: freeTeam).isEmpty else { return false }
-        guard case .store(let store) = target else { return true }
+        guard case .store(let store) = target else {
+            guard case .ipa(let url) = target else { return false }
+            if quiet { return true }
+            let options = Customization.load(for: url)
+            // Changes made since it was signed need a full install.
+            return (options.isEmpty ? nil : options.revision) == app.customRevision
+        }
         if store.isNightly { return false }
         if let chosen = chosenRelease(for: target) { return chosen.version == app.version }
         if releases[store] == nil { await loadCatalog(store) }
@@ -1496,6 +1566,7 @@ final class InstallController: ObservableObject {
         if let teamID {
             teamID.withCString { altload_install_session_set_team(session, $0) }
         }
+        if customIPA { customize(session, ipa: ipa) }
         altload_install_session_give_sign_in(session, handsOver)
         // Off when null. The UDID saves a switch; the core looks in the pairing file too.
         if pauses { (UserDefaults.standard.string(forKey: Self.udidKey) ?? "").withCString { altload_install_session_pause_for_vpn(session, $0) } }
@@ -1631,6 +1702,11 @@ final class InstallController: ObservableObject {
         }
         // Said for the log only; the screen keeps the step it's on.
         if stage.hasPrefix("Note: ") { return }
+        if stage.hasPrefix("Warning: ") {
+            let note = String(stage.dropFirst("Warning: ".count))
+            if !notes.contains(note) { notes.append(note) }
+            return
+        }
         let value: Double? = fraction < 0 ? nil : fraction
         let lower = stage.lowercased()
         if lower.hasPrefix("signing in") || lower.hasPrefix("registering")

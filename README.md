@@ -86,6 +86,7 @@ You also need:
 **Installing and signing**
 - **Stores:** AltStore Classic and Beta, SideStore and SideStore + LiveContainer, stable or nightly. Also Husk, UTM, MeloNX and Madeira
 - **Your own apps:** sign and install any IPA from Files or from a link
+- **Customize an IPA:** change its name, icon, bundle ID, version and Info.plist, add `.dylib` and `.deb` tweaks, take parts out, force Liquid Glass on or off, and save the result as an IPA. Only for IPAs you add, never the built-in stores
 - **Another iPhone:** pair a friend's iPhone on iOS 27 and install on it from yours
 - **Sources:** add AltStore-format sources from an https, `altstore://` or `sidestore://` link or a .json file, browse their apps, read release notes, install older versions, and see when an update is out
 - **More source formats:** ESign, Scarlet and plain app lists work too
@@ -108,7 +109,7 @@ You also need:
 - **Pairing files:** place this iPhone's pairing file in SideStore, StikDebug and other sideloaded apps
 
 **JIT and tools**
-- **JIT:** open apps with JIT from Tools, Shortcuts, Siri or the Home Screen. Pin the ones you use, run scripts, and take requests from links
+- **JIT:** open apps with JIT from Tools, Shortcuts, Siri or the Home Screen. Pin the ones you use, run scripts, and take requests from links, `stikjit://` ones from apps like LiveContainer included
 - **Shortcuts:** actions to refresh, install, set the location or play a route, check the VPN, place pairing files, fix SideStore's sign-in and more
 - **Links:** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://pair`, `altload://jit`, `altload://location`, `altload://certificates` and more
 - **Location:** simulate a place, save places, and play routes from GPX, KML, GeoJSON, CSV and text files

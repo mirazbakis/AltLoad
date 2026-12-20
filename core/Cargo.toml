@@ -63,6 +63,11 @@ blake2 = "0.10"
 hmac = "0.12"
 rand_core = { version = "0.6", features = ["getrandom"] }
 base64 = "0.22"
+tar = { version = "0.4", default-features = false }
+flate2 = "1"
+lzma-rs = "0.3"
+bzip2-rs = "0.1"
+ruzstd = "0.8"
 
 # Keychain storage is only read to migrate values saved by older iOS builds. On Linux
 # it would pull in D-Bus (C code, no session bus in a phone shell), so it is left out.

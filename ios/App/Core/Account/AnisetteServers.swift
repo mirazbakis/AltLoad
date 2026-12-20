@@ -24,6 +24,9 @@ final class AnisetteServers: ObservableObject {
     static let builtIn: [AnisetteServer] = [
         AnisetteServer(name: "jkcoxson (Windows ADI)", address: "https://ani.jkcoxson.com"),
         AnisetteServer(name: "jkcoxson (Mac ADI)", address: "https://mac-ani.jkcoxson.com"),
+        AnisetteServer(name: "iloader", address: "https://ani.iloader.app"),
+        AnisetteServer(name: "SideStore (Mac ADI)", address: "https://new.ani.sidestore.io"),
+        AnisetteServer(name: "StikStore", address: "https://ani3.stikstore.app"),
         AnisetteServer(name: "SideStore (Windows ADI)", address: "https://win.ani.sidestore.io"),
         AnisetteServer(name: "SideStore", address: "https://ani.sidestore.io"),
         AnisetteServer(name: "SideStore (.app)", address: "https://ani.sidestore.app"),

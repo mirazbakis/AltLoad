@@ -8,6 +8,8 @@ AltLoad includes or is derived from the following software. Each is used under t
 | [idevice](https://github.com/jkcoxson/idevice) by Jackson Coxson | Device pairing, tunnel, AFC, installation_proxy, Developer Disk Image mounting, debugserver (JIT, including the JIT requests in `core/src/install/jit.rs`) and location simulation. `core/src/lib.rs` is derived from its `ffi/src/pairable_host.rs` | MIT |
 | [isideload](https://github.com/nab138/isideload) by nab138 | Apple ID sign-in, developer services and code signing (compiled into builds) | MIT |
 | [aes-gcm](https://crates.io/crates/aes-gcm) and [sha2](https://crates.io/crates/sha2) by the RustCrypto developers | Sealing the pairing file placed in AltStore Beta's bundle (`core/src/install/bundle.rs`), the same versions isideload uses | MIT OR Apache-2.0 |
+| [ElleKit](https://github.com/tealbathingsuit/ellekit) by Évelyne Bélanger | The hooking library added to a custom IPA when one of its tweaks needs it (`ios/App/Resources/Tweaks`, with its license) | BSD 3-Clause |
+| [tar](https://crates.io/crates/tar), [flate2](https://crates.io/crates/flate2), [lzma-rs](https://crates.io/crates/lzma-rs), [bzip2-rs](https://crates.io/crates/bzip2-rs) and [ruzstd](https://crates.io/crates/ruzstd) | Opening `.deb` tweaks | MIT (some also Apache 2.0) |
 | [apple-codesign-quick](https://crates.io/crates/apple-codesign-quick) | Code signing, pulled in by isideload and statically linked into builds. You may modify it and relink AltLoad with your version; see LICENSE.md | LGPL-2.1-or-later |
 
 Builds also include the Rust crates these projects depend on. Each is under its own license, mostly MIT and/or Apache-2.0. Run `cargo about generate` or `cargo license` in `core/` to see the full list.

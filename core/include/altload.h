@@ -121,6 +121,17 @@ void altload_install_session_set_private_folder(AltLoadInstallSession *session, 
 /* Signs AltLoad, AltStore, SideStore or Catalyst in with the install's own Apple ID.
    The details' "signIn" is "given", why it couldn't be, or null for other apps. */
 void altload_install_session_give_sign_in(AltLoadInstallSession *session, bool give);
+/* Customizes the custom IPA the next install signs. folder holds options.plist, icon/ and
+   tweaks/; ellekit is the path of ElleKit's .deb. NULL leaves the app as it is.
+   Progress stages that start with "Warning: " are for the user. */
+void altload_install_session_customize(AltLoadInstallSession *session, const char *folder, const char *ellekit);
+/* What's in an IPA: {"icons":[{title,file}],"files":[…],"libraries":[…],"encrypted":false}
+   or {"error":…}. Saves Info.plist and the icons in out_folder. Blocking.
+   Free with altload_string_free. */
+char *altload_ipa_inspect(const char *ipa, const char *out_folder);
+/* Saves the customized app as an unsigned IPA: {"notes":[…]} or {"error":…}. Blocking.
+   Free with altload_string_free. */
+char *altload_ipa_customize(const char *ipa, const char *folder, const char *ellekit, const char *out);
 /* Does what needs the internet first and asks (prompt kind 4, {"need":"tunnel"} or
    {"need":"internet"}) before the other VPN is needed. Answer "go" or "abort".
    udid: this device's, "" if not known; NULL turns it off. */
