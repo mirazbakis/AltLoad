@@ -105,6 +105,18 @@
             "state": "translated",
             "value": "Το AltLoad χρησιμοποιεί το τοπικό σας δίκτυο για να εντοπίζει συσκευές και να ολοκληρώνει τη σύζευξη."
           }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad ใช้เครือข่ายในพื้นที่ของคุณเพื่อค้นหาอุปกรณ์และจับคู่ให้เสร็จสมบูรณ์"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad używa sieci lokalnej, aby znajdować urządzenia i dokończyć parowanie."
+          }
         }
       }
     },
@@ -212,6 +224,18 @@
             "state": "translated",
             "value": "Το AltLoad μπορεί να χρησιμοποιεί την τοποθεσία για να συνεχίζει να εκτελείται στο παρασκήνιο ενώ ολοκληρώνετε τη σύζευξη στις Ρυθμίσεις."
           }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad สามารถใช้ตำแหน่งที่ตั้งเพื่อทำงานในเบื้องหลังต่อไปขณะที่คุณจับคู่ให้เสร็จในการตั้งค่า"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad może używać położenia, aby działać w tle, gdy kończysz parowanie w Ustawieniach."
+          }
         }
       }
     },
@@ -318,6 +342,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Το AltLoad μπορεί να χρησιμοποιεί την τοποθεσία για να συνεχίζει να εκτελείται στο παρασκήνιο ενώ ολοκληρώνετε τη σύζευξη στις Ρυθμίσεις."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad สามารถใช้ตำแหน่งที่ตั้งเพื่อทำงานในเบื้องหลังต่อไปขณะที่คุณจับคู่ให้เสร็จในการตั้งค่า"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad może używać położenia, aby działać w tle, gdy kończysz parowanie w Ustawieniach."
           }
         }
       }
