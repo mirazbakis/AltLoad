@@ -21,9 +21,17 @@
       "category": "developer",
       "versions": [
         {
+          "version": "2.8.0",
+          "date": "2026-12-20T10:53:07Z",
+          "localizedDescription": "## AltLoad 2.8.0\n\nSigning in to Apple is now more reliable, along with 4 more languages.\n\n### New\n- **Hindi, Bengali, Tamil and Greek.** AltLoad is now in 18 languages. Pick yours in Settings › Language.\n\n### Fixed\n- **503 when signing in.** Apple's sign-in server sometimes answers 503 at random. AltLoad now tries again by itself instead of stopping and making you wait 10 minutes.\n- **Signing in again for no reason.** An install that failed for another reason could make AltLoad forget your sign-in, so the next try asked Apple again. It now keeps it unless Apple refuses it.\n- **Installs that stopped after revoking a certificate.** Apple can need a moment before a new certificate is ready. AltLoad now waits and tries again.",
+          "downloadURL": "https://github.com/mirazbakis/AltLoad/releases/download/v2.8.0/AltLoad.ipa",
+          "size": 14196145,
+          "minOSVersion": "27.0"
+        },
+        {
           "version": "2.7.0",
           "date": "2026-12-19T18:54:08Z",
-          "localizedDescription": "## AltLoad 2.7.0\n\nSign your own apps with a certificate, and a simpler recommended install.\n\n### New\n- **Sign a custom IPA with a certificate.** For an app you add yourself, pick a certificate instead of signing in with your Apple ID. Choose it on the install screen under \"Sign with.\"\n- **Certificates for custom apps, in Tools › Certificates.** Pick one from the AltLoad Installs, or import your own.\n\n### Changed\n- **a-Shell mini is now the recommended Apple ID install.** One line in the free a-Shell mini app opens altpair and installs AltLoad with your own Apple ID; the iSH way is still there as an alternative. [altload.org/install](https://altload.org/install.html)",
+          "localizedDescription": "## AltLoad 2.7.0\n\nSign your own apps with a certificate, and a simpler recommended install.\n\n### New\n- **Sign a custom IPA with a certificate.** For an app you add yourself, pick a certificate instead of signing in with your Apple ID. Choose it on the install screen under \"Sign with.\"\n- **Certificates for custom apps, in Tools › Certificates.** Pick one from the AltLoad Installs, or import your own.\n\n### Changed\n- **a-Shell mini is now the recommended Apple ID install.** One line in the free a-Shell mini app opens altpair and installs AltLoad with your own Apple ID; the iSH way is still there as an alternative. [altload.org/install](https://altload.org/install.html)\n\n### altpair 3.1.0\n[altpair](https://github.com/mirazbakis/AltPair), the a-Shell tool that installs AltLoad with your own Apple ID, has an update. Already have it? Run `altpair update` in a-Shell.\n- **Pairing:** altpair keeps a-Shell running while you're in Settings, and shows the code in a small window on top.\n- **VPN:** it sees LocalDevVPN as well as the AltLoad tunnel in WireGuard.\n- **New look:** its page is laid out like the iPhone's Settings app, with the AltLoad logo.",
           "downloadURL": "https://github.com/mirazbakis/AltLoad/releases/download/v2.7.0/AltLoad.ipa",
           "size": 13782775,
           "minOSVersion": "27.0"
