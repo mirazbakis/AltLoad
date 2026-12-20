@@ -6,7 +6,7 @@
 
 **AltStore, SideStore ve LiveContainer'ı iPhone'unuzdan, kendi Apple ID'nizle imzalanmış olarak yükleyin. Bilgisayar yok, ortak sertifika yok.**
 
-**iOS 27 ve iOS 17.4'e kadar önceki sürümlerde çalışır.** iOS 27'de bilgisayar gerekmez. Önceki sürümlerde, bilgisayarda bir kez oluşturulan bir eşleştirme dosyası gerekir.
+**iOS 27 dahil, iOS 17.4 ve üzerinde çalışır.** iOS 27'de bilgisayar gerekmez. Daha eski sürümlerde, bilgisayarda bir kez oluşturulan bir eşleştirme dosyası gerekir.
 
 [![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release&style=for-the-badge)](https://github.com/mirazbakis/AltLoad/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total?style=for-the-badge)](https://github.com/mirazbakis/AltLoad/releases)

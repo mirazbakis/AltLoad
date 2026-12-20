@@ -6,7 +6,7 @@
 
 **iPhone에서 자신의 Apple ID로 서명한 AltStore, SideStore, LiveContainer를 설치합니다. 컴퓨터도, 공유 인증서도 필요하지 않습니다.**
 
-**iOS 27은 물론 iOS 17.4까지의 이전 버전에서도 작동합니다.** iOS 27에서는 컴퓨터가 필요 없습니다. 이전 버전에서는 컴퓨터에서 한 번 만든 페어링 파일이 필요합니다.
+**iOS 27을 포함해 iOS 17.4 이상에서 작동합니다.** iOS 27에서는 컴퓨터가 필요 없습니다. 이전 버전에서는 컴퓨터에서 한 번 만든 페어링 파일이 필요합니다.
 
 [![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release&style=for-the-badge)](https://github.com/mirazbakis/AltLoad/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total?style=for-the-badge)](https://github.com/mirazbakis/AltLoad/releases)
