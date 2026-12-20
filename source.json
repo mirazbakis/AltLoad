@@ -23,9 +23,9 @@
         {
           "version": "2.8.0",
           "date": "2026-12-20T10:53:07Z",
-          "localizedDescription": "## AltLoad 2.8.0\n\nSigning in to Apple is now more reliable, along with 4 more languages.\n\n### New\n- **Hindi, Bengali, Tamil and Greek.** AltLoad is now in 18 languages. Pick yours in Settings › Language.\n\n### Fixed\n- **503 when signing in.** Apple's sign-in server sometimes answers 503 at random. AltLoad now tries again by itself instead of stopping and making you wait 10 minutes.\n- **Signing in again for no reason.** An install that failed for another reason could make AltLoad forget your sign-in, so the next try asked Apple again. It now keeps it unless Apple refuses it.\n- **Installs that stopped after revoking a certificate.** Apple can need a moment before a new certificate is ready. AltLoad now waits and tries again.",
+          "localizedDescription": "## AltLoad 2.8.0\n\nSigning in to Apple is now more reliable, along with 4 more languages.\n\n### New\n- **Hindi, Bengali, Tamil and Greek.** AltLoad is now in 18 languages. Pick yours in Settings › Language.\n\n### Fixed\n- **503 when signing in.** Apple's sign-in server sometimes answers 503 at random. AltLoad now tries again by itself instead of stopping and making you wait 10 minutes.\n- **Signing in again for no reason.** An install that failed for another reason could make AltLoad forget your sign-in, so the next try asked Apple again. It now keeps it unless Apple refuses it.\n- **Installs that stopped after revoking a certificate.** Apple can need a moment before a new certificate is ready. AltLoad now waits and tries again.\n- **Asked to revoke a certificate with slots still free.** When Apple refuses one kind of development certificate, AltLoad now tries the other kind before asking you to revoke anything.\n- **Revoking a certificate made by Xcode failed.** AltLoad now revokes it the way Apple expects, and marks it in the list, since your Mac may still be signing with it.",
           "downloadURL": "https://github.com/mirazbakis/AltLoad/releases/download/v2.8.0/AltLoad.ipa",
-          "size": 14196145,
+          "size": 14257703,
           "minOSVersion": "27.0"
         },
         {
