@@ -195,6 +195,11 @@ struct RevokeSheet: View {
                                     Text(cert.name.isEmpty ? cert.serial : cert.name)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
+                                    if cert.xcode == true {
+                                        Text("Probably the one Xcode signs with on your Mac.")
+                                            .font(.caption)
+                                            .foregroundStyle(Aurora.danger)
+                                    }
                                 }
                                 Spacer()
                                 Image(systemName: selected.contains(cert.serial) ? "checkmark.circle.fill" : "circle")

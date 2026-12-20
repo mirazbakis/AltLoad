@@ -22,10 +22,14 @@ fn storage() -> FileStorage {
     FileStorage::new("signing", Some("AltLoad"))
 }
 
+/// The key AltLoad signs with on this Apple ID, as PKCS#8 DER.
+pub(super) fn current_key(apple_id: &str) -> Option<Vec<u8>> {
+    storage().retrieve_data(&format!("{}/{KEY}", account(apple_id))).ok()?
+}
+
 /// The modulus of the key AltLoad signs with on this Apple ID.
 pub(super) fn current_modulus(apple_id: &str) -> Option<Vec<u8>> {
-    let key = storage().retrieve_data(&format!("{}/{KEY}", account(apple_id))).ok()??;
-    account::rsa_modulus(&key).map(<[u8]>::to_vec)
+    account::rsa_modulus(&current_key(apple_id)?).map(<[u8]>::to_vec)
 }
 
 /// Keeps the private key of a certificate on this Apple ID, as PKCS#8 DER. Returns 0.

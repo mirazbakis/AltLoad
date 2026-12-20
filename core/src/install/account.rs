@@ -110,12 +110,11 @@ pub(super) async fn run_account(
             .map(|a| a.iter().filter_map(|s| s.as_str().map(str::to_string)).collect())
             .unwrap_or_default();
         let total = serials.len().max(1) as f64;
+        let certs = dev.list_ios_certs(&team).await.map_err(|e| err("Couldn't list certificates", e))?;
         for (i, serial) in serials.iter().enumerate() {
             check()?;
             cbs.progress("Revoking certificate…", i as f64 / total);
-            dev.revoke_development_cert(&team, serial, None::<DeveloperDeviceType>)
-                .await
-                .map_err(|e| err("Couldn't revoke the certificate", e))?;
+            slots::revoke(&mut dev, &team, serial, &certs).await?;
         }
     }
 

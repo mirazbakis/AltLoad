@@ -51,6 +51,9 @@ zip = { version = "8.3", default-features = false, features = ["deflate"] }
 # Signing a custom IPA with a certificate the user picked (core/src/install/cert_sign.rs):
 # the same signer and PKCS#12 reader isideload uses, so the versions unify.
 apple-codesign-quick = "0.1.0"
+# The certificate request in core/src/install/slots.rs, as isideload makes it.
+rcgen = { version = "0.14.7", default-features = false, features = ["ring", "pem"] }
+uuid = { version = "1", features = ["v4"] }
 p12-keystore = { version = "0.3.0-rc4", package = "isideload-p12-keystore" }
 # The WireGuard responder for the loopback tunnel (src/loopback.rs). Same versions
 # the rest of the tree already uses.
@@ -68,6 +71,9 @@ isideload = { version = "0.4.6", default-features = false, features = ["install"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"
+
+[dev-dependencies]
+rsa = { version = "0.9", features = ["getrandom"] }
 
 # isideload pulls idevice from crates.io; pin both to the same recent git revision so
 # the tunnel types we build (AdapterHandle / RsdHandshake) are the ones it accepts.

@@ -67,6 +67,7 @@ mod prompts;
 mod refresh;
 mod sign_in;
 mod signin;
+mod slots;
 mod storage;
 mod teams;
 mod tunnel;
@@ -721,7 +722,7 @@ const CERT_NOT_LISTED: &str = "Failed to find certificate after submitting CSR";
 /// Errors Apple also gives for a certificate it has only just made.
 fn not_ready_yet(error: &str) -> bool {
     !sign_in::session_refused(error)
-        && (error.contains(CERT_NOT_LISTED) || error.contains("Failed to download provisioning profile"))
+        && (error.contains(CERT_NOT_LISTED) || slots::no_room(error) || error.contains("Failed to download provisioning profile"))
 }
 
 /// Whether Apple lists a certificate for AltLoad's signing key.
@@ -768,22 +769,29 @@ async fn sign_and_install(
     let team = chosen.team.clone();
     let machine_name = borrowed::machine_name(&mut dev_session, &team, &cfg.apple_id, &cfg.machine_name, cbs).await?;
 
-    let mut sideloader = SideloaderBuilder::new(dev_session, cfg.apple_id.clone())
-        .team_selection(TeamSelection::First)
-        .max_certs_behavior(MaxCertsBehavior::Prompt(revoke_prompt.clone()))
-        .storage(Box::new(FileStorage::new("signing", Some("AltLoad"))))
-        .machine_name(machine_name.clone())
-        .delete_app_after_install(false)
-        .build();
-
     // 4. Register this device on the team.
     cbs.progress("Registering this device…", -1.0);
-    sideloader
-        .get_dev_session()
+    dev_session
         .ensure_device_registered(&team, &cfg.device_name, udid, None::<DeveloperDeviceType>)
         .await
         .map_err(|e| err("Couldn't register this device", e))?;
     check()?;
+
+    // 4a. The certificate. Once Apple lists it, signing only reuses it, so a hiccup there
+    // must never ask to revoke one.
+    cbs.progress("Signing…", 0.0);
+    let machine_name =
+        slots::ensure_certificate(&mut dev_session, &team, &cfg.apple_id, &machine_name, &revoke_prompt, cbs, check).await?;
+    check()?;
+    let never_revoke = |_: Vec<DevelopmentCertificate>| async { Ok::<Option<Vec<String>>, rootcause::Report>(None) };
+
+    let mut sideloader = SideloaderBuilder::new(dev_session, cfg.apple_id.clone())
+        .team_selection(TeamSelection::First)
+        .max_certs_behavior(MaxCertsBehavior::Prompt(never_revoke))
+        .storage(Box::new(FileStorage::new("signing", Some("AltLoad"))))
+        .machine_name(machine_name.clone())
+        .delete_app_after_install(false)
+        .build();
 
     // This iPhone's pairing file, for AltStore's Remote AltServer setup. AltStore works
     // without it, so a file that can't be read doesn't stop the install.
@@ -801,7 +809,7 @@ async fn sign_and_install(
             sideloader.get_dev_session(),
             &team,
             &storage,
-            &MaxCertsBehavior::Prompt(revoke_prompt.clone()),
+            &MaxCertsBehavior::Prompt(never_revoke),
         )
         .await
         .map_err(|e| err("Couldn't get a signing certificate", e))?;
@@ -846,7 +854,7 @@ async fn sign_and_install(
                 &cfg.apple_id,
                 &machine_name,
                 &storage,
-                &MaxCertsBehavior::Prompt(revoke_prompt.clone()),
+                &MaxCertsBehavior::Prompt(never_revoke),
                 app_dir.clone(),
                 udid,
                 pairing.as_deref(),
@@ -879,7 +887,7 @@ async fn sign_and_install(
         cbs.progress(&format!("Note: Apple isn't ready yet, trying again in {wait} s: {failed}"), -1.0);
         tokio::time::sleep(Duration::from_secs(wait)).await;
         check()?;
-        if failed.contains(CERT_NOT_LISTED) && !has_certificate(sideloader.get_dev_session(), &team, &cfg.apple_id).await {
+        if (failed.contains(CERT_NOT_LISTED) || slots::no_room(&failed)) && !has_certificate(sideloader.get_dev_session(), &team, &cfg.apple_id).await {
             // Signing now would ask for one more certificate, and maybe to revoke another.
             let mut listed = false;
             for _ in 0..5 {
@@ -948,6 +956,7 @@ mod tests {
     fn only_a_new_certificates_errors_are_tried_again() {
         assert!(not_ready_yet("Signing failed: \n ● Failed to download provisioning profile\n ● Developer error 35: none"));
         assert!(not_ready_yet("Signing failed: \n ● Failed to find certificate after submitting CSR"));
+        assert!(not_ready_yet("Signing failed: \n ● Developer error 7460: Maximum number of certificates reached"));
         assert!(!not_ready_yet("Signing failed: Not enough available app IDs. 2 are required"));
         assert!(!not_ready_yet("● Failed to download provisioning profile ● Developer error 1100: Your session has expired"));
     }

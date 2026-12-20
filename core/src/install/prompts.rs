@@ -40,6 +40,7 @@ pub(super) fn certs_json(certs: &[DevelopmentCertificate]) -> String {
                     "serial": c.serial_number.clone().unwrap_or_default(),
                     "name": c.name.clone().unwrap_or_default(),
                     "machine": c.machine_name.clone().unwrap_or_default(),
+                    "xcode": slots::made_for_every_platform(c),
                 })
             })
             .collect(),

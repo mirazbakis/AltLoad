@@ -119013,6 +119013,112 @@
           }
         }
       }
+    },
+    "Probably the one Xcode signs with on your Mac.": {
+      "localizations": {
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সম্ভবত আপনার Mac-এ Xcode এটি দিয়েই সাইন করে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wahrscheinlich das Zertifikat, mit dem Xcode auf deinem Mac signiert."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πιθανώς αυτό με το οποίο υπογράφει το Xcode στο Mac σου."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablemente el que usa Xcode para firmar en tu Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablement celui avec lequel Xcode signe sur votre Mac."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शायद आपके Mac पर Xcode इसी से साइन करता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mungkin yang dipakai Xcode untuk menandatangani di Mac Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probabilmente quello con cui Xcode firma sul tuo Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おそらくMacのXcodeが署名に使っている証明書です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac의 Xcode가 서명에 사용하는 인증서일 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provavelmente o que o Xcode usa para assinar no seu Mac."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вероятно, им подписывает Xcode на вашем Mac."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் Mac-இல் Xcode கையொப்பமிடப் பயன்படுத்துவது இதுவாக இருக்கலாம்."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muhtemelen Mac'inizde Xcode'un imzaladığı sertifika."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có thể là chứng chỉ Xcode dùng để ký trên máy Mac của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这可能是您 Mac 上 Xcode 用来签名的证书。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這可能是您 Mac 上 Xcode 用來簽名的憑證。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

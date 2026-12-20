@@ -235,6 +235,8 @@ struct RevokePrompt: Identifiable, Equatable {
         let serial: String
         let name: String
         let machine: String
+        /// An "Apple Development" certificate, the kind Xcode makes and signs with.
+        let xcode: Bool?
         var id: String { serial }
     }
 
