@@ -70,6 +70,11 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      # In the app and at the end of the release's notes, so a copy of the same version
+      # from before a rebuild knows the release was updated.
+      - name: Note the build time
+        run: echo "BUILT_AT=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Build (Release, unsigned)
         env:
           PUBLISH: ${{ inputs.publish }}
@@ -91,6 +96,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
             ALTLOAD_PRERELEASE="$PRE" \
+            ALTLOAD_BUILT_AT="$BUILT_AT" \
             build
 
       - name: Package IPA
@@ -143,6 +149,14 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Write the release notes
+        if: inputs.publish == 'Release'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          cp "docs/releases/$VERSION.md" build/notes.md
+          printf '\n<!-- built:%s -->\n' "$BUILT_AT" >> build/notes.md
+
       # A full release marked as the latest one, or a prerelease for beta and rc
       # tags (v1.2.0-beta.1), which leaves the latest release alone. Creates the
       # tag on the commit this run built if it doesn't exist yet.
@@ -153,7 +167,7 @@ jobs:
           tag_name: ${{ inputs.version }}
           target_commitish: ${{ github.sha }}
           name: AltLoad ${{ inputs.version }}
-          body_path: docs/releases/${{ inputs.version }}.md
+          body_path: build/notes.md
           files: AltLoad.ipa
           prerelease: ${{ contains(inputs.version, '-') }}
           draft: false

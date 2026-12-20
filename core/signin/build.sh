@@ -8,7 +8,7 @@ OUT="${2:-AltLoadSignIn.dylib}"
 TARGET="arm64-apple-ios15.0"
 [ "$SDK" = iphonesimulator ] && TARGET="$TARGET-simulator"
 xcrun --sdk "$SDK" clang -target "$TARGET" -dynamiclib -fobjc-arc -Os -Wall \
-    -framework Foundation -framework Security \
+    -framework Foundation -framework Security -framework CoreData \
     -install_name @rpath/AltLoadSignIn.dylib -Wl,-dead_strip \
     -o "$OUT" SignIn.m
 strip -x "$OUT"

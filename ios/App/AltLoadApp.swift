@@ -214,6 +214,18 @@ struct RootView: View {
         } message: {
             Text("AltLoad \(updates.available ?? "") is available. You have \(updates.currentVersion).")
         }
+        .alert("This release was updated since your last install", isPresented: Binding(
+            get: { updates.rebuilt != nil && updates.available == nil && install.flow == nil },
+            set: { _ in }
+        )) {
+            Button("Get Update") {
+                updates.dismiss()
+                openURL(UpdateChecker.downloadPage)
+            }
+            Button("Later", role: .cancel) { updates.dismiss() }
+        } message: {
+            Text("AltLoad \(updates.currentVersion) has new fixes under the same version number. Install it again to get them.")
+        }
     }
 
     /// `Tab` came with iOS 18, so iOS 17 gets the same tabs the older way.

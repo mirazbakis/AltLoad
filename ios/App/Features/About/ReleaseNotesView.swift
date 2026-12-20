@@ -64,7 +64,7 @@ struct ReleaseNotesView: View {
     private func lines(_ release: Release) -> [(text: AttributedString, heading: Bool)] {
         (release.body ?? "").split(whereSeparator: \.isNewline).compactMap { raw in
             var line = raw.trimmingCharacters(in: .whitespaces)
-            guard !line.isEmpty else { return nil }
+            guard !line.isEmpty, !line.hasPrefix("<!--") else { return nil }
             let heading = line.hasPrefix("#")
             if heading { line = line.trimmingCharacters(in: CharacterSet(charactersIn: "# ")) }
             if line.hasPrefix("- ") || line.hasPrefix("* ") { line = "• " + line.dropFirst(2) }

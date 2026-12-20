@@ -41,6 +41,8 @@
     <string>$(CURRENT_PROJECT_VERSION)</string>
     <key>AltLoadPrerelease</key>
     <string>$(ALTLOAD_PRERELEASE)</string>
+    <key>AltLoadBuiltAt</key>
+    <string>$(ALTLOAD_BUILT_AT)</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <!-- The pairing code in the Dynamic Island and on the Lock Screen. -->

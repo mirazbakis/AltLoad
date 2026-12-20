@@ -21,7 +21,7 @@ enum Backup {
             "store.selected": .string, "vpn.targetIP": .string,
             "autoRefresh.enabled": .bool, "vpn.pauseToSwitch": .bool, "signIn.handOver": .bool,
             "vpn.keepAnswering": .bool, "altserver.enabled": .bool, "altserver.keepAwake": .bool,
-            "keepAlive.audio": .bool, "keepAlive.location": .bool,
+            "update.automatic": .bool, "keepAlive.audio": .bool, "keepAlive.location": .bool,
             "install.extensionsMode": .int,
             "entitlements.enabled": .strings, "jit.pinned": .strings,
             "entitlements.overrides": .mapOfStrings,

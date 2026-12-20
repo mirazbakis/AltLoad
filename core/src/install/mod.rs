@@ -905,6 +905,21 @@ async fn sign_and_install(
     };
     check()?;
 
+    // 5a. What the app's own sign-in needs, while the internet is surely there.
+    let takes_sign_in = match takes_sign_in {
+        Ok(true) => {
+            // Only looked up: a hiccup here must never make another certificate.
+            let cert = account::export_certificate(sideloader.get_dev_session(), &team, &cfg.apple_id).await;
+            let bundle_id = bundle_id_of(&signed_dir);
+            Ok(Some(
+                signin::gather(sideloader.get_dev_session(), &chosen, cert, &bundle_id, &cfg.apple_id, &cfg.password, cbs).await,
+            ))
+        }
+        Ok(false) => Ok(None),
+        Err(e) => Err(e),
+    };
+    check()?;
+
     // 6. AFC upload + installation_proxy, through the tunnel.
     let (mut adapter, mut handshake) = match link {
         Link::Open(adapter, handshake) => (adapter, handshake),
@@ -937,10 +952,10 @@ async fn sign_and_install(
     installed.team = chosen.json();
     installed.team_note = team_note;
     installed.sign_in = match takes_sign_in {
-        Ok(false) => None,
-        Ok(true) => {
+        Ok(None) => None,
+        Ok(Some(sign_in)) => {
             cbs.progress("Signing the app in…", -1.0);
-            let given = signin::hand_over(&mut adapter, &mut handshake, &installed.bundle_id, &cfg.apple_id, &cfg.password).await;
+            let given = signin::hand_over(&mut adapter, &mut handshake, &installed.bundle_id, &sign_in).await;
             Some(given.map_or_else(|e| e, |()| "given".to_string()))
         }
         Err(e) => Some(e),

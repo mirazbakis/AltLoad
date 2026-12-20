@@ -12,6 +12,7 @@ settings:
     CURRENT_PROJECT_VERSION: "27"
     # Shown after the version in About ("1.2.0 beta 1"). Empty for a final release.
     ALTLOAD_PRERELEASE: ""
+    ALTLOAD_BUILT_AT: ""
     TARGETED_DEVICE_FAMILY: "1,2"
     EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
     # Lets Xcode find String(localized:) text when exporting translations.

@@ -120,9 +120,9 @@ pub(super) async fn sign_in(
             cbs.progress(&format!("Signing in to Apple (trying {})…", host_of(url)), -1.0);
         }
         match sign_in_through(apple_id, password, url, cbs, replies.clone(), note.take()).await {
-            Ok(session) => {
+            Ok((session, identity)) => {
                 clear_pause();
-                remember_session(apple_id, password, &session);
+                remember_session(apple_id, password, &session, identity);
                 return Ok(session);
             }
             // Apple sometimes won't send a text (403), which used to end the whole
@@ -199,7 +199,7 @@ async fn sign_in_through(
     cbs: Callbacks,
     replies: Replies,
     note: Option<String>,
-) -> Result<DeveloperSession, (String, String)> {
+) -> Result<(DeveloperSession, Identity), (String, String)> {
     let mut claim = Claim::Server;
     let mut waits = BUSY_WAITS.iter();
     loop {
@@ -239,7 +239,7 @@ async fn sign_in_with(
     cbs: Callbacks,
     replies: Replies,
     note: Option<String>,
-) -> Result<DeveloperSession, (String, String)> {
+) -> Result<(DeveloperSession, Identity), (String, String)> {
     // Each server provisions its own anisette identity, so each gets its own folder,
     // and so does each Mac it's used as.
     let folder = match claim {
@@ -281,11 +281,14 @@ async fn sign_in_with(
         .await
         .map_err(|e| (err("Apple ID sign-in failed", &e), format!("{e} {e:?}")))?;
 
+    let (first_name, last_name) = account.get_name().unwrap_or_default();
+    let identity = Identity { server: anisette_url.to_string(), folder, first_name, last_name };
+
     // The password and code are accepted by now, so a 503 here only repeats this step.
     let mut waits = BUSY_WAITS.iter();
     loop {
         let failed = match DeveloperSession::from_account(&mut account).await {
-            Ok(session) => return Ok(session),
+            Ok(session) => return Ok((session, identity)),
             Err(e) => (err("Couldn't open a developer session", &e), format!("{e} {e:?}")),
         };
         match waits.next() {
@@ -392,11 +395,41 @@ fn record_busy(apple_id: &str) {
 /// this only covers a run of installs and refreshes.
 const SESSION_REUSE_SECS: u64 = 20 * 60;
 
+/// The anisette identity a session was made with, and whose it is.
+#[derive(Clone, Debug)]
+pub(super) struct Identity {
+    pub(super) server: String,
+    /// Where its state is kept.
+    folder: String,
+    pub(super) first_name: String,
+    pub(super) last_name: String,
+}
+
+impl Identity {
+    /// Its identifier and adi.pb, as the anisette provider saved them.
+    pub(super) fn state(&self) -> Option<(Vec<u8>, Vec<u8>)> {
+        let saved = FileStorage::new(&self.folder, None)
+            .retrieve_data(isideload::anisette::remote_v3::ANISETTE_STATE_KEY)
+            .ok()??;
+        let dict: plist::Dictionary = plist::from_bytes(&saved).ok()?;
+        let data = |key: &str| dict.get(key)?.as_data().map(<[u8]>::to_vec);
+        Some((data("keychain_identifier")?, data("adi_pb")?))
+    }
+}
+
+/// The identity behind the session `sign_in` gave for this Apple ID last.
+pub(super) fn recent_identity(apple_id: &str) -> Option<Identity> {
+    let guard = RECENT.lock().ok()?;
+    let recent = guard.as_ref()?;
+    (recent.apple_id == apple_id.to_lowercase()).then(|| recent.identity.clone())
+}
+
 struct RecentSession {
     apple_id: String,
     password_hash: [u8; 32],
     at: u64,
     session: DeveloperSession,
+    identity: Identity,
 }
 
 static RECENT: std::sync::Mutex<Option<RecentSession>> = std::sync::Mutex::new(None);
@@ -415,13 +448,14 @@ fn recent_session(apple_id: &str, password: &str) -> Option<DeveloperSession> {
         .then(|| r.session.clone())
 }
 
-fn remember_session(apple_id: &str, password: &str, session: &DeveloperSession) {
+fn remember_session(apple_id: &str, password: &str, session: &DeveloperSession, identity: Identity) {
     if let Ok(mut guard) = RECENT.lock() {
         *guard = Some(RecentSession {
             apple_id: apple_id.to_lowercase(),
             password_hash: password_hash(password),
             at: now_secs(),
             session: session.clone(),
+            identity,
         });
     }
 }

@@ -140,7 +140,7 @@ pub(super) async fn run_account(
 
 /// AltLoad's certificate on this team, with the key on this device. Never asks Apple
 /// for a new one: without a certificate that matches the key there's nothing to export.
-async fn export_certificate(
+pub(super) async fn export_certificate(
     dev: &mut DeveloperSession,
     team: &DeveloperTeam,
     apple_id: &str,

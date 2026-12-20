@@ -22,6 +22,8 @@ struct SettingsView: View {
     @State private var checkingLoopback = false
     @State private var loopback: LoopbackCheck.Result?
     @AppStorage(PauseForVPN.defaultsKey) private var pausesForVPN = false
+    @AppStorage(UpdateChecker.automaticKey) private var updatesAutomatic = true
+    @StateObject private var updates = UpdateChecker.shared
     @State private var showSignIn = false
     @State private var anisetteReset = false
     @State private var language = AppLanguage.current
@@ -76,6 +78,10 @@ struct SettingsView: View {
 
                 Section {
                     languageRow
+                    row("Updates", icon: .init("software-update", symbol: "gear.badge", color: .gray),
+                        value: updatesAutomatic ? String(localized: "Automatic") : String(localized: "By hand")) {
+                        page("Updates") { updatesCard }
+                    }
                     row("Background Keep-Alive", icon: .init("battery", symbol: "bolt.horizontal.fill", color: .yellow)) {
                         page("Background Keep-Alive") { keepAliveCard }
                     }
@@ -506,6 +512,29 @@ struct SettingsView: View {
             Toggle(String(localized: "Location"), systemImage: "location", isOn: $pairing.keepAliveLocation)
                 .frame(minHeight: 44)
             footnote(String(localized: "Turn one on if the Live Activity doesn't start while you pair from Settings."))
+        }
+    }
+
+    private var updatesCard: some View {
+        CardSection(title: "Updates", symbol: "arrow.down.circle") {
+            InfoRow(title: "Version", value: updates.currentVersion)
+            Toggle(String(localized: "Check for updates automatically"), systemImage: "arrow.clockwise", isOn: $updatesAutomatic)
+                .frame(minHeight: 44)
+            footnote(String(localized: "When AltLoad opens, it looks on GitHub for a new version, or for new fixes to the one you have."))
+            Button { checkForUpdates() } label: {
+                Label(updates.checking ? String(localized: "Checking…") : String(localized: "Check Now"), systemImage: "arrow.down.circle")
+            }
+            .buttonStyle(AltLoadButtonStyle(prominent: false))
+            .disabled(updates.checking)
+            if let result = updates.result { footnote(result) }
+        }
+    }
+
+    /// The announcement is an alert behind Settings, so Settings closes when there is one.
+    private func checkForUpdates() {
+        Task {
+            await updates.checkNow()
+            if updates.result == nil { dismiss() }
         }
     }
 

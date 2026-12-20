@@ -1,15 +1,21 @@
 // Handing the Apple ID of an install to the app it installed.
 //
 // AltLoad reads the sign-in file itself when it opens. AltStore, SideStore and Catalyst
-// keep theirs in the Keychain, which only they can write to, so they get a small
-// library (core/signin) that moves the file in there on first launch and deletes it.
-// No other app is ever given the password.
+// keep theirs in the Keychain and their database, which only they can write to, so they
+// get a small library (core/signin) that moves the file in there on first launch and
+// deletes it. No other app is ever given the password.
+//
+// An Apple ID and password alone aren't a sign-in to them: SideStore also wants Apple's
+// token, the anisette identity it was made for, the certificate, and an active team. All
+// of it comes from the sign-in that signed the app, so nothing new is asked of Apple.
 
 use super::*;
 
 use idevice::afc::opcode::AfcFopenMode;
 use idevice::house_arrest::HouseArrestClient;
 use idevice::RsdService;
+use base64::{prelude::BASE64_STANDARD as BASE64, Engine as _};
+use isideload::dev::device_type::dev_url;
 
 const LIBRARY: &[u8] = include_bytes!("../../signin/AltLoadSignIn.dylib");
 const LIBRARY_NAME: &str = "AltLoadSignIn.dylib";
@@ -85,16 +91,134 @@ fn built_in_sidestore(frameworks: &Path) -> Option<PathBuf> {
         .find(|p| p.is_dir() && bundle_id_of(p).eq_ignore_ascii_case("com.SideStore.SideStore"))
 }
 
-/// Leaves the sign-in in the installed app, for it to take on first launch.
+/// Servers on SideStore's own list, which are the only ones it keeps using.
+const SIDESTORE_SERVERS: [&str; 22] = [
+    "ani.sidestore.io", "ani.sidestore.app", "ani.sidestore.zip", "ani.846969.xyz", "new.ani.sidestore.io",
+    "mac-ani.jkcoxson.com", "ani.jkcoxson.com", "win.ani.sidestore.io", "ani.npeg.us", "5.249.163.88_6969",
+    "anisette.wedotstud.io", "ani.xu30.top", "ani.owoellen.rocks", "ani.idevicehacked.com", "ani.neoarz.com",
+    "ani3server.fly.dev", "ani.jaydenha.uk", "anisette.crystall1ne.dev", "omni.ethxn.xyz",
+    "ani.sjwon0368.dpdns.org", "ani.uwucloud.fun", "anisette.lillq.me",
+];
+/// Takes over for a server SideStore doesn't list: on the same Apple library, an identity
+/// gives the same machine on every server.
+const SIDESTORE_FALLBACK: &str = "https://mac-ani.jkcoxson.com";
+/// DeviceOps.swift's `clientInfo` and `userAgent`, which Apple accepts from SideStore.
+const CLIENT_INFO: &str = "<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>";
+const USER_AGENT: &str = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0";
+
+/// SideStore's settings: this iPhone is registered, and what it signs in with is set to what AltLoad signed in with. It must not move to
+/// another server by itself: one on another Apple library makes a new identity, which
+/// ends the sign-in.
+fn sidestore_settings(server: &str) -> serde_json::Value {
+    let server = server.trim().trim_end_matches('/');
+    let listed = SIDESTORE_SERVERS.contains(&host_of(server).as_str());
+    serde_json::json!({
+        "isDeviceRegistered": true,
+        "menuAnisetteURL": if listed { server } else { SIDESTORE_FALLBACK },
+        "useOnDeviceAnisette": false,
+        "disableAnisetteRotation": true,
+        "customAnisetteClientInfo": CLIENT_INFO,
+        "customAnisetteUserAgent": USER_AGENT,
+    })
+}
+
+/// ALTTeamType's numbers.
+fn team_type(kind: &str) -> u8 {
+    match kind {
+        "free" => 1,
+        "individual" => 2,
+        "organization" => 3,
+        _ => 0,
+    }
+}
+
+/// Everything `bundle_id` needs to be signed in, from the session that signed it. Asked
+/// before the install, which can leave the iPhone without the internet. What can't be had
+/// is left out and said, as the app can still ask for that part itself.
+pub(super) async fn gather(
+    dev: &mut DeveloperSession,
+    team: &TeamInfo,
+    cert: Result<CertificateIdentity, String>,
+    bundle_id: &str,
+    email: &str,
+    password: &str,
+    cbs: Callbacks,
+) -> serde_json::Value {
+    let Some(taker) = taker(bundle_id) else { return serde_json::Value::Null };
+    let mut given = serde_json::json!({ "service": taker.service, "email": email, "password": password });
+    if taker.service.is_none() {
+        return given;
+    }
+    let missing = |what: &str, why: &str| cbs.progress(&format!("Note: the app gets no {what}: {why}"), -1.0);
+    let identity = recent_identity(email);
+
+    // The number Apple knows the person by, which is what the app would save.
+    let person: plist::Dictionary = dev
+        .send_dev_request(&dev_url("viewDeveloper", DeveloperDeviceType::Any), None, "developer")
+        .await
+        .unwrap_or_default();
+    let field = |key: &str| person.get(key).and_then(|v| v.as_string()).filter(|s| !s.is_empty()).map(str::to_string);
+    let name = |key: &str, known: Option<String>| field(key).or(known).unwrap_or_default();
+    given["person"] = serde_json::json!({
+        "id": field("personId").unwrap_or_else(|| team.team.team_id.clone()),
+        "firstName": name("firstName", identity.as_ref().map(|i| i.first_name.clone())),
+        "lastName": name("lastName", identity.as_ref().map(|i| i.last_name.clone())),
+    });
+    given["team"] = serde_json::json!({
+        "id": team.team.team_id,
+        "name": team.team.name.clone().unwrap_or_default(),
+        "type": team_type(team.kind),
+    });
+
+    let p12 = match &cert {
+        Ok(cert) => cert.as_p12(&cert.machine_id).await.map(|p12| (p12, &cert.machine_id)).map_err(|e| e.to_string()),
+        Err(e) => Err(e.clone()),
+    };
+    match p12 {
+        Ok((p12, machine_id)) => {
+            given["certificate"] = BASE64.encode(p12).into();
+            given["certificatePassword"] = machine_id.clone().into();
+        }
+        Err(e) => missing("certificate", &e),
+    }
+
+    // AltStore asks its AltServer for anisette data and has no use for a token.
+    if taker.service == Some("com.rileytestut.AltStore") {
+        return given;
+    }
+    let Some((identity, (identifier, adi_pb))) = identity.and_then(|i| i.state().map(|state| (i, state))) else {
+        missing("token", "its anisette identity wasn't found");
+        return given;
+    };
+    let headers = match dev.get_headers().await {
+        Ok(headers) => headers,
+        Err(e) => {
+            missing("token", &e.to_string());
+            return given;
+        }
+    };
+    let header = |key: &str| headers.get(key).and_then(|v| v.to_str().ok()).map(str::to_string);
+    let (Some(token), Some(adsid)) = (header("X-Apple-GS-Token"), header("X-Apple-I-Identity-Id")) else {
+        missing("token", "the session has none");
+        return given;
+    };
+    given["token"] = token.into();
+    given["adsid"] = adsid.into();
+    given["identifier"] = BASE64.encode(identifier).into();
+    given["adiPb"] = BASE64.encode(adi_pb).into();
+    given["settings"] = sidestore_settings(&identity.server);
+    given
+}
+
+/// Leaves what `gather` found in the installed app, for it to take on first launch.
 pub(super) async fn hand_over(
     adapter: &mut AdapterHandle,
     handshake: &mut RsdHandshake,
     bundle_id: &str,
-    email: &str,
-    password: &str,
+    given: &serde_json::Value,
 ) -> Result<(), String> {
     let taker = taker(bundle_id).ok_or("This app doesn't take a sign-in.")?;
-    let data = serde_json::json!({ "service": taker.service, "email": email, "password": password }).to_string();
+    let data = given.to_string();
     let mut afc = HouseArrestClient::connect_rsd(adapter, handshake)
         .await
         .map_err(|e| err("house_arrest", e))?
@@ -215,6 +339,14 @@ mod tests {
         for id in ["com.utmapp.UTM", "com.husk.app", "com.rileytestut.AltStoreFake", "com.sidestore.sidestorex", ""] {
             assert_eq!(taker(id), None, "{id}");
         }
+    }
+
+    #[test]
+    fn sidestore_stays_on_the_server_that_signed_in() {
+        let on = |server: &str| sidestore_settings(server)["menuAnisetteURL"].as_str().unwrap().to_string();
+        assert_eq!(on("https://ani.jkcoxson.com/"), "https://ani.jkcoxson.com");
+        assert_eq!(on("https://ani3.stikstore.app"), SIDESTORE_FALLBACK);
+        assert!(!CLIENT_INFO.contains("<macOS;"));
     }
 
     /// A header with one segment whose only section starts at `text`.
