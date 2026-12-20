@@ -6,12 +6,13 @@
 
 **Установите AltStore, SideStore и LiveContainer с iPhone, подписав их своим Apple ID. Без компьютера и без общего сертификата.**
 
-[![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release)](https://github.com/mirazbakis/AltLoad/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total)](https://github.com/mirazbakis/AltLoad/releases)
-[![iOS](https://img.shields.io/badge/iOS-17.4%2B-blue)](#требования)
-[![Stars](https://img.shields.io/github/stars/mirazbakis/AltLoad)](https://github.com/mirazbakis/AltLoad/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release&style=for-the-badge)](https://github.com/mirazbakis/AltLoad/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total?style=for-the-badge)](https://github.com/mirazbakis/AltLoad/releases)
+[![iOS](https://img.shields.io/badge/iOS-17.4%2B-blue?style=for-the-badge)](#требования)
+[![Stars](https://img.shields.io/github/stars/mirazbakis/AltLoad?style=for-the-badge)](https://github.com/mirazbakis/AltLoad/stargazers)
+[![Discord](https://img.shields.io/badge/JOIN-5865F2?logo=discord&logoColor=white&style=for-the-badge)](https://discord.gg/KZQFCpcrss)
 
-[Установить](https://altload.org/) · [Скачать IPA](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [Добавить источник](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [Релизы](https://github.com/mirazbakis/AltLoad/releases)
+[Установить](https://altload.org/) · [Скачать IPA](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [Добавить источник](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [Релизы](https://github.com/mirazbakis/AltLoad/releases) · [Discord](https://discord.gg/KZQFCpcrss)
 
 [English](README.md) · [简体中文](README.zh-Hans.md) · Русский · [Français](README.fr.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md)
 
