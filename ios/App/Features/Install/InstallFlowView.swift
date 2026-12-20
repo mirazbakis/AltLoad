@@ -554,7 +554,7 @@ struct InstallFlowView: View {
                             customized
                                 ? String(localized: "Your changes are added when it's signed.")
                                 : String(localized: "Name, icon, bundle ID, tweaks, Info.plist and more."),
-                            trailing: "chevron.right")
+                            trailing: "chevron.forward")
             }
             .buttonStyle(.plain)
             .cardSurface(radius: 18)
