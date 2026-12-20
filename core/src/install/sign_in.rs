@@ -23,9 +23,21 @@ fn accepted_client_info(info: AnisetteClientInfo) -> AnisetteClientInfo {
     info
 }
 
+/// A current Mac, for when Apple keeps turning the server's own description away.
+const CURRENT_CLIENT_INFO: &str = "<MacBookPro18,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>";
+const CURRENT_USER_AGENT: &str = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.akd/1.0)";
+
+/// Which Mac Apple is told it's talking to.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Claim {
+    /// What the server says, corrected when Apple is known to refuse it.
+    Server,
+    CurrentMac,
+}
+
 /// A v3 anisette server whose description of itself is replaced when Apple would
 /// refuse it. Everything else comes from the server as before.
-struct AcceptedProvider(RemoteV3AnisetteProvider);
+struct AcceptedProvider(RemoteV3AnisetteProvider, Claim);
 
 #[async_trait::async_trait]
 impl AnisetteProvider for AcceptedProvider {
@@ -38,7 +50,14 @@ impl AnisetteProvider for AcceptedProvider {
     }
 
     async fn get_client_info(&self) -> Result<AnisetteClientInfo, rootcause::Report> {
-        self.0.get_client_info().await.map(accepted_client_info)
+        let info = self.0.get_client_info().await?;
+        Ok(match self.1 {
+            Claim::Server => accepted_client_info(info),
+            Claim::CurrentMac => AnisetteClientInfo {
+                client_info: CURRENT_CLIENT_INFO.to_string(),
+                user_agent: CURRENT_USER_AGENT.to_string(),
+            },
+        })
     }
 
     async fn provision(&mut self, gs: &Arc<GrandSlam>, force_recheck: bool) -> Result<(), rootcause::Report> {
@@ -100,7 +119,7 @@ pub(super) async fn sign_in(
             }
             cbs.progress(&format!("Signing in to Apple (trying {})…", host_of(url)), -1.0);
         }
-        match sign_in_with(apple_id, password, url, cbs, replies.clone(), note.take()).await {
+        match sign_in_through(apple_id, password, url, cbs, replies.clone(), note.take()).await {
             Ok(session) => {
                 clear_pause();
                 remember_session(apple_id, password, &session);
@@ -114,6 +133,7 @@ pub(super) async fn sign_in(
                 note = Some(SMS_REFUSED.to_string());
                 continue;
             }
+            Err((e, _)) if e == "Cancelled." => return Err(e),
             Err((e, detail)) => match classify_failure(&detail) {
                 SignInFailure::PasswordOrAnisette => {
                     refused = true;
@@ -131,8 +151,8 @@ pub(super) async fn sign_in(
                     record_rejection(apple_id, true);
                     return Err(RATE_LIMITED.to_string());
                 }
-                // Apple's own server is busy with this account. Another anisette
-                // server is another new device to Apple, which only makes it worse.
+                // Still 503 after every retry. Another anisette server is another new
+                // device to Apple, which only makes it worse.
                 SignInFailure::AppleBusy => {
                     record_busy(apple_id);
                     return Err(apple_busy_message(BUSY_PAUSE_SECS));
@@ -164,27 +184,81 @@ pub(super) async fn sign_in(
     }
 }
 
-pub(super) async fn sign_in_with(
+/// Seconds to wait before each new try after a 503.
+const BUSY_WAITS: [u64; 5] = [1, 2, 3, 4, 5];
+/// The same for the current Mac, which is a new device to Apple and may need a code.
+const BUSY_WAITS_CURRENT_MAC: [u64; 2] = [2, 4];
+
+/// Signs in through one server. Apple's sign-in server answers some requests with 503
+/// at random, before it looks at the account, so those are sent again: first as the same
+/// Mac, which keeps its anisette identity, then as a current one.
+async fn sign_in_through(
     apple_id: &str,
     password: &str,
-    anisette_url: &str,
+    url: &str,
     cbs: Callbacks,
     replies: Replies,
     note: Option<String>,
 ) -> Result<DeveloperSession, (String, String)> {
-    // Each server provisions its own anisette identity, so each gets its own folder.
+    let mut claim = Claim::Server;
+    let mut waits = BUSY_WAITS.iter();
+    loop {
+        let failed = match sign_in_with(apple_id, password, url, claim, cbs, replies.clone(), note.clone()).await {
+            Err(e) if classify_failure(&e.1) == SignInFailure::AppleBusy => e,
+            done => return done,
+        };
+        let wait = match waits.next() {
+            Some(wait) => *wait,
+            None if claim == Claim::Server => {
+                claim = Claim::CurrentMac;
+                waits = BUSY_WAITS_CURRENT_MAC.iter();
+                cbs.progress("Note: Apple keeps answering 503, trying as a newer Mac", -1.0);
+                continue;
+            }
+            None => return Err(failed),
+        };
+        cbs.progress(&format!("Note: Apple answered 503, trying again in {wait} s"), -1.0);
+        tokio::time::sleep(Duration::from_secs(wait)).await;
+        stop_if_cancelled(&replies).await?;
+    }
+}
+
+/// Cancelling an install drops the sender that answers its prompts.
+async fn stop_if_cancelled(replies: &Replies) -> Result<(), (String, String)> {
+    match replies.lock().await.is_closed() {
+        true => Err(("Cancelled.".to_string(), "cancelled".to_string())),
+        false => Ok(()),
+    }
+}
+
+async fn sign_in_with(
+    apple_id: &str,
+    password: &str,
+    anisette_url: &str,
+    claim: Claim,
+    cbs: Callbacks,
+    replies: Replies,
+    note: Option<String>,
+) -> Result<DeveloperSession, (String, String)> {
+    // Each server provisions its own anisette identity, so each gets its own folder,
+    // and so does each Mac it's used as.
+    let folder = match claim {
+        Claim::Server => format!("anisette/{}", host_of(anisette_url)),
+        Claim::CurrentMac => format!("anisette/{}-current", host_of(anisette_url)),
+    };
     let anisette = RemoteV3AnisetteProvider::default()
         .map_err(|e| (err("Anisette setup failed", &e), format!("anisette {e:?}")))?
         .set_url(anisette_url)
         .set_storage(Box::new(FileStorage::new(
-            &format!("anisette/{}", host_of(anisette_url)),
-            Some("AltLoad.anisette"),
+            &folder,
+            (claim == Claim::Server).then_some("AltLoad.anisette"),
         )));
 
     // Shown once, at the first code question, unless Apple has its own error to show.
     let note = std::sync::Arc::new(std::sync::Mutex::new(note));
+    let code_replies = replies.clone();
     let two_factor = move |mut params: TwoFactorCallbackParams| {
-        let replies = replies.clone();
+        let replies = code_replies.clone();
         if let Some(note) = note.lock().ok().and_then(|mut n| n.take()) {
             params.last_error.get_or_insert(note);
         }
@@ -202,14 +276,27 @@ pub(super) async fn sign_in_with(
     };
 
     let mut account = AppleAccount::builder(apple_id)
-        .anisette_provider(AcceptedProvider(anisette))
+        .anisette_provider(AcceptedProvider(anisette, claim))
         .login(password, two_factor)
         .await
         .map_err(|e| (err("Apple ID sign-in failed", &e), format!("{e} {e:?}")))?;
 
-    DeveloperSession::from_account(&mut account)
-        .await
-        .map_err(|e| (err("Couldn't open a developer session", &e), format!("{e} {e:?}")))
+    // The password and code are accepted by now, so a 503 here only repeats this step.
+    let mut waits = BUSY_WAITS.iter();
+    loop {
+        let failed = match DeveloperSession::from_account(&mut account).await {
+            Ok(session) => return Ok(session),
+            Err(e) => (err("Couldn't open a developer session", &e), format!("{e} {e:?}")),
+        };
+        match waits.next() {
+            Some(wait) if classify_failure(&failed.1) == SignInFailure::AppleBusy => {
+                cbs.progress(&format!("Note: Apple answered 503, trying again in {wait} s"), -1.0);
+                tokio::time::sleep(Duration::from_secs(*wait)).await;
+                stop_if_cancelled(&replies).await?;
+            }
+            _ => return Err(failed),
+        }
+    }
 }
 
 // MARK: - Limits
@@ -236,8 +323,8 @@ fn sms_refused(detail: &str) -> bool {
     d.contains("sms 2fa request failed with http status")
 }
 
-/// Apple's sign-in server (gsa.apple.com) answering 503: it does this after several
-/// sign-ins close together, and the wait is what fixes it, not new anisette data.
+/// Apple's sign-in server (gsa.apple.com) still answering 503 after the retries: it does
+/// this after several sign-ins close together, and the wait is what fixes it.
 fn apple_busy_message(secs: u64) -> String {
     let minutes = secs.div_ceil(60);
     format!(
@@ -339,16 +426,21 @@ fn remember_session(apple_id: &str, password: &str, session: &DeveloperSession) 
     }
 }
 
-/// Forgets the reused session when a run fails in a way that points at it (an
-/// expired or refused token), so the next try signs in again.
+/// Forgets the reused session when Apple refuses it, so the next try signs in again.
 pub(super) fn note_failure(error: &str) {
-    let e = error.to_lowercase();
-    let token_problem = ["401", "403", "unauthorized", "not authorized", "expired", "session", "token", "-22411"];
-    if token_problem.iter().any(|t| e.contains(t)) {
+    if session_refused(error) {
         if let Ok(mut guard) = RECENT.lock() {
             *guard = None;
         }
     }
+}
+
+/// Apple turning the session itself down: an HTTP 401 or 403, or developer error 1100.
+/// Only those, since reports also name source files such as developer_session.rs, and
+/// a needless sign-in can end in a 503.
+pub(super) fn session_refused(error: &str) -> bool {
+    let e = error.to_lowercase();
+    ["(401", "(403", "developer error 1100:", "session has expired", "auth error -22411"].iter().any(|t| e.contains(t))
 }
 
 fn clear_pause() {
@@ -376,7 +468,7 @@ fn classify_failure(message: &str) -> SignInFailure {
     if m.contains("too many requests") {
         return SignInFailure::RateLimited;
     }
-    if m.contains("gsa.apple.com") && (m.contains("503") || m.contains("service temporarily unavailable")) {
+    if m.contains("gsa.apple.com") && (m.contains("(503") || m.contains("service temporarily unavailable")) {
         return SignInFailure::AppleBusy;
     }
     if let Some(code) = auth_error_code(&m) {
@@ -466,6 +558,23 @@ mod tests {
         let kept = accepted_client_info(info(good));
         assert_eq!(kept.client_info, good);
         assert_eq!(kept.user_agent, "akd/1.0 CFNetwork/808.1.4");
+    }
+
+    #[test]
+    fn only_a_refused_session_is_forgotten() {
+        let profile = "Signing failed: \n ● Failed to download provisioning profile\n ├ src/dev/app_ids.rs:173\n │\n ● Developer error 35: There are no certificates\n ╰ src/dev/developer_session.rs:169";
+        assert!(!session_refused(profile));
+        assert!(!session_refused("Couldn't open a tunnel: session token expired_at src/dev/developer_session.rs:401"));
+        assert!(session_refused("● Developer error 1100: Your session has expired. Please log in."));
+        assert!(session_refused("HTTP status client error (401 Unauthorized) for url (https://developerservices2.apple.com/)"));
+    }
+
+    #[test]
+    fn a_line_number_is_not_a_503() {
+        assert_ne!(
+            classify_failure("Auth error -22406: incorrect https://gsa.apple.com/ src/auth/apple_account.rs:503"),
+            SignInFailure::AppleBusy
+        );
     }
 
     #[test]

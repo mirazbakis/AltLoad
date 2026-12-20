@@ -716,6 +716,24 @@ async fn run_install(
     result
 }
 
+const CERT_NOT_LISTED: &str = "Failed to find certificate after submitting CSR";
+
+/// Errors Apple also gives for a certificate it has only just made.
+fn not_ready_yet(error: &str) -> bool {
+    !sign_in::session_refused(error)
+        && (error.contains(CERT_NOT_LISTED) || error.contains("Failed to download provisioning profile"))
+}
+
+/// Whether Apple lists a certificate for AltLoad's signing key.
+async fn has_certificate(dev: &mut DeveloperSession, team: &DeveloperTeam, apple_id: &str) -> bool {
+    let Some(modulus) = borrowed::current_modulus(apple_id) else { return false };
+    let certs = dev.list_ios_certs(team).await.unwrap_or_default();
+    certs
+        .iter()
+        .filter(|c| c.machine_id.is_some())
+        .any(|c| c.cert_content.as_ref().and_then(|der| account::rsa_modulus(der.as_ref())) == Some(modulus.as_slice()))
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn sign_and_install(
     cfg: &Config,
@@ -816,34 +834,66 @@ async fn sign_and_install(
         // isideload neither renames nor signs these, and iOS refuses the whole app.
         remove_extensionkit(&app_dir)?;
     }
-    let signed_dir = if cfg.extensions == ExtensionsMode::MainProfile {
-        let storage = FileStorage::new("signing", Some("AltLoad"));
-        sign_with_main_profile(
-            sideloader.get_dev_session(),
-            &team,
-            &cfg.apple_id,
-            &machine_name,
-            &storage,
-            &MaxCertsBehavior::Prompt(revoke_prompt.clone()),
-            app_dir,
-            udid,
-            pairing.as_deref(),
-            cbs,
-        )
-        .await?
-    } else {
-        let sign_progress = move |f: f32| {
-            cbs.progress("Signing…", f64::from(f).clamp(0.0, 1.0));
-            std::future::ready(())
-        };
-        sideloader
-            // AltLoad is AltStore's AltServer itself, but AltStore also gets the pairing
-            // file, so its Remote AltServer setup has one and skips pairing. isideload
-            // only uses it for AltStore. The UDID matches the ALTDeviceID we wrote.
-            .sign_app(app_dir, Some(team.clone()), false, Some(sign_progress), pairing.as_deref(), Some(udid))
+    // Apple can need a moment to list a new certificate and make profiles for it. Nothing
+    // in the app has changed by then, so signing simply starts over.
+    let mut waits = [2, 4, 6].into_iter();
+    let signed_dir = loop {
+        let signing = if cfg.extensions == ExtensionsMode::MainProfile {
+            let storage = FileStorage::new("signing", Some("AltLoad"));
+            sign_with_main_profile(
+                sideloader.get_dev_session(),
+                &team,
+                &cfg.apple_id,
+                &machine_name,
+                &storage,
+                &MaxCertsBehavior::Prompt(revoke_prompt.clone()),
+                app_dir.clone(),
+                udid,
+                pairing.as_deref(),
+                cbs,
+            )
             .await
-            .map_err(|e| err("Signing failed", e))?
-            .0
+        } else {
+            let sign_progress = move |f: f32| {
+                cbs.progress("Signing…", f64::from(f).clamp(0.0, 1.0));
+                std::future::ready(())
+            };
+            sideloader
+                // AltLoad is AltStore's AltServer itself, but AltStore also gets the pairing
+                // file, so its Remote AltServer setup has one and skips pairing. isideload
+                // only uses it for AltStore. The UDID matches the ALTDeviceID we wrote.
+                .sign_app(app_dir.clone(), Some(team.clone()), false, Some(sign_progress), pairing.as_deref(), Some(udid))
+                .await
+                .map(|signed| signed.0)
+                .map_err(|e| err("Signing failed", e))
+        };
+        let failed = match signing {
+            Ok(dir) => break dir,
+            Err(e) => e,
+        };
+        check()?;
+        let wait = match waits.next() {
+            Some(wait) if not_ready_yet(&failed) => wait,
+            _ => return Err(failed),
+        };
+        cbs.progress(&format!("Note: Apple isn't ready yet, trying again in {wait} s: {failed}"), -1.0);
+        tokio::time::sleep(Duration::from_secs(wait)).await;
+        check()?;
+        if failed.contains(CERT_NOT_LISTED) && !has_certificate(sideloader.get_dev_session(), &team, &cfg.apple_id).await {
+            // Signing now would ask for one more certificate, and maybe to revoke another.
+            let mut listed = false;
+            for _ in 0..5 {
+                tokio::time::sleep(Duration::from_secs(3)).await;
+                check()?;
+                listed = has_certificate(sideloader.get_dev_session(), &team, &cfg.apple_id).await;
+                if listed {
+                    break;
+                }
+            }
+            if !listed {
+                return Err(failed);
+            }
+        }
     };
     check()?;
 
@@ -888,4 +938,17 @@ async fn sign_and_install(
         Err(e) => Some(e),
     };
     Ok(installed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_new_certificates_errors_are_tried_again() {
+        assert!(not_ready_yet("Signing failed: \n ● Failed to download provisioning profile\n ● Developer error 35: none"));
+        assert!(not_ready_yet("Signing failed: \n ● Failed to find certificate after submitting CSR"));
+        assert!(!not_ready_yet("Signing failed: Not enough available app IDs. 2 are required"));
+        assert!(!not_ready_yet("● Failed to download provisioning profile ● Developer error 1100: Your session has expired"));
+    }
 }

@@ -22,6 +22,12 @@ fn storage() -> FileStorage {
     FileStorage::new("signing", Some("AltLoad"))
 }
 
+/// The modulus of the key AltLoad signs with on this Apple ID.
+pub(super) fn current_modulus(apple_id: &str) -> Option<Vec<u8>> {
+    let key = storage().retrieve_data(&format!("{}/{KEY}", account(apple_id))).ok()??;
+    account::rsa_modulus(&key).map(<[u8]>::to_vec)
+}
+
 /// Keeps the private key of a certificate on this Apple ID, as PKCS#8 DER. Returns 0.
 #[no_mangle]
 pub unsafe extern "C" fn altload_offer_signing_key(apple_id: *const c_char, key: *const u8, len: usize) -> i32 {
