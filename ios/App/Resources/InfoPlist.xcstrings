@@ -117,6 +117,30 @@
             "state": "translated",
             "value": "AltLoad używa sieci lokalnej, aby znajdować urządzenia i dokończyć parowanie."
           }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad gebruikt je lokale netwerk om apparaten te vinden en de koppeling te voltooien."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad використовує локальну мережу, щоб знаходити пристрої та завершувати створення пари."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad använder ditt lokala nätverk för att hitta enheter och slutföra parkopplingen."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad folosește rețeaua locală pentru a găsi dispozitive și a finaliza asocierea."
+          }
         }
       }
     },
@@ -236,6 +260,30 @@
             "state": "translated",
             "value": "AltLoad może używać położenia, aby działać w tle, gdy kończysz parowanie w Ustawieniach."
           }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kan je locatie gebruiken om op de achtergrond actief te blijven terwijl je de koppeling voltooit in Instellingen."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad може використовувати геопозицію, щоб працювати у фоновому режимі, поки ви завершуєте створення пари в Параметрах."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kan använda din plats för att fortsätta köras i bakgrunden medan du slutför parkopplingen i Inställningar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad poate folosi localizarea pentru a rula în continuare în fundal cât timp finalizezi asocierea în Configurări."
+          }
         }
       }
     },
@@ -354,6 +402,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "AltLoad może używać położenia, aby działać w tle, gdy kończysz parowanie w Ustawieniach."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kan je locatie gebruiken om op de achtergrond actief te blijven terwijl je de koppeling voltooit in Instellingen."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad може використовувати геопозицію, щоб працювати у фоновому режимі, поки ви завершуєте створення пари в Параметрах."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kan använda din plats för att fortsätta köras i bakgrunden medan du slutför parkopplingen i Inställningar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad poate folosi localizarea pentru a rula în continuare în fundal cât timp finalizezi asocierea în Configurări."
           }
         }
       }

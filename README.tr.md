@@ -33,7 +33,7 @@
 - **Nerede olursanız olun çalışır.** Wi-Fi veya mobil veri (beta); bir arkadaşınızın iPhone'una da yükleyebilir
 - **Başkalarının bozuk bıraktığını düzeltir.** SideStore'un girişteki 503 hatası, yüklerken ya da zaten yüklü olanda giderilir
 - **Kendiniz de yükleyin.** [altpair](https://github.com/mirazbakis/AltPair) tek komutla ve kendi Apple ID'nizle AltLoad'u iPhone'unuza yükler, adım adım gösterir
-- **20 dil**, ücretsiz ve reklamsız
+- **24 dil**, ücretsiz ve reklamsız
 
 ## Ne yapar
 

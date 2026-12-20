@@ -24,6 +24,10 @@
         <string>el</string>
         <string>th</string>
         <string>pl</string>
+        <string>nl</string>
+        <string>uk</string>
+        <string>sv</string>
+        <string>ro</string>
     </array>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>

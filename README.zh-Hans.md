@@ -33,7 +33,7 @@
 - **随处可用。** 支持 Wi-Fi 或移动数据（测试版），还能安装到朋友的 iPhone
 - **修复别人留下的问题。** 安装 SideStore 时处理登录 503 错误，也可修复已安装的 SideStore
 - **也可以自己安装。** [altpair](https://github.com/mirazbakis/AltPair) 只需一条命令和你自己的 Apple ID，就能把 AltLoad 装到 iPhone 上，并逐步引导
-- **20 种语言**，免费，无广告
+- **24 种语言**，免费，无广告
 
 ## 功能简介
 
