@@ -306,7 +306,7 @@ struct JITScriptsView: View {
                             detail: script.builtIn ? String(localized: "Built in") : usedBy(script),
                             symbol: script.builtIn ? "bolt.fill" : "curlybraces"
                         ) {
-                            Image(systemName: "chevron.right").foregroundStyle(Aurora.secondaryText)
+                            Image(systemName: "chevron.forward").foregroundStyle(Aurora.secondaryText)
                         }
                     }
                     .buttonStyle(.plain)

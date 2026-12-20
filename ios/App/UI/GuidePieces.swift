@@ -47,6 +47,7 @@ struct TapFinger: View {
     @State private var pressed = false
     var body: some View {
         Image(systemName: "hand.point.up.left.fill")
+            .flipsForRightToLeftLayoutDirection(true)
             .font(.system(size: 38))
             .foregroundStyle(.white)
             .shadow(color: .black.opacity(0.6), radius: 6, y: 3)

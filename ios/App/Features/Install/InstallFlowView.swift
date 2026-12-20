@@ -745,7 +745,7 @@ struct InstallFlowView: View {
                 ) {
                     LoopbackVPN.turnOn()
                 }
-                GlassActionButton(title: "It's On, Continue", systemImage: "arrow.right") {
+                GlassActionButton(title: "It's On, Continue", systemImage: "arrow.forward") {
                     controller.resumeAfterVPN(skipCheck: true)
                 }
             }
@@ -757,7 +757,7 @@ struct InstallFlowView: View {
                         LoopbackVPN.turnOn()
                     }
                 }
-                GlassActionButton(title: "It's On, Continue", systemImage: "arrow.right", prominent: need == .internet) {
+                GlassActionButton(title: "It's On, Continue", systemImage: "arrow.forward", prominent: need == .internet) {
                     controller.vpnSwitched()
                 }
                 GlassActionButton(title: "Cancel", systemImage: "xmark") { controller.cancel() }

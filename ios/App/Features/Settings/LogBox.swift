@@ -66,6 +66,10 @@ struct LogBox: View {
                     }
                 }
                 .font(.caption2.monospaced())
+                // Log lines stay English for bug reports, so keep the box
+                // left-to-right even in RTL languages.
+                .environment(\.layoutDirection, .leftToRight)
+                .multilineTextAlignment(.leading)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)

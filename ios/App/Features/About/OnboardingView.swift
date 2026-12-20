@@ -190,10 +190,10 @@ struct OnboardingView: View {
             GlassActionButton(title: "Pair", systemImage: "link", prominent: true) { showPair = true }
             QuietButton(title: "Later") { go(.vpn) }
         case .vpn:
-            GlassActionButton(title: "Show Me How", systemImage: "arrow.right", prominent: true) { showVPN = true }
+            GlassActionButton(title: "Show Me How", systemImage: "arrow.forward", prominent: true) { showVPN = true }
             QuietButton(title: "Later") { go(.ready) }
         case .ready:
-            GlassActionButton(title: allSet ? "Pick an App" : "Go to AltLoad", systemImage: allSet ? "arrow.down.app.fill" : "arrow.right", prominent: true, action: onFinish)
+            GlassActionButton(title: allSet ? "Pick an App" : "Go to AltLoad", systemImage: allSet ? "arrow.down.app.fill" : "arrow.forward", prominent: true, action: onFinish)
         }
     }
 }
