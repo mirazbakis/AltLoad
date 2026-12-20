@@ -6,6 +6,8 @@
 
 **直接用你自己的 Apple ID 在 iPhone 上安装 AltStore、SideStore 和 LiveContainer。无需电脑，不共享证书。**
 
+**支持 iOS 27 及更早版本，最低 iOS 17.4。** iOS 27 上无需电脑。更早的版本需要一个在电脑上制作一次的配对文件。
+
 [![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release&style=for-the-badge)](https://github.com/mirazbakis/AltLoad/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total?style=for-the-badge)](https://github.com/mirazbakis/AltLoad/releases)
 [![iOS](https://img.shields.io/badge/iOS-17.4%2B-blue?style=for-the-badge)](#系统要求)

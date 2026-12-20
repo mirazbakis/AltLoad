@@ -6,6 +6,8 @@
 
 **Installez AltStore, SideStore et LiveContainer depuis votre iPhone, signés avec votre propre identifiant Apple. Pas d'ordinateur, pas de certificat partagé.**
 
+**Fonctionne sous iOS 27 et versions antérieures, jusqu'à iOS 17.4.** Sans ordinateur sous iOS 27. Les versions antérieures nécessitent un fichier de jumelage, créé une seule fois sur un ordinateur.
+
 [![Latest release](https://img.shields.io/github/v/release/mirazbakis/AltLoad?label=release&style=for-the-badge)](https://github.com/mirazbakis/AltLoad/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/mirazbakis/AltLoad/total?style=for-the-badge)](https://github.com/mirazbakis/AltLoad/releases)
 [![iOS](https://img.shields.io/badge/iOS-17.4%2B-blue?style=for-the-badge)](#prérequis)
