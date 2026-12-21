@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.8.0"
-    CURRENT_PROJECT_VERSION: "27"
+    MARKETING_VERSION: "2.9.0"
+    CURRENT_PROJECT_VERSION: "28"
     # Shown after the version in About ("1.2.0 beta 1"). Empty for a final release.
     ALTLOAD_PRERELEASE: ""
     ALTLOAD_BUILT_AT: ""
