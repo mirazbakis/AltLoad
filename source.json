@@ -25,7 +25,7 @@
           "date": "2026-12-21T14:14:29Z",
           "localizedDescription": "## AltLoad 2.9.0\n\nChange IPAs before you install them, and use AltLoad in 7 more languages.\n\n### New\n- **Customize an IPA.** Before installing an IPA you added, change its name, icon, bundle ID, version, minimum iOS and appearance, edit its Info.plist and entitlements, take out parts you don't need, and turn Liquid Glass on or off.\n- **Tweaks.** Add `.dylib`, `.deb` and `.zip` tweaks to an IPA. AltLoad points them at the right place inside the app and adds ElleKit when a tweak needs Substrate.\n- **Save the result.** Export the changed app as an IPA, or save the settings to use on another app. Refreshes and updates keep your changes, and a new bundle ID installs a second copy.\n- **Arabic, Thai, Polish, Dutch, Ukrainian, Swedish and Romanian.** AltLoad is now in 25 languages, with Arabic shown right to left. Pick yours in Settings › Language.\n- **JIT for apps made for StikDebug.** Apps such as LiveContainer can ask AltLoad for JIT with a `stikjit://` link.\n- **More anisette servers.** iloader's server and two others are in the list.\n\n### Changed\n- The built-in stores are never customized, so they always install as they are.\n\n<!-- built:1797862323 -->",
           "downloadURL": "https://github.com/mirazbakis/AltLoad/releases/download/v2.9.0/AltLoad.ipa",
-          "size": 15738256,
+          "size": 15765806,
           "minOSVersion": "27.0"
         },
         {

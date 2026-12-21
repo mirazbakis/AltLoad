@@ -144,6 +144,24 @@
     <array>
         <dict>
             <key>UTTypeIdentifier</key>
+            <string>com.mirazbakis.altload.mobiledevicepairing</string>
+            <key>UTTypeDescription</key>
+            <string>Pairing File</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>com.apple.property-list</string>
+                <string>public.data</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>mobiledevicepairing</string>
+                </array>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key>
             <string>com.apple.itunes.ipa</string>
             <key>UTTypeDescription</key>
             <string>iOS App</string>

@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Settings › Backup & Restore.
 struct BackupView: View {
@@ -44,7 +45,7 @@ struct BackupView: View {
         .auroraListBackground()
         .navigationTitle(String(localized: "Backup & Restore"))
         .navigationBarTitleDisplayMode(.inline)
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.propertyList, .xml, .data]) { result in
+        .fileImporter(isPresented: $importing, allowedContentTypes: UTType.plistFiles) { result in
             do {
                 let contents = try Backup.read(result.get())
                 withApps = false

@@ -512,7 +512,7 @@ private struct PlistEditorView: View {
             }
             .auroraTheme()
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.propertyList, .xml, .data]) { result in
+        .fileImporter(isPresented: $importing, allowedContentTypes: UTType.plistFiles) { result in
             guard let url = try? result.get() else { return }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }

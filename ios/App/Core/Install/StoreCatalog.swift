@@ -5,6 +5,15 @@ import UniformTypeIdentifiers
 extension UTType {
     /// .ipa, declared in Info.plist so Files lets it be picked.
     static let ipa = UTType(importedAs: "com.apple.itunes.ipa", conformingTo: .zip)
+    /// .mobiledevicepairing, declared in Info.plist too.
+    static let pairingFile = UTType(importedAs: "com.mirazbakis.altload.mobiledevicepairing", conformingTo: .propertyList)
+
+    /// Backups, pairing files and plists: names every way iOS might see them so none are greyed out.
+    static let plistFiles: [UTType] = [
+        .propertyList, .xml, .pairingFile,
+        UTType(filenameExtension: "plist"), UTType(filenameExtension: "plist", conformingTo: .data),
+        UTType(filenameExtension: "mobiledevicepairing"), UTType(filenameExtension: "mobiledevicepairing", conformingTo: .data),
+    ].compactMap { $0 } + [.data, .item]
 }
 
 /// The stores AltLoad installs. AltStore is the default.

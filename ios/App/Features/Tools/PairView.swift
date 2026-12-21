@@ -21,7 +21,7 @@ struct PairView: View {
         .navigationTitle(String(localized: "Pair"))
         .toolbarTitleDisplayMode(.inlineLarge)
         .animation(.spring(duration: 0.55, bounce: 0.25), value: controller.phase)
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.propertyList, .xml, .data]) { result in
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: UTType.plistFiles) { result in
             guard case .success(let url) = result else { return }
             do {
                 controller.phase = .success(try store.importForThisDevice(at: url))
