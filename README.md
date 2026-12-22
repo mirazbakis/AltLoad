@@ -119,7 +119,7 @@ You also need:
 - **Developer Portal:** see and manage certificates, App IDs, devices, app groups and profiles
 - **Several Apple IDs and teams:** each app remembers the one that signed it
 - **Certificates you already have:** sign with the one from SideStore, AltStore or a computer tool instead of revoking it
-- **Export:** your `.p12` and `.mobileprovision`, protected with a password
+- **Export:** a password-protected `.p12` and your `.mobileprovision`
 - **Entitlements:** per-app capabilities, with presets for emulators and network tools
 
 ### JIT, location and Shortcuts

@@ -27,14 +27,15 @@
 
 **Votre iPhone fait tout.** Jumeler, signer, installer, renouveler et activer le JIT dans une seule app, avec votre propre certificat.
 
-- **Conçu pour la vitesse.** Connexion, liaison avec l'appareil et décompression se font en même temps. Les apps sont envoyées par quatre connexions à la fois, et les serveurs lents sont ignorés
-- **Renouvellement en quelques secondes.** AltLoad renouvelle le profil sur place au lieu de retélécharger et réinstaller l'app
-- **Le certificat de personne d'autre.** Le vôtre est réutilisé et, s'il n'en reste plus, AltLoad peut signer avec celui de SideStore au lieu de le révoquer
-- **Toutes les apps, pas seulement les stores.** Des IPA depuis Fichiers, des liens et des sources, avec la limite de mémoire augmentée et des droits par app
+- **Votre certificat, celui de personne d'autre.** Les apps sont signées avec votre propre identifiant Apple, gratuit ou payant : personne ne peut les révoquer pour tout le monde d'un coup
+- **Renouvellement en quelques secondes.** AltLoad renouvelle le profil d'une app sur place au lieu de la retélécharger et réinstaller, et il peut aussi se renouveler lui-même
+- **Toutes les apps, pas seulement les stores.** Installez des IPA depuis Fichiers, des liens et des sources, et changez d'abord leur nom, leur icône, leurs tweaks et plus
+- **Voyez ce que vous installez.** AltLoad compare une app avec ce qu'annonce sa source, montre ce qu'elle peut utiliser et vous laisse voir l'intérieur
 - **JIT intégré.** D'un geste, avec Siri ou depuis l'écran d'accueil, avec des scripts
-- **31 actions Raccourcis.** Automatisez renouvellements, installations, positions, itinéraires et fichiers de jumelage
-- **Partout avec vous.** Wi-Fi ou données mobiles (bêta), et même installation sur l'iPhone d'un ami
-- **Répare ce que d'autres laissent cassé.** L'erreur 503 de SideStore à la connexion est traitée à l'installation, ou sur celui que vous avez déjà
+- **Vos données restent les vôtres.** Sauvegardez les données d'une app, ou retirez-la de l'iPhone et retrouvez-la là où vous l'aviez laissée
+- **Tout un portail développeur.** Certificats, identifiants d'app, appareils, groupes d'apps et profils, gérés depuis votre iPhone
+- **Automatisez.** 31 actions Raccourcis, actualisation automatique, rappels et widgets
+- **De l'aide quand quelque chose cloche.** Un bouton vérifie toute votre configuration, et les erreurs sont accompagnées de leur sens et de la marche à suivre
 - **Installez-le aussi vous-même.** [altpair](https://github.com/mirazbakis/AltPair) met AltLoad sur votre iPhone en une commande, avec votre identifiant Apple et un guide pas à pas
 - **25 langues**, gratuit et sans publicité
 
@@ -83,33 +84,60 @@ Vous avez aussi besoin de :
 
 **3. Installer un store.** Activez le tunnel AltLoad dans WireGuard (AltLoad l'ajoute depuis **Réglages › VPN** ou depuis l'étape VPN de l'onglet Installer), choisissez un store dans l'onglet **Installer** et connectez-vous.
 
-**4. Installer d'autres apps (facultatif).** Dans le menu **…** de l'onglet Installer, ouvrez **Sources** pour ajouter une source au format AltStore et installer ses apps, ou **Installer un IPA depuis Fichiers…** pour un IPA que vous avez déjà. Voir [Sources](docs/SOURCES.md) (en anglais).
+**4. Installer d'autres apps (facultatif).** Dans le menu **+** de l'onglet Installer, ouvrez **Sources** pour ajouter une source et installer ses apps, ou choisissez **IPA depuis Fichiers** pour un IPA que vous avez déjà. Voir [Sources](docs/SOURCES.md) (en anglais).
 
 ## Fonctionnalités
 
-**Installation et signature**
+### Installer
 - **Stores :** AltStore Classic et Beta, SideStore et SideStore + LiveContainer, stable ou nightly. Aussi Husk, UTM, MeloNX et Madeira
-- **Vos propres apps :** signez et installez n'importe quelle IPA depuis Fichiers
-- **Sources :** ajoutez des sources AltStore et SideStore, parcourez leurs apps, lisez les notes de version, installez d'anciennes versions et voyez quand une mise à jour est disponible
-- **Équipe de développement :** choisissez l'équipe qui signe, si votre identifiant Apple appartient à plusieurs équipes
-- **Plusieurs identifiants Apple :** enregistrez-en plusieurs et changez lors de la connexion. Chaque app mémorise l'identifiant Apple qui l'a signée
-- **Nom du certificat :** choisissez, dans les Réglages, le nom qu'AltLoad donne au certificat de développement qu'il demande
-- **Le certificat d'une autre app :** signez avec un certificat que SideStore, AltStore ou un outil d'ordinateur a déjà créé sur votre identifiant Apple, au lieu de révoquer. SideStore transmet le sien ; sinon, importez un .p12 ou seulement la clé privée
-- **Droits :** capacités par app, préréglages pour les émulateurs et les outils réseau, et ce que le dernier profil a réellement accordé
+- **Vos propres IPA :** depuis Fichiers, un lien ou le menu de partage d'une autre app. Elles reçoivent d'office la limite de mémoire augmentée
+- **Sources :** ajoutez des sources AltStore, ESign, Scarlet et de simples listes d'apps. Les pages d'app ont des captures d'écran, les autorisations, les notes de version et les anciennes versions
+- **Actualités :** les publications de vos sources sur une seule page
+- **Vérifications avant l'installation :** taille, version, identifiant de bundle et SHA-256 comparés avec la source, et ce que l'app peut demander
+- **File d'attente :** choisissez plusieurs apps et installez-les l'une après l'autre
+- **L'iPhone d'un ami :** jumelez un autre iPhone sous iOS 27 et installez dessus depuis le vôtre
 
-**Jumelage et renouvellement**
-- **Jumelage sur l'appareil :** sous iOS 27, jumelez en saisissant un code depuis la Dynamic Island
-- **AltServer sur l'appareil :** AltStore trouve AltLoad comme il trouve un ordinateur, et il peut rester actif en arrière-plan
-- **AltStore sans AltServer :** AltLoad place le fichier de jumelage de cet iPhone là où AltStore 2.3.1 et versions ultérieures le cherchent, afin qu'AltStore puisse se renouveler seul
-- **Renouvellement automatique :** renouvelle les apps avant leur expiration et re-signe en arrière-plan celles qui ont été révoquées, avec le tunnel activé et le mot de passe enregistré
-- **Fichiers de jumelage :** placez le fichier de jumelage de cet iPhone dans SideStore, StikDebug et d'autres apps installées hors App Store
+### Personnaliser
+- **Faites-la vôtre :** changez le nom, l'icône, l'identifiant de bundle, la version, l'Info.plist et les droits d'une IPA, ou forcez l'activation ou la désactivation de Liquid Glass
+- **Tweaks :** ajoutez des tweaks `.dylib`, `.deb` et `.zip`, et retirez les parties dont vous n'avez pas besoin
+- **Voir l'intérieur :** les fichiers, l'Info.plist, les droits et les bibliothèques d'une IPA
+- **Exporter :** enregistrez l'app modifiée, ou signée, sous forme d'IPA
 
-**JIT et outils**
-- **JIT :** ouvrez les apps avec JIT depuis Outils, Raccourcis, Siri ou l'écran d'accueil. Épinglez celles que vous utilisez, exécutez des scripts et acceptez des demandes depuis des liens
-- **Outils supplémentaires :** simulation de position, certificats, App IDs et options d'extensions d'app
-- **Journaux :** dans les Réglages, voyez ce qu'AltLoad a fait et copiez un rapport en cas d'échec. Les adresses e-mail sont masquées et les mots de passe ne sont jamais journalisés
+### Actualiser
+- **Renouvellement sur place :** un nouveau profil en quelques secondes, sans réinstallation
+- **AltLoad aussi :** signé avec votre propre identifiant Apple, il s'actualise et se met à jour comme n'importe quelle app
+- **Actualisation automatique :** renouvelle les apps avant leur expiration et re-signe celles qui ont été révoquées, avec le tunnel activé et le mot de passe enregistré
+- **Tout actualiser**, un historique des actualisations et des rappels avant l'expiration d'une app
+- **Widgets :** les jours qu'il reste à vos apps, sur l'écran d'accueil et l'écran verrouillé. Pour un AltLoad signé avec votre propre identifiant Apple
+- **AltServer sur votre iPhone :** AltStore trouve AltLoad comme il trouve un ordinateur
 
-**Langues :** anglais, chinois (simplifié et traditionnel), français, allemand, indonésien, italien, japonais, coréen, portugais (Brésil), russe, espagnol, turc et vietnamien.
+### Vos apps et leurs données
+- **Sauvegardes des données d'app :** enregistrez les données d'une app, restaurez-les ou déplacez-les en `.zip`
+- **Désactiver et activer :** libérez l'une des 3 places d'un identifiant Apple gratuit et retrouvez l'app plus tard avec ses données
+- **Fichiers de jumelage :** placez le fichier de jumelage de cet iPhone dans SideStore, StikDebug et d'autres apps
+
+### Signature et identifiant Apple
+- **Portail développeur :** consultez et gérez certificats, identifiants d'app, appareils, groupes d'apps et profils
+- **Plusieurs identifiants Apple et équipes :** chaque app mémorise celui qui l'a signée
+- **Les certificats que vous avez déjà :** signez avec celui de SideStore, d'AltStore ou d'un outil d'ordinateur au lieu de le révoquer
+- **Exportation :** un `.p12` protégé par mot de passe et votre `.mobileprovision`
+- **Droits :** capacités par app, avec des préréglages pour les émulateurs et les outils réseau
+
+### JIT, position et Raccourcis
+- **JIT :** depuis Outils, Raccourcis, Siri, l'écran d'accueil ou un lien, `stikjit://` compris. Épinglez vos apps et exécutez des scripts
+- **Position :** simulez un lieu, enregistrez des favoris, tracez un itinéraire vers un repère et rejouez des itinéraires à partir de fichiers GPX, KML, GeoJSON, CSV et texte
+- **Raccourcis :** actualiser, installer, définir la position, vérifier le VPN, placer les fichiers de jumelage, réparer la connexion de SideStore et plus
+- **Liens :** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://portal`, `altload://jit` et plus
+
+### Configuration et aide
+- **Jumeler sur l'iPhone :** sous iOS 27, saisissez un code depuis la Dynamic Island. Sans ordinateur
+- **Réparer ma connexion :** vérifie internet, le VPN, le jumelage, le Mode développeur, l'identifiant Apple et le serveur anisette, et aide à réparer ce qui ne va pas
+- **Aide sur les erreurs et détails de la connexion :** ce que signifie une erreur, et ce qu'AltLoad voit sur votre réseau
+- **Données mobiles (bêta) :** connectez-vous avec le mode Avion ou deux Raccourcis quand il n'y a pas de Wi-Fi
+- **Sauvegarde et restauration :** vos réglages et sources dans un fichier, sans mots de passe ni clés. Un fichier de compte séparé et verrouillé transfère vos identifiants Apple vers un autre iPhone
+- **Journaux :** copiez un rapport ou ouvrez un ticket GitHub prérempli. Les adresses e-mail sont masquées et les mots de passe ne sont jamais journalisés
+
+**Langues :** arabe, bengali, chinois (simplifié et traditionnel), néerlandais, anglais, français, allemand, grec, hindi, indonésien, italien, japonais, coréen, polonais, portugais (Brésil), roumain, russe, espagnol, suédois, tamoul, thaï, turc, ukrainien et vietnamien.
 
 ## Dépannage
 
@@ -126,7 +154,7 @@ Le tunnel AltLoad doit être activé dans WireGuard, le Mode développeur activ�
 <summary><b>« Couldn't open a tunnel to this device »</b></summary>
 <br>
 
-Le service de jumelage a répondu, mais la connexion suivante s'est bloquée. Désactivez puis réactivez AltLoad dans WireGuard, attendez quelques secondes et réessayez. Depuis AltLoad 1.8.0, une seule connexion est établie à la fois, donc une installation et l'onglet JIT ne se bloquent plus mutuellement.
+Le service de jumelage a répondu, mais la connexion suivante s'est bloquée. Désactivez puis réactivez AltLoad dans WireGuard, attendez quelques secondes et réessayez.
 </details>
 
 <details>
@@ -154,7 +182,7 @@ Les identifiants Apple gratuits n'obtiennent que quelques certificats de dévelo
 <summary><b>Un store ne se télécharge pas</b></summary>
 <br>
 
-Si toutes les sources d'un store sont indisponibles, obtenez son IPA autrement et utilisez **Installer une IPA depuis Fichiers** dans le menu **…** de l'onglet Installer.
+Si toutes les sources d'un store sont indisponibles, obtenez son IPA autrement et utilisez **IPA depuis Fichiers** dans le menu **+** de l'onglet Installer.
 </details>
 
 ## Documentation
