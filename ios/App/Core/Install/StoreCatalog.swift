@@ -8,6 +8,10 @@ extension UTType {
     /// .mobiledevicepairing, declared in Info.plist too.
     static let pairingFile = UTType(importedAs: "com.mirazbakis.altload.mobiledevicepairing", conformingTo: .propertyList)
 
+    static let ipaFiles: [UTType] = [
+        .ipa, UTType(filenameExtension: "ipa"), UTType(filenameExtension: "ipa", conformingTo: .data),
+    ].compactMap { $0 } + [.zip, .data]
+
     /// Backups, pairing files and plists: names every way iOS might see them so none are greyed out.
     static let plistFiles: [UTType] = [
         .propertyList, .xml, .pairingFile,
@@ -28,10 +32,12 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
     case utm
     case melonx
     case madeira
+    /// AltLoad itself, signed with the user's own Apple ID.
+    case altload
 
     var id: String { rawValue }
 
-    static let stores: [StoreApp] = [.altstore, .altstoreBeta, .sidestore, .sidestoreNightly, .sidestoreLC, .sidestoreLCNightly]
+    static let stores: [StoreApp] = [.altstore, .altstoreBeta, .sidestore, .sidestoreNightly, .sidestoreLC, .sidestoreLCNightly, .altload]
     static let emulators: [StoreApp] = [.husk, .utm, .melonx, .madeira]
 
     /// Name under a grid icon.
@@ -65,6 +71,7 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
         case .utm: "UTM"
         case .melonx: "MeloNX"
         case .madeira: "Madeira"
+        case .altload: "AltLoad"
         }
     }
 
@@ -81,6 +88,7 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
         case .utm: String(localized: "Virtual machines")
         case .melonx: String(localized: "Switch")
         case .madeira: String(localized: "Windows games")
+        case .altload: String(localized: "This app")
         }
     }
 
@@ -96,6 +104,7 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
         case .utm: String(localized: "Run Windows, Linux and more in virtual machines")
         case .melonx: String(localized: "Nintendo Switch emulator")
         case .madeira: String(localized: "Windows PC games on your iPhone")
+        case .altload: String(localized: "AltLoad itself, signed with your own Apple ID")
         }
     }
 
@@ -109,6 +118,7 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
         case .utm: "com.utmapp.UTM"
         case .melonx: "com.stossy11.MeloNX"
         case .madeira: "com.madeira.emulator"
+        case .altload: "com.mirazbakis.altload"
         }
     }
 
@@ -120,7 +130,7 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
     }
 
     /// Has its own Apple sign-in, which AltLoad can fill in.
-    var takesSignIn: Bool { isSideStore || self == .altstore || self == .altstoreBeta }
+    var takesSignIn: Bool { isSideStore || self == .altstore || self == .altstoreBeta || self == .altload }
 
     /// Emulators that only run with a debugger's help. AltLoad offers to open them with JIT.
     var needsJIT: Bool { self == .utm || self == .melonx }
@@ -135,6 +145,7 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
         case .melonx: .releases(api: defaultSourceURL, prefix: "MeloNX")
         // Its IPA carries the version in its name.
         case .madeira: .releases(api: defaultSourceURL, prefix: "Madeira")
+        case .altload: .github(repo: "mirazbakis/AltLoad", asset: "AltLoad.ipa")
         default: nil
         }
     }
@@ -167,6 +178,7 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
         case .utm: URL(string: "https://api.github.com/repos/utmapp/UTM/releases/latest")!
         case .melonx: URL(string: "https://starforgejo.dev/api/v1/repos/projects/MeloNX/releases/latest")!
         case .madeira: URL(string: "https://api.github.com/repos/willfaust/Madeira/releases/latest")!
+        case .altload: URL(string: "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json")!
         }
     }
 
@@ -212,6 +224,8 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
             [.pinned(version: "2.7", url: URL(string: "https://starforgejo.dev/projects/MeloNX/releases/download/2.7/MeloNX.ipa")!)]
         case .madeira:
             [.pinned(version: "0.2.0", url: URL(string: "https://github.com/willfaust/Madeira/releases/download/v0.2.0/Madeira-0.2.0.ipa")!)]
+        case .altload:
+            [.source(URL(string: "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json")!)]
         }
     }
 
@@ -226,6 +240,7 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
         case .husk, .melonx: "gamecontroller.fill"
         case .utm: "desktopcomputer"
         case .madeira: "pc"
+        case .altload: "arrow.down.app.fill"
         }
     }
 
@@ -238,6 +253,7 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
         // Its web pages answer apps with HTML, so the icon comes from the API.
         case .melonx: URL(string: "https://starforgejo.dev/api/v1/repos/projects/MeloNX/raw/src/MeloNX/MeloNX/Assets/Assets.xcassets/AppIcon.appiconset/nxgradientpng.png?ref=master")!
         case .madeira: URL(string: "https://raw.githubusercontent.com/willfaust/Madeira/HEAD/app/Madeira/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png")
+        case .altload: URL(string: "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/docs/assets/logo.png")
         case .husk: URL(string: "https://raw.githubusercontent.com/Leviidev/Husk/main/src/app/Husk/Assets.xcassets/AppIcon.appiconset/Icon-Default.png")
         default: URL(string: "https://apps.sidestore.io/apps/sidestore/v0.1.1/icon.png")
         }
@@ -253,6 +269,7 @@ enum StoreApp: String, CaseIterable, Identifiable, Codable {
         case .utm: "UTM"
         case .melonx: "melonx"
         case .madeira: "madeira"
+        case .altload: "altload"
         }
     }
 
@@ -601,6 +618,14 @@ enum StoreCatalog {
         return "\(store.cacheName)-\(safe).ipa"
     }
 
+    /// For a release built again under the same version.
+    static func forget(_ store: StoreApp) {
+        for file in (try? FileManager.default.contentsOfDirectory(at: cacheDirectory, includingPropertiesForKeys: nil)) ?? []
+        where file.pathExtension == "ipa" && file.lastPathComponent.hasPrefix(store.cacheName + "-") {
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
     static func cachedIPA(_ store: StoreApp, version: String) -> URL? {
         let url = cacheDirectory.appendingPathComponent(fileName(store, version: version))
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
@@ -654,7 +679,12 @@ enum StoreCatalog {
         var coordinationError: NSError?
         var copyError: Error?
         NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { readable in
-            do { try FileManager.default.copyItem(at: readable, to: destination) } catch { copyError = error }
+            // The picker's copy is only for AltLoad, so it needn't be on the iPhone twice.
+            let isOurs = readable.path.hasPrefix(FileManager.default.temporaryDirectory.path)
+            do {
+                if isOurs { try FileManager.default.moveItem(at: readable, to: destination) }
+                else { try FileManager.default.copyItem(at: readable, to: destination) }
+            } catch { copyError = error }
         }
         if let error = coordinationError ?? copyError { throw error }
         return destination

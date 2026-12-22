@@ -1,0 +1,24 @@
+[
+  {
+    "identifier": "odysseus-in-the-source",
+    "title": "Meet Odysseus",
+    "caption": "Every app from your sources in one catalog. Sign with your own certificate or your Apple ID, right on your iPhone. Nightly builds are in this source now.",
+    "date": "2026-12-22",
+    "tintColor": "#5B7DB8",
+    "imageURL": "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/docs/assets/news/odysseus.png",
+    "url": "https://github.com/mirazbakis/Odysseus",
+    "appID": "com.mirazbakis.Odysseus",
+    "notify": true
+  },
+  {
+    "identifier": "icontain-in-the-source",
+    "title": "iContain: apps inside one app",
+    "caption": "Run apps without installing them, including builds made for the iOS Simulator. They all share one App ID, so a free Apple ID goes a long way.",
+    "date": "2026-12-22",
+    "tintColor": "#4F7FF0",
+    "imageURL": "https://raw.githubusercontent.com/mirazbakis/iContain/main/site/ads/og.png",
+    "url": "https://mirazbakis.com/iContain/",
+    "appID": "com.mirazbakis.icontain",
+    "notify": true
+  }
+]

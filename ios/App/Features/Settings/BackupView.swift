@@ -41,11 +41,18 @@ struct BackupView: View {
                 Text("You see what's in the file before anything changes. Afterwards, sign in again and pair this iPhone if you reinstalled AltLoad.")
             }
             .auroraRow()
+
+            Section {
+                NavigationLink { AccountFileView() } label: { Label(String(localized: "Account File"), systemImage: "person.badge.key") }
+            } footer: {
+                Text("A separate, locked file with your Apple IDs, passwords and signing keys, for moving to another iPhone.")
+            }
+            .auroraRow()
         }
         .auroraListBackground()
         .navigationTitle(String(localized: "Backup & Restore"))
         .navigationBarTitleDisplayMode(.inline)
-        .fileImporter(isPresented: $importing, allowedContentTypes: UTType.plistFiles) { result in
+        .filePicker(isPresented: $importing, types: UTType.plistFiles, extensions: ["plist"]) { result in
             do {
                 let contents = try Backup.read(result.get())
                 withApps = false

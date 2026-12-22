@@ -1,6 +1,7 @@
 import AltLoadFFI
 import Foundation
 import Network
+import UIKit
 
 /// The tunnel to this iPhone on mobile data. Without Wi-Fi, iOS refuses new tunnels
 /// while mobile data is on, but takes them in Airplane Mode, and one opened then goes
@@ -9,6 +10,27 @@ import Network
 @MainActor
 final class MobileDataLink: ObservableObject {
     static let shared = MobileDataLink()
+
+    /// How mobile data gets out of the way. Airplane Mode by hand is the default.
+    enum Method: String { case airplane, shortcuts }
+    static let methodKey = "mobileData.method"
+    static let offShortcut = "AltLoad Data Off"
+    static let onShortcut = "AltLoad Data On"
+    static var method: Method { UserDefaults.standard.string(forKey: methodKey).flatMap(Method.init) ?? .airplane }
+
+    /// Runs one of the two shortcuts, which comes back to AltLoad when it's done.
+    static func runShortcut(on: Bool) {
+        var link = URLComponents(string: "shortcuts://x-callback-url/run-shortcut")!
+        link.queryItems = [
+            URLQueryItem(name: "name", value: on ? onShortcut : offShortcut),
+            URLQueryItem(name: "x-success", value: "altload://mobile-data"),
+            URLQueryItem(name: "x-cancel", value: "altload://mobile-data"),
+            URLQueryItem(name: "x-error", value: "altload://mobile-data"),
+        ]
+        guard let url = link.url else { return }
+        AppLog.shared.info(.vpn, "Running the shortcut that turns mobile data \(on ? "on" : "off")")
+        UIApplication.shared.open(url)
+    }
 
     enum Step: Equatable {
         case turnOn
@@ -117,7 +139,16 @@ final class MobileDataLink: ObservableObject {
         skipWait = false
         defer { step = nil }
 
+        let usesShortcuts = Self.method == .shortcuts
+        // Whatever happens next, mobile data doesn't stay off.
+        var turnedOff = false
+        defer { if turnedOff { Self.runShortcut(on: true) } }
+
         step = .turnOn
+        if usesShortcuts {
+            turnedOff = true
+            Self.runShortcut(on: false)
+        }
         try await wait {
             self.vpnOff = !LoopbackVPN.isActive
             return (!self.cellularOn || self.hasLocalNetwork) && LoopbackVPN.isActive
@@ -144,6 +175,10 @@ final class MobileDataLink: ObservableObject {
 
         skipWait = false
         step = .turnOff
+        if turnedOff {
+            turnedOff = false
+            Self.runShortcut(on: true)
+        }
         try await wait { self.online }
         AppLog.shared.info(.vpn, "Mobile data: back online")
     }

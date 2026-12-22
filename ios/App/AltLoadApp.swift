@@ -7,7 +7,10 @@ struct AltLoadApp: App {
     init() {
         AppLog.shared.info(.app, "Launched: \(AppLog.deviceSummary)")
         AppleIDStore.restoreLostAccounts()
+        SelfHandover.take()
         AppleIDStore.takeHandedOverSignIn()
+        InstallController.shared.adoptSelf()
+        InstallController.shared.updateWidgets()
         PairingController.shared.registerBackgroundTask()
         AutoRefresh.shared.registerBackgroundTask()
         // AltLoad's end of the WireGuard tunnel, so the VPN works whenever AltLoad runs.
@@ -38,6 +41,7 @@ struct RootView: View {
     @ObservedObject private var handoff = CertificateHandoff.shared
     @ObservedObject private var sourceLink = SourceLink.shared
     @ObservedObject private var vpnGuide = VPNGuide.shared
+    @ObservedObject private var linkImport = LinkImport.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @AppStorage("welcome.seen") private var welcomeSeen = false
@@ -83,6 +87,17 @@ struct RootView: View {
                 }
         }
         .onOpenURL { url in
+            // An IPA or a pairing file, shared to AltLoad.
+            if url.isFileURL {
+                guard let ipa = linkImport.open(url) else { return }
+                tab = .install
+                if PairingStore.shared.selfPairing == nil {
+                    linkImport.result = String(localized: "Pair this iPhone first.")
+                } else {
+                    install.begin(.ipa(ipa))
+                }
+                return
+            }
             // Apps built for LocalDevVPN ask through its link; AltLoad answers it now.
             if url.scheme == "localdevvpn" {
                 LoopbackVPN.handleLocalDevVPNLink(url)
@@ -93,6 +108,8 @@ struct RootView: View {
             guard url.scheme == "altload" else { return }
             // SideStore's certificate, when AltLoad asked for it.
             if handoff.handle(url) { return }
+            // A pairing file or a certificate, confirmed first.
+            if linkImport.handle(url) { return }
             // altload://source?url=…, refresh, pair, jit, location, certificates.
             if AppLinks.open(url, tab: $tab) { return }
             // altload://install?url=https://…/App.ipa: shown for review before anything downloads.
@@ -173,6 +190,30 @@ struct RootView: View {
                     Button("OK", role: .cancel) { sourceLink.result = nil }
                 }
         }
+        .background {
+            Color.clear
+                .alert(linkImportTitle, isPresented: Binding(
+                    get: { linkImport.pending != nil && install.flow == nil },
+                    set: { if !$0 { linkImport.pending = nil } }
+                ), presenting: linkImport.pending) { item in
+                    Button(String(localized: "Add")) { linkImport.accept(item) }
+                    Button(String(localized: "Cancel"), role: .cancel) { linkImport.pending = nil }
+                } message: { item in
+                    switch item {
+                    case .pairing: Text("Another app sent a pairing file. AltLoad will use it to install apps on this iPhone. Only add it if you just asked for it.")
+                    case .certificate: Text("A link sent a certificate to sign custom IPAs with. Only add one you know.")
+                    }
+                }
+        }
+        .background {
+            Color.clear
+                .alert(linkImport.result ?? "", isPresented: Binding(
+                    get: { linkImport.result != nil },
+                    set: { if !$0 { linkImport.result = nil } }
+                )) {
+                    Button("OK", role: .cancel) { linkImport.result = nil }
+                }
+        }
         .onChange(of: shortcuts.tab, initial: true) { _, wanted in
             guard let wanted else { return }
             tab = wanted
@@ -185,6 +226,9 @@ struct RootView: View {
                 LoopbackVPN.logState()
                 JITFavorites.shared.updateQuickActions()
                 AltServerHost.shared.refresh()
+                install.fillInOwnAppleID()
+                // The days left are counted when the list is drawn.
+                install.objectWillChange.send()
                 AutoRefresh.shared.checkIfDue()
                 Task { await updates.check() }
             } else if phase == .background {
@@ -206,10 +250,7 @@ struct RootView: View {
             get: { updates.available != nil && install.flow == nil },
             set: { _ in }
         )) {
-            Button("Get Update") {
-                updates.dismiss()
-                openURL(UpdateChecker.downloadPage)
-            }
+            Button("Get Update") { getUpdate(rebuilt: false) }
             Button("Later", role: .cancel) { updates.dismiss() }
         } message: {
             Text("AltLoad \(updates.available ?? "") is available. You have \(updates.currentVersion).")
@@ -218,10 +259,7 @@ struct RootView: View {
             get: { updates.rebuilt != nil && updates.available == nil && install.flow == nil },
             set: { _ in }
         )) {
-            Button("Get Update") {
-                updates.dismiss()
-                openURL(UpdateChecker.downloadPage)
-            }
+            Button("Get Update") { getUpdate(rebuilt: true) }
             Button("Later", role: .cancel) { updates.dismiss() }
         } message: {
             Text("AltLoad \(updates.currentVersion) has new fixes under the same version number. Install it again to get them.")
@@ -263,6 +301,23 @@ struct RootView: View {
     /// Apps that expire within a day (or already have), shown on the Tools tab.
     private var expiringSoon: Int {
         install.apps.filter { $0.isExpired || ($0.daysLeft ?? 99) < 1 }.count
+    }
+
+    private var linkImportTitle: String {
+        if case .certificate? = linkImport.pending { return String(localized: "Add this certificate?") }
+        return String(localized: "Use this pairing file?")
+    }
+
+    /// AltLoad updates itself when an Apple ID signed it. The other copies come from the site.
+    private func getUpdate(rebuilt: Bool) {
+        updates.dismiss()
+        guard SelfApp.current != nil, PairingStore.shared.selfPairing != nil, !install.isBusy else {
+            openURL(UpdateChecker.downloadPage)
+            return
+        }
+        if rebuilt { StoreCatalog.forget(.altload) }
+        tab = .install
+        install.begin(.store(.altload), reinstall: true)
     }
 
     /// Switches to Tools and opens Pair.

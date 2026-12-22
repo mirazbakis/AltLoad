@@ -12,7 +12,11 @@ struct SettingsView: View {
     @StateObject private var account = CertificatesController.shared
     @StateObject private var autoRefresh = AutoRefresh.shared
     @State private var anisetteChoice = ""
+    @AppStorage(AppOpener.afterInstallKey) private var opensAfter = false
+    @AppStorage(InstallReview.enabledKey) private var reviews = true
     @AppStorage(RefreshMode.defaultsKey) private var refreshMode = RefreshMode.smart.rawValue
+    @AppStorage(ExpiryReminder.enabledKey) private var reminds = true
+    @AppStorage(ExpiryReminder.daysKey) private var remindsBefore = 1
     private static let customTag = "custom"
     @State private var appleID = AppleIDStore.email
     @State private var accounts = AppleIDStore.accounts
@@ -53,6 +57,9 @@ struct SettingsView: View {
                         value: vpnActive ? String(localized: "Connected") : String(localized: "Not connected")) {
                         page("VPN") { vpnCard }
                     }
+                    row("Connection Details", icon: .init("network", symbol: "point.3.connected.trianglepath.dotted", color: .blue)) {
+                        ConnectionDetailsView()
+                    }
                     row("Developer Mode", icon: .init("developer-tools", symbol: "hammer.fill", color: .gray)) {
                         page("Developer Mode") { DeveloperModeCard() }
                     }
@@ -69,6 +76,12 @@ struct SettingsView: View {
                     }
                     row("Sources", icon: .init("app-installation", symbol: "shippingbox.fill", color: .orange)) {
                         page("Sources") { sourcesCard }
+                    }
+                    row("Downloaded IPAs", icon: .init("storage", symbol: "internaldrive.fill", color: .gray)) {
+                        StorageView()
+                    }
+                    row("Installing", icon: .init("installing", symbol: "square.and.arrow.down.fill", color: .blue)) {
+                        page("Installing") { installingCard }
                     }
                     row("Certificate Name", icon: .init("person-passkey", symbol: "checkmark.seal.fill", color: .teal), value: certificateName) {
                         page("Certificate Name") { certificateCard }
@@ -87,6 +100,9 @@ struct SettingsView: View {
                     }
                     row("Backup & Restore", icon: .init("icloud-backup", symbol: "externaldrive.fill", color: .indigo)) {
                         BackupView()
+                    }
+                    row("Error Help", icon: .init("error-help", symbol: "questionmark.circle.fill", color: .orange)) {
+                        ErrorHelpView()
                     }
                     row("Logs", icon: .init("analytics-and-improvements", symbol: "terminal.fill", color: .gray)) {
                         page("Logs") { logsCard }
@@ -502,6 +518,42 @@ struct SettingsView: View {
                 }
             }
             footnote(String(localized: "Refreshes apps that expire within two days or whose certificate was revoked. Needs the VPN on and the Apple ID password saved."))
+            Toggle(String(localized: "Expiry reminders"), systemImage: "bell", isOn: $reminds)
+                .frame(minHeight: 44)
+            if reminds {
+                HStack {
+                    Text("Remind me").foregroundStyle(Aurora.secondaryText)
+                    Spacer()
+                    Picker(String(localized: "Remind me"), selection: $remindsBefore) {
+                        ForEach(Array(ExpiryReminder.choices), id: \.self) { days in
+                            Text(days == 1 ? String(localized: "1 day before") : String(localized: "\(days) days before")).tag(days)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                }
+                .font(.subheadline)
+                .frame(minHeight: 44)
+            }
+            footnote(String(localized: "A notification before an app stops opening, also when automatic refresh is off."))
+            NavigationLink { RefreshHistoryView() } label: {
+                Label(String(localized: "Refresh History"), systemImage: "clock.arrow.circlepath")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(AltLoadButtonStyle(prominent: false))
+        }
+        .onChange(of: reminds) { install.rescheduleReminders() }
+        .onChange(of: remindsBefore) { install.rescheduleReminders() }
+    }
+
+    private var installingCard: some View {
+        CardSection(title: "Installing", symbol: "square.and.arrow.down.fill") {
+            Toggle(String(localized: "Open After Install"), systemImage: "arrow.up.forward.app", isOn: $opensAfter)
+                .frame(minHeight: 44)
+            footnote(String(localized: "Opens an app as soon as it's installed. Apps other than the stores need the Developer Disk Image, which AltLoad downloads."))
+            Toggle(String(localized: "Check Apps from Sources"), systemImage: "checkmark.shield", isOn: $reviews)
+                .frame(minHeight: 44)
+            footnote(String(localized: "Shows what an app may use, and whether it's the file its source describes, before it's installed. You're only asked again when something changes."))
         }
     }
 

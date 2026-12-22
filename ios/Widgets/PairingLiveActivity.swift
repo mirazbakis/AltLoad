@@ -6,6 +6,8 @@ import WidgetKit
 struct AltLoadWidgets: WidgetBundle {
     var body: some Widget {
         PairingLiveActivity()
+        AppsExpiryWidget()
+        AltLoadExpiryWidget()
     }
 }
 
@@ -171,7 +173,7 @@ private extension PairingActivityAttributes.ContentState.Status {
 }
 
 /// AltLoad's colors, repeated here because the extension doesn't link the app's theme.
-private enum Palette {
+enum Palette {
     static let night = Color.black
     static let accent = Color(red: 0.235, green: 0.478, blue: 0.890)
     static let sky = Color(red: 0.490, green: 0.690, blue: 0.980)

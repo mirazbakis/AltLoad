@@ -32,10 +32,10 @@ idevice = { version = "0.1.61", default-features = false, features = [
   "ring",
 ] }
 # Apple ID sign-in (GSA + anisette), developer portal (cert, device, App IDs, profiles), code signing.
-# 0.4.5+ is needed for sign-in: Apple stopped accepting the old Android anisette
-# states, so it resets them, takes client info from the server and re-provisions on -45061.
-isideload = { version = "0.4.6", default-features = false, features = ["install", "tokio-mt"] }
-rootcause = "0.12.0"
+# 0.6+ is needed for sign-in by text message: it asks Apple for the phone numbers first
+# instead of guessing the first one's id.
+isideload = { version = "0.6.4", default-features = false, features = ["install", "tokio-mt"] }
+rootcause = "0.13.0"
 # For the anisette provider in sign_in.rs, whose trait isideload declares with it.
 async-trait = "0.1"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
@@ -72,7 +72,7 @@ ruzstd = "0.8"
 # Keychain storage is only read to migrate values saved by older iOS builds. On Linux
 # it would pull in D-Bus (C code, no session bus in a phone shell), so it is left out.
 [target.'cfg(not(target_os = "linux"))'.dependencies]
-isideload = { version = "0.4.6", default-features = false, features = ["install", "keyring-storage", "tokio-mt"] }
+isideload = { version = "0.6.4", default-features = false, features = ["install", "keyring-storage", "tokio-mt"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"
@@ -83,7 +83,7 @@ rsa = { version = "0.9", features = ["getrandom"] }
 # isideload pulls idevice from crates.io; pin both to the same recent git revision so
 # the tunnel types we build (AdapterHandle / RsdHandshake) are the ones it accepts.
 [patch.crates-io]
-idevice = { git = "https://github.com/jkcoxson/idevice.git", rev = "2dca9a58a9a1dd02ec7d6213fcfd8fe861e74132" }
+idevice = { git = "https://github.com/jkcoxson/idevice.git", rev = "49e95846" }
 
 [profile.release]
 opt-level = 3

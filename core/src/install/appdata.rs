@@ -194,7 +194,7 @@ async fn save(files: &mut impl AppFiles, bundle_id: &str, dir: &Path, cbs: Callb
         std::fs::create_dir_all(&data).map_err(|e| err("Couldn't save the app's data", e))?;
         let entries = walk(files).await?;
         if !entries.iter().any(|e| e.kind == Kind::Folder && e.path == "Library") {
-            return Err("The app's data folder looks empty, so nothing was removed.".to_string());
+            return Err("The app's data folder looks empty, so nothing was done.".to_string());
         }
         let total: u64 = entries.iter().map(|e| e.size).sum();
         let mut copied = 0u64;
@@ -233,7 +233,8 @@ async fn save(files: &mut impl AppFiles, bundle_id: &str, dir: &Path, cbs: Callb
 }
 
 /// Puts the data in `dir` back, checks it, and deletes `dir`.
-async fn put_back(files: &mut impl AppFiles, bundle_id: &str, dir: &Path, cbs: Callbacks) -> Result<u64, String> {
+/// With `keep`, `dir` stays.
+async fn put_back(files: &mut impl AppFiles, bundle_id: &str, dir: &Path, keep: bool, cbs: Callbacks) -> Result<u64, String> {
     let manifest: Manifest = std::fs::read(dir.join("manifest.json"))
         .map_err(|e| err("There's no saved data for this app", e))
         .and_then(|d| serde_json::from_slice(&d).map_err(|e| err("The saved data can't be read", e)))?;
@@ -267,7 +268,9 @@ async fn put_back(files: &mut impl AppFiles, bundle_id: &str, dir: &Path, cbs: C
             }
         }
     }
-    clear(dir)?;
+    if !keep {
+        clear(dir)?;
+    }
     Ok(total)
 }
 
@@ -278,7 +281,7 @@ async fn container(adapter: &mut AdapterHandle, handshake: &mut RsdHandshake, bu
         .vend_container(bundle_id)
         .await
         .map_err(|e| {
-            format!("iOS won't let AltLoad read this app's data ({e}), so nothing was removed. If the app doesn't open, refresh it and try again.")
+            format!("iOS won't let AltLoad read this app's data ({e}), so nothing was done. If the app doesn't open, refresh it and try again.")
         })
 }
 
@@ -306,12 +309,7 @@ pub(super) async fn take_off(
     let Some(info) = installed(&mut ip, bundle_id).await? else {
         return Err("This app isn't on the device any more.".into());
     };
-    let shared = info
-        .as_dictionary()
-        .and_then(|d| d.get("GroupContainers"))
-        .and_then(|v| v.as_dictionary())
-        .is_some_and(|groups| !groups.is_empty());
-    if shared && !allow_shared {
+    if has_shared_data(&info) && !allow_shared {
         return Ok(serde_json::json!({ "shared": true }));
     }
 
@@ -337,16 +335,41 @@ pub(super) async fn take_off(
     Ok(serde_json::json!({ "removed": true, "bytes": bytes }))
 }
 
-pub(super) async fn restore(
+fn has_shared_data(info: &plist::Value) -> bool {
+    info.as_dictionary()
+        .and_then(|d| d.get("GroupContainers"))
+        .and_then(|v| v.as_dictionary())
+        .is_some_and(|groups| !groups.is_empty())
+}
+
+/// Copies the app's data to `dir` and leaves the app alone.
+pub(super) async fn back_up(
     adapter: &mut AdapterHandle,
     handshake: &mut RsdHandshake,
     bundle_id: &str,
     dir: &Path,
     cbs: Callbacks,
 ) -> Result<serde_json::Value, String> {
+    let mut ip =
+        InstallationProxyClient::connect_rsd(adapter, handshake).await.map_err(|e| err("installation_proxy", e))?;
+    let info = installed(&mut ip, bundle_id).await?.ok_or("This app isn't on the device any more.")?;
+    cbs.progress("Saving the app's data…", -1.0);
+    let mut files = container(adapter, handshake, bundle_id).await?;
+    let bytes = save(&mut files, bundle_id, dir, cbs).await?;
+    Ok(serde_json::json!({ "bytes": bytes, "shared": has_shared_data(&info) }))
+}
+
+pub(super) async fn restore(
+    adapter: &mut AdapterHandle,
+    handshake: &mut RsdHandshake,
+    bundle_id: &str,
+    dir: &Path,
+    keep: bool,
+    cbs: Callbacks,
+) -> Result<serde_json::Value, String> {
     cbs.progress("Putting the app's data back…", -1.0);
     let mut files = container(adapter, handshake, bundle_id).await?;
-    let bytes = put_back(&mut files, bundle_id, dir, cbs).await?;
+    let bytes = put_back(&mut files, bundle_id, dir, keep, cbs).await?;
     Ok(serde_json::json!({ "bytes": bytes }))
 }
 
@@ -444,7 +467,9 @@ mod tests {
     async fn data_comes_back_the_way_it_was() {
         let (base, mut old, mut new, dir) = setup("round");
         assert_eq!(save(&mut old, ID, &dir, QUIET).await.unwrap(), 3_000_008);
-        assert_eq!(put_back(&mut new, ID, &dir, QUIET).await.unwrap(), 3_000_008);
+        assert_eq!(put_back(&mut new, ID, &dir, true, QUIET).await.unwrap(), 3_000_008);
+        assert!(dir.join("manifest.json").exists(), "a backup can be used again");
+        assert_eq!(put_back(&mut new, ID, &dir, false, QUIET).await.unwrap(), 3_000_008);
 
         let there = |p: &str| new.root.join(p);
         assert_eq!(fs::read(there("Documents/Saves/Ünï code/slot 1.sav")).unwrap(), vec![7u8; 3_000_000]);
@@ -478,12 +503,12 @@ mod tests {
     async fn a_failed_return_keeps_the_copy_for_another_try() {
         let (base, mut old, mut new, dir) = setup("retry");
         save(&mut old, ID, &dir, QUIET).await.unwrap();
-        assert!(put_back(&mut new, "com.other", &dir, QUIET).await.is_err());
+        assert!(put_back(&mut new, "com.other", &dir, false, QUIET).await.is_err());
         new.short = Some("Library/Preferences/com.x.plist");
-        assert!(put_back(&mut new, ID, &dir, QUIET).await.is_err());
+        assert!(put_back(&mut new, ID, &dir, false, QUIET).await.is_err());
         assert!(dir.join("manifest.json").exists());
         new.short = None;
-        put_back(&mut new, ID, &dir, QUIET).await.unwrap();
+        put_back(&mut new, ID, &dir, false, QUIET).await.unwrap();
         assert_eq!(fs::read(new.root.join("Library/Preferences/com.x.plist")).unwrap(), b"settings");
         fs::remove_dir_all(base).unwrap();
     }

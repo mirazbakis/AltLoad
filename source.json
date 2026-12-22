@@ -1,13 +1,15 @@
 {
   "name": "AltLoad",
   "identifier": "com.mirazbakis.altload.source",
-  "subtitle": "Official AltLoad builds.",
-  "description": "The official source for AltLoad by mirazbakis. Builds come straight from https://github.com/mirazbakis/AltLoad/releases.",
+  "subtitle": "AltLoad, iContain and Odysseus.",
+  "description": "The official source for AltLoad, iContain and Odysseus by mirazbakis. Builds come straight from their releases on GitHub.",
   "iconURL": "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/docs/assets/logo.png",
   "website": "https://github.com/mirazbakis/AltLoad",
   "tintColor": "#4C8DFF",
   "featuredApps": [
-    "com.mirazbakis.altload"
+    "com.mirazbakis.altload",
+    "com.mirazbakis.icontain",
+    "com.mirazbakis.Odysseus"
   ],
   "apps": [
     {
@@ -213,7 +215,111 @@
           "NSLocationWhenInUseUsageDescription": "AltLoad can use location to keep running in the background while you complete pairing in Settings."
         }
       }
+    },
+    {
+      "name": "iContain",
+      "bundleIdentifier": "com.mirazbakis.icontain",
+      "developerName": "mirazbakis",
+      "subtitle": "Apps inside one app, Simulator builds too.",
+      "localizedDescription": "iContain runs apps inside itself, without installing them, including builds made for the iOS Simulator. Every app in it shares iContain's one App ID, so a free Apple ID's limits don't apply to them. Try an app as another iPhone or iPad, simulate its location, and give it more memory.",
+      "iconURL": "https://raw.githubusercontent.com/mirazbakis/iContain/main/docs/assets/icon.png",
+      "tintColor": "#4F7FF0",
+      "category": "developer",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "2",
+          "date": "2026-11-06T14:37:35Z",
+          "localizedDescription": "The first release of iContain: run apps inside one app on your iPhone, including builds made for the iOS Simulator.\n\n**Features**\n- Import an `.ipa`, `.xcarchive` or zipped `.app`, including Simulator builds, which iContain converts to run on the device\n- Test mode: run an app as another iPhone or iPad, in light or dark mode\n- Simulated location for apps in iContain, and for the whole device through LocalDevVPN\n- More RAM: the Increased Memory Limit and Extended Virtual Addressing for your App IDs\n- Sign with your Apple ID (anisette servers with Automatic mode) or a `.p12` development certificate\n- `icontain://` links for Shortcuts\n- Liquid Glass design on iOS 26 and later\n\n**Install:** sign `iContain.ipa` with AltLoad, AltStore or SideStore. A `.p12` must be from the same team as the certificate iContain is signed with.\n\n**Known limits:** app extensions and widgets, push notifications, running two apps at once, and the Keychain for apps with their own access group don't work yet.",
+          "downloadURL": "https://github.com/mirazbakis/iContain/releases/download/v1.0.0/iContain.ipa",
+          "size": 9711209,
+          "minOSVersion": "18.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSAppleMusicUsageDescription": "An app running in iContain wants to use your media library.",
+          "NSBluetoothAlwaysUsageDescription": "An app running in iContain wants to use Bluetooth.",
+          "NSCalendarsUsageDescription": "An app running in iContain wants to use your calendars.",
+          "NSCameraUsageDescription": "An app running in iContain wants to use the camera.",
+          "NSContactsUsageDescription": "An app running in iContain wants to use your contacts.",
+          "NSFaceIDUsageDescription": "An app running in iContain wants to use Face ID.",
+          "NSLocalNetworkUsageDescription": "iContain connects to this iPhone through LocalDevVPN to simulate its location. Apps running in iContain may also use the local network.",
+          "NSLocationAlwaysAndWhenInUseUsageDescription": "An app running in iContain wants to use your location.",
+          "NSLocationWhenInUseUsageDescription": "An app running in iContain wants to use your location.",
+          "NSMicrophoneUsageDescription": "An app running in iContain wants to use the microphone.",
+          "NSMotionUsageDescription": "An app running in iContain wants to use motion data.",
+          "NSPhotoLibraryAddUsageDescription": "An app running in iContain wants to save to your photos.",
+          "NSPhotoLibraryUsageDescription": "An app running in iContain wants to use your photos.",
+          "NSRemindersUsageDescription": "An app running in iContain wants to use your reminders.",
+          "NSSpeechRecognitionUsageDescription": "An app running in iContain wants to use speech recognition."
+        }
+      }
+    },
+    {
+      "name": "Odysseus",
+      "bundleIdentifier": "com.mirazbakis.Odysseus",
+      "developerName": "mirazbakis",
+      "subtitle": "An on-device app store and signer.",
+      "localizedDescription": "Odysseus combines every app from your sources into one catalog, signs apps on your iPhone with your own certificate or your Apple ID, and installs them. It's based on Feather and FreeSign, under the GPL-3.0. These are nightly builds.",
+      "iconURL": "https://raw.githubusercontent.com/mirazbakis/Odysseus/master/Images/logo.png",
+      "tintColor": "#5B7DB8",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0.0-nightly.6",
+          "buildVersion": "6",
+          "date": "2026-11-19T22:15:17Z",
+          "localizedDescription": "Automatic unsigned build from the latest commit on master.",
+          "downloadURL": "https://github.com/mirazbakis/Odysseus/releases/download/nightly/Odysseus.ipa",
+          "size": 16241916,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "Odysseus uses the camera to scan QR codes with source links.",
+          "NSFaceIDUsageDescription": "Odysseus asks for Face ID before exporting your Apple ID certificate.",
+          "NSLocalNetworkUsageDescription": "Odysseus uses the local network to pair with this device, so it can read the device's UDID and install apps."
+        }
+      }
     }
   ],
-  "news": []
+  "news": [
+    {
+      "identifier": "altload-2.9.0",
+      "title": "AltLoad 2.9.0",
+      "caption": "Change IPAs before you install them, and use AltLoad in 7 more languages.",
+      "date": "2026-12-21",
+      "tintColor": "#4C8DFF",
+      "imageURL": "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/docs/assets/news/altload.png",
+      "url": "https://github.com/mirazbakis/AltLoad/releases/tag/v2.9.0",
+      "appID": "com.mirazbakis.altload",
+      "notify": true
+    },
+    {
+      "identifier": "odysseus-in-the-source",
+      "title": "Meet Odysseus",
+      "caption": "Every app from your sources in one catalog. Sign with your own certificate or your Apple ID, right on your iPhone. Nightly builds are in this source now.",
+      "date": "2026-12-22",
+      "tintColor": "#5B7DB8",
+      "imageURL": "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/docs/assets/news/odysseus.png",
+      "url": "https://github.com/mirazbakis/Odysseus",
+      "appID": "com.mirazbakis.Odysseus",
+      "notify": true
+    },
+    {
+      "identifier": "icontain-in-the-source",
+      "title": "iContain: apps inside one app",
+      "caption": "Run apps without installing them, including builds made for the iOS Simulator. They all share one App ID, so a free Apple ID goes a long way.",
+      "date": "2026-12-22",
+      "tintColor": "#4F7FF0",
+      "imageURL": "https://raw.githubusercontent.com/mirazbakis/iContain/main/site/ads/og.png",
+      "url": "https://mirazbakis.com/iContain/",
+      "appID": "com.mirazbakis.icontain",
+      "notify": true
+    }
+  ]
 }

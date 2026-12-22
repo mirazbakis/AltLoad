@@ -6,6 +6,7 @@ struct AppSource: Identifiable, Equatable, Sendable {
     let name: String
     let iconURL: URL?
     let apps: [SourceApp]
+    var news: [SourceNews] = []
 
     var id: String { url.absoluteString }
 }
@@ -20,6 +21,9 @@ struct SourceApp: Identifiable, Equatable, Sendable {
     let description: String?
     let iconURL: URL?
     let versions: [SourceVersion]
+    var screenshots: [URL] = []
+    /// Nil when the source says nothing about them.
+    var permissions: DeclaredPermissions?
 
     var id: String { "\(sourceURL.absoluteString)#\(bundleIdentifier)" }
     var latest: SourceVersion? { versions.first }
@@ -32,6 +36,7 @@ struct SourceVersion: Identifiable, Equatable, Sendable {
     let size: Int?
     let minOSVersion: String?
     let notes: String?
+    var sha256: String?
 
     var id: String { "\(version)#\(downloadURL.absoluteString)" }
 }
@@ -53,6 +58,7 @@ final class AppSources: ObservableObject {
 
     /// One tap to add, from the stores AltLoad already knows.
     static let suggestions: [(name: String, url: URL)] = [
+        ("AltLoad", NewsFeed.ownSource),
         ("AltStore", URL(string: "https://apps.altstore.io")!),
         ("SideStore", URL(string: "https://apps.sidestore.io")!),
         ("Husk", URL(string: "https://raw.githubusercontent.com/Leviidev/Husk/main/altsource.json")!),
@@ -115,7 +121,7 @@ final class AppSources: ObservableObject {
         let name = Self.fileSafe(url.deletingPathExtension().lastPathComponent)
         let copy = folder.appendingPathComponent((name.isEmpty ? "Source" : name) + ".json")
         var source = try Self.parse(data, url: copy)
-        if source.name == copy.absoluteString { source = AppSource(url: copy, name: name, iconURL: source.iconURL, apps: source.apps) }
+        if source.name == copy.absoluteString { source = AppSource(url: copy, name: name, iconURL: source.iconURL, apps: source.apps, news: source.news) }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try data.write(to: copy, options: .atomic)
         remove(copy, deletingFile: false)
@@ -201,11 +207,17 @@ final class AppSources: ObservableObject {
             throw SourceError.notAnIPA
         }
 
+        let expected = version.sha256
+        if let problem = await Task.detached(priority: .userInitiated, operation: { InstallReview.checksumProblem(temp, expected: expected) }).value {
+            try? FileManager.default.removeItem(at: temp)
+            throw SourceError.damaged(problem)
+        }
+
         let base = Self.fileSafe(app.name)
-        let destination = StoreCatalog.cacheDirectory
-            .appendingPathComponent("Imported-\(base) \(Self.fileSafe(version.version)).ipa")
+        let destination = StoreCatalog.cacheDirectory.appendingPathComponent(Self.cacheName(app, version))
         try? FileManager.default.removeItem(at: destination)
         try FileManager.default.moveItem(at: temp, to: destination)
+        Self.mark(destination, asOurs: Self.sameSource(app.sourceURL, NewsFeed.ownSource))
         // Only the newest download of each app is kept.
         let old = (try? FileManager.default.contentsOfDirectory(at: StoreCatalog.cacheDirectory, includingPropertiesForKeys: nil)) ?? []
         let before = old.filter { $0 != destination && $0.lastPathComponent.hasPrefix("Imported-\(base) ") && $0.pathExtension == "ipa" }
@@ -219,6 +231,10 @@ final class AppSources: ObservableObject {
             }
         }
         return destination
+    }
+
+    nonisolated static func cacheName(_ app: SourceApp, _ version: SourceVersion) -> String {
+        "Imported-\(fileSafe(app.name)) \(fileSafe(version.version)).ipa"
     }
 
     /// Downloads an IPA from a pasted link into the cache.
@@ -247,6 +263,27 @@ final class AppSources: ObservableObject {
         try? FileManager.default.removeItem(at: destination)
         try FileManager.default.moveItem(at: temp, to: destination)
         return destination
+    }
+
+    // MARK: - AltLoad's own source
+
+    private nonisolated static let oursKey = "sources.ownIPAs"
+
+    /// Apps from AltLoad's own source install like the stores do: with the Apple ID, as they
+    /// are. Their IPAs are remembered by name, so a refresh does the same.
+    nonisolated static func isOurs(_ ipa: URL) -> Bool {
+        (UserDefaults.standard.stringArray(forKey: oursKey) ?? []).contains(ipa.lastPathComponent)
+    }
+
+    /// Odysseus also works with an enterprise certificate, unlike the others from AltLoad's source.
+    nonisolated static func takesCertificate(_ ipa: URL) -> Bool {
+        !isOurs(ipa) || ipa.lastPathComponent.hasPrefix("Imported-Odysseus ")
+    }
+
+    private nonisolated static func mark(_ ipa: URL, asOurs ours: Bool) {
+        var names = Set(UserDefaults.standard.stringArray(forKey: oursKey) ?? [])
+        if ours { names.insert(ipa.lastPathComponent) } else { names.remove(ipa.lastPathComponent) }
+        UserDefaults.standard.set(Array(names), forKey: oursKey)
     }
 
     // MARK: - Helpers
@@ -377,12 +414,16 @@ final class AppSources: ObservableObject {
 
     nonisolated static func parseAltStore(_ data: Data, url: URL) throws -> AppSource {
         guard let raw = try? JSONDecoder().decode(RawSource.self, from: data) else { throw SourceError.notASource }
+        let name = raw.name ?? url.host ?? url.absoluteString
+        func web(_ text: String?) -> URL? {
+            text.flatMap(URL.init(string:)).flatMap { ["https", "http"].contains($0.scheme?.lowercased()) ? $0 : nil }
+        }
         let apps: [SourceApp] = raw.apps.compactMap { item in
             guard let app = item.value, let bundleID = app.bundleIdentifier, !bundleID.isEmpty else { return nil }
             var versions: [SourceVersion] = (app.versions ?? []).compactMap { item in
                 guard let v = item.value, let version = v.version, let link = v.downloadURL.flatMap(URL.init(string:)) else { return nil }
                 return SourceVersion(version: version, date: v.date, downloadURL: link, size: v.size?.value,
-                                     minOSVersion: v.minOSVersion, notes: v.localizedDescription)
+                                     minOSVersion: v.minOSVersion, notes: v.localizedDescription, sha256: v.sha256)
             }
             // Older sources put the only version on the app itself.
             if versions.isEmpty, let version = app.version, let link = app.downloadURL.flatMap(URL.init(string:)) {
@@ -393,10 +434,17 @@ final class AppSources: ObservableObject {
             return SourceApp(sourceURL: url, name: app.name ?? bundleID, bundleIdentifier: bundleID,
                              developer: app.developerName, subtitle: app.subtitle,
                              description: app.localizedDescription,
-                             iconURL: app.iconURL.flatMap(URL.init(string:)), versions: versions)
+                             iconURL: app.iconURL.flatMap(URL.init(string:)), versions: versions,
+                             screenshots: (app.screenshots?.value?.links ?? app.screenshotURLs?.value?.links ?? []).compactMap(web),
+                             permissions: app.appPermissions?.value?.declared)
         }
-        return AppSource(url: url, name: raw.name ?? url.host ?? url.absoluteString,
-                         iconURL: raw.iconURL.flatMap(URL.init(string:)), apps: apps)
+        let news: [SourceNews] = (raw.news ?? []).compactMap(\.value).compactMap { item in
+            guard let title = item.title, !title.isEmpty else { return nil }
+            return SourceNews(sourceURL: url, sourceName: name, identifier: item.identifier ?? title, title: title,
+                              caption: item.caption, date: SourceNews.date(from: item.date), tintColor: item.tintColor,
+                              imageURL: web(item.imageURL), link: web(item.url), appID: item.appID)
+        }
+        return AppSource(url: url, name: name, iconURL: raw.iconURL.flatMap(URL.init(string:)), apps: apps, news: news)
     }
 
     private nonisolated static func looksLikeZip(_ file: URL) -> Bool {
@@ -414,6 +462,18 @@ final class AppSources: ObservableObject {
         let name: String?
         let iconURL: String?
         let apps: [Lenient<RawApp>]
+        let news: [Lenient<RawNews>]?
+    }
+
+    private struct RawNews: Decodable {
+        let title: String?
+        let identifier: String?
+        let caption: String?
+        let date: String?
+        let tintColor: String?
+        let imageURL: String?
+        let url: String?
+        let appID: String?
     }
 
     private struct RawApp: Decodable {
@@ -429,6 +489,60 @@ final class AppSources: ObservableObject {
         let versionDescription: String?
         let downloadURL: String?
         let size: Lenient<Int>?
+        let screenshots: Lenient<RawScreenshots>?
+        let screenshotURLs: Lenient<RawScreenshots>?
+        let appPermissions: Lenient<RawPermissions>?
+    }
+
+    /// Links, or {"imageURL"} objects, or those under "iphone" and "ipad".
+    private struct RawScreenshots: Decodable {
+        private struct Shot: Decodable {
+            let link: String?
+            init(from decoder: Decoder) throws {
+                struct Object: Decodable { let imageURL: String? }
+                link = (try? decoder.singleValueContainer().decode(String.self)) ?? (try? Object(from: decoder))?.imageURL
+            }
+        }
+
+        let links: [String]
+        init(from decoder: Decoder) throws {
+            if let list = try? [Shot](from: decoder) {
+                links = list.compactMap(\.link)
+            } else {
+                let byDevice = try [String: [Shot]](from: decoder)
+                links = (byDevice["iphone"] ?? byDevice["ipad"] ?? []).compactMap(\.link)
+            }
+        }
+    }
+
+    /// Entitlements as names or {"name"}; privacy as {"Camera": "why"} or [{"name", "usageDescription"}].
+    private struct RawPermissions: Decodable {
+        private struct Named: Decodable {
+            let name: String
+            var why: String?
+            private struct Object: Decodable { let name: String; let usageDescription: String? }
+            init(from decoder: Decoder) throws {
+                if let word = try? decoder.singleValueContainer().decode(String.self) { name = word } else {
+                    let object = try Object(from: decoder)
+                    name = object.name
+                    why = object.usageDescription
+                }
+            }
+        }
+
+        let declared: DeclaredPermissions
+        private enum CodingKeys: String, CodingKey { case entitlements, privacy }
+        init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            var found = DeclaredPermissions()
+            found.entitlements = ((try? values.decode([Named].self, forKey: .entitlements)) ?? []).map(\.name)
+            if let words = try? values.decode([String: String].self, forKey: .privacy) {
+                found.privacy = words
+            } else {
+                for item in (try? values.decode([Named].self, forKey: .privacy)) ?? [] { found.privacy[item.name] = item.why ?? "" }
+            }
+            declared = found
+        }
     }
 
     private struct RawVersion: Decodable {
@@ -438,6 +552,7 @@ final class AppSources: ObservableObject {
         let size: Lenient<Int>?
         let minOSVersion: String?
         let localizedDescription: String?
+        let sha256: String?
     }
 
     private struct Lenient<T: Decodable>: Decodable {
@@ -446,7 +561,7 @@ final class AppSources: ObservableObject {
     }
 
     enum SourceError: LocalizedError {
-        case badLink, alreadyAdded, notASource, http(Int), notAnIPA, busy
+        case badLink, alreadyAdded, notASource, http(Int), notAnIPA, busy, damaged(String)
 
         var errorDescription: String? {
             switch self {
@@ -456,6 +571,7 @@ final class AppSources: ObservableObject {
             case .http(let code): String(localized: "The source returned HTTP \(code).")
             case .notAnIPA: String(localized: "The download wasn't an IPA. The source's link may be broken.")
             case .busy: String(localized: "Another download is running.")
+            case .damaged(let why): why
             }
         }
     }

@@ -19,6 +19,7 @@ struct LocationView: View {
     @State private var naming = false
     @State private var placeName = ""
     @State private var importError: String?
+    @State private var planning = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -69,6 +70,13 @@ struct LocationView: View {
                             naming = true
                         }
                     }
+                    if let pin, let start = routeStart {
+                        Menu(String(localized: "Route to This Pin"), systemImage: "arrow.triangle.turn.up.right.diamond") {
+                            Button(String(localized: "On Foot"), systemImage: "figure.walk") { plan(from: start, to: pin, onFoot: true) }
+                            Button(String(localized: "By Car"), systemImage: "car") { plan(from: start, to: pin, onFoot: false) }
+                        }
+                        .disabled(planning)
+                    }
                     Button(String(localized: "Open Route File…"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
                         showRouteImporter = true
                     }
@@ -92,7 +100,7 @@ struct LocationView: View {
                 }
             }
         }
-        .fileImporter(isPresented: $showRouteImporter, allowedContentTypes: Self.gpxTypes) { result in
+        .filePicker(isPresented: $showRouteImporter, types: Self.gpxTypes, extensions: ["gpx", "kml", "geojson"]) { result in
             do { try openRoute(result.get()) } catch { importError = error.localizedDescription }
         }
         .alert(String(localized: "Name this place"), isPresented: $naming) {
@@ -204,6 +212,25 @@ struct LocationView: View {
         UTType(filenameExtension: "geojson", conformingTo: .data),
     ].compactMap { $0 } + [.xml, .json, .commaSeparatedText, .plainText, .data]
 
+    /// Where a planned route begins: the spot being simulated.
+    private var routeStart: CLLocationCoordinate2D? {
+        if case .active(let coordinate) = spoofer.state { return coordinate }
+        return nil
+    }
+
+    private func plan(from start: CLLocationCoordinate2D, to end: CLLocationCoordinate2D, onFoot: Bool) {
+        planning = true
+        Task {
+            defer { planning = false }
+            do {
+                show(try await RoutePlanner.route(from: RoutePlanner.item(start), to: RoutePlanner.item(end), onFoot: onFoot), pin: end)
+                speed = onFoot ? 5 : 50
+            } catch {
+                importError = error.localizedDescription
+            }
+        }
+    }
+
     private func openRoute(_ url: URL) throws {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -211,8 +238,12 @@ struct LocationView: View {
             importError = String(localized: "That file has no route AltLoad can read.")
             return
         }
+        show(opened, pin: opened.points.first)
+    }
+
+    private func show(_ opened: GPXRoute, pin spot: CLLocationCoordinate2D?) {
         route = opened
-        pin = opened.points.first
+        pin = spot
         let box = opened.points.map(MKMapPoint.init).reduce(MKMapRect.null) {
             $0.union(MKMapRect(origin: $1, size: MKMapSize(width: 1, height: 1)))
         }

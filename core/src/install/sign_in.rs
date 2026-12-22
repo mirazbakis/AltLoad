@@ -2,19 +2,27 @@
 
 use super::*;
 
+use isideload::anisette::remote_v3::ANISETTE_STATE_KEY;
 use isideload::anisette::{AnisetteClientInfo, AnisetteDataResponse, AnisetteProvider};
 use isideload::auth::grandslam::GrandSlam;
 
-/// What the servers Apple accepts say they are.
-const ACCEPTED_CLIENT_INFO: &str = "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>";
-const ACCEPTED_USER_AGENT: &str = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0";
+/// A current Mac, the one isideload uses too. It has to be spelled "Mac OS X".
+const ACCEPTED_CLIENT_INFO: &str = "<MacBookPro17,1> <Mac OS X;27.2.1;26B131> <com.apple.AuthKit/1 (com.apple.akd/1.0)>";
+const ACCEPTED_USER_AGENT: &str = "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0";
+/// Older Macs than this are too old for many accounts (see `accepted_client_info`).
+const OLDEST_MACOS: u32 = 14;
 
 /// Apple answers every sign-in with 503 when the Mac is described as "macOS" or the
 /// app as Xcode, which older anisette servers still do. That looks like a busy Apple, so
 /// sign-ins were paused and the other servers never tried, though waiting doesn't help
 /// (#34). Described like this, Apple's real answer comes through and decides.
+///
+/// Most servers call themselves a Mac on 10.12. Apple takes those, but for many accounts
+/// it no longer shows the code on the user's devices: it only offers a text message and
+/// then refuses to send it (403). A current Mac gets the code on trusted devices.
 fn accepted_client_info(info: AnisetteClientInfo) -> AnisetteClientInfo {
-    if info.client_info.contains("<macOS;") || info.client_info.contains("com.apple.dt.Xcode") {
+    let refused = info.client_info.contains("<macOS;") || info.client_info.contains("com.apple.dt.Xcode");
+    if refused || macos_version(&info.client_info).is_none_or(|v| v < OLDEST_MACOS) {
         return AnisetteClientInfo {
             client_info: ACCEPTED_CLIENT_INFO.to_string(),
             user_agent: ACCEPTED_USER_AGENT.to_string(),
@@ -23,7 +31,12 @@ fn accepted_client_info(info: AnisetteClientInfo) -> AnisetteClientInfo {
     info
 }
 
-/// A current Mac, for when Apple keeps turning the server's own description away.
+/// The major version in "<…> <Mac OS X;27.2.1;26B131> <…>".
+fn macos_version(client_info: &str) -> Option<u32> {
+    client_info.split(';').nth(1)?.split('.').next()?.trim().parse().ok()
+}
+
+/// Another Mac, for when Apple keeps turning the first description away.
 const CURRENT_CLIENT_INFO: &str = "<MacBookPro18,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>";
 const CURRENT_USER_AGENT: &str = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.akd/1.0)";
 
@@ -63,6 +76,10 @@ impl AnisetteProvider for AcceptedProvider {
     async fn provision(&mut self, gs: &Arc<GrandSlam>, force_recheck: bool) -> Result<(), rootcause::Report> {
         self.0.provision(gs, force_recheck).await
     }
+
+    fn reset_anisette_state(&self) -> Result<bool, rootcause::Report> {
+        self.0.reset_anisette_state()
+    }
 }
 
 /// Signs in to the Apple ID (GSA + anisette, 2FA through the prompt callback)
@@ -81,6 +98,9 @@ pub(super) async fn sign_in(
     cbs: Callbacks,
     replies: Replies,
 ) -> Result<DeveloperSession, String> {
+    // Apple's sign-in proof is made over the address as typed, and Apple has it in lower
+    // case, so Name@icloud.com came back as a wrong password.
+    let apple_id = &normal_apple_id(apple_id);
     let urls: Vec<&str> = anisette_urls
         .split(['\n', ',', ' '])
         .map(str::trim)
@@ -107,6 +127,7 @@ pub(super) async fn sign_in(
     let mut refused = false;
     let mut note: Option<String> = None;
     let mut sms_retried = false;
+    let mut started_over: Option<usize> = None;
     let mut i = 0;
     while i < urls.len() {
         let url = urls[i];
@@ -134,6 +155,13 @@ pub(super) async fn sign_in(
                 continue;
             }
             Err((e, _)) if e == "Cancelled." => return Err(e),
+            // A saved anisette identity can go bad, and then every sign-in with it fails
+            // until it's gone. Try the same server once more with a new one.
+            Err((_, detail)) if started_over != Some(i) && identity_refused(&detail) && forget_identity(url) => {
+                started_over = Some(i);
+                cbs.progress(&format!("Note: Apple refused the saved anisette data for {}, making new data", host_of(url)), -1.0);
+                continue;
+            }
             Err((e, detail)) => match classify_failure(&detail) {
                 SignInFailure::PasswordOrAnisette => {
                     refused = true;
@@ -181,6 +209,34 @@ pub(super) async fn sign_in(
         ))
     } else {
         Err(last)
+    }
+}
+
+/// An Apple ID as Apple keeps it. Phone numbers have no case to change.
+pub(super) fn normal_apple_id(apple_id: &str) -> String {
+    apple_id.trim().to_lowercase()
+}
+
+/// Apple's codes for anisette data it won't take, whatever the password is.
+fn identity_refused(detail: &str) -> bool {
+    matches!(auth_error_code(&detail.to_lowercase()), Some(-22410 | -45061 | -45054 | -80045))
+}
+
+/// Deletes the anisette identities saved for a server. False when there was none, so
+/// there's nothing a second try would change.
+fn forget_identity(url: &str) -> bool {
+    [Claim::Server, Claim::CurrentMac]
+        .map(|claim| FileStorage::new(&identity_folder(url, claim), None).delete(ANISETTE_STATE_KEY).unwrap_or(false))
+        .contains(&true)
+}
+
+/// Each server provisions its own anisette identity, so each gets its own folder,
+/// and so does each Mac it's used as.
+fn identity_folder(url: &str, claim: Claim) -> String {
+    let name = host_of(url);
+    match claim {
+        Claim::Server => format!("anisette/{name}"),
+        Claim::CurrentMac => format!("anisette/{name}-current"),
     }
 }
 
@@ -240,15 +296,12 @@ async fn sign_in_with(
     replies: Replies,
     note: Option<String>,
 ) -> Result<(DeveloperSession, Identity), (String, String)> {
-    // Each server provisions its own anisette identity, so each gets its own folder,
-    // and so does each Mac it's used as.
-    let folder = match claim {
-        Claim::Server => format!("anisette/{}", host_of(anisette_url)),
-        Claim::CurrentMac => format!("anisette/{}-current", host_of(anisette_url)),
-    };
-    let anisette = RemoteV3AnisetteProvider::default()
+    let folder = identity_folder(anisette_url, claim);
+    let anisette = RemoteV3AnisetteProvider::default_provider()
         .map_err(|e| (err("Anisette setup failed", &e), format!("anisette {e:?}")))?
         .set_url(anisette_url)
+        // `AcceptedProvider` decides, from what the server says.
+        .set_client_info_override(None)
         .set_storage(Box::new(FileStorage::new(
             &folder,
             (claim == Claim::Server).then_some("AltLoad.anisette"),
@@ -409,7 +462,7 @@ impl Identity {
     /// Its identifier and adi.pb, as the anisette provider saved them.
     pub(super) fn state(&self) -> Option<(Vec<u8>, Vec<u8>)> {
         let saved = FileStorage::new(&self.folder, None)
-            .retrieve_data(isideload::anisette::remote_v3::ANISETTE_STATE_KEY)
+            .retrieve_data(ANISETTE_STATE_KEY)
             .ok()??;
         let dict: plist::Dictionary = plist::from_bytes(&saved).ok()?;
         let data = |key: &str| dict.get(key)?.as_data().map(<[u8]>::to_vec);
@@ -585,6 +638,9 @@ mod tests {
             "<MacBookPro13,2> <macOS;13.1;22C65> <com.apple.AuthKit/1 (com.apple.dt.Xcode/3594.4.19)>",
             "<MacBookPro13,2> <macOS;13.1;22C65> <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
             "<MacBookPro13,2> <Mac OS X;13.1;22C65> <com.apple.AuthKit/1 (com.apple.dt.Xcode/3594.4.19)>",
+            // Accepted, but Apple sends such an old Mac no code.
+            "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
+            "",
         ] {
             assert_eq!(accepted_client_info(info(refused)).client_info, ACCEPTED_CLIENT_INFO);
         }
@@ -592,6 +648,16 @@ mod tests {
         let kept = accepted_client_info(info(good));
         assert_eq!(kept.client_info, good);
         assert_eq!(kept.user_agent, "akd/1.0 CFNetwork/808.1.4");
+    }
+
+    #[test]
+    fn an_identity_is_only_replaced_for_apples_anisette_codes() {
+        assert!(identity_refused("Auth error -22410: Unable to sign you in"));
+        assert!(identity_refused("Auth error -45061: anisette"));
+        assert!(!identity_refused("Auth error -22406: Your Apple ID or password was incorrect"));
+        assert!(!identity_refused("Failed to connect to provisioning socket"));
+        assert_ne!(ACCEPTED_CLIENT_INFO, CURRENT_CLIENT_INFO);
+        assert_eq!(normal_apple_id(" Name@iCloud.com "), "name@icloud.com");
     }
 
     #[test]

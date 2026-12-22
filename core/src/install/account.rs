@@ -9,6 +9,12 @@ use super::*;
 ///   {"op":"revoke","serials":["ABC…", …]}      revoke those certificates, then list
 ///   {"op":"export","path":"/…/x.p12","exportPassword":"…"}
 ///       write AltLoad's signing certificate and its key to a .p12, then list
+///       (with "appIdId" and "profilePath", that App ID's provisioning profile too)
+///   {"op":"profile","appIdId":"…","profilePath":"/…/x.mobileprovision"}
+///   {"op":"add_device","name":"…","udid":"…"}
+///   {"op":"add_app_id","name":"…","identifier":"com.x"}      {"op":"delete_app_id","appIdId":"…"}
+///   {"op":"add_app_group","name":"…","identifier":"group.x"} {"op":"delete_app_group","groupId":"…"}
+///       change something on the developer portal, then list
 /// Either can carry "teamId"; without it, or when that team is gone, the first
 /// team is used. The overview names the team used, lists every team, and has a
 /// "teamNote" when it fell back to the first.
@@ -127,6 +133,8 @@ pub(super) async fn run_account(
             .map_err(|e| err("Couldn't write the .p12", e))?;
     }
 
+    portal(&mut dev, &team, &request, cbs).await?;
+
     check()?;
     cbs.progress("Loading your account…", -1.0);
     let mut overview = account_overview(&mut dev, &team).await?;
@@ -136,6 +144,75 @@ pub(super) async fn run_account(
         overview["teamNote"] = serde_json::Value::String(note);
     }
     Ok(overview)
+}
+
+/// What the developer portal is asked to change, or a profile it's asked for.
+async fn portal(dev: &mut DeveloperSession, team: &DeveloperTeam, request: &serde_json::Value, cbs: Callbacks) -> Result<(), String> {
+    use isideload::dev::app_groups::AppGroupsApi;
+    const ANY: Option<DeveloperDeviceType> = None;
+    let field = |name: &str| {
+        let value = request.get(name).and_then(|v| v.as_str()).map(str::trim).unwrap_or_default();
+        if value.is_empty() { Err(format!("missing {name}")) } else { Ok(value) }
+    };
+    match request.get("op").and_then(|v| v.as_str()).unwrap_or_default() {
+        "add_device" => {
+            let udid = field("udid")?;
+            if !is_udid(udid) {
+                return Err("That isn't a UDID. It has 25 characters with a hyphen after the first 8, or 40 without one.".into());
+            }
+            cbs.progress("Registering the device…", -1.0);
+            dev.add_device(team, field("name")?, udid, ANY).await.map_err(|e| err("Couldn't register the device", e))?;
+        }
+        "add_app_id" => {
+            cbs.progress("Registering the App ID…", -1.0);
+            dev.add_app_id(team, field("name")?, field("identifier")?, ANY)
+                .await
+                .map_err(|e| err("Couldn't register the App ID", e))?;
+        }
+        "delete_app_id" => {
+            cbs.progress("Deleting the App ID…", -1.0);
+            dev.delete_app_id(team, field("appIdId")?, ANY).await.map_err(|e| err("Couldn't delete the App ID", e))?;
+        }
+        "add_app_group" => {
+            let identifier = field("identifier")?;
+            let identifier = if identifier.starts_with("group.") { identifier.to_string() } else { format!("group.{identifier}") };
+            cbs.progress("Adding the app group…", -1.0);
+            dev.add_app_group(team, field("name")?, &identifier, ANY)
+                .await
+                .map_err(|e| err("Couldn't add the app group", e))?;
+        }
+        "delete_app_group" => {
+            cbs.progress("Deleting the app group…", -1.0);
+            let mut body = plist::Dictionary::new();
+            body.insert("teamId".into(), plist::Value::String(team.team_id.clone()));
+            body.insert("applicationGroup".into(), plist::Value::String(field("groupId")?.into()));
+            let url = isideload::dev::device_type::dev_url("deleteApplicationGroup", ANY);
+            dev.send_dev_request_no_response(&url, body).await.map_err(|e| err("Couldn't delete the app group", e))?;
+        }
+        "profile" | "export" if request.get("profilePath").is_some() => {
+            cbs.progress("Downloading the profile…", -1.0);
+            let wanted = field("appIdId")?;
+            let listed = dev.list_app_ids(team, ANY).await.map_err(|e| err("Couldn't list App IDs", e))?;
+            let app_id = listed.app_ids.into_iter().find(|a| a.app_id_id == wanted).ok_or("That App ID isn't on this team any more.")?;
+            let profile = dev
+                .download_team_provisioning_profile(team, &app_id, ANY)
+                .await
+                .map_err(|e| err("Couldn't download the profile", e))?;
+            let data: &[u8] = profile.encoded_profile.as_ref();
+            std::fs::write(field("profilePath")?, data).map_err(|e| err("Couldn't write the profile", e))?;
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+/// 00008150-000E18282603C01C on newer devices, 40 characters on older ones.
+fn is_udid(text: &str) -> bool {
+    let hex = |t: &str| t.chars().all(|c| c.is_ascii_hexdigit());
+    match text.split_once('-') {
+        Some((a, b)) => a.len() == 8 && b.len() == 16 && hex(a) && hex(b),
+        None => text.len() == 40 && hex(text),
+    }
 }
 
 /// AltLoad's certificate on this team, with the key on this device. Never asks Apple
@@ -238,7 +315,17 @@ pub(super) async fn account_overview(
         Err(_) => serde_json::Value::Array(Vec::new()),
     };
 
+    let groups = {
+        use isideload::dev::app_groups::AppGroupsApi;
+        dev.list_app_groups(team, None::<DeveloperDeviceType>).await.unwrap_or_default()
+    };
+    let groups: Vec<serde_json::Value> = groups
+        .into_iter()
+        .map(|g| serde_json::json!({ "id": g.application_group, "identifier": g.identifier, "name": g.name.unwrap_or_default() }))
+        .collect();
+
     Ok(serde_json::json!({
+        "appGroups": groups,
         "team": { "id": team.team_id, "name": team.name.clone().unwrap_or_default() },
         "certificates": certificates,
         "appIds": app_ids,
@@ -248,7 +335,16 @@ pub(super) async fn account_overview(
 
 #[cfg(test)]
 mod tests {
-    use super::rsa_modulus;
+    use super::{is_udid, rsa_modulus};
+
+    #[test]
+    fn udids_are_checked_before_apple_is_asked() {
+        assert!(is_udid("00008150-000E18282603C01C"));
+        assert!(is_udid(&"a1".repeat(20)));
+        for bad in ["", "00008150", "00008150-000E18282603C01", "00008150-000E18282603C01Z", &"g".repeat(40)] {
+            assert!(!is_udid(bad), "{bad}");
+        }
+    }
 
     #[test]
     fn a_key_and_its_certificate_share_a_modulus() {

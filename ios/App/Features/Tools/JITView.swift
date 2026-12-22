@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Tools › JIT: opens an app with AltLoad's debugger attached. AltLoad stays with
 /// it while it asks for JIT memory (through the app's script), then lets go.
@@ -329,7 +330,7 @@ struct JITScriptsView: View {
                 }
             }
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.javaScript, .plainText]) { result in
+        .filePicker(isPresented: $importing, types: [.javaScript, UTType(filenameExtension: "js"), UTType(filenameExtension: "js", conformingTo: .data)].compactMap { $0 } + [.plainText, .data], extensions: ["js"]) { result in
             do {
                 try scripts.importScript(from: result.get())
             } catch {

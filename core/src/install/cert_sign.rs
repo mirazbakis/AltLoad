@@ -255,6 +255,7 @@ fn plugin_bundle_ids(app_dir: &Path) -> Vec<String> {
 async fn run_cert_install(
     cfg: CertConfig,
     custom: Option<Customization>,
+    keep_ipa: Option<PathBuf>,
     cbs: Callbacks,
     cancelled: &std::sync::atomic::AtomicBool,
 ) -> Result<Installed, String> {
@@ -301,6 +302,16 @@ async fn run_cert_install(
                     .map_err(|e| err("Signing failed", e))??
             };
             check()?;
+
+            if let Some(to) = keep_ipa {
+                cbs.progress("Saving the signed IPA…", -1.0);
+                let app = signed.clone();
+                let saved = tokio::task::spawn_blocking(move || super::upload::pack(&app, &to)).await;
+                if let Err(e) = saved.unwrap_or_else(|e| Err(e.to_string())) {
+                    cbs.progress(&format!("Warning: The signed IPA couldn't be saved: {e}"), -1.0);
+                }
+                check()?;
+            }
 
             install_profiles(&mut adapter, &mut handshake, hidden).await?;
             cbs.progress("Installing…", 0.0);
@@ -378,7 +389,7 @@ pub unsafe extern "C" fn altload_cert_install_session_run(
     };
 
     let result = crate::block_on(&rt, || async {
-        run_cert_install(cfg, custom, cbs, &session.cancelled).await
+        run_cert_install(cfg, custom, session.keep_ipa.lock().unwrap().clone(), cbs, &session.cancelled).await
     });
 
     match result {

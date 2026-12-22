@@ -37,6 +37,12 @@ struct DevDevice: Identifiable, Hashable, Decodable {
     var id: String { udid }
 }
 
+struct DevAppGroup: Identifiable, Hashable, Decodable {
+    let id: String
+    let identifier: String
+    let name: String
+}
+
 struct AccountOverview: Decodable, Equatable {
     struct AppIDs: Decodable, Equatable {
         let items: [DevAppID]?
@@ -53,6 +59,7 @@ struct AccountOverview: Decodable, Equatable {
     let certificates: [DevCertificate]
     let appIds: AppIDs
     let devices: [DevDevice]
+    let appGroups: [DevAppGroup]?
 
     var certificateLimit: Int? { certificates.map(\.maxActive).max().flatMap { $0 > 0 ? $0 : nil } }
 }
@@ -131,6 +138,13 @@ final class CertificatesController: ObservableObject {
         run(request: ["op": "export", "path": file.path, "exportPassword": password], export: file)
     }
 
+    /// Changes something on the developer portal, or downloads from it. `done` only runs
+    /// when that worked.
+    func change(_ request: [String: Any], done: @escaping @MainActor () -> Void = {}) {
+        if credentials == nil { credentials = savedCredentials }
+        run(request: request, done: done)
+    }
+
     func signOut() {
         AppleIDStore.forgetSession()
         credentials = nil
@@ -152,7 +166,7 @@ final class CertificatesController: ObservableObject {
 
     // MARK: - Rust bridge
 
-    private func run(request: [String: Any], export: URL? = nil) {
+    private func run(request: [String: Any], export: URL? = nil, done: @escaping @MainActor () -> Void = {}) {
         guard !isBusy, let credentials else { return }
         var request = request
         if let teamID = TeamSettings.shared.teamID(for: credentials.email) { request["teamId"] = teamID }
@@ -214,6 +228,7 @@ final class CertificatesController: ObservableObject {
                     lastUpdated = .now
                     phase = .loaded
                     exported = export
+                    done()
                     TeamSettings.shared.update(teams: loaded.teams ?? [loaded.team], for: credentials.email, note: loaded.teamNote)
                     if loaded.teamNote != nil {
                         TeamSettings.shared.fallBack(for: credentials.email, note: loaded.teamNote)

@@ -88,6 +88,16 @@ final class CertificateHandoff: ObservableObject {
         return save(key, for: appleID)
     }
 
+    /// The certificate that signed this copy of AltLoad, from what installed it.
+    nonisolated static func keep(_ p12: Data, password: String, for appleID: String) {
+        guard let key = privateKey(in: p12, password: password) else {
+            AppLog.shared.error(.account, "The certificate AltLoad was given couldn't be opened")
+            return
+        }
+        let saved = key.withUnsafeBytes { altload_offer_signing_key(appleID, $0.bindMemory(to: UInt8.self).baseAddress, $0.count) }
+        AppLog.shared.info(.account, saved == 0 ? "Signing with the certificate AltLoad itself is signed with" : "Couldn't keep AltLoad's certificate")
+    }
+
     private func save(_ key: Data, for appleID: String) -> Bool {
         let saved = key.withUnsafeBytes { bytes in
             altload_offer_signing_key(appleID, bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count)
@@ -104,7 +114,7 @@ final class CertificateHandoff: ObservableObject {
     // MARK: - Reading a .p12
 
     /// The RSA private key in a .p12, as PKCS#8 DER.
-    private static func privateKey(in p12: Data, password: String) -> Data? {
+    nonisolated private static func privateKey(in p12: Data, password: String) -> Data? {
         var items: CFArray?
         let options = [kSecImportExportPassphrase as String: password] as CFDictionary
         if SecPKCS12Import(p12 as CFData, options, &items) == errSecSuccess,
@@ -120,14 +130,14 @@ final class CertificateHandoff: ObservableObject {
     }
 
     /// RSA's algorithm identifier, as PKCS#8 has it after the version.
-    private static let rsaHeader = Data([0x02, 0x01, 0x00, 0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7,
+    nonisolated private static let rsaHeader = Data([0x02, 0x01, 0x00, 0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7,
                                          0x0d, 0x01, 0x01, 0x01, 0x05, 0x00])
 
-    private static func pkcs8(_ pkcs1: Data) -> Data {
+    nonisolated private static func pkcs8(_ pkcs1: Data) -> Data {
         tlv(0x30, rsaHeader + tlv(0x04, pkcs1))
     }
 
-    private static func tlv(_ tag: UInt8, _ body: Data) -> Data {
+    nonisolated private static func tlv(_ tag: UInt8, _ body: Data) -> Data {
         var out = Data([tag])
         switch body.count {
         case ..<0x80: out.append(UInt8(body.count))
@@ -185,7 +195,7 @@ final class CertificateHandoff: ObservableObject {
     }
 
     /// Some SideStore builds send the key unencrypted, which the system won't import.
-    private static func plainKey(in p12: Data) -> Data? {
+    nonisolated private static func plainKey(in p12: Data) -> Data? {
         guard let header = p12.range(of: rsaHeader), header.lowerBound >= 4 else { return nil }
         let start = header.lowerBound - 4
         guard p12[start] == 0x30, p12[start + 1] == 0x82 else { return nil }

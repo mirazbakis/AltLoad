@@ -6,26 +6,8 @@ import UniformTypeIdentifiers
 
 @MainActor
 private func refresh(_ app: InstalledApp) async -> String {
-    let account = app.appleID ?? AppleIDStore.email
-    guard !account.isEmpty, let password = AppleIDStore.password(for: account) else {
-        return String(localized: "\(app.name): save its Apple ID's password in AltLoad first.")
-    }
-    guard app.refreshTarget != nil else {
-        return String(localized: "\(app.name): AltLoad no longer has its IPA. Install it again.")
-    }
     AppLog.shared.info(.install, "Shortcut: refresh \(app.name)")
-    let result = await InstallController.shared.refreshQuietly(app, credentials: AppleIDCredentials(email: account, password: password))
-    switch result {
-    case .success(let refreshed):
-        guard let expiration = refreshed.expiration else { return String(localized: "\(app.name) was refreshed") }
-        return String(localized: "\(app.name) works until \(expiration.formatted(date: .abbreviated, time: .omitted)).")
-    case .failure(.busy):
-        return String(localized: "\(app.name): AltLoad is busy with another install.")
-    case .failure(.vpnOff):
-        return String(localized: "\(app.name): the VPN is off.")
-    case .failure(.failed(let reason)):
-        return "\(app.name): \(reason)"
-    }
+    return await InstallController.shared.refreshAndReport(app).text
 }
 
 private let stillRefreshing = String(localized: "Still refreshing. AltLoad sends a notification when it's done.")
@@ -45,7 +27,7 @@ struct RefreshAllAppsIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         _ = try ShortcutSupport.requireDevice()
         let limit = days
-        let due = InstallController.shared.apps.filter { app in
+        let due = InstallController.shared.refreshable.filter { app in
             guard let limit, let expiration = app.expiration else { return true }
             return expiration <= .now.addingTimeInterval(Double(limit) * 24 * 60 * 60)
         }

@@ -58,6 +58,7 @@ struct SourcesView: View {
         } message: {
             Text(installError ?? "")
         }
+        .installReview()
     }
 
     // MARK: - Search
@@ -201,7 +202,7 @@ struct SourcesView: View {
             }
             .buttonStyle(AltLoadButtonStyle(prominent: false))
             .disabled(adding)
-            .fileImporter(isPresented: $importing, allowedContentTypes: Self.jsonTypes) { result in
+            .filePicker(isPresented: $importing, types: Self.jsonTypes, extensions: ["json"]) { result in
                 guard let url = try? result.get() else { return }
                 adding = true
                 addError = nil
@@ -359,7 +360,7 @@ struct SourceAppRoute: Hashable {
 }
 
 /// Install, Update or Installed, with the download's progress while it runs.
-private struct SourceInstallPill: View {
+struct SourceInstallPill: View {
     let app: SourceApp
     @Binding var installError: String?
     @ObservedObject private var sources = AppSources.shared
@@ -399,7 +400,7 @@ enum SourceInstall {
         Task {
             do {
                 let ipa = try await AppSources.shared.downloadIPA(app, version)
-                InstallController.shared.begin(.ipa(ipa))
+                await InstallReview.shared.start(app, version, ipa: ipa)
             } catch {
                 AppLog.shared.error(.install, "Couldn't download \(app.name) \(version.version): \(error.localizedDescription)")
                 installError.wrappedValue = error.localizedDescription
@@ -501,6 +502,45 @@ struct SourceAppView: View {
         if let text = app.description ?? app.subtitle, !text.isEmpty {
             CardSection(title: "About", symbol: "info.circle.fill") {
                 markdown(text)
+            }
+        }
+
+        if !app.screenshots.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(app.screenshots, id: \.self) { link in
+                        AsyncImage(url: link) { image in
+                            image.resizable().scaledToFit()
+                        } placeholder: {
+                            Aurora.card.frame(width: 180)
+                        }
+                        .frame(height: 380)
+                        .clipShape(.rect(cornerRadius: 18, style: .continuous))
+                    }
+                }
+            }
+            .accessibilityLabel(String(localized: "Screenshots"))
+        }
+
+        if let permissions = app.permissions, !permissions.isEmpty {
+            CardSection(title: "Permissions", symbol: "hand.raised.fill") {
+                ForEach(permissions.privacy.keys.sorted(), id: \.self) { key in
+                    TwoLineRow(title: PermissionNames.privacy(key), detail: permissions.privacy[key] ?? "")
+                }
+                ForEach(permissions.entitlements.filter { !PermissionNames.ordinary.contains($0) }, id: \.self) { Text($0).font(.caption.monospaced()).foregroundStyle(Aurora.secondaryText) }
+                Text("As the source says. AltLoad compares this with the app before installing it.")
+                    .font(.caption)
+                    .foregroundStyle(Aurora.secondaryText)
+            }
+        }
+
+        if let latest = app.latest {
+            CardSection(title: "Information", symbol: "list.bullet.rectangle") {
+                InfoRow(title: "Bundle ID", value: app.bundleIdentifier, monospaced: true)
+                if let size = latest.size { InfoRow(title: "Size", value: ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)) }
+                if let minimum = latest.minOSVersion { InfoRow(title: "Needs", value: "iOS \(minimum)") }
+                if let date = latest.date { InfoRow(title: "Updated", value: String(date.prefix(10))) }
+                InfoRow(title: "Source", value: sources.sources.first { $0.url == app.sourceURL }?.name ?? "")
             }
         }
 

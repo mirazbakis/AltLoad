@@ -18,6 +18,7 @@ struct ToolLogo: View {
             case .pair: symbol("antenna.radiowaves.left.and.right")
             case .pairingToApps: symbol("doc.badge.gearshape.fill")
             case .certificates: symbol("signature")
+            case .portal: symbol("person.badge.key.fill")
             case .appIDs: symbol("tag.fill")
             case .entitlements: symbol("checkmark.shield.fill")
             }

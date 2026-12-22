@@ -37,8 +37,8 @@ impl NoKeychain {
     fn retrieve(&self, _key: &str) -> Result<Option<String>, rootcause::Report> {
         Ok(None)
     }
-    fn delete(&self, _key: &str) -> Result<(), rootcause::Report> {
-        Ok(())
+    fn delete(&self, _key: &str) -> Result<bool, rootcause::Report> {
+        Ok(false)
     }
 }
 
@@ -94,13 +94,12 @@ impl SideloadingStorage for FileStorage {
         Ok(old)
     }
 
-    fn delete(&self, key: &str) -> Result<(), rootcause::Report> {
-        if let Some(k) = &self.legacy {
-            let _ = k.delete(key);
-        }
+    fn delete(&self, key: &str) -> Result<bool, rootcause::Report> {
+        let legacy = self.legacy.as_ref().is_some_and(|k| k.delete(key).unwrap_or(false));
         match std::fs::remove_file(self.path(key)) {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.into()),
-            _ => Ok(()),
+            Ok(()) => Ok(true),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(legacy),
+            Err(e) => Err(e.into()),
         }
     }
 }

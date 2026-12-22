@@ -260,25 +260,14 @@ struct TravelIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         _ = try ShortcutSupport.requireDevice()
-        let request = MKDirections.Request()
-        request.source = MKMapItem(placemark: MKPlacemark(placemark: origin))
-        request.destination = MKMapItem(placemark: MKPlacemark(placemark: destination))
-        request.transportType = onFoot ? .walking : .automobile
-        let line: MKPolyline
+        let route: GPXRoute
         do {
-            guard let found = try await MKDirections(request: request).calculate().routes.first?.polyline else {
-                throw ShortcutError(String(localized: "There's no route between those places."))
-            }
-            line = found
-        } catch let error as ShortcutError {
-            throw error
+            route = try await RoutePlanner.route(from: MKMapItem(placemark: MKPlacemark(placemark: origin)),
+                                                 to: MKMapItem(placemark: MKPlacemark(placemark: destination)), onFoot: onFoot)
         } catch {
             throw ShortcutError(error)
         }
-        var points = [CLLocationCoordinate2D](repeating: .init(), count: line.pointCount)
-        line.getCoordinates(&points, range: NSRange(location: 0, length: line.pointCount))
-        guard points.count > 1 else { throw ShortcutError(String(localized: "There's no route between those places.")) }
-        LocationSpoofer.shared.drive(GPXRoute(points: points), speed: speed / 3.6)
+        LocationSpoofer.shared.drive(route, speed: speed / 3.6)
         return .result()
     }
 }

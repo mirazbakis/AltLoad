@@ -35,7 +35,7 @@ fn compressed_already(path: &Path) -> bool {
 
 /// Packs a signed .app into an IPA at `ipa`, as Payload/<name>.app. Deflate runs at
 /// its fastest level: most of the gain is having one file instead of thousands.
-fn pack(app: &Path, ipa: &Path) -> Result<(), String> {
+pub(super) fn pack(app: &Path, ipa: &Path) -> Result<(), String> {
     use std::os::unix::fs::PermissionsExt;
     use zip::write::SimpleFileOptions;
     use zip::CompressionMethod;

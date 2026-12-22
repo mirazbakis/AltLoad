@@ -79,9 +79,9 @@ struct CustomizeView: View {
                 photo = nil
             }
         }
-        .fileImporter(isPresented: Binding(get: { importing != nil }, set: { if !$0 { importing = nil } }),
-                      allowedContentTypes: importTypes, allowsMultipleSelection: importing == .tweaks) { [importing] result in
-            do { try take(try result.get(), as: importing) } catch { problem = error.localizedDescription }
+        .filePicker(isPresented: Binding(get: { importing != nil }, set: { if !$0 { importing = nil } }),
+                    types: importTypes, extensions: importExtensions, multiple: importing == .tweaks) { [importing] urls in
+            do { try take(urls, as: importing) } catch { problem = error.localizedDescription }
         }
         .alert(String(localized: "Couldn't do that"), isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button("OK", role: .cancel) { problem = nil }
@@ -352,10 +352,18 @@ struct CustomizeView: View {
 
     // MARK: - Actions
 
+    private var importExtensions: [String] {
+        switch importing {
+        case .icon: ["png", "jpg", "jpeg", "heic"]
+        case .preset: ["plist"]
+        default: ["deb", "dylib", "zip"]
+        }
+    }
+
     private var importTypes: [UTType] {
         switch importing {
-        case .icon: [.image]
-        case .preset: [.propertyList, .data]
+        case .icon: [.image, .png, .jpeg, .heic]
+        case .preset: UTType.plistFiles
         default:
             [UTType(importedAs: "org.debian.deb-archive", conformingTo: .data), UTType(importedAs: "com.apple.mach-o-dylib", conformingTo: .data)]
                 + ["deb", "dylib"].flatMap { [UTType(filenameExtension: $0), UTType(filenameExtension: $0, conformingTo: .data)].compactMap { $0 } }
@@ -512,7 +520,7 @@ private struct PlistEditorView: View {
             }
             .auroraTheme()
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: UTType.plistFiles) { result in
+        .filePicker(isPresented: $importing, types: UTType.plistFiles, extensions: ["plist"]) { result in
             guard let url = try? result.get() else { return }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }

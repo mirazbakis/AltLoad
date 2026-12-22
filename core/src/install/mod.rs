@@ -45,7 +45,8 @@ use isideload::dev::developer_session::DeveloperSession;
 use isideload::dev::device_type::DeveloperDeviceType;
 use isideload::dev::devices::DevicesApi;
 use isideload::dev::teams::DeveloperTeam;
-use isideload::sideload::builder::MaxCertsBehavior;
+use isideload::sideload::builder::{ExtensionsBehavior, ExtensionsBehaviorSelection, MaxCertsBehavior};
+use isideload::util::callbacks::ExtensionsBehaviorCallbackBox;
 use isideload::sideload::application::SpecialApp;
 use isideload::sideload::cert_identity::CertificateIdentity;
 use isideload::sideload::{SideloaderBuilder, TeamSelection};
@@ -62,6 +63,7 @@ mod bundle;
 mod cert_sign;
 mod customize;
 mod device;
+mod explore;
 mod extensions;
 mod jit;
 mod macho;
@@ -169,6 +171,8 @@ pub struct AltLoadInstallSession {
     /// JSON about the last successful install, for `altload_install_session_details`.
     details: Mutex<Option<String>>,
     private_folder: Mutex<Option<PathBuf>>,
+    /// Set with `altload_install_session_keep_ipa`.
+    keep_ipa: Mutex<Option<PathBuf>>,
     /// Set with `altload_install_session_give_sign_in`.
     give_sign_in: AtomicBool,
     /// Set with `altload_install_session_pause_for_vpn`: this device's UDID, or "" when
@@ -337,6 +341,7 @@ pub extern "C" fn altload_install_session_new() -> *mut AltLoadInstallSession {
         team_id: Mutex::new(None),
         ask_team: AtomicBool::new(false),
         private_folder: Mutex::new(None),
+        keep_ipa: Mutex::new(None),
         give_sign_in: AtomicBool::new(false),
         pause_for_vpn: Mutex::new(None),
         details: Mutex::new(None),
@@ -381,6 +386,15 @@ pub unsafe extern "C" fn altload_install_session_set_private_folder(
     }
     let path = opt(path, "");
     *(*session).private_folder.lock().unwrap() = (!path.is_empty()).then(|| PathBuf::from(path));
+}
+
+/// Saves the app as an IPA here too, the way it's installed: signed. NULL or "" for no.
+#[no_mangle]
+pub unsafe extern "C" fn altload_install_session_keep_ipa(session: *mut AltLoadInstallSession, path: *const c_char) {
+    if !session.is_null() {
+        let path = opt(path, "");
+        *(*session).keep_ipa.lock().unwrap() = (!path.is_empty()).then(|| PathBuf::from(path));
+    }
 }
 
 /// Signs the installed app in with the install's own Apple ID, when it's AltLoad,
@@ -454,6 +468,7 @@ pub unsafe extern "C" fn altload_install_session_run(
     let extras = Extras {
         give_sign_in: session.give_sign_in.load(Ordering::SeqCst),
         pause_for_vpn: session.pause_for_vpn.lock().unwrap().clone(),
+        keep_ipa: session.keep_ipa.lock().unwrap().clone(),
         customize: match session.customization() {
             Ok(custom) => custom,
             Err(e) => {
@@ -573,6 +588,7 @@ type Replies = Arc<AsyncMutex<mpsc::UnboundedReceiver<String>>>;
 struct Extras {
     give_sign_in: bool,
     pause_for_vpn: Option<String>,
+    keep_ipa: Option<PathBuf>,
     customize: Option<customize::Customization>,
 }
 
@@ -825,6 +841,7 @@ async fn sign_and_install(
     let mut sideloader = SideloaderBuilder::new(dev_session, cfg.apple_id.clone())
         .team_selection(TeamSelection::First)
         .max_certs_behavior(MaxCertsBehavior::Prompt(never_revoke))
+        .extensions_behavior(ExtensionsBehaviorSelection::<ExtensionsBehaviorCallbackBox>::Fixed(ExtensionsBehavior::RegisterAll))
         .storage(Box::new(FileStorage::new("signing", Some("AltLoad"))))
         .machine_name(machine_name.clone())
         .delete_app_after_install(false)
@@ -875,9 +892,6 @@ async fn sign_and_install(
     cbs.progress("Signing…", 0.0);
     if cfg.extensions == ExtensionsMode::Remove {
         remove_extensions(&app_dir)?;
-    } else {
-        // isideload neither renames nor signs these, and iOS refuses the whole app.
-        remove_extensionkit(&app_dir)?;
     }
     // Apple can need a moment to list a new certificate and make profiles for it. Nothing
     // in the app has changed by then, so signing simply starts over.
@@ -969,6 +983,17 @@ async fn sign_and_install(
             .map_err(|e| err("Signing failed", e))??;
     }
     check()?;
+
+    // 5c. A copy for the user. The install goes on without it.
+    if let Some(to) = extras.keep_ipa.clone() {
+        cbs.progress("Saving the signed IPA…", -1.0);
+        let dir = signed_dir.clone();
+        let saved = tokio::task::spawn_blocking(move || upload::pack(&dir, &to)).await;
+        if let Err(e) = saved.unwrap_or_else(|e| Err(e.to_string())) {
+            cbs.progress(&format!("Warning: The signed IPA couldn't be saved: {e}"), -1.0);
+        }
+        check()?;
+    }
 
     // 6. AFC upload + installation_proxy, through the tunnel.
     let (mut adapter, mut handshake) = match link {

@@ -8,6 +8,7 @@ struct CertificatesView: View {
     @StateObject private var controller = CertificatesController.shared
     @ObservedObject private var teams = TeamSettings.shared
     @State private var showSignIn = false
+    @Environment(\.inPortal) private var inPortal
     @State private var pendingRevoke: DevCertificate?
     @State private var askExportPassword = false
     @State private var exportPassword = ""
@@ -32,7 +33,7 @@ struct CertificatesView: View {
     private static let p12Types: [UTType] = [
         .pkcs12, UTType(filenameExtension: "p12"), UTType(filenameExtension: "p12", conformingTo: .data),
         UTType(filenameExtension: "pfx", conformingTo: .data),
-    ].compactMap { $0 } + [.data]
+    ].compactMap { $0 } + [.zip, .data]
     private static let profileTypes: [UTType] = [
         UTType(filenameExtension: "mobileprovision", conformingTo: .data),
         UTType(filenameExtension: "provisionprofile", conformingTo: .data),
@@ -77,7 +78,7 @@ struct CertificatesView: View {
             }
             .auroraTheme()
         }
-        .fullScreenCover(item: $controller.twoFactor) { prompt in
+        .fullScreenCover(item: inPortal ? .constant(nil) : $controller.twoFactor) { prompt in
             TwoFactorSheet(prompt: prompt) { controller.respond($0) }
                 .auroraTheme()
         }
@@ -106,13 +107,26 @@ struct CertificatesView: View {
         .sheet(isPresented: $showCertPicker) {
             CertPickerSheet { _ in }.auroraTheme()
         }
-        .fileImporter(isPresented: $pickP12, allowedContentTypes: Self.p12Types) { result in
+        .filePicker(isPresented: $pickP12, types: Self.p12Types, extensions: ["p12", "pfx", "zip"]) { result in
             guard let url = try? result.get() else { return }
+            if url.pathExtension.lowercased() == "zip" {
+                do {
+                    let found = try CertificateArchive.open(url)
+                    pendingP12 = found.p12
+                    pendingProfile = found.profile
+                    newCertPassword = found.password ?? ""
+                    newCertName = url.deletingPathExtension().lastPathComponent
+                    askNewCert = true
+                } catch {
+                    certError = error.localizedDescription
+                }
+                return
+            }
             pendingP12 = url
             // Then ask for the matching provisioning profile.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { pickProfile = true }
         }
-        .fileImporter(isPresented: $pickProfile, allowedContentTypes: Self.profileTypes) { result in
+        .filePicker(isPresented: $pickProfile, types: Self.profileTypes, extensions: ["mobileprovision", "provisionprofile"]) { result in
             guard let url = try? result.get() else { pendingP12 = nil; return }
             pendingProfile = url
             newCertPassword = ""
@@ -279,7 +293,7 @@ struct CertificatesView: View {
                 }
             }
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: Self.certificateTypes) { result in
+        .filePicker(isPresented: $importing, types: Self.certificateTypes, extensions: ["p12", "pfx", "pem", "key"]) { result in
             guard let url = try? result.get() else { return }
             // A bare key goes straight in; a .p12 asks for its password first.
             if handoff.importFile(url, password: nil, for: controller.appleID) == .needsPassword {

@@ -46,6 +46,11 @@ final class PairingController: ObservableObject {
         didSet { UserDefaults.standard.set(keepAliveLocation, forKey: "keepAlive.location") }
     }
 
+    /// The last try ended after its code was shown, or before one was: tap it again.
+    @Published private(set) var tapAgain = false
+    /// Pairing without Wi-Fi, which iOS often lists but can't connect to.
+    @Published private(set) var withoutWiFi = false
+
     /// Current Location permission, so the UI can guide the user to the right button.
     @Published var locationAuthorization: CLAuthorizationStatus = CLLocationManager().authorizationStatus
 
@@ -68,6 +73,7 @@ final class PairingController: ObservableObject {
 
     private let store = PairingStore.shared
     private var netService: NetService?
+    private var advertised: String?
     private let localNetwork = LocalNetworkAuthorization()
     private let keepAlive = KeepAlive()
 
@@ -116,9 +122,12 @@ final class PairingController: ObservableObject {
         guard Self.canPairOnDevice, !isRunning else { return }
         forAnotherDevice = other
         loopback = !other && !NetworkStatus.hasLocalNetwork
+        withoutWiFi = loopback
+        tapAgain = false
         altload_set_loopback_announce(loopback)
-        // A friend's iPhone gets a host of its own, so the one their AltLoad uses is left alone.
-        altload_set_pairing_identity(other ? UUID().uuidString.lowercased() : nil)
+        // A new host every time: an iPhone that already knows one asks to verify that old
+        // pairing instead of showing a code.
+        altload_set_pairing_identity(nil)
         cancelRequested = false
         if loopback { AppLog.shared.info(.pairing, "No Wi-Fi, announcing to this iPhone directly") }
         phase = .waiting
@@ -205,8 +214,16 @@ final class PairingController: ObservableObject {
 
         task?.progress.totalUnitCount = 100
         task?.progress.completedUnitCount = 5
+        if let task { showProgress(of: task) }
         task?.expirationHandler = { [weak self] in
             guard let self else { return }
+            // iOS ends tasks that seem stuck, and waiting for the user looks like that. The
+            // silent audio or location keeps AltLoad running without it.
+            if self.keepAliveAudio || self.keepAliveLocation, self.isRunning {
+                AppLog.shared.info(.pairing, "iOS ended the background task; still waiting")
+                self.finishTask(success: false)
+                return
+            }
             self.keepAlive.stopAll()
             altload_cancel_host()
             self.finishTask(success: false)
@@ -237,12 +254,17 @@ final class PairingController: ObservableObject {
             }
             let raw = Self.rawOutcome(rc: rc, result: result, fallback: String(localized: "Pairing failed"))
             altload_result_free(&result)
+            let notes = altload_pairing_notes().map { raw in
+                defer { altload_string_free(raw) }
+                return String(cString: raw)
+            } ?? ""
             if let ctx = ctx { Unmanaged<PairingController>.fromOpaque(ctx).release() }
 
             DispatchQueue.main.async {
                 self.stopAdvertising()
                 self.keepAlive.stopAll()
                 self.pairingStarted = false
+                for note in notes.split(separator: "\n") { AppLog.shared.info(.pairing, String(note)) }
                 self.phase = self.cancelRequested ? .idle : self.finalize(raw)
                 let succeeded: Bool
                 if case .success = self.phase { succeeded = true } else { succeeded = false }
@@ -252,6 +274,17 @@ final class PairingController: ObservableObject {
                 }
                 PairingLiveActivity.shared.finish(success: succeeded)
                 self.finishTask(success: succeeded)
+            }
+        }
+    }
+
+    /// A task whose progress stands still is ended early, so it creeps up while waiting.
+    @available(iOS 26, *)
+    private func showProgress(of task: BGContinuedProcessingTask) {
+        Task { @MainActor [weak self, weak task] in
+            while let self, let task, self.bgTask === task, self.pairingStarted {
+                if case .waiting = self.phase, task.progress.completedUnitCount < 45 { task.progress.completedUnitCount += 1 }
+                try? await Task.sleep(for: .seconds(5))
             }
         }
     }
@@ -290,7 +323,17 @@ final class PairingController: ObservableObject {
     }
 
     fileprivate func startAdvertising(serviceID: String, port: Int32, txt: [String: Data]) {
+        // The core says it's ready again when a code was used up or it changed identity.
+        if advertised != nil {
+            tapAgain = true
+            if case .showPin = phase {
+                phase = .waiting
+                PairingLiveActivity.shared.waitAgain()
+            }
+        }
+        guard advertised != serviceID else { return }
         stopAdvertising()
+        advertised = serviceID
         guard !loopback else { return }
         let service = NetService(
             domain: "",
@@ -303,6 +346,7 @@ final class PairingController: ObservableObject {
     }
 
     fileprivate func presentPin(_ pin: String) {
+        tapAgain = false
         phase = .showPin(pin)
         PairingLiveActivity.shared.show(code: pin)
         if #available(iOS 26, *) {
@@ -319,6 +363,7 @@ final class PairingController: ObservableObject {
     private func stopAdvertising() {
         netService?.stop()
         netService = nil
+        advertised = nil
     }
 
     private func postReturnNotification() {

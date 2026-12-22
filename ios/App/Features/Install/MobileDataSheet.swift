@@ -53,7 +53,14 @@ struct MobileDataSheet: View {
     }
 
     private var title: String {
-        switch link.step {
+        if MobileDataLink.method == .shortcuts {
+            switch link.step {
+            case .turnOn, nil: return String(localized: "Turning mobile data off")
+            case .turnOff: return String(localized: "Turning mobile data on")
+            default: break
+            }
+        }
+        return switch link.step {
         case .turnOn, nil: String(localized: "Turn on Airplane Mode")
         case .connecting: String(localized: "Connecting…")
         case .turnOff: String(localized: "Turn off Airplane Mode")
@@ -61,9 +68,12 @@ struct MobileDataSheet: View {
     }
 
     private var detail: String {
-        switch link.step {
+        if MobileDataLink.method == .shortcuts, link.step != .connecting {
+            return String(localized: "Your shortcut does this. If it didn't run, switch mobile data in Control Center yourself. Leave the VPN connected.")
+        }
+        return switch link.step {
         case .turnOn, nil: String(localized: "You're on mobile data, where iOS only lets AltLoad connect in Airplane Mode. Open Control Center, turn it on, and leave the VPN connected.")
-        case .connecting: String(localized: "Keep Airplane Mode on.")
+        case .connecting: MobileDataLink.method == .shortcuts ? String(localized: "This takes a moment.") : String(localized: "Keep Airplane Mode on.")
         case .turnOff: String(localized: "AltLoad is connected. Turn mobile data back on to go on. Leave the VPN connected.")
         }
     }

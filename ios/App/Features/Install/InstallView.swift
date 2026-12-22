@@ -27,6 +27,13 @@ struct InstallView: View {
     @AppStorage(StoreApp.defaultsKey) private var selectedRaw = StoreApp.altstore.rawValue
     @State private var showImporter = false
     @State private var showSources = false
+    @State private var showNews = false
+    @ObservedObject private var news = NewsFeed.shared
+    @ObservedObject private var refreshAll = RefreshAll.shared
+    @State private var deleting: InstalledApp?
+    @State private var backingUp: InstalledApp?
+    @State private var inspecting: OpenedFile?
+    @Environment(\.openURL) private var openURL
     @ObservedObject private var menuIcons = StoreMenuIcons.shared
     @State private var importError: String?
     @ObservedObject private var link = InstallLink.shared
@@ -74,10 +81,23 @@ struct InstallView: View {
                     .disabled(controller.isBusy || sources.download != nil)
                 }
             }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showNews = true } label: {
+                        Label(String(localized: "News"), systemImage: "newspaper")
+                            .overlay(alignment: .topTrailing) {
+                                if news.unread > 0 { Circle().fill(Aurora.sky).frame(width: 8, height: 8).offset(x: 3, y: -3) }
+                            }
+                    }
+                    .accessibilityValue(news.unread > 0 ? String(localized: "\(news.unread) new") : "")
+                }
+            }
             .settingsButton()
             .navigationDestination(isPresented: $showSources) { SourcesView() }
+            .navigationDestination(isPresented: $showNews) { NewsView() }
             .task {
                 if controller.releases.count < StoreApp.allCases.count { await controller.loadCatalogs() }
+                await news.load()
                 if sources.sources.isEmpty, !sources.urls.isEmpty { await sources.refresh() }
             }
             .task(id: selectedRaw) {
@@ -88,7 +108,7 @@ struct InstallView: View {
                 vpnActive = LoopbackVPN.isActive
                 Task { await controller.checkDevice(store) }
             }
-            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.ipa, .zip, .data]) { result in
+            .filePicker(isPresented: $showImporter, types: UTType.ipaFiles, extensions: ["ipa"]) { result in
                 guard pairings.selfPairing != nil else {
                     importError = String(localized: "Pair this iPhone first.")
                     return
@@ -109,6 +129,7 @@ struct InstallView: View {
             } message: {
                 Text(sourceError ?? "")
             }
+            .installReview(showSources ? InstallReview.unused : .shared)
             .alert(String(localized: "Install from a link"), isPresented: $link.isPresented) {
                 TextField("https://…/App.ipa", text: $link.text)
                     .textInputAutocapitalization(.never)
@@ -355,7 +376,40 @@ struct InstallView: View {
     /// Everything AltLoad signed, stores and IPAs, with a pill to refresh each one.
     private var yourApps: some View {
         VStack(spacing: 10) {
-            SectionLabel(title: "Your Apps", trailing: "\(controller.apps.count)")
+            HStack {
+                SectionLabel(title: "Your Apps")
+                if controller.refreshable.count > 1 {
+                    Button { refreshAll.start() } label: {
+                        Text(refreshAll.current.map { String(localized: "Refreshing \($0.position) of \($0.total)…") } ?? String(localized: "Refresh All"))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Aurora.sky)
+                            .frame(minHeight: 32)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.trailing, 6)
+                    .disabled(refreshAll.current != nil || controller.isBusy)
+                }
+            }
+                .alert(String(localized: "Refresh All"), isPresented: Binding(get: { refreshAll.summary != nil }, set: { if !$0 { refreshAll.summary = nil } })) {
+                    Button(String(localized: "OK")) { refreshAll.summary = nil }
+                } message: {
+                    Text(refreshAll.summary ?? "")
+                }
+                .sheet(item: $backingUp) { AppBackupView(app: $0).auroraTheme() }
+                .sheet(item: $inspecting) { file in
+                    NavigationStack {
+                        AppContentsView(ipa: file.url)
+                            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { inspecting = nil } } }
+                    }
+                    .auroraTheme()
+                }
+                .alert(String(localized: "Delete \(deleting?.name ?? "")?"), isPresented: presence(of: $deleting), presenting: deleting) { app in
+                    Button(String(localized: "Delete"), role: .destructive) { delete(app) }
+                    Button(String(localized: "Cancel"), role: .cancel) {}
+                } message: { _ in
+                    Text("The app and its data are removed from this iPhone. This can't be undone.")
+                }
                 .alert(String(localized: "Deactivate \(takingOff?.name ?? "")?"), isPresented: presence(of: $takingOff), presenting: takingOff) { app in
                     Button(String(localized: "Deactivate")) { deactivate(app) }
                     Button(String(localized: "Cancel"), role: .cancel) {}
@@ -389,6 +443,20 @@ struct InstallView: View {
                                 Button(String(localized: "Refresh"), systemImage: "arrow.triangle.2.circlepath") {
                                     controller.begin(target)
                                 }
+                                Button(String(localized: "Sign and Install Again"), systemImage: "signature") {
+                                    controller.begin(target, reinstall: true)
+                                }
+                                if !SelfApp.isSelf(app.bundleID) {
+                                    Button(String(localized: "Open"), systemImage: "arrow.up.forward.app") {
+                                        Task { do { try await AppOpener.open(app) } catch { movingError = error.localizedDescription } }
+                                    }
+                                    Button(String(localized: "Open with JIT"), systemImage: "bolt") {
+                                        JITCenter.shared.start(bundleID: app.bundleID, appName: app.name)
+                                    }
+                                    .disabled(JITCenter.shared.isRunning)
+                                    Button(String(localized: "App Data"), systemImage: "externaldrive") { backingUp = app }
+                                        .disabled(controller.isBusy)
+                                }
                             }
                         }
                         if !controller.isDeactivated(app) || controller.stillTakesSlot(app), app.bundleID != Bundle.main.bundleIdentifier {
@@ -407,11 +475,43 @@ struct InstallView: View {
                                 .disabled(controller.isBusy)
                             }
                         }
+                        if let ipa = savedIPA(app) {
+                            ShareLink(item: ipa) { Label(String(localized: "Share IPA"), systemImage: "square.and.arrow.up") }
+                            Button(String(localized: "Look Inside"), systemImage: "doc.text.magnifyingglass") { inspecting = OpenedFile(url: ipa) }
+                        }
+                        if let target = app.refreshTarget, !controller.isDeactivated(app), !SelfApp.isSelf(app.bundleID) {
+                            Button(String(localized: "Export Signed IPA"), systemImage: "signature") {
+                                controller.begin(target, reinstall: true)
+                                controller.keepsSigned = true
+                            }
+                        }
+                        Button(String(localized: "Copy Bundle ID"), systemImage: "doc.on.doc") { UIPasteboard.general.string = app.bundleID }
+                        if !SelfApp.isSelf(app.bundleID), !controller.isDeactivated(app) {
+                            Button(String(localized: "Delete App"), systemImage: "trash", role: .destructive) { deleting = app }
+                                .disabled(controller.moving != nil || controller.isBusy)
+                        }
                         Button(String(localized: "Stop Tracking"), systemImage: "minus.circle", role: .destructive) {
                             if AppData.isSaved(app.bundleID) { forgetting = app } else { controller.forget(app) }
                         }
                         .disabled(controller.moving != nil)
                     }
+            }
+        }
+    }
+
+    /// The IPA AltLoad keeps for an app, as it was before signing.
+    private func savedIPA(_ app: InstalledApp) -> URL? {
+        if case .ipa(let url)? = app.refreshTarget { return url }
+        return app.store.flatMap { StoreCatalog.newestCachedIPA($0) }
+    }
+
+    private func delete(_ app: InstalledApp) {
+        Task {
+            do {
+                try await DeviceOps.run(["op": "remove_app", "bundleId": app.bundleID])
+                controller.forget(app)
+            } catch {
+                movingError = error.localizedDescription
             }
         }
     }

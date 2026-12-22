@@ -44,10 +44,25 @@ void altload_result_free(AltLoadResult *r);
 /* Makes the next altload_run_host announce itself to this device's own Bonjour
    responder over loopback, which works without Wi-Fi. Don't also publish it. */
 void altload_set_loopback_announce(bool enabled);
-/* The identifier the next altload_run_host pairs as; NULL for the usual one. */
+/* The identifier the next altload_run_host pairs as; NULL for a new one. */
 void altload_set_pairing_identity(const char *identifier);
+/* What happened during the last altload_run_host, a line each, for the log.
+   Free with altload_string_free. */
+char *altload_pairing_notes(void);
 /* Ends a running altload_run_host, which fails with "Cancelled.". */
 void altload_cancel_host(void);
+
+/* What's in an IPA, as JSON or {"error":...}. Free with altload_string_free. */
+char *altload_ipa_describe(const char *ipa);
+/* Saves one of an IPA's files (its path inside the .app). NULL when it worked, else why not. */
+char *altload_ipa_extract(const char *ipa, const char *path, const char *to);
+/* SHA-256 of a file in hex, or NULL. Free with altload_string_free. */
+char *altload_sha256(const char *path);
+/* Packs a folder into a .zip. NULL when it worked, else why not. */
+char *altload_zip(const char *folder, const char *zip);
+
+/* Unpacks a .zip into a folder that exists. 0 when it worked. */
+int32_t altload_unzip(const char *zip, const char *folder);
 
 /* Marks a port the app listens on (listening true) or no longer does, so the
    search for this iPhone's pairing service skips it. */
@@ -110,6 +125,8 @@ int32_t altload_install_session_respond(AltLoadInstallSession *session, const ch
 void altload_install_session_cancel(AltLoadInstallSession *session);
 void altload_install_session_free(AltLoadInstallSession *session);
 void altload_install_result_free(AltLoadInstallResult *r);
+/* Saves the next install's signed app as an IPA here too. NULL or "" for no. */
+void altload_install_session_keep_ipa(AltLoadInstallSession *session, const char *path);
 /* Developer team for the next run on this session (installs and account
    requests). NULL or "" uses the first team; so does an ID the account doesn't have. */
 void altload_install_session_set_team(AltLoadInstallSession *session, const char *team_id);

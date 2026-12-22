@@ -2,6 +2,7 @@ import AltLoadFFI
 import Foundation
 import UIKit
 import UserNotifications
+import WidgetKit
 
 /// Where to reach this iPhone's RemotePairing service (via the loopback VPN).
 struct SelfEndpoint: Sendable {
@@ -36,6 +37,19 @@ enum InstallTarget: Identifiable, Equatable {
 
     var store: StoreApp? {
         if case .store(let store) = self { return store }
+        return nil
+    }
+
+    /// Whether a certificate can sign it instead of the Apple ID. Never for the stores.
+    var takesCertificate: Bool {
+        if case .ipa(let url) = self { return AppSources.takesCertificate(url) }
+        return false
+    }
+
+    /// The IPA of a custom app, which can be customized. The stores and the apps from
+    /// AltLoad's own source are always installed as they are.
+    var customIPA: URL? {
+        if case .ipa(let url) = self, !AppSources.isOurs(url) { return url }
         return nil
     }
 }
@@ -302,6 +316,10 @@ final class InstallController: ObservableObject {
     @Published private(set) var pairingNote: String?
     /// What else there is to say after an install: the app's sign-in and its old data.
     @Published private(set) var notes: [String] = []
+    /// Keep the signed IPA of the open flow, to share it afterwards.
+    @Published var keepsSigned = false
+    @Published private(set) var signedIPA: URL?
+    private static let signedFolder = FileManager.default.temporaryDirectory.appendingPathComponent("signed-ipa", isDirectory: true)
     @Published private(set) var lastInstallDuration: TimeInterval?
     /// Whether each store is really on this iPhone, from the last device check.
     @Published private(set) var presence: [StoreApp: DevicePresence] = [:]
@@ -334,6 +352,8 @@ final class InstallController: ObservableObject {
     private var pending: (credentials: AppleIDCredentials, target: InstallTarget, ipa: URL?)?
     /// Certificate install parked at `.needsVPN`.
     private var pendingCert: (cert: PickedCertificate, ipa: URL)?
+    /// The open flow signs and installs the whole app again, even when a new profile would do.
+    private var reinstalls = false
     private let appsKey = "installed.apps"
     private let legacyInstalledKey = "installed.altstore"
 
@@ -504,6 +524,7 @@ final class InstallController: ObservableObject {
     private func setDeactivated(_ id: String, _ on: Bool) {
         if on { deactivated.insert(id) } else { deactivated.remove(id) }
         UserDefaults.standard.set(Array(deactivated), forKey: "apps.deactivated")
+        updateWidgets()
     }
 
     /// AltLoad 2.2.0 only took an app's profile away. iOS still counts those, so they
@@ -631,6 +652,15 @@ final class InstallController: ObservableObject {
         if let data = try? JSONEncoder().encode(apps) {
             UserDefaults.standard.set(data, forKey: appsKey)
         }
+        updateWidgets()
+    }
+
+    /// Leaves the widgets what they show.
+    func updateWidgets() {
+        let shown = apps.filter { !isDeactivated($0) }.compactMap { app in
+            app.expiration.map { WidgetData.App(id: app.bundleID, name: app.name, expires: $0, isAltLoad: SelfApp.isSelf(app.bundleID)) }
+        }
+        if WidgetData(apps: shown).save() { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     // MARK: - Flow
@@ -644,8 +674,12 @@ final class InstallController: ObservableObject {
 
     /// Opens the full-screen install flow for `target`.
     /// With `device`, it goes onto someone else's iPhone instead of this one.
-    func begin(_ target: InstallTarget, on device: SavedPairing? = nil) {
+    /// `reinstall` signs and installs all of it again instead of only renewing its profile.
+    func begin(_ target: InstallTarget, on device: SavedPairing? = nil, reinstall: Bool = false) {
         guard !isBusy else { return }
+        reinstalls = reinstall
+        keepsSigned = false
+        signedIPA = nil
         otherDevice = device
         otherHost = ""
         separation = nil
@@ -658,7 +692,7 @@ final class InstallController: ObservableObject {
         if device == nil, case .store(let store) = target, isOnDevice(store) { flowRelease = pinned[store] }
         // A custom IPA signed with a certificate before reopens on that certificate.
         signingCert = nil
-        if device == nil, case .ipa = target,
+        if device == nil, target.takesCertificate,
            let record = apps.first(where: { $0.refreshTarget == target }),
            let certID = record.signingCertID {
             signingCert = CertStore.shared.cert(id: certID)
@@ -691,6 +725,10 @@ final class InstallController: ObservableObject {
     /// Closes the flow. Ignored while an install is running.
     func finish() {
         guard !isBusy else { return }
+        reinstalls = false
+        keepsSigned = false
+        signedIPA = nil
+        try? FileManager.default.removeItem(at: Self.signedFolder)
         pending = nil
         pendingCert = nil
         signingCert = nil
@@ -739,6 +777,20 @@ final class InstallController: ObservableObject {
         Customization.move(from: url, to: copy)
         separation = (target, copy)
         return .ipa(copy)
+    }
+
+    /// Where the core leaves the signed IPA, when the user wants it.
+    private func keepSigned(_ session: OpaquePointer, name: String) -> URL? {
+        guard keepsSigned, !quiet, otherDevice == nil else { return nil }
+        try? FileManager.default.createDirectory(at: Self.signedFolder, withIntermediateDirectories: true)
+        let file = Self.signedFolder.appendingPathComponent("\(name.replacingOccurrences(of: "/", with: "-")) signed.ipa")
+        try? FileManager.default.removeItem(at: file)
+        altload_install_session_keep_ipa(session, file.path)
+        return file
+    }
+
+    private func takeSigned(_ file: URL?) {
+        signedIPA = file.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
     }
 
     /// Tells the core about the IPA's changes, if there are any.
@@ -890,6 +942,9 @@ final class InstallController: ObservableObject {
         Task { await run(pending.credentials, target: pending.target, ipaOverride: pending.ipa, skipVPNCheck: skipCheck) }
     }
 
+    /// AltLoad is installing itself: it goes to the Home Screen once the install starts.
+    @Published private(set) var steppingAside = false
+
     /// Set while a refresh runs with nobody watching (AutoRefresh): prompts are
     /// declined instead of shown, and the reason kept here.
     private var quiet = false
@@ -963,7 +1018,7 @@ final class InstallController: ObservableObject {
     /// Signs and installs the open custom-IPA flow with a certificate the user picked,
     /// instead of an Apple ID. No sign-in: the certificate and its profile are enough.
     func installWithCertificate(_ cert: PickedCertificate) {
-        guard !isBusy, let target = flow.map(separated), case .ipa(let url) = target else { return }
+        guard !isBusy, let target = flow.map(separated), target.takesCertificate, case .ipa(let url) = target else { return }
         signingCert = cert
         Task { await runCert(cert, ipa: url) }
     }
@@ -1043,6 +1098,8 @@ final class InstallController: ObservableObject {
         let deviceName = UIDevice.current.name
         let extensionsMode = Int32(ExtensionsMode.saved.rawValue)
         customize(session, ipa: ipa)
+        let kept = keepSigned(session, name: InstallTarget.ipa(ipa).title)
+        defer { takeSigned(kept) }
         let p12Path = CertStore.p12URL(cert.id).path
         let profilePath = CertStore.profileURL(cert.id).path
         let password = cert.password
@@ -1195,6 +1252,20 @@ final class InstallController: ObservableObject {
             }
         }
 
+        // Installing itself again closes AltLoad, so that's never done behind the user's back.
+        let replacesItself = other == nil && target.store == .altload && SelfApp.isSelf(existing?.bundleID)
+        if replacesItself, quiet {
+            fail(String(localized: "AltLoad has to close to install itself again. Open it and refresh it by hand."), credentials: credentials)
+            return
+        }
+        let keepAlive = KeepAlive()
+        if replacesItself { keepAlive.startAudio() }
+        steppingAside = replacesItself
+        defer {
+            steppingAside = false
+            if replacesItself { keepAlive.stopAudio() }
+        }
+
         // 1. The IPA.
         let ipa: URL
         if let ipaOverride {
@@ -1321,6 +1392,18 @@ final class InstallController: ObservableObject {
                 if other == nil { pin(chosen, for: store) }
             }
             app.appleID = credentials.email
+            // Another copy of AltLoad, now with the user's own Apple ID: it takes over from this one.
+            if target.store == .altload, !SelfApp.isSelf(app.bundleID), let mine = PairingStore.shared.selfPairing, other == nil {
+                enter(.pairing)
+                phase = .working(String(localized: "Moving your settings over…"), nil)
+                do {
+                    try await SelfHandover.give(to: app.bundleID, pairing: mine.fileURL)
+                    notes.append(String(localized: "The new AltLoad has your settings, your apps and this iPhone's pairing file. Open it once, then you can delete this one."))
+                } catch {
+                    AppLog.shared.error(.install, "Couldn't hand over to the new AltLoad: \(error.localizedDescription)")
+                    notes.append(String(localized: "Your settings couldn't be moved to the new AltLoad. Use Settings › Backup & Restore, and pair again there."))
+                }
+            }
             // Someone else's iPhone keeps track of its own apps.
             if other != nil {
                 lastInstallDuration = Date().timeIntervalSince(started)
@@ -1371,9 +1454,11 @@ final class InstallController: ObservableObject {
     /// Whether a refresh of `app` can be a new profile instead of a new install: nothing
     /// newer to install, no entitlements to add, the same Apple ID, and not revoked.
     private func canRenew(_ app: InstalledApp, target: InstallTarget, credentials: AppleIDCredentials) async -> Bool {
-        guard RefreshMode.saved == .smart, !AutoRefresh.shared.revoked.contains(app.bundleID),
+        let itself = quiet && SelfApp.isSelf(app.bundleID)
+        guard !reinstalls, !keepsSigned, RefreshMode.saved == .smart || itself, !AutoRefresh.shared.revoked.contains(app.bundleID),
               let signer = app.appleID, signer.caseInsensitiveCompare(credentials.email) == .orderedSame else { return false }
         let freeTeam = TeamSettings.shared.isFreeTeam(for: credentials.email)
+        if itself { return true }
         guard EntitlementSettings.shared.requestValue(for: app.bundleID, freeTeam: freeTeam).isEmpty else { return false }
         guard case .store(let store) = target else {
             guard case .ipa(let url) = target else { return false }
@@ -1512,6 +1597,10 @@ final class InstallController: ObservableObject {
         }
     }
 
+    private func historyName(_ target: InstallTarget) -> String {
+        apps.first { $0.refreshTarget == target }?.name ?? target.title
+    }
+
     private func logPhase(_ old: Phase) {
         guard phase != old else { return }
         switch phase {
@@ -1521,11 +1610,23 @@ final class InstallController: ObservableObject {
             let until = app.expiration?.formatted(date: .abbreviated, time: .omitted) ?? "?"
             let took = lastInstallDuration.map { String(format: " in %.0f s", $0) } ?? ""
             AppLog.shared.info(.install, "Installed \(app.name) \(app.version) (\(app.bundleID)) with team \(app.teamName ?? app.teamID)\(took), valid until \(until)")
+            RefreshHistory.shared.add(app.name, problem: nil, automatic: quiet)
+            if AppOpener.opensAfterInstall, !quiet, otherDevice == nil, !keepsSigned, !InstallQueue.shared.isActive, app.store?.needsJIT != true, !SelfApp.isSelf(app.bundleID) {
+                Task {
+                    do { try await AppOpener.open(app) } catch {
+                        AppLog.shared.error(.install, "Couldn't open \(app.name): \(error.localizedDescription)")
+                        notes.append(String(localized: "\(app.name) couldn't be opened by itself. Open it from the Home Screen."))
+                    }
+                }
+            }
             if let granted = app.grantedEntitlements {
                 AppLog.shared.info(.install, "Profile entitlements: \(granted.joined(separator: ", "))")
             }
         case .failed(let message):
             AppLog.shared.error(.install, "Install failed at \(step): \(message)")
+            if let name = current.map({ historyName($0.target) }) {
+                RefreshHistory.shared.add(name, problem: quietStop ?? message, automatic: quiet)
+            }
         case .idle:
             switch old {
             case .checking, .downloading, .working, .switchVPN: AppLog.shared.info(.install, "Install cancelled")
@@ -1567,6 +1668,8 @@ final class InstallController: ObservableObject {
             teamID.withCString { altload_install_session_set_team(session, $0) }
         }
         if customIPA { customize(session, ipa: ipa) }
+        let kept = keepSigned(session, name: fallbackName)
+        defer { takeSigned(kept) }
         altload_install_session_give_sign_in(session, handsOver)
         // Off when null. The UDID saves a switch; the core looks in the pairing file too.
         if pauses { (UserDefaults.standard.string(forKey: Self.udidKey) ?? "").withCString { altload_install_session_pause_for_vpn(session, $0) } }
@@ -1719,6 +1822,14 @@ final class InstallController: ObservableObject {
             enter(.sign, value)
         } else if lower.hasPrefix("installing") {
             enter(.install, value)
+            if steppingAside {
+                steppingAside = false
+                Task {
+                    // Long enough to read why AltLoad closes.
+                    try? await Task.sleep(for: .seconds(3))
+                    SelfApp.stepAside()
+                }
+            }
         } else {
             enter(.link, value)
         }
@@ -1763,7 +1874,44 @@ final class InstallController: ObservableObject {
         }
     }
 
+    // MARK: - AltLoad itself
+
+    /// Lists this copy of AltLoad with the other apps when an Apple ID signed it, so it's
+    /// refreshed and reminded about like them. altpair installs it, and nothing recorded that.
+    func adoptSelf() {
+        guard let me = SelfApp.current else { return }
+        let before = apps.first { $0.bundleID == me.bundleID }
+        // Renewing puts a newer profile on the iPhone than the one inside the app.
+        if let before, before.version == me.version, let known = before.expiration, known >= me.expiration { return }
+        let renewed = before?.expiration.map { $0 > me.expiration } ?? false
+        var app = InstalledApp(
+            bundleID: me.bundleID, name: "AltLoad", version: me.version, teamID: me.teamID,
+            expiration: renewed ? before?.expiration : me.expiration, installedAt: me.signedAt ?? .now)
+        app.appleID = before?.appleID ?? (AppleIDStore.email.isEmpty ? nil : AppleIDStore.email)
+        app.certificates = renewed ? before?.certificates : me.certificates
+        app.channel = StoreApp.altload.rawValue
+        app.teamName = me.teamName
+        app.signedAt = renewed ? before?.signedAt : me.signedAt
+        apps.removeAll { $0.bundleID == app.bundleID }
+        apps.append(app)
+        save()
+        scheduleExpiryReminder(for: app)
+        AppLog.shared.info(.install, "AltLoad itself is signed until \(me.expiration.formatted(date: .abbreviated, time: .omitted))")
+    }
+
+    /// The Apple ID wasn't known yet when AltLoad was listed.
+    func fillInOwnAppleID() {
+        guard let index = apps.firstIndex(where: { SelfApp.isSelf($0.bundleID) && $0.appleID == nil }), !AppleIDStore.email.isEmpty else { return }
+        apps[index].appleID = AppleIDStore.email
+        save()
+    }
+
     // MARK: - Reminder
+
+    /// After the reminder's settings changed.
+    func rescheduleReminders() {
+        apps.forEach(scheduleExpiryReminder)
+    }
 
     private func reminderID(_ app: InstalledApp) -> String {
         "altload.expiry.\(app.store?.base.rawValue ?? app.bundleID)"
@@ -1773,9 +1921,7 @@ final class InstallController: ObservableObject {
         let center = UNUserNotificationCenter.current()
         // "altload.expiry" was AltLoad 1.0's single AltStore reminder.
         center.removePendingNotificationRequests(withIdentifiers: ["altload.expiry", reminderID(app)])
-        guard let expiration = app.expiration else { return }
-        let fireDate = expiration.addingTimeInterval(-app.refreshWindow / 2)
-        guard fireDate > .now else { return }
+        guard ExpiryReminder.isOn, !isDeactivated(app), let expiration = app.expiration, let fireDate = ExpiryReminder.date(for: app) else { return }
 
         let identifier = reminderID(app)
         let refreshesItself = AutoRefresh.shared.enabled

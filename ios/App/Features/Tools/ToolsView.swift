@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum ToolRoute: Hashable {
-    case altServer, pair, pairingToApps, entitlements, appIDs, certificates, jit, location, deviceApps, otherDevice
+    case altServer, pair, pairingToApps, entitlements, appIDs, certificates, portal, jit, location, deviceApps, otherDevice
 }
 
 /// Lets other screens open a tool (e.g. "Go to Pair" from Install).
@@ -36,8 +36,7 @@ struct ToolsView: View {
                     .init(.altServer, String(localized: "AltServer"), active: altServer.isRunning),
                 ])
                 section("Apple ID", [
-                    .init(.certificates, String(localized: "Certificates")),
-                    .init(.appIDs, String(localized: "App IDs")),
+                    .init(.portal, String(localized: "Developer Portal")),
                     .init(.entitlements, String(localized: "Entitlements"), active: !entitlements.enabled.isEmpty),
                 ])
             }
@@ -52,6 +51,7 @@ struct ToolsView: View {
                 case .entitlements: EntitlementsView()
                 case .appIDs: AppIDsView()
                 case .certificates: CertificatesView()
+                case .portal: DeveloperPortalView()
                 case .jit: JITView()
                 case .location: LocationView()
                 case .deviceApps: DeviceAppsView()

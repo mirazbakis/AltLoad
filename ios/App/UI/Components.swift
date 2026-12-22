@@ -712,8 +712,15 @@ struct AuroraScreen<Content: View>: View {
                 .padding(.bottom, 32)
                 .frame(maxWidth: .infinity)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .scrollBounceBehavior(Self.bounces)
         }
+    }
+
+    /// On iOS 17 a screen about as tall as its content stops scrolling once its title
+    /// shrinks: it fits then, so scrolling is turned off and never comes back (#40).
+    private static var bounces: ScrollBounceBehavior {
+        if #available(iOS 18, *) { return .basedOnSize }
+        return .always
     }
 }
 

@@ -65,9 +65,11 @@ pub use install::{
 use std::ffi::{c_char, c_void, CStr, CString};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::ptr;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 use idevice::remote_pairing::{
-    PairableHost, PairableHostInfo, RpPairingFile, RpPairingSocket,
+    PairableHost, PairableHostInfo, PeerDevice, RpPairingFile, RpPairingSocket,
 };
 use tokio::net::TcpListener;
 
@@ -117,6 +119,7 @@ struct Callbacks {
     ctx: *mut c_void,
 }
 unsafe impl Send for Callbacks {}
+unsafe impl Sync for Callbacks {}
 
 unsafe fn opt_str(p: *const c_char, default: &str) -> String {
     if p.is_null() {
@@ -214,14 +217,31 @@ fn plain_listener(addr: SocketAddr) -> std::io::Result<TcpListener> {
     }
 }
 
+/// How long a connected device gets to ask for a code, and the user to type it.
 const CODE_REQUEST_LIMIT: std::time::Duration = std::time::Duration::from_secs(45);
 const CODE_ENTRY_LIMIT: std::time::Duration = std::time::Duration::from_secs(5 * 60);
+/// Codes shown before pairing gives up.
+const CODES_PER_RUN: u32 = 6;
+/// Connections that end before a code before pairing gives up.
+const DROPS_PER_RUN: u32 = 25;
 
 static PAIRING_IDENTITY: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+static PAIRING_NOTES: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 static PAIRING_CANCEL: tokio::sync::Notify = tokio::sync::Notify::const_new();
 
-/// The identifier the next `altload_run_host` pairs as, instead of the one every
-/// AltLoad shares. NULL or "" goes back to that one.
+/// What happened during the last `altload_run_host`, one line each, for the log.
+/// Free with altload_string_free.
+#[no_mangle]
+pub extern "C" fn altload_pairing_notes() -> *mut c_char {
+    cstr(PAIRING_NOTES.lock().unwrap().join("\n"))
+}
+
+fn pairing_note(note: String) {
+    PAIRING_NOTES.lock().unwrap().push(note);
+}
+
+/// The identifier the next `altload_run_host` pairs as. NULL or "" makes a new one,
+/// which is also what each run after that does.
 #[no_mangle]
 pub unsafe extern "C" fn altload_set_pairing_identity(identifier: *const c_char) {
     let identifier = opt_str(identifier, "");
@@ -280,88 +300,148 @@ async fn run(
     // The tunnel search must not take this listener for remotepairingd.
     let _own = OwnPort::new(port);
 
-    // Host identity. A production app should persist both the pairing file and
-    // `host_info.alt_irk` so already-paired devices keep working.
-    let mut pairing_file = RpPairingFile::generate(&name);
-    // The identifier comes from the name, so every AltLoad would pair as the same host,
-    // and pairing someone else's iPhone would replace what their own AltLoad saved.
-    if let Some(identifier) = PAIRING_IDENTITY.lock().unwrap().take() {
-        pairing_file.identifier = identifier;
-    }
-    let host_info = PairableHostInfo::generate(&name, &model);
-    let host_alt_irk = host_info.alt_irk;
-    let service_identifier = pairing_file.identifier.clone();
-
-    // Hand advertising to Swift (NetService) — upstream did this with mdns-sd.
-    emit_ready(&cbs, &service_identifier, port, &host_info);
-
-    // Wait for a device to connect and drive pairing.
-    let announcement = announce::enabled().then(|| announce::Announcement {
-        host: format!("altload-{}", service_identifier.get(..8).unwrap_or("host")),
-        instance: service_identifier.clone(),
-        port,
-        txt: host_info.mdns_txt_records(&service_identifier),
-    });
-    let accepted = async {
-        match &announcement {
-            Some(a) => tokio::select! {
-                accepted = listener.accept() => accepted,
-                never = a.keep_announcing() => match never {},
-            },
-            None => listener.accept().await,
-        }
-    };
+    PAIRING_NOTES.lock().unwrap().clear();
+    // Set up before anything can cancel, so a Cancel that comes early isn't missed.
     let cancel = PAIRING_CANCEL.notified();
     tokio::pin!(cancel);
-    let accepted = tokio::select! {
-        accepted = accepted => Some(accepted),
-        _ = &mut cancel => None,
-    };
-    if let Some(a) = &announcement {
-        a.withdraw();
-    }
-    let (stream, _peer) = accepted.ok_or("Cancelled.")?.map_err(|e| format!("accept failed: {e}"))?;
+    cancel.as_mut().enable();
 
-    let socket = RpPairingSocket::new_device(stream);
-    let mut host = PairableHost::new(socket, host_info);
+    let mut wanted = PAIRING_IDENTITY.lock().unwrap().take();
+    let (mut codes, mut drops) = (0, 0);
+    loop {
+        // A new identity each time. The library makes one from the name, so every AltLoad
+        // was the same host with other keys: an iPhone that had paired before asked to
+        // verify that old pairing, which no longer could work, and never showed a code.
+        let mut pairing_file = RpPairingFile::generate(&name);
+        pairing_file.identifier = wanted.take().unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+        let host_info = PairableHostInfo::generate(&name, &model);
+        let id = pairing_file.identifier.clone();
+        let _announcing = announce::enabled().then(|| Announcing::start(&id, port, &host_info));
+        emit_ready(&cbs, &id, port, &host_info);
 
-    // idevice waits on the device without a limit, so a device that stalls would hold
-    // the pairing for good.
-    let code_shown = std::sync::Arc::new(tokio::sync::Notify::new());
-    let shown = code_shown.clone();
-    let conversation = host.accept(&mut pairing_file, move |pin| async move {
-        if let Some(cb) = cbs.pin {
-            if let Ok(c) = CString::new(pin) {
-                cb(c.as_ptr(), cbs.ctx);
+        let mut waiting: Option<tokio::net::TcpStream> = None;
+        loop {
+            let stream = match waiting.take() {
+                Some(stream) => stream,
+                None => tokio::select! {
+                    accepted = listener.accept() => accepted.map_err(|e| format!("accept failed: {e}"))?.0,
+                    _ = &mut cancel => return Err("Cancelled.".into()),
+                },
+            };
+            let shown = Arc::new(AtomicBool::new(false));
+            let attempt = talk(stream, host_info.clone(), &mut pairing_file, &cbs, shown.clone());
+            let ended = tokio::select! {
+                ended = attempt => ended,
+                // Settings connects again when a first try went nowhere, and would wait
+                // behind it.
+                newer = newer_connection(&listener, &shown) => {
+                    waiting = Some(newer);
+                    Err("the device connected again".to_string())
+                }
+                _ = &mut cancel => return Err("Cancelled.".into()),
+            };
+            let why = match ended {
+                Ok(peer) => {
+                    pairing_file
+                        .write_to_file(&out_path)
+                        .await
+                        .map_err(|e| format!("failed to write pairing file: {e}"))?;
+                    return Ok(Paired {
+                        name: peer.name,
+                        model: peer.model,
+                        udid: peer.remotepairing_udid,
+                        path: out_path,
+                        host_alt_irk_hex: hex(&host_info.alt_irk),
+                    });
+                }
+                Err(why) => why,
+            };
+            pairing_note(format!("A connection ended {} the code: {why}", if shown.load(Ordering::SeqCst) { "after" } else { "before" }));
+            if shown.load(Ordering::SeqCst) {
+                codes += 1;
+                if codes >= CODES_PER_RUN {
+                    return Err("The code wasn't accepted. Start pairing again.".into());
+                }
+                // The code on screen is used up; the next connection gets another.
+                emit_ready(&cbs, &id, port, &host_info);
+            } else {
+                drops += 1;
+                if drops >= DROPS_PER_RUN {
+                    return Err(format!("The device connected but never asked for a code ({why}). Restart it and try again."));
+                }
+            }
+            if why.contains("pair-verify") {
+                break;
             }
         }
-        shown.notify_one();
+    }
+}
+
+/// Announces the host over loopback until dropped.
+struct Announcing(announce::Announcement, tokio::task::JoinHandle<()>);
+
+impl Announcing {
+    fn start(id: &str, port: u16, info: &PairableHostInfo) -> Self {
+        let a = announce::Announcement {
+            host: format!("altload-{}", id.get(..8).unwrap_or("host")),
+            instance: id.to_string(),
+            port,
+            txt: info.mdns_txt_records(id),
+        };
+        let sending = a.clone();
+        Self(a, tokio::spawn(async move { match sending.keep_announcing().await {} }))
+    }
+}
+
+impl Drop for Announcing {
+    fn drop(&mut self) {
+        self.1.abort();
+        self.0.withdraw();
+    }
+}
+
+/// Resolves with another connection, but only while no code is on screen.
+async fn newer_connection(listener: &TcpListener, code_shown: &AtomicBool) -> tokio::net::TcpStream {
+    loop {
+        match listener.accept().await {
+            Ok((stream, _)) if !code_shown.load(Ordering::SeqCst) => return stream,
+            Ok(_) => {}
+            Err(_) => tokio::time::sleep(std::time::Duration::from_millis(500)).await,
+        }
+    }
+}
+
+/// One device's pairing conversation, from its handshake to its identity.
+async fn talk(
+    stream: tokio::net::TcpStream,
+    host_info: PairableHostInfo,
+    pairing_file: &mut RpPairingFile,
+    cbs: &Callbacks,
+    code_shown: Arc<AtomicBool>,
+) -> Result<PeerDevice, String> {
+    let mut host = PairableHost::new(RpPairingSocket::new_device(stream), host_info);
+    let asked = Arc::new(tokio::sync::Notify::new());
+    let (tell, flag) = (asked.clone(), code_shown);
+    let conversation = host.accept(pairing_file, move |pin| async move {
+        flag.store(true, Ordering::SeqCst);
+        if let (Some(cb), Ok(pin)) = (cbs.pin, CString::new(pin)) {
+            cb(pin.as_ptr(), cbs.ctx);
+        }
+        tell.notify_one();
     });
+    // idevice waits on the device without a limit, so a device that stalls would hold
+    // the pairing for good.
     let too_slow = async {
-        if tokio::time::timeout(CODE_REQUEST_LIMIT, code_shown.notified()).await.is_err() {
-            return "The device connected but didn't ask for a code. Try again.";
+        if tokio::time::timeout(CODE_REQUEST_LIMIT, asked.notified()).await.is_err() {
+            return "it never asked for a code";
         }
         tokio::time::sleep(CODE_ENTRY_LIMIT).await;
-        "The code wasn't entered in time. Try again."
+        "the code wasn't entered in time"
     };
-    let peer = tokio::select! {
-        done = conversation => done.map_err(|e| format!("pairing failed: {e}"))?,
-        why = too_slow => return Err(why.to_string()),
-        _ = &mut cancel => return Err("Cancelled.".into()),
-    };
-
-    pairing_file
-        .write_to_file(&out_path)
-        .await
-        .map_err(|e| format!("failed to write pairing file: {e}"))?;
-
-    Ok(Paired {
-        name: peer.name,
-        model: peer.model,
-        udid: peer.remotepairing_udid,
-        path: out_path,
-        host_alt_irk_hex: hex(&host_alt_irk),
-    })
+    tokio::select! {
+        done = conversation => done.map_err(|e| e.to_string()),
+        why = too_slow => Err(why.to_string()),
+    }
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -457,4 +537,99 @@ pub extern "C" fn altload_loopback_config() -> *mut c_char {
 #[no_mangle]
 pub extern "C" fn altload_loopback_error() -> *mut c_char {
     cstr(loopback::last_error())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    static READY: std::sync::Mutex<Vec<(String, u16)>> = std::sync::Mutex::new(Vec::new());
+    static PINS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+    extern "C" fn on_ready(_: *mut c_void, id: *const c_char, port: u16, _: *const *const c_char, _: *const *const c_char, _: usize) {
+        READY.lock().unwrap().push((unsafe { CStr::from_ptr(id) }.to_string_lossy().into_owned(), port));
+    }
+
+    extern "C" fn on_pin(pin: *const c_char, _: *mut c_void) {
+        PINS.lock().unwrap().push(unsafe { CStr::from_ptr(pin) }.to_string_lossy().into_owned());
+    }
+
+    async fn until(mut done: impl FnMut() -> bool) {
+        for _ in 0..200 {
+            if done() {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        panic!("timed out");
+    }
+
+    async fn send(socket: &mut tokio::net::TcpStream, value: serde_json::Value, number: u32) {
+        let body = serde_json::json!({
+            "message": { "plain": { "_0": value } }, "originatedBy": "host", "sequenceNumber": number,
+        }).to_string();
+        socket.write_all(b"RPPairing").await.unwrap();
+        socket.write_all(&(body.len() as u16).to_be_bytes()).await.unwrap();
+        socket.write_all(body.as_bytes()).await.unwrap();
+    }
+
+    fn handshake(verify: bool) -> serde_json::Value {
+        serde_json::json!({ "request": { "_0": { "handshake": { "_0": {
+            "hostOptions": { "attemptPairVerify": verify }, "wireProtocolVersion": 26,
+        } } } } })
+    }
+
+    /// Plays the device: goes as far as asking for a code.
+    async fn ask_for_code(port: u16) -> tokio::net::TcpStream {
+        let mut socket = tokio::net::TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        send(&mut socket, handshake(false), 0).await;
+        let mut head = [0; 11];
+        socket.read_exact(&mut head).await.unwrap();
+        assert_eq!(&head[..9], b"RPPairing");
+        let mut body = vec![0; u16::from_be_bytes([head[9], head[10]]) as usize];
+        socket.read_exact(&mut body).await.unwrap();
+        // TLV8: state 1.
+        let m1 = base64::Engine::encode(&base64::prelude::BASE64_STANDARD, [6u8, 1, 1]);
+        send(&mut socket, serde_json::json!({ "event": { "_0": { "pairingData": { "_0": {
+            "data": m1, "startNewSession": true, "kind": "setupManualPairing",
+        } } } } }), 1).await;
+        socket
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn pairing_keeps_going_until_a_code_is_asked_for() {
+        let cbs = Callbacks { ready: Some(on_ready), pin: Some(on_pin), ctx: ptr::null_mut() };
+        let out = std::env::temp_dir().join("altload-pairing-test.plist").to_string_lossy().into_owned();
+        let host = tokio::spawn(run("127.0.0.1".into(), 0, "AltLoad".into(), "Mac17,7".into(), out, cbs));
+        until(|| READY.lock().unwrap().len() == 1).await;
+        let (first, port) = READY.lock().unwrap()[0].clone();
+
+        // A connection that says nothing and goes, then one that asks to verify an old pairing.
+        drop(tokio::net::TcpStream::connect(("127.0.0.1", port)).await.unwrap());
+        let mut old = tokio::net::TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        send(&mut old, handshake(true), 0).await;
+        until(|| READY.lock().unwrap().len() == 2).await;
+        let (second, same_port) = READY.lock().unwrap()[1].clone();
+        assert_ne!(first, second, "a new host, which the device pairs with from the start");
+        assert_eq!(port, same_port);
+
+        // One that hangs doesn't hold up the next, which gets a code.
+        let hanging = tokio::net::TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        let asked = ask_for_code(port).await;
+        until(|| PINS.lock().unwrap().len() == 1).await;
+        drop(hanging);
+
+        // Leaving at the code keeps the host, and the next try gets another code.
+        drop(asked);
+        until(|| READY.lock().unwrap().len() == 3).await;
+        assert_eq!(READY.lock().unwrap()[2].0, second);
+        let _asked = ask_for_code(port).await;
+        until(|| PINS.lock().unwrap().len() == 2).await;
+
+        altload_cancel_host();
+        assert_eq!(host.await.unwrap().err().as_deref(), Some("Cancelled."));
+        assert!(PAIRING_NOTES.lock().unwrap().iter().any(|n| n.contains("pair-verify")));
+    }
 }

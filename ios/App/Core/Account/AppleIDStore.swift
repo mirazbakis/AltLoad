@@ -118,6 +118,11 @@ enum AppleIDStore {
         guard let json = try? JSONDecoder().decode([String: String?].self, from: data),
               let account = json["email"] ?? nil, let password = json["password"] ?? nil, !account.isEmpty, !password.isEmpty else { return }
         if email.isEmpty { email = account }
+        // Its certificate too: a free Apple ID has no room for a second one, and revoking the
+        // first would stop AltLoad itself.
+        if !hasSigningKey(for: account), let text = json["certificate"] ?? nil, let p12 = Data(base64Encoded: text) {
+            CertificateHandoff.keep(p12, password: (json["certificatePassword"] ?? nil) ?? "", for: account)
+        }
         guard self.password(for: account) == nil, email.caseInsensitiveCompare(account) == .orderedSame else { return }
         savePassword(password, for: email)
         AppLog.shared.info(.app, "Signed in with the Apple ID that installed AltLoad")

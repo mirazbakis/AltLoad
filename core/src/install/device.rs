@@ -66,6 +66,11 @@ use super::{
 ///   (a value can also be {"hex":"…"} for data; with "unless":"key", nothing is written
 ///   when the plist already has that key)
 ///   {"op":"device_udid"}
+///   {"op":"launch_app","bundleId":"com.x","ddiDir":"/…/DDI"}: brings it to the front
+///   {"op":"device_info"}: what it is, and what's ready on it
+///   {"op":"list_profiles"} → [{uuid,name,bundleId,teamId,teamName,expires,free,devices}]
+///   {"op":"save_profile","uuid":"…","path":"/…"}  {"op":"remove_profile","uuid":"…"}
+///   {"op":"backup_app_data","bundleId":"com.x","dir":"/…"} → {"bytes":n,"shared":bool}: a copy, the app stays
 ///   {"op":"developer_mode","action":"status"|"reveal"|"enable"} → {"on":bool}. "reveal" shows
 ///   the switch in iOS Settings; "enable" restarts the device, and iOS refuses it with a passcode set.
 ///
@@ -230,7 +235,61 @@ async fn run(
         "restore_app_data" => {
             let bundle_id = string_field(&request, "bundleId")?;
             let dir = string_field(&request, "dir")?;
-            super::appdata::restore(&mut adapter, &mut handshake, &bundle_id, Path::new(&dir), cbs).await
+            let keep = request.get("keep").and_then(|v| v.as_bool()).unwrap_or(false);
+            super::appdata::restore(&mut adapter, &mut handshake, &bundle_id, Path::new(&dir), keep, cbs).await
+        }
+        "backup_app_data" => {
+            let bundle_id = string_field(&request, "bundleId")?;
+            let dir = string_field(&request, "dir")?;
+            super::appdata::back_up(&mut adapter, &mut handshake, &bundle_id, Path::new(&dir), cbs).await
+        }
+        "launch_app" => {
+            let bundle_id = string_field(&request, "bundleId")?;
+            ensure_ddi(&mut adapter, &mut handshake, &string_field(&request, "ddiDir")?, cbs).await?;
+            launch(&mut adapter, &mut handshake, &bundle_id, false, cbs).await?;
+            Ok(serde_json::json!({ "ok": true }))
+        }
+        "list_profiles" => {
+            cbs.progress("Reading this device's profiles…", -1.0);
+            let mut mis = misagent(&mut adapter, &mut handshake).await?;
+            let all = mis.copy_all().await.map_err(|e| err("Couldn't list provisioning profiles", e))?;
+            let mut list: Vec<Profile> = all.into_iter().filter_map(Profile::parse).collect();
+            list.sort_by_key(|p| p.expires);
+            Ok(list.iter().map(Profile::json).collect())
+        }
+        "save_profile" | "remove_profile" => {
+            let uuid = string_field(&request, "uuid")?;
+            let mut mis = misagent(&mut adapter, &mut handshake).await?;
+            let all = mis.copy_all().await.map_err(|e| err("Couldn't list provisioning profiles", e))?;
+            let found = all.into_iter().filter_map(Profile::parse).find(|p| p.uuid == uuid);
+            let profile = found.ok_or("That profile isn't on this device any more.")?;
+            if op == "save_profile" {
+                let path = string_field(&request, "path")?;
+                std::fs::write(path, &profile.data).map_err(|e| err("Couldn't save the profile", e))?;
+            } else {
+                if protect.contains(&profile.bundle_id) {
+                    return Err("That's AltLoad's own profile. Without it AltLoad doesn't open.".into());
+                }
+                mis.remove(&uuid).await.map_err(|e| err("Couldn't remove the profile", e))?;
+            }
+            Ok(serde_json::json!({ "ok": true }))
+        }
+        "device_info" => {
+            let property = |name: &str| {
+                handshake.properties.get(name).and_then(|v| v.as_string()).unwrap_or_default().to_string()
+            };
+            let (product, version, build, services) =
+                (property("ProductType"), property("OSVersion"), property("BuildVersion"), handshake.services.len());
+            // Each is only a detail: one that can't be read is left out.
+            let mounted = installed_ddi(&mut adapter, &mut handshake).await.ok().map(|image| image.is_some());
+            let developer_mode = match amfi(&mut adapter, &mut handshake).await {
+                Ok(mut amfi) => amfi.get_developer_mode_status().await.ok(),
+                Err(_) => None,
+            };
+            Ok(serde_json::json!({
+                "product": product, "version": version, "build": build, "services": services,
+                "diskImage": mounted, "developerMode": developer_mode,
+            }))
         }
         "ddi_status" => {
             let mounted = installed_ddi(&mut adapter, &mut handshake)
@@ -455,6 +514,7 @@ fn unpack(ipa: &Path) -> Result<(PathBuf, PathBuf), String> {
     let file = std::fs::File::open(ipa).map_err(|e| err("Couldn't open the app", e))?;
     let mut archive = zip::ZipArchive::new(file).map_err(|e| err("Not a valid IPA", e))?;
     archive.extract(&work).map_err(|e| err("Couldn't unpack the app", e))?;
+    super::bundle::make_writable(&work);
     let app = std::fs::read_dir(work.join("Payload"))
         .map_err(|e| err("IPA has no Payload folder", e))?
         .filter_map(Result::ok)
@@ -505,6 +565,18 @@ pub(super) struct Profile {
 }
 
 impl Profile {
+    fn json(&self) -> serde_json::Value {
+        let find = |needle: &[u8]| self.data.windows(needle.len()).position(|w| w == needle);
+        let range = find(b"<?xml").zip(find(b"</plist>").map(|end| end + b"</plist>".len()));
+        let dict = range.and_then(|(a, b)| plist::from_bytes::<plist::Dictionary>(&self.data[a..b]).ok()).unwrap_or_default();
+        let text = |key: &str| dict.get(key).and_then(|v| v.as_string()).unwrap_or_default().to_string();
+        serde_json::json!({
+            "uuid": self.uuid, "name": text("Name"), "bundleId": self.bundle_id, "teamId": self.team_id,
+            "teamName": text("TeamName"), "expires": self.expires, "free": self.free, "devices": self.devices.len(),
+            "entitlements": super::plist_to_json(&plist::Value::Dictionary(self.entitlements.clone())),
+        })
+    }
+
     pub(super) fn parse(data: Vec<u8>) -> Option<Self> {
         let find = |needle: &[u8]| data.windows(needle.len()).position(|w| w == needle);
         let start = find(b"<?xml")?;
@@ -810,6 +882,16 @@ pub(super) async fn launch_suspended(
     bundle_id: &str,
     cbs: Callbacks,
 ) -> Result<(u64, RemoteServerClient<Box<dyn idevice::ReadWrite>>), String> {
+    launch(adapter, handshake, bundle_id, true, cbs).await
+}
+
+async fn launch(
+    adapter: &mut AdapterHandle,
+    handshake: &mut RsdHandshake,
+    bundle_id: &str,
+    suspended: bool,
+    cbs: Callbacks,
+) -> Result<(u64, RemoteServerClient<Box<dyn idevice::ReadWrite>>), String> {
     cbs.progress("Launching the app…", -1.0);
     let mut server = RemoteServerClient::connect_rsd(adapter, handshake)
         .await
@@ -823,7 +905,7 @@ pub(super) async fn launch_suspended(
             .await
             .map_err(|e| err("Couldn't open process control", e))?;
         process
-            .launch_app(bundle_id, None, None, true, true)
+            .launch_app(bundle_id, None, None, suspended, true)
             .await
             .map_err(|e| err("Couldn't launch the app", e))?
     };

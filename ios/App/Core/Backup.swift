@@ -21,8 +21,8 @@ enum Backup {
             "store.selected": .string, "vpn.targetIP": .string,
             "autoRefresh.enabled": .bool, "vpn.pauseToSwitch": .bool, "signIn.handOver": .bool,
             "vpn.keepAnswering": .bool, "altserver.enabled": .bool, "altserver.keepAwake": .bool,
-            "update.automatic": .bool, "keepAlive.audio": .bool, "keepAlive.location": .bool,
-            "install.extensionsMode": .int,
+            "update.automatic": .bool, "reminder.enabled": .bool, "reminder.daysBefore": .int, "keepAlive.audio": .bool, "keepAlive.location": .bool,
+            "install.extensionsMode": .int, "install.openAfter": .bool, "install.review": .bool, "mobileData.method": .string,
             "entitlements.enabled": .strings, "jit.pinned": .strings,
             "entitlements.overrides": .mapOfStrings,
             "account.teamSelection": .map, "jit.scriptForApp": .map, "jit.knownApps": .map,
@@ -204,7 +204,8 @@ enum Backup {
         for url in contents.sources + files where !AppSources.shared.contains(url) { AppSources.shared.urls.append(url) }
 
         if withApps {
-            let here = InstallController.shared.apps
+            // Read from the settings: this also runs before the install controller exists.
+            let here = defaults.data(forKey: appsKey).flatMap { try? JSONDecoder().decode([InstalledApp].self, from: $0) } ?? []
             let known = Set(here.map(\.bundleID))
             let all = here + contents.apps.filter { !known.contains($0.bundleID) }
             defaults.set(try JSONEncoder().encode(all), forKey: appsKey)

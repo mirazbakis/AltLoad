@@ -27,7 +27,9 @@ struct InstallFlowView: View {
     @ObservedObject private var jit = JITCenter.shared
     @AppStorage(ExtensionsMode.defaultsKey) private var extensionsRaw = ExtensionsMode.keep.rawValue
     @AppStorage(SignInHandover.defaultsKey) private var handOver = true
+    @AppStorage(AppOpener.afterInstallKey) private var opensAfter = false
     @State private var showAdvanced = false
+    @State private var makingRoom = false
     @FocusState private var focus: Field?
 
     private enum Field { case email, password }
@@ -81,9 +83,13 @@ struct InstallFlowView: View {
                 .auroraTheme()
         }
         .onAppear {
+            if controller.keepsSigned { showAdvanced = true }
             if password.isEmpty, !email.isEmpty, let saved = AppleIDStore.password(for: email) {
                 password = saved
             }
+        }
+        .sheet(isPresented: $makingRoom) {
+            AppLimitSheet { controller.reset() }.auroraTheme()
         }
         .sheet(isPresented: $vpnGuide.isPresented) {
             VPNGuideView {
@@ -134,6 +140,10 @@ struct InstallFlowView: View {
             }
         }
         .padding(.top, 8)
+    }
+
+    private var replacesItself: Bool {
+        target.store == .altload && SelfApp.current != nil && controller.otherDevice == nil
     }
 
     private var iconURL: URL? {
@@ -298,6 +308,9 @@ struct InstallFlowView: View {
                             .textSelection(.enabled)
                     }
                 }
+                if let help = ErrorHelp.matching(message) {
+                    GlassCard { ErrorHelpRow(help: help) }
+                }
             }
         }
     }
@@ -334,7 +347,9 @@ struct InstallFlowView: View {
             }
             .padding(.top, 2)
 
-            Text("Keep AltLoad open until this finishes.")
+            Text(replacesItself
+                 ? String(localized: "AltLoad closes by itself to finish. Open it again after a few seconds.")
+                 : String(localized: "Keep AltLoad open until this finishes."))
                 .font(.caption)
                 .foregroundStyle(Aurora.secondaryText)
         }
@@ -419,11 +434,9 @@ struct InstallFlowView: View {
     private var signInForm: some View {
         VStack(alignment: .leading, spacing: 10) {
             // Custom IPAs can be signed with a picked certificate instead of an Apple ID.
-            if target.store == nil {
-                signingSourcePicker
-                customizeRow
-                    .padding(.bottom, 8)
-            }
+            if target.takesCertificate { signingSourcePicker }
+            if target.customIPA != nil { customizeRow }
+            if target.takesCertificate { Spacer().frame(height: 0) }
 
             if let cert = controller.signingCert {
                 certSigningCard(cert)
@@ -548,7 +561,7 @@ struct InstallFlowView: View {
     /// Opens the changes to a custom IPA. The stores are always installed as they are.
     @ViewBuilder
     private var customizeRow: some View {
-        if case .ipa(let url) = target {
+        if let url = target.customIPA {
             Button { showCustomize = true } label: {
                 optionLabel("paintbrush.pointed.fill", String(localized: "Customize"),
                             customized
@@ -634,6 +647,21 @@ struct InstallFlowView: View {
             if showAdvanced {
                 optionDivider
                 extensionsPicker
+                if controller.otherDevice == nil, !queue.isActive {
+                    optionDivider
+                    Toggle(isOn: $opensAfter) { Text("Open After Install").font(.system(size: 17, weight: .semibold)).foregroundStyle(Aurora.frost) }
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 54)
+                    optionDivider
+                    Toggle(isOn: $controller.keepsSigned) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Save the Signed IPA").font(.system(size: 17, weight: .semibold)).foregroundStyle(Aurora.frost)
+                            Text("Share it once the install is done.").font(.caption).foregroundStyle(Aurora.secondaryText)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                }
             }
         }
         .cardSurface(radius: 18)
@@ -754,6 +782,14 @@ struct InstallFlowView: View {
                     onGoToPair()
                 }
             } else {
+                if controller.otherDevice == nil, controller.signingCert == nil, !AppLimit.full(for: email, target: target).isEmpty {
+                    Button { makingRoom = true } label: {
+                        Label(String(localized: "This Apple ID already has \(AppLimit.count) apps here. Tap to make room."), systemImage: "exclamationmark.triangle.fill")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Aurora.ember)
+                    }
+                    .buttonStyle(.plain)
+                }
                 GlassActionButton(title: LocalizedStringKey(actionVerb), systemImage: "signature", prominent: true, action: start)
                     .disabled(!canStart)
                     .opacity(canStart ? 1 : 0.55)
@@ -816,6 +852,12 @@ struct InstallFlowView: View {
                     .disabled(jit.isRunning)
                     .opacity(jit.isRunning ? 0.55 : 1)
                 }
+                if let file = controller.signedIPA {
+                    ShareLink(item: file) {
+                        Label(String(localized: "Share the Signed IPA"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(AltLoadButtonStyle(prominent: false))
+                }
                 GlassActionButton(title: "Done", systemImage: "checkmark", prominent: app.store?.needsJIT != true, tint: Aurora.success) {
                     controller.finish()
                 }
@@ -830,6 +872,9 @@ struct InstallFlowView: View {
             VStack(spacing: 12) {
                 GlassActionButton(title: "Try Again", systemImage: "arrow.clockwise", prominent: true) {
                     controller.reset()
+                }
+                if ErrorHelp.matching(message)?.id == "0xe8008021" {
+                    GlassActionButton(title: "Make Room", systemImage: "moon.zzz") { makingRoom = true }
                 }
                 // The checks find what's wrong faster than the steps in the message.
                 if Self.isConnectionProblem(message) {

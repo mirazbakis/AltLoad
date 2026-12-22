@@ -25,7 +25,7 @@ final class SourceLink: ObservableObject {
 @MainActor
 enum AppLinks {
     private static let tools: [String: ToolRoute] = [
-        "pair": .pair, "jit": .jit, "location": .location, "certificates": .certificates,
+        "pair": .pair, "jit": .jit, "location": .location, "certificates": .certificates, "portal": .portal,
         "app-ids": .appIDs, "entitlements": .entitlements, "apps": .deviceApps, "altserver": .altServer,
         "pairing-files": .pairingToApps,
     ]
@@ -40,6 +40,8 @@ enum AppLinks {
             SourceLink.shared.pending = source.absoluteString
             return true
         }
+        // Back from the shortcut that switches mobile data; MobileDataLink sees the change itself.
+        if host == "mobile-data" { return true }
         if host == "refresh" {
             tab.wrappedValue = .install
             Task { await AutoRefresh.shared.run() }

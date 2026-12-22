@@ -146,10 +146,22 @@ pub(super) async fn gather(
 ) -> serde_json::Value {
     let Some(taker) = taker(bundle_id) else { return serde_json::Value::Null };
     let mut given = serde_json::json!({ "service": taker.service, "email": email, "password": password });
+    let missing = |what: &str, why: &str| cbs.progress(&format!("Note: the app gets no {what}: {why}"), -1.0);
+    let p12 = match &cert {
+        Ok(cert) => cert.as_p12(&cert.machine_id).await.map(|p12| (p12, &cert.machine_id)).map_err(|e| e.to_string()),
+        Err(e) => Err(e.clone()),
+    };
+    match p12 {
+        Ok((p12, machine_id)) => {
+            given["certificate"] = BASE64.encode(p12).into();
+            given["certificatePassword"] = machine_id.clone().into();
+        }
+        Err(e) => missing("certificate", &e),
+    }
+    // Another AltLoad signs in by itself, but needs the same certificate to refresh with.
     if taker.service.is_none() {
         return given;
     }
-    let missing = |what: &str, why: &str| cbs.progress(&format!("Note: the app gets no {what}: {why}"), -1.0);
     let identity = recent_identity(email);
 
     // The number Apple knows the person by, which is what the app would save.
@@ -169,18 +181,6 @@ pub(super) async fn gather(
         "name": team.team.name.clone().unwrap_or_default(),
         "type": team_type(team.kind),
     });
-
-    let p12 = match &cert {
-        Ok(cert) => cert.as_p12(&cert.machine_id).await.map(|p12| (p12, &cert.machine_id)).map_err(|e| e.to_string()),
-        Err(e) => Err(e.clone()),
-    };
-    match p12 {
-        Ok((p12, machine_id)) => {
-            given["certificate"] = BASE64.encode(p12).into();
-            given["certificatePassword"] = machine_id.clone().into();
-        }
-        Err(e) => missing("certificate", &e),
-    }
 
     // AltStore asks its AltServer for anisette data and has no use for a token.
     if taker.service == Some("com.rileytestut.AltStore") {

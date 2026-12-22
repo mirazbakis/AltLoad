@@ -6,7 +6,13 @@ import SwiftUI
 struct AppIDsView: View {
     @StateObject private var controller = CertificatesController.shared
     @State private var showSignIn = false
+    @Environment(\.inPortal) private var inPortal
     @State private var search = ""
+    @State private var adding = false
+    @State private var newName = ""
+    @State private var newID = ""
+    @State private var deleting: DevAppID?
+    @State private var shared: SharedFiles?
 
     var body: some View {
         AuroraScreen {
@@ -33,6 +39,29 @@ struct AppIDsView: View {
         .refreshable { reload() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Button { newName = ""; newID = ""; adding = true } label: { Label(String(localized: "Add"), systemImage: "plus") }
+                    .disabled(controller.overview == nil || controller.isBusy)
+            }
+        }
+        .alert(String(localized: "Register an App ID"), isPresented: $adding) {
+            TextField(String(localized: "Name"), text: $newName)
+            TextField("com.example.app", text: $newID).textInputAutocapitalization(.never).autocorrectionDisabled()
+            Button(String(localized: "Add")) {
+                controller.change(["op": "add_app_id", "name": newName.isEmpty ? "AltLoad" : newName, "identifier": newID.trimmingCharacters(in: .whitespaces)])
+            }
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        } message: {
+            Text("AltLoad registers the ones it needs by itself. With a free Apple ID, this uses one of 10 for a week.")
+        }
+        .alert(String(localized: "Delete \(deleting?.identifier ?? "")?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { appID in
+            Button(String(localized: "Delete"), role: .destructive) { controller.change(["op": "delete_app_id", "appIdId": appID.id]) }
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        } message: { _ in
+            Text("The app that uses it can't be refreshed any more. Apple refuses this for free Apple IDs.")
+        }
+        .shareSheet($shared)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
                 if controller.isBusy {
                     ProgressView()
                 } else {
@@ -50,7 +79,7 @@ struct AppIDsView: View {
             }
             .auroraTheme()
         }
-        .fullScreenCover(item: $controller.twoFactor) { prompt in
+        .fullScreenCover(item: inPortal ? .constant(nil) : $controller.twoFactor) { prompt in
             TwoFactorSheet(prompt: prompt) { controller.respond($0) }
                 .auroraTheme()
         }
@@ -251,6 +280,13 @@ struct AppIDsView: View {
             Button(String(localized: "Copy Identifier"), systemImage: "doc.on.doc") {
                 UIPasteboard.general.string = appID.identifier
             }
+            Button(String(localized: "Download Profile"), systemImage: "square.and.arrow.down") {
+                let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(appID.identifier).mobileprovision")
+                controller.change(["op": "profile", "appIdId": appID.id, "profilePath": file.path]) { shared = SharedFiles(urls: [file]) }
+            }
+            .disabled(controller.isBusy)
+            Button(String(localized: "Delete"), systemImage: "trash", role: .destructive) { deleting = appID }
+                .disabled(controller.isBusy)
         }
     }
 }

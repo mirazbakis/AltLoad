@@ -228,7 +228,7 @@ struct RevokeSheet: View {
                     .disabled(selected.isEmpty)
                 }
             }
-            .fileImporter(isPresented: $importing, allowedContentTypes: CertificatesView.certificateTypes) { result in
+            .filePicker(isPresented: $importing, types: CertificatesView.certificateTypes, extensions: ["p12", "pfx", "pem", "key"]) { result in
                 guard let url = try? result.get() else { return }
                 let appleID = InstallController.shared.currentAppleID
                 let outcome = CertificateHandoff.shared.importFile(url, password: nil, for: appleID)

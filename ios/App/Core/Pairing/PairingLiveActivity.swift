@@ -27,6 +27,11 @@ final class PairingLiveActivity {
         update(.init(status: .code, code: code))
     }
 
+    /// The code was used up: back to waiting for the device.
+    func waitAgain() {
+        update(.init(status: .waiting, code: nil))
+    }
+
     /// Leaves the result up for a few seconds, then removes it.
     func finish(success: Bool) {
         guard let activity else { return }

@@ -17,6 +17,7 @@ pub(super) fn unpack_ipa(ipa_path: &str) -> Result<(PathBuf, PathBuf), String> {
     archive
         .extract(&work)
         .map_err(|e| err("Couldn't unpack the IPA", e))?;
+    make_writable(&work);
 
     let payload = work.join("Payload");
     let found = std::fs::read_dir(&payload)
@@ -35,6 +36,41 @@ pub(super) fn unpack_ipa(ipa_path: &str) -> Result<(PathBuf, PathBuf), String> {
             Err(e)
         }
     }
+}
+
+/// Signing opens every file for reading and writing, and unpacking gives files the
+/// permissions they have in the IPA. Frameworks copied from a package are often read-only
+/// there, which ended in "Permission denied" (#46), and setuid bits, which apps can't have,
+/// in "Operation not permitted".
+pub(super) fn make_writable(root: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(path) = stack.pop() {
+        // Not followed: a link could point outside the app.
+        let Ok(meta) = std::fs::symlink_metadata(&path) else { continue };
+        if meta.is_symlink() {
+            continue;
+        }
+        let mode = meta.permissions().mode() & 0o7777;
+        let wanted = (mode & 0o777) | if meta.is_dir() { 0o755 } else { 0o644 };
+        if mode != wanted {
+            let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(wanted));
+        }
+        if meta.is_dir() {
+            stack.extend(std::fs::read_dir(&path).into_iter().flatten().filter_map(Result::ok).map(|e| e.path()));
+        }
+    }
+}
+
+/// Unpacks a .zip into a folder that exists. 0 when it worked.
+#[no_mangle]
+pub unsafe extern "C" fn altload_unzip(zip: *const c_char, folder: *const c_char) -> i32 {
+    let (zip, folder) = (opt(zip, ""), opt(folder, ""));
+    let unpacked = std::fs::File::open(zip)
+        .map_err(|_| ())
+        .and_then(|file| zip::ZipArchive::new(file).map_err(|_| ()))
+        .and_then(|mut archive| archive.extract(folder).map_err(|_| ()));
+    i32::from(unpacked.is_err())
 }
 
 /// Writes the device keys AltStore reads from the app's Info.plist.
@@ -371,6 +407,26 @@ mod pairing_tests {
         assert_eq!(profile.entitlements["com.apple.developer.kernel.increased-memory-limit"], true);
         assert_eq!(profile.entitlements["keychain-access-groups"][0], "ABC.*");
         assert!(profile_from_bytes(b"nothing").entitlements.is_null());
+    }
+
+    #[test]
+    fn unpacked_files_can_be_signed() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = std::env::temp_dir().join(format!("altload-modes-{}", std::process::id()));
+        let framework = root.join("Payload/A.app/Frameworks/F.framework");
+        std::fs::create_dir_all(&framework).unwrap();
+        let mode = |p: &Path| std::fs::metadata(p).unwrap().permissions().mode() & 0o7777;
+        let set = |p: &Path, m: u32| std::fs::set_permissions(p, std::fs::Permissions::from_mode(m)).unwrap();
+        for (name, before, after) in [("F", 0o555, 0o755), ("none", 0, 0o644), ("setuid", 0o4755, 0o755), ("fine", 0o644, 0o644)] {
+            std::fs::write(framework.join(name), name).unwrap();
+            set(&framework.join(name), before);
+            make_writable(&root);
+            assert_eq!(mode(&framework.join(name)), after, "{name}");
+        }
+        set(&framework, 0o555);
+        make_writable(&root);
+        assert_eq!(mode(&framework), 0o755);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

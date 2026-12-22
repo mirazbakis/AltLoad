@@ -21,7 +21,7 @@ struct PairView: View {
         .navigationTitle(String(localized: "Pair"))
         .toolbarTitleDisplayMode(.inlineLarge)
         .animation(.spring(duration: 0.55, bounce: 0.25), value: controller.phase)
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: UTType.plistFiles) { result in
+        .filePicker(isPresented: $showImporter, types: UTType.plistFiles, extensions: ["mobiledevicepairing", "mobiledevicepair", "plist"]) { result in
             guard case .success(let url) = result else { return }
             do {
                 controller.phase = .success(try store.importForThisDevice(at: url))
@@ -84,6 +84,10 @@ struct PairView: View {
                     }
                 }
 
+                if LinkImport.canAskSideStore {
+                    GlassActionButton(title: "Get It from SideStore", systemImage: "arrow.down.app") { LinkImport.askSideStore() }
+                }
+
                 if !store.items.isEmpty {
                     VStack(spacing: 10) {
                         SectionLabel(title: "Pairing files", trailing: "\(store.items.count)")
@@ -113,6 +117,11 @@ struct PairView: View {
 
         case .waiting:
             VStack(spacing: 14) {
+                if controller.withoutWiFi {
+                    notice("Pairing needs Wi-Fi", "This iPhone isn't on Wi-Fi, so tapping **Pair with AltLoad** may do nothing. Tap Cancel, join a Wi-Fi network, then pair again.", symbol: "wifi.exclamationmark")
+                } else if controller.tapAgain {
+                    notice("Tap it again", "That try stopped before it finished. Tap **Pair with AltLoad** in Settings again. You get a new code.", symbol: "arrow.clockwise")
+                }
                 GlassCard {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 10) {
@@ -298,6 +307,20 @@ struct PairView: View {
             Text(value)
                 .font(monospaced ? .footnote.monospaced() : .body)
                 .textSelection(.enabled)
+        }
+    }
+
+    private func notice(_ title: LocalizedStringKey, _ text: LocalizedStringKey, symbol: String) -> some View {
+        GlassCard(tint: Aurora.ember) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(title, systemImage: symbol)
+                    .font(.headline)
+                    .foregroundStyle(Aurora.frost)
+                Text(text)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
