@@ -39,7 +39,7 @@ struct ErrorHelp: Identifiable {
             ErrorHelp(id: "503", signs: ["(503)", "too many requests", "(429)"],
                       title: String(localized: "Apple is busy"),
                       steps: String(localized: "Apple turns sign-ins away for a while when there are too many. Wait 10 to 20 minutes before trying again. Trying often makes it last longer.")),
-            ErrorHelp(id: "-45061", signs: ["-45061", "-45054", "-80045", "-22410", "anisette"],
+            ErrorHelp(id: "-45061", signs: ["-29004", "-45061", "-45054", "-80045", "-22410", "anisette"],
                       title: String(localized: "Apple refused the sign-in data"),
                       steps: String(localized: "Open Settings › Anisette, choose Automatic and tap Reset Anisette Data. Try again in a few minutes. This isn't about your password.")),
             ErrorHelp(id: "-22406", signs: ["-22406", "-20101", "password is incorrect", "wrong password"],

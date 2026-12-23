@@ -127,7 +127,7 @@ pub(super) async fn sign_in(
     let mut refused = false;
     let mut note: Option<String> = None;
     let mut sms_retried = false;
-    let mut started_over: Option<usize> = None;
+    let mut new_identities = 0;
     let mut i = 0;
     while i < urls.len() {
         let url = urls[i];
@@ -156,10 +156,11 @@ pub(super) async fn sign_in(
             }
             Err((e, _)) if e == "Cancelled." => return Err(e),
             // A saved anisette identity can go bad, and then every sign-in with it fails
-            // until it's gone. Try the same server once more with a new one.
-            Err((_, detail)) if started_over != Some(i) && identity_refused(&detail) && forget_identity(url) => {
-                started_over = Some(i);
+            // until it's gone. Try the same server again with a new one.
+            Err((_, detail)) if new_identities < new_identities_allowed(&detail) && forget_identity(url) => {
+                new_identities += 1;
                 cbs.progress(&format!("Note: Apple refused the saved anisette data for {}, making new data", host_of(url)), -1.0);
+                stop_if_cancelled(&replies).await.map_err(|(e, _)| e)?;
                 continue;
             }
             Err((e, detail)) => match classify_failure(&detail) {
@@ -195,6 +196,7 @@ pub(super) async fn sign_in(
             },
         }
         i += 1;
+        new_identities = 0;
     }
 
     // One sign-in counts once towards the pause, however many servers it tried.
@@ -217,10 +219,20 @@ pub(super) fn normal_apple_id(apple_id: &str) -> String {
     apple_id.trim().to_lowercase()
 }
 
-/// Apple's codes for anisette data it won't take, whatever the password is.
-fn identity_refused(detail: &str) -> bool {
-    matches!(auth_error_code(&detail.to_lowercase()), Some(-22410 | -45061 | -45054 | -80045))
+/// How many new identities one server may make after this error.
+///
+/// Apple refuses many new identities with -29004 ("environment mismatch"),
+/// from every server and whichever Mac they're for, and keeps refusing the same ones
+/// (#49, #50). It does so before the password is checked, so trying again is safe.
+fn new_identities_allowed(detail: &str) -> u32 {
+    match auth_error_code(&detail.to_lowercase()) {
+        Some(ENVIRONMENT_MISMATCH) => 6,
+        Some(-22410 | -45061 | -45054 | -80045) => 1,
+        _ => 0,
+    }
 }
+
+const ENVIRONMENT_MISMATCH: i64 = -29004;
 
 /// Deletes the anisette identities saved for a server. False when there was none, so
 /// there's nothing a second try would change.
@@ -562,7 +574,7 @@ fn classify_failure(message: &str) -> SignInFailure {
         return match code {
             -22406 | -20101 => SignInFailure::PasswordOrAnisette,
             -20209 => SignInFailure::Locked,
-            -45061 | -45054 | -80045 | -22410 | -22411 => SignInFailure::Anisette,
+            ENVIRONMENT_MISMATCH | -45061 | -45054 | -80045 | -22410 | -22411 => SignInFailure::Anisette,
             _ if m.contains("locked") || m.contains("disabled") => SignInFailure::Locked,
             _ if m.contains("incorrect") => SignInFailure::PasswordOrAnisette,
             _ => SignInFailure::Other,
@@ -652,10 +664,13 @@ mod tests {
 
     #[test]
     fn an_identity_is_only_replaced_for_apples_anisette_codes() {
-        assert!(identity_refused("Auth error -22410: Unable to sign you in"));
-        assert!(identity_refused("Auth error -45061: anisette"));
-        assert!(!identity_refused("Auth error -22406: Your Apple ID or password was incorrect"));
-        assert!(!identity_refused("Failed to connect to provisioning socket"));
+        assert_eq!(new_identities_allowed("Auth error -22410: Unable to sign you in"), 1);
+        assert_eq!(new_identities_allowed("Auth error -45061: anisette"), 1);
+        assert_eq!(new_identities_allowed("Auth error -22406: Your Apple ID or password was incorrect"), 0);
+        assert_eq!(new_identities_allowed("Failed to connect to provisioning socket"), 0);
+        let mismatch = "● GrandSlam error during initial login request ● Auth error -29004: This action could not be completed due to possible environment mismatch.";
+        assert!(new_identities_allowed(mismatch) > 1);
+        assert_eq!(classify_failure(mismatch), SignInFailure::Anisette);
         assert_ne!(ACCEPTED_CLIENT_INFO, CURRENT_CLIENT_INFO);
         assert_eq!(normal_apple_id(" Name@iCloud.com "), "name@icloud.com");
     }

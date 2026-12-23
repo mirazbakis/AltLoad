@@ -26,7 +26,7 @@ use idevice::afc::opcode::AfcFopenMode;
 use idevice::afc::AfcClient;
 use idevice::cryptexd::{install_ddi, installed_ddi, Cryptex1Assets};
 use idevice::dvt::location_simulation::LocationSimulationClient;
-use idevice::dvt::process_control::ProcessControlClient;
+use idevice::dvt::message::AuxValue;
 use idevice::dvt::remote_server::RemoteServerClient;
 use idevice::house_arrest::HouseArrestClient;
 use idevice::installation_proxy::InstallationProxyClient;
@@ -885,6 +885,9 @@ pub(super) async fn launch_suspended(
     launch(adapter, handshake, bundle_id, true, cbs).await
 }
 
+/// A launch iOS turns down is tried once more on a new connection: right after the
+/// Developer Disk Image is mounted, or while the app's old copy is still closing, the
+/// first one can fail.
 async fn launch(
     adapter: &mut AdapterHandle,
     handshake: &mut RsdHandshake,
@@ -893,6 +896,25 @@ async fn launch(
     cbs: Callbacks,
 ) -> Result<(u64, RemoteServerClient<Box<dyn idevice::ReadWrite>>), String> {
     cbs.progress("Launching the app…", -1.0);
+    match launch_once(adapter, handshake, bundle_id, suspended).await {
+        Err(e) if e.starts_with(LAUNCH_REFUSED) => {
+            cbs.progress(&format!("Note: {e}, trying again"), -1.0);
+            tokio::time::sleep(Duration::from_secs(2)).await;
+            launch_once(adapter, handshake, bundle_id, suspended).await
+        }
+        done => done,
+    }
+}
+
+const LAUNCH_REFUSED: &str = "Couldn't launch the app";
+const LAUNCH_LIMIT: Duration = Duration::from_secs(45);
+
+async fn launch_once(
+    adapter: &mut AdapterHandle,
+    handshake: &mut RsdHandshake,
+    bundle_id: &str,
+    suspended: bool,
+) -> Result<(u64, RemoteServerClient<Box<dyn idevice::ReadWrite>>), String> {
     let mut server = RemoteServerClient::connect_rsd(adapter, handshake)
         .await
         .map_err(|e| err("Couldn't open the instruments service", e))?;
@@ -901,15 +923,72 @@ async fn launch(
         .await
         .map_err(|e| err("The instruments service didn't answer", e))?;
     let pid = {
-        let mut process = ProcessControlClient::new(&mut server)
+        let mut control = server
+            .make_channel("com.apple.instruments.server.services.processcontrol")
             .await
             .map_err(|e| err("Couldn't open process control", e))?;
-        process
-            .launch_app(bundle_id, None, None, suspended, true)
+        // idevice's own `launch_app` drops the reason when iOS answers with an error.
+        let mut options = plist::Dictionary::new();
+        options.insert("StartSuspendedKey".into(), suspended.into());
+        options.insert("KillExisting".into(), true.into());
+        let args = vec![
+            AuxValue::archived_value(""),
+            AuxValue::archived_value(bundle_id),
+            AuxValue::archived_value(plist::Dictionary::new()),
+            AuxValue::archived_value(plist::Value::Array(Vec::new())),
+            AuxValue::archived_value(options),
+        ];
+        let method = "launchSuspendedProcessWithDevicePath:bundleIdentifier:environment:arguments:options:";
+        control.call_method(Some(method), Some(args), true).await.map_err(|e| err(LAUNCH_REFUSED, e))?;
+        let answer = async {
+            loop {
+                let message = control.read_message().await.map_err(|e| err(LAUNCH_REFUSED, e))?;
+                if let Some(answer) = launch_answer(message.data.as_ref()) {
+                    return answer.map_err(|e| format!("{LAUNCH_REFUSED}: {e}"));
+                }
+            }
+        };
+        tokio::time::timeout(LAUNCH_LIMIT, answer)
             .await
-            .map_err(|e| err("Couldn't launch the app", e))?
+            .map_err(|_| "The app didn't launch in time. Unlock the iPhone and try again.".to_string())??
     };
     Ok((pid, server))
+}
+
+/// The process id, or why there is none. None for a message that isn't the answer,
+/// such as a line the app printed.
+fn launch_answer(data: Option<&plist::Value>) -> Option<Result<u64, String>> {
+    match data {
+        Some(plist::Value::Integer(pid)) => Some(pid.as_unsigned().filter(|p| *p > 0).ok_or_else(|| "iOS gave no process".to_string())),
+        Some(plist::Value::String(_)) => None,
+        Some(error) => Some(Err(ns_error_text(error).unwrap_or_else(|| "iOS gave no reason".to_string()))),
+        None => Some(Err("iOS gave no reason".to_string())),
+    }
+}
+
+/// An NSError in words, with the errors under it: the deepest one tells the most.
+fn ns_error_text(value: &plist::Value) -> Option<String> {
+    let error = value.as_dictionary()?;
+    // The user info comes as a dictionary, or as a list of keys and values.
+    let info = |key: &str| match error.get("NSUserInfo") {
+        Some(plist::Value::Dictionary(d)) => d.get(key),
+        Some(plist::Value::Array(items)) => items
+            .iter()
+            .filter_map(plist::Value::as_dictionary)
+            .find(|item| item.get("key").and_then(plist::Value::as_string) == Some(key))
+            .and_then(|item| item.get("value")),
+        _ => error.get(key),
+    };
+    let mut parts: Vec<String> = ["NSLocalizedDescription", "NSLocalizedFailureReason"]
+        .iter()
+        .filter_map(|key| info(key)?.as_string().map(|text| text.trim_end_matches('.').to_string()))
+        .collect();
+    if let Some(domain) = error.get("NSDomain").and_then(plist::Value::as_string) {
+        let code = error.get("NSCode").and_then(plist::Value::as_signed_integer).unwrap_or(0);
+        parts.push(format!("{domain} {code}"));
+    }
+    parts.extend(info("NSUnderlyingError").and_then(ns_error_text));
+    (!parts.is_empty()).then(|| parts.join("; "))
 }
 
 static LOCATION_RUNNING: AtomicBool = AtomicBool::new(false);
@@ -976,6 +1055,32 @@ pub extern "C" fn altload_location_stop() {
 #[cfg(test)]
 mod sign_in_fix_tests {
     use super::*;
+
+    #[test]
+    fn a_refused_launch_says_why() {
+        let entry = |key: &str, value: plist::Value| {
+            let mut d = plist::Dictionary::new();
+            d.insert("key".into(), key.into());
+            d.insert("value".into(), value);
+            plist::Value::Dictionary(d)
+        };
+        let error = |domain: &str, code: i64, info: Vec<plist::Value>| {
+            let mut d = plist::Dictionary::new();
+            d.insert("NSDomain".into(), domain.into());
+            d.insert("NSCode".into(), code.into());
+            d.insert("NSUserInfo".into(), plist::Value::Array(info));
+            plist::Value::Dictionary(d)
+        };
+        let under = error("FBSOpenApplicationErrorDomain", 3, vec![entry("NSLocalizedFailureReason", "The profile isn't trusted.".into())]);
+        let top = error("DTXMessage", 1, vec![entry("NSLocalizedDescription", "The operation failed.".into()), entry("NSUnderlyingError", under)]);
+        assert_eq!(
+            launch_answer(Some(&top)),
+            Some(Err("The operation failed; DTXMessage 1; The profile isn't trusted; FBSOpenApplicationErrorDomain 3".into()))
+        );
+        assert_eq!(launch_answer(Some(&4242u64.into())), Some(Ok(4242)));
+        assert_eq!(launch_answer(Some(&"outputReceived:fromProcess:atTime:".into())), None);
+        assert!(launch_answer(None).unwrap().is_err());
+    }
 
     #[test]
     fn only_client_info_apple_turns_away_is_replaced() {

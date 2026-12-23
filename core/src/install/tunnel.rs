@@ -276,8 +276,9 @@ async fn open_new_tunnel(
             tokio::time::sleep(Duration::from_millis(1500 * attempt as u64)).await;
         }
     }
+    let other_app = if crate::loopback::held_by_another_app() { OTHER_APP } else { "" };
     Err(format!(
-        "Couldn't open a tunnel to this device after {ATTEMPTS} tries ({last_error}{scan_result}{lockdown_error}).\n\n{TUNNEL_STEPS}"
+        "Couldn't open a tunnel to this device after {ATTEMPTS} tries ({last_error}{scan_result}{lockdown_error}).\n\n{other_app}{TUNNEL_STEPS}"
     ))
 }
 
@@ -297,6 +298,9 @@ fn nothing_found(open: &[(u16, String)]) -> String {
     }
     text
 }
+
+/// Only one app can answer the tunnel. One iOS has suspended keeps the port and doesn't.
+const OTHER_APP: &str = "Another app, such as SideStore, is answering the AltLoad tunnel, so AltLoad can't. Close that app from the app switcher first, then try again.\n\n";
 
 /// What to try, in order, when the tunnel can't be opened.
 const TUNNEL_STEPS: &str = "Try these in order:\n\

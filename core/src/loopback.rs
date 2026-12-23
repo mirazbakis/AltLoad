@@ -28,7 +28,7 @@
 
 use std::collections::HashMap;
 use std::net::{SocketAddr, UdpSocket};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -467,7 +467,30 @@ fn set_error(tunnel: usize, e: String) {
     ERRORS.lock().unwrap_or_else(|p| p.into_inner())[tunnel] = e;
 }
 
-fn bind(tunnel: usize) -> Option<UdpSocket> {
+/// How many sockets are open here for each of `TUNNELS`.
+static OPEN: [AtomicUsize; 2] = [AtomicUsize::new(0), AtomicUsize::new(0)];
+
+/// An open socket of one tunnel, counted in `OPEN` until it's really closed.
+struct Port {
+    socket: Option<UdpSocket>,
+    tunnel: usize,
+}
+
+impl Drop for Port {
+    fn drop(&mut self) {
+        drop(self.socket.take());
+        OPEN[self.tunnel].fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+impl std::ops::Deref for Port {
+    type Target = UdpSocket;
+    fn deref(&self) -> &UdpSocket {
+        self.socket.as_ref().expect("open until dropped")
+    }
+}
+
+fn bind(tunnel: usize) -> Option<Port> {
     let port = TUNNELS[tunnel].port;
     match UdpSocket::bind(("127.0.0.1", port)) {
         Ok(socket) => {
@@ -476,7 +499,8 @@ fn bind(tunnel: usize) -> Option<UdpSocket> {
             #[cfg(target_os = "linux")]
             let _ = socket.set_nonblocking(true);
             set_error(tunnel, String::new());
-            Some(socket)
+            OPEN[tunnel].fetch_add(1, Ordering::SeqCst);
+            Some(Port { socket: Some(socket), tunnel })
         }
         Err(e) => {
             set_error(tunnel, format!("127.0.0.1:{port}: {e}"));
@@ -531,7 +555,7 @@ fn readable(_: &UdpSocket) -> bool {
 }
 
 /// Answers one tunnel until `stop`, opening its socket again whenever it's lost.
-fn serve(tunnel: usize, run: u64, mut socket: Option<UdpSocket>) {
+fn serve(tunnel: usize, run: u64, mut socket: Option<Port>) {
     let wanted = || RUN.load(Ordering::SeqCst) == run;
     let mut responder = Responder::new(&TUNNELS[tunnel]);
     let mut buf = vec![0u8; 65_536];
@@ -582,11 +606,32 @@ fn serve(tunnel: usize, run: u64, mut socket: Option<UdpSocket>) {
     }
 }
 
-/// Lets the ports go, for other apps to answer.
+/// Longest `stop` waits for the ports. The threads are woken, so it takes no time.
+const STOP_WAIT: Duration = Duration::from_millis(300);
+
+/// Lets the ports go, for other apps to answer. They are closed when this returns:
+/// a thread waiting for a packet kept them for up to half a second more, so opening
+/// them again right away failed with "Address already in use" (#49).
 pub fn stop() {
-    if RUNNING.swap(false, Ordering::SeqCst) {
-        RUN.fetch_add(1, Ordering::SeqCst);
+    if !RUNNING.swap(false, Ordering::SeqCst) {
+        return;
     }
+    RUN.fetch_add(1, Ordering::SeqCst);
+    let open = |tunnel: usize| OPEN[tunnel].load(Ordering::SeqCst) > 0;
+    if let Ok(waker) = UdpSocket::bind(("127.0.0.1", 0)) {
+        for tunnel in (0..TUNNELS.len()).filter(|t| open(*t)) {
+            let _ = waker.send_to(&[0], ("127.0.0.1", TUNNELS[tunnel].port));
+        }
+    }
+    let started = Instant::now();
+    while (0..TUNNELS.len()).any(open) && started.elapsed() < STOP_WAIT {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+/// Whether another app has the port of the shared tunnel, and so answers it.
+pub fn held_by_another_app() -> bool {
+    RUNNING.load(Ordering::SeqCst) && OPEN[0].load(Ordering::SeqCst) == 0 && last_error().contains("in use")
 }
 
 /// Whether this answers the shared tunnel.
@@ -606,6 +651,26 @@ pub fn last_error() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Both parts use the real ports, so they are one test.
+    #[test]
+    fn the_ports_are_free_after_a_stop_and_known_to_be_taken() {
+        // Skipped when an app on this Mac has the port.
+        if start().is_err() {
+            return stop();
+        }
+        for _ in 0..5 {
+            stop();
+            assert_eq!(start(), Ok(()));
+        }
+        assert!(!held_by_another_app());
+        stop();
+        let other = UdpSocket::bind(("127.0.0.1", SHARED.port)).unwrap();
+        assert!(start().is_err());
+        assert!(held_by_another_app());
+        drop(other);
+        stop();
+    }
 
     /// The config's keys are the ones the shared tunnel is answered with.
     #[test]
