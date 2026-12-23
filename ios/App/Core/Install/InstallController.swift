@@ -1442,7 +1442,7 @@ final class InstallController: ObservableObject {
         } else if message.contains("(503)") {
             // Apple's sign-in server is busy; the core's message already says to wait.
             phase = .failed(message)
-        } else if message.localizedCaseInsensitiveContains("anisette") || message.contains("-80045") || message.contains("-45061") {
+        } else if message.localizedCaseInsensitiveContains("anisette") || message.contains("-80045") || message.contains("-45061") || message.contains("-29004") {
             phase = .failed(message + String(localized: "\n\nApple refused the sign-in data from the anisette servers AltLoad tried. Open Settings › Anisette, tap Reset Anisette Data, and try again in a few minutes."))
         } else {
             phase = .failed(message)
