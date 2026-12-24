@@ -118,7 +118,9 @@ jobs:
             (
               set -euo pipefail
               signing/scripts/sign-pack.sh "$dir" "$SRC_IPA" "AUTO" "$RUNNER_TEMP/$slug.ipa"
-              signing/scripts/build-manifest.sh "$RUNNER_TEMP/$slug.ipa" "$BASE_URL" "_site" "$slug" "$ICON"
+              # Slot title: "<certificate name> (<app id>)", read from this pack's profile.
+              TITLE="$(signing/scripts/cert-label.sh "$dir")"
+              signing/scripts/build-manifest.sh "$RUNNER_TEMP/$slug.ipa" "$BASE_URL" "_site" "$slug" "$ICON" "$TITLE"
             ) 2>&1 | tee "$LOG"
             rc=${PIPESTATUS[0]}
             echo "::endgroup::"
