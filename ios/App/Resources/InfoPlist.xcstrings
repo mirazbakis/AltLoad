@@ -189,6 +189,66 @@
             "state": "translated",
             "value": "AltLoad آپ کے مقامی نیٹ ورک کو آلات دریافت کرنے اور پیئرنگ مکمل کرنے کے لیے استعمال کرتی ہے۔"
           }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad તમારા લોકલ નેટવર્ક પરના ડિવાઇસો શોધવા અને પેરિંગ પૂર્ણ કરવા તેનો ઉપયોગ કરે છે."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad तुमचे स्थानिक नेटवर्क डिव्हाइसेस शोधण्यासाठी आणि pairing पूर्ण करण्यासाठी वापरते."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad మీ local network ను పరికరాలను కనుగొని pairing పూర్తి చేయడానికి ఉపయోగిస్తుంది."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad qurilmalarni topish va juftlashni yakunlash uchun mahalliy tarmog'ingizdan foydalanadi."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad používá místní síť k hledání zařízení a dokončení párování."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad bruger dit lokale netværk til at finde enheder og gennemføre parring."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad käyttää paikallista verkkoasi laitteiden löytämiseen ja paritukseen."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az AltLoad a helyi hálózatot az eszközök felderítéséhez és a párosítás befejezéséhez használja."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad notar staðarnetið þitt til að finna tæki og ljúka pörun."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad bruker det lokale nettverket ditt til å finne enheter og fullføre paring."
+          }
         }
       }
     },
@@ -380,6 +440,66 @@
             "state": "translated",
             "value": "جب آپ ترتیبات میں پیئرنگ مکمل کر رہے ہوں تو AltLoad لوکیشن استعمال کر کے بیک گراؤنڈ میں چلتی رہ سکتی ہے۔"
           }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સેટિંગ્સમાં પેરિંગ પૂર્ણ કરતી વખતે બૅકગ્રાઉન્ડમાં ચાલુ રહેવા AltLoad લોકેશન વાપરી શકે છે."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही Settings मध्ये pairing पूर्ण करत असताना background मध्ये चालू राहण्यासाठी AltLoad location वापरू शकते."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీరు Settings లో pairing పూర్తి చేస్తున్నప్పుడు background లో నడుస్తూ ఉండటానికి AltLoad location ఉపయోగించవచ్చు."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sozlamalarda juftlashni yakunlayotganingizda AltLoad fonda ishlab turishi uchun joylashuvdan foydalanishi mumkin."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad může používat polohu, aby běžel na pozadí, když dokončuješ párování v Nastavení."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kan bruge placering til at køre i baggrunden, mens du fuldfører parring i Indstillinger."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad voi käyttää sijaintia pysyäkseen käynnissä taustalla, kun viimeistelet paritusta Asetuksissa."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az AltLoad a helyadatokat használhatja, hogy háttérben fusson, amíg a párosítást a Beállításokban befejezed."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad getur notað staðsetningu til að halda áfram að keyra í bakgrunni á meðan þú lýkur pörun í Stillingum."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kan bruke posisjon for å fortsette å kjøre i bakgrunnen mens du fullfører paring i Innstillinger."
+          }
         }
       }
     },
@@ -570,6 +690,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "جب آپ ترتیبات میں پیئرنگ مکمل کر رہے ہوں تو AltLoad لوکیشن استعمال کر کے بیک گراؤنڈ میں چلتی رہ سکتی ہے۔"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સેટિંગ્સમાં પેરિંગ પૂર્ણ કરતી વખતે બૅકગ્રાઉન્ડમાં ચાલુ રહેવા AltLoad લોકેશન વાપરી શકે છે."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही Settings मध्ये pairing पूर्ण करत असताना background मध्ये चालू राहण्यासाठी AltLoad location वापरू शकते."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీరు Settings లో pairing పూర్తి చేస్తున్నప్పుడు background లో నడుస్తూ ఉండటానికి AltLoad location ఉపయోగించవచ్చు."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sozlamalarda juftlashni yakunlayotganingizda AltLoad fonda ishlab turishi uchun joylashuvdan foydalanishi mumkin."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad může používat polohu, aby běžel na pozadí, když dokončuješ párování v Nastavení."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kan bruge placering til at køre i baggrunden, mens du fuldfører parring i Indstillinger."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad voi käyttää sijaintia pysyäkseen käynnissä taustalla, kun viimeistelet paritusta Asetuksissa."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az AltLoad a helyadatokat használhatja, hogy háttérben fusson, amíg a párosítást a Beállításokban befejezed."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad getur notað staðsetningu til að halda áfram að keyra í bakgrunni á meðan þú lýkur pörun í Stillingum."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kan bruke posisjon for å fortsette å kjøre i bakgrunnen mens du fullfører paring i Innstillinger."
           }
         }
       }

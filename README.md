@@ -37,7 +37,7 @@ English · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) �
 - **Automate it.** 31 Shortcuts actions, automatic refresh, reminders and widgets
 - **Helps when something's wrong.** One button checks your whole setup, and errors come with what they mean and what to do
 - **Install it yourself, too.** [altpair](https://github.com/mirazbakis/AltPair) puts AltLoad on your iPhone with one command and your own Apple ID, guided step by step
-- **32 languages**, free, with no ads
+- **42 languages**, free, with no ads
 
 ## What it does
 
@@ -136,7 +136,7 @@ You also need:
 - **Backup and restore:** your settings and sources in a file, without passwords or keys. A separate, locked account file moves your Apple IDs to another iPhone
 - **Logs:** copy a report or open a filled-in GitHub issue. Emails are masked and passwords are never logged
 
-**Languages:** Arabic, Azerbaijani, Bengali, Chinese (Simplified and Traditional), Dutch, English, Filipino, French, German, Greek, Hebrew, Hindi, Indonesian, Italian, Japanese, Kazakh, Korean, Malay, Persian, Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Swedish, Tamil, Thai, Turkish, Ukrainian, Urdu and Vietnamese.
+**Languages:** Arabic, Azerbaijani, Bengali, Chinese (Simplified and Traditional), Czech, Danish, Dutch, English, Filipino, Finnish, French, German, Greek, Gujarati, Hebrew, Hindi, Hungarian, Icelandic, Indonesian, Italian, Japanese, Kazakh, Korean, Malay, Marathi, Norwegian, Persian, Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Uzbek and Vietnamese.
 
 ## Troubleshooting
 

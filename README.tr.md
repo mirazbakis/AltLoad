@@ -37,7 +37,7 @@
 - **Otomatikleştirin.** 31 Kestirmeler eylemi, otomatik yenileme, anımsatıcılar ve araç takımları
 - **Bir sorun çıktığında yardım eder.** Tek düğme tüm kurulumunuzu kontrol eder; hatalar ne anlama geldikleri ve ne yapılacağıyla birlikte gelir
 - **Kendiniz de yükleyin.** [altpair](https://github.com/mirazbakis/AltPair) tek komutla ve kendi Apple ID'nizle AltLoad'u iPhone'unuza yükler, adım adım gösterir
-- **32 dil**, ücretsiz ve reklamsız
+- **42 dil**, ücretsiz ve reklamsız
 
 ## Ne yapar
 
@@ -136,7 +136,7 @@ Ayrıca şunlar gerekir:
 - **Yedekleme ve Geri Yükleme:** ayarlarınız ve kaynaklarınız bir dosyada, parola ve anahtar olmadan. Ayrı, kilitli bir hesap dosyası Apple ID'lerinizi başka bir iPhone'a taşır
 - **Günlükler:** bir rapor kopyalayın ya da doldurulmuş bir GitHub issue'su açın. E-postalar maskelenir ve parolalar asla günlüğe yazılmaz
 
-**Diller:** Arapça, Bengalce, Çince (Basitleştirilmiş ve Geleneksel), Felemenkçe, İngilizce, Fransızca, Almanca, Yunanca, Hintçe, Endonezce, İtalyanca, Japonca, Korece, Lehçe, Portekizce (Brezilya), Rumence, Rusça, İspanyolca, İsveççe, Tamilce, Tayca, Türkçe, Ukraynaca, Vietnamca, Malayca, Farsça, İbranice, Urduca, Filipince, Azerbaycanca ve Kazakça.
+**Diller:** Arapça, Bengalce, Çince (Basitleştirilmiş ve Geleneksel), Felemenkçe, İngilizce, Fransızca, Almanca, Yunanca, Hintçe, Endonezce, İtalyanca, Japonca, Korece, Lehçe, Portekizce (Brezilya), Rumence, Rusça, İspanyolca, İsveççe, Tamilce, Tayca, Türkçe, Ukraynaca, Vietnamca, Malayca, Farsça, İbranice, Urduca, Filipince, Azerbaycanca, Kazakça, Telugu dili, Marathi, Özbekçe ve Gucaratça.
 
 ## Sorun giderme
 
