@@ -84,7 +84,10 @@ struct DeviceAppsView: View {
             name: app.name,
             detail: detail(app, tracked: tracked != nil),
             detailColor: app.expires.map { $0 < .now } == true ? Aurora.danger : Aurora.secondaryText,
-            iconURL: tracked?.store.flatMap { controller.releases[$0]?.iconURL },
+            iconURL: tracked.flatMap { tracked in
+                tracked.store.flatMap { controller.releases[$0]?.iconURL ?? $0.defaultIconURL } ?? AppSources.shared.sourceApp(for: tracked)?.iconURL
+            },
+            app: tracked,
             symbol: tracked?.store?.fallbackSymbol ?? "app.fill"
         ) {
             if let target = tracked?.refreshTarget {

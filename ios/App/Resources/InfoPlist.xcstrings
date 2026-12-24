@@ -147,6 +147,48 @@
             "state": "translated",
             "value": "يستخدم AltLoad شبكتك المحلية لاكتشاف الأجهزة وإكمال الاقتران."
           }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad cihazları tapmaq və pairing-i tamamlamaq üçün yerli şəbəkənizdən istifadə edir."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad از شبکه محلی شما برای پیدا کردن دستگاه‌ها و تکمیل جفت‌سازی استفاده می‌کند."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ginagamit ng AltLoad ang iyong local network para matuklasan ang mga device at makumpleto ang pairing."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad משתמשת ברשת המקומית שלכם כדי לגלות מכשירים ולהשלים התאמה."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad құрылғыларды табу және жұптауды аяқтау үшін жергілікті желіңізді пайдаланады."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad menggunakan rangkaian setempat anda untuk mencari peranti dan melengkapkan pairing."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad آپ کے مقامی نیٹ ورک کو آلات دریافت کرنے اور پیئرنگ مکمل کرنے کے لیے استعمال کرتی ہے۔"
+          }
         }
       }
     },
@@ -296,6 +338,48 @@
             "state": "translated",
             "value": "يمكن أن يستخدم AltLoad الموقع لمواصلة العمل في الخلفية أثناء إكمال الاقتران في الإعدادات."
           }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parametrlərdə pairing-i tamamladığınız müddətdə fonda işləməyə davam etmək üçün AltLoad məkandan istifadə edə bilər."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad می‌تواند از مکان استفاده کند تا وقتی جفت‌سازی را در تنظیمات تکمیل می‌کنید، در پس‌زمینه به کار ادامه دهد."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maaaring gumamit ang AltLoad ng location para manatiling tumatakbo sa background habang kinukumpleto mo ang pairing sa Settings."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad יכולה להשתמש במיקום כדי להמשיך לפעול ברקע בזמן שאתם משלימים את ההתאמה בהגדרות."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметрлерде жұптауды аяқтап жатқанда фонда жұмысын жалғастыру үшін AltLoad орынды пайдалана алады."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad boleh menggunakan lokasi untuk terus berjalan di latar belakang semasa anda melengkapkan pairing dalam Tetapan."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جب آپ ترتیبات میں پیئرنگ مکمل کر رہے ہوں تو AltLoad لوکیشن استعمال کر کے بیک گراؤنڈ میں چلتی رہ سکتی ہے۔"
+          }
         }
       }
     },
@@ -444,6 +528,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "يمكن أن يستخدم AltLoad الموقع لمواصلة العمل في الخلفية أثناء إكمال الاقتران في الإعدادات."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parametrlərdə pairing-i tamamladığınız müddətdə fonda işləməyə davam etmək üçün AltLoad məkandan istifadə edə bilər."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad می‌تواند از مکان استفاده کند تا وقتی جفت‌سازی را در تنظیمات تکمیل می‌کنید، در پس‌زمینه به کار ادامه دهد."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maaaring gumamit ang AltLoad ng location para manatiling tumatakbo sa background habang kinukumpleto mo ang pairing sa Settings."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad יכולה להשתמש במיקום כדי להמשיך לפעול ברקע בזמן שאתם משלימים את ההתאמה בהגדרות."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметрлерде жұптауды аяқтап жатқанда фонда жұмысын жалғастыру үшін AltLoad орынды пайдалана алады."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad boleh menggunakan lokasi untuk terus berjalan di latar belakang semasa anda melengkapkan pairing dalam Tetapan."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جب آپ ترتیبات میں پیئرنگ مکمل کر رہے ہوں تو AltLoad لوکیشن استعمال کر کے بیک گراؤنڈ میں چلتی رہ سکتی ہے۔"
           }
         }
       }

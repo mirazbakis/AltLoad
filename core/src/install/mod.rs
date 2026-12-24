@@ -933,6 +933,7 @@ async fn sign_and_install(
         check()?;
         let wait = match waits.next() {
             Some(wait) if not_ready_yet(&failed) => wait,
+            _ if failed.contains("available app IDs") => return Err(with_next_free(failed, sideloader.get_dev_session(), &team).await),
             _ => return Err(failed),
         };
         cbs.progress(&format!("Note: Apple isn't ready yet, trying again in {wait} s: {failed}"), -1.0);
@@ -1036,6 +1037,18 @@ async fn sign_and_install(
         Err(e) => Some(e),
     };
     Ok(installed)
+}
+
+/// Adds when the next App ID frees up to the error about having none left.
+async fn with_next_free(failed: String, dev: &mut DeveloperSession, team: &DeveloperTeam) -> String {
+    let Ok(listed) = dev.list_app_ids(team, None::<DeveloperDeviceType>).await else { return failed };
+    let now = SystemTime::now();
+    let next = listed.app_ids.into_iter().filter_map(|a| a.expiration_date).filter(|d| SystemTime::from(*d) > now).min_by_key(|d| SystemTime::from(*d));
+    match next {
+        // 2026-12-27T10:00:00Z: the day is enough.
+        Some(date) => format!("{failed}\nThe next App ID frees up on {}.", date.to_xml_format().chars().take(10).collect::<String>()),
+        None => failed,
+    }
 }
 
 #[cfg(test)]

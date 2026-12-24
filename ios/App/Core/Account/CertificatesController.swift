@@ -61,6 +61,15 @@ struct AccountOverview: Decodable, Equatable {
     let devices: [DevDevice]
     let appGroups: [DevAppGroup]?
 
+    /// App IDs that can still be made, counting the ones that freed up after `date`.
+    func appIDsLeft(since date: Date) -> Int? {
+        guard let available = appIds.available, available >= 0 else { return nil }
+        let freed = (appIds.items ?? []).filter { $0.expiration.map { $0 > date && $0 <= .now } ?? false }.count
+        return appIds.max.map { min($0, available + freed) } ?? available + freed
+    }
+
+    var nextFreeAppID: Date? { (appIds.items ?? []).compactMap(\.expiration).filter { $0 > .now }.min() }
+
     var certificateLimit: Int? { certificates.map(\.maxActive).max().flatMap { $0 > 0 ? $0 : nil } }
 }
 
@@ -86,6 +95,33 @@ final class CertificatesController: ObservableObject {
     private var session: OpaquePointer?
     private var credentials: AppleIDCredentials?
 
+    /// What Apple said the last time, so the portal has something to show while it asks again.
+    @Published private(set) var remembered: (email: String, overview: AccountOverview, date: Date)?
+
+    /// The newest there is for the Apple ID in use.
+    var shown: AccountOverview? {
+        overview ?? remembered.flatMap { $0.email.caseInsensitiveCompare(appleID) == .orderedSame ? $0.overview : nil }
+    }
+    var shownDate: Date? { overview != nil ? lastUpdated : shown == nil ? nil : remembered?.date }
+
+    /// App IDs left on this Apple ID, or nil when that's too old to trust.
+    var appIDsLeft: Int? {
+        guard let shown, let date = shownDate, Date.now.timeIntervalSince(date) < 24 * 60 * 60 else { return nil }
+        // An app installed since may have used some.
+        guard !InstallController.shared.apps.contains(where: { $0.installedAt > date }) else { return nil }
+        return shown.appIDsLeft(since: date)
+    }
+
+    private static let rememberedFile = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("portal.json")
+
+    private struct Remembered: Codable { let email: String; let date: Date; let answer: Data }
+
+    private func remember(_ answer: Data, email: String) {
+        remembered = overview.map { (email, $0, .now) }
+        try? JSONEncoder().encode(Remembered(email: email, date: .now, answer: answer)).write(to: Self.rememberedFile, options: .atomic)
+    }
+
     /// The Apple ID the overview belongs to.
     var appleID: String { credentials?.email ?? AppleIDStore.email }
 
@@ -94,7 +130,26 @@ final class CertificatesController: ObservableObject {
         return false
     }
 
-    private init() {}
+    private init() {
+        if let data = try? Data(contentsOf: Self.rememberedFile),
+           let saved = try? JSONDecoder().decode(Remembered.self, from: data),
+           let overview = try? JSONDecoder().decode(AccountOverview.self, from: saved.answer) {
+            remembered = (saved.email, overview, saved.date)
+        }
+    }
+
+    /// Asks Apple again with what's saved. False when someone has to sign in first.
+    func reload() -> Bool {
+        guard !isBusy else { return true }
+        if overview != nil, credentials != nil {
+            refresh()
+        } else if let saved = savedCredentials {
+            load(with: saved)
+        } else {
+            return false
+        }
+        return true
+    }
 
     /// Uses the remembered password if there is one; otherwise the caller shows the sign-in sheet.
     var savedCredentials: AppleIDCredentials? {
@@ -150,6 +205,8 @@ final class CertificatesController: ObservableObject {
         credentials = nil
         overview = nil
         lastUpdated = nil
+        remembered = nil
+        try? FileManager.default.removeItem(at: Self.rememberedFile)
         phase = .signedOut
     }
 
@@ -226,6 +283,7 @@ final class CertificatesController: ObservableObject {
                     let loaded = try JSONDecoder().decode(AccountOverview.self, from: data)
                     overview = loaded
                     lastUpdated = .now
+                    remember(data, email: credentials.email)
                     phase = .loaded
                     exported = export
                     done()

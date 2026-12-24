@@ -7,6 +7,8 @@ import UniformTypeIdentifiers
 @MainActor
 private func refresh(_ app: InstalledApp) async -> String {
     AppLog.shared.info(.install, "Shortcut: refresh \(app.name)")
+    // Two shortcuts can start at the same time.
+    await InstallController.shared.waitUntilIdle()
     return await InstallController.shared.refreshAndReport(app).text
 }
 
@@ -27,7 +29,7 @@ struct RefreshAllAppsIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         _ = try ShortcutSupport.requireDevice()
         let limit = days
-        let due = InstallController.shared.refreshable.filter { app in
+        let due = InstallController.shared.refreshOrder.filter { app in
             guard let limit, let expiration = app.expiration else { return true }
             return expiration <= .now.addingTimeInterval(Double(limit) * 24 * 60 * 60)
         }

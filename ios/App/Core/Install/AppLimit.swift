@@ -12,8 +12,13 @@ enum AppLimit {
         let controller = InstallController.shared
         // One that's there already keeps its place.
         guard !controller.apps.contains(where: { $0.refreshTarget == target && !controller.isDeactivated($0) }) else { return [] }
-        let taking = controller.apps.filter { !controller.isDeactivated($0) && $0.signingCertID == nil && !$0.isExpired }
         return taking.count >= count ? taking : []
+    }
+
+    /// The apps that take a place now.
+    static var taking: [InstalledApp] {
+        let controller = InstallController.shared
+        return controller.apps.filter { !controller.isDeactivated($0) && $0.signingCertID == nil && !$0.isExpired }
     }
 }
 

@@ -7,6 +7,7 @@ struct AltLoadApp: App {
     init() {
         AppLog.shared.info(.app, "Launched: \(AppLog.deviceSummary)")
         AppleIDStore.restoreLostAccounts()
+        AppleIDStore.allowPasswordsWhileLocked()
         SelfHandover.take()
         AppleIDStore.takeHandedOverSignIn()
         InstallController.shared.adoptSelf()
@@ -222,6 +223,7 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 // iOS can take a suspended app's socket away; this brings it back.
+                AppleIDStore.allowPasswordsWhileLocked()
                 LoopbackVPN.startResponder()
                 LoopbackVPN.logState()
                 JITFavorites.shared.updateQuickActions()

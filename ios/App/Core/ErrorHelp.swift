@@ -18,7 +18,7 @@ struct ErrorHelp: Identifiable {
             ErrorHelp(id: "0xe8008021", signs: ["0xe8008021", "maximum number of installed apps", "MaximumNumberOfApps", "reached the maximum number of apps"],
                       title: String(localized: "Too many apps"),
                       steps: String(localized: "A free Apple ID can have 3 apps on an iPhone at once, AltLoad included if it's signed with one. Deactivate an app you don't need right now. AltLoad keeps its data.")),
-            ErrorHelp(id: "9401", signs: ["maximum App ID limit", "maximum number of App IDs", "App ID limit", "9120"],
+            ErrorHelp(id: "9401", signs: ["maximum App ID limit", "maximum number of App IDs", "App ID limit", "available app IDs", "9120"],
                       title: String(localized: "No App IDs left"),
                       steps: String(localized: "A free Apple ID can register 10 App IDs a week, and every extension in an app uses one. In Advanced Options, choose Keep, Use Main Profile or Remove Extensions, or wait until the oldest one expires. Tools › Developer Portal shows when.")),
             ErrorHelp(id: "7460", signs: ["7460", "already have a current", "maximum number of certificates"],

@@ -30,7 +30,7 @@ final class AutoRefresh: ObservableObject {
     @Published var enabled: Bool = UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true {
         didSet {
             UserDefaults.standard.set(enabled, forKey: Self.enabledKey)
-            enabled ? schedule() : BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.taskIdentifier)
+            schedule()
         }
     }
     @Published private(set) var running = false
@@ -53,7 +53,10 @@ final class AutoRefresh: ObservableObject {
 
     /// Asks iOS for the next background run, around when the next app needs one.
     func schedule() {
-        guard enabled else { return }
+        guard enabled || AppUpdates.isOn else {
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.taskIdentifier)
+            return
+        }
         let request = BGProcessingTaskRequest(identifier: Self.taskIdentifier)
         request.requiresNetworkConnectivity = true
         let due = InstallController.shared.apps
@@ -67,6 +70,7 @@ final class AutoRefresh: ObservableObject {
     private func handle(_ task: BGTask) {
         let work = Task { @MainActor in
             await run()
+            await AppUpdates.checkInBackground()
             task.setTaskCompleted(success: true)
         }
         task.expirationHandler = {
@@ -80,12 +84,12 @@ final class AutoRefresh: ObservableObject {
 
     /// From coming to the front: runs if it's been a while or something is due.
     func checkIfDue() {
+        defer { schedule() }
         guard enabled else { return }
         let urgent = InstallController.shared.apps.contains { needsRefresh($0, by: .now.addingTimeInterval(24 * 60 * 60)) }
         if urgent || lastRun.map({ Date.now.timeIntervalSince($0) > Self.foregroundInterval }) ?? true {
             Task { await run() }
         }
-        schedule()
     }
 
     /// Checks every app AltLoad signed and refreshes the ones that need it.

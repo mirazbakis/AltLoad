@@ -19,6 +19,10 @@ struct InstallFlowView: View {
     @State private var showCertPicker = false
     @State private var showCustomize = false
     @State private var customized = false
+    /// The extensions in a custom IPA, and how many of them stay.
+    @State private var extensions: [String] = []
+    @State private var keptExtensions = 0
+    @State private var choosingExtensions = false
     @State private var remember = true
     @State private var checkingConnection = false
     @ObservedObject private var queue = InstallQueue.shared
@@ -493,6 +497,8 @@ struct InstallFlowView: View {
             advancedOptions
                 .padding(.top, 8)
 
+            appIDWarning
+
             if controller.signingCert == nil {
                 (Text("Your password goes only to Apple, and a remembered one stays in this iPhone's Keychain. Apple also needs device-identity headers (\"anisette\"), which AltLoad gets from \(anisetteHost). \(limitNote)")
                     + Text(verbatim: handedOverNote))
@@ -572,8 +578,12 @@ struct InstallFlowView: View {
             .buttonStyle(.plain)
             .cardSurface(radius: 18)
             .onAppear { customized = !Customization.load(for: controller.workingIPA(url)).isEmpty }
+            .task(id: url) {
+                extensions = ExtensionPickerView.find(in: (try? await Customization.inspect(url).files) ?? [])
+                countExtensions(url)
+            }
             .fullScreenCover(isPresented: $showCustomize) {
-                customized = !Customization.load(for: controller.workingIPA(url)).isEmpty
+                countExtensions(url)
             } content: {
                 CustomizeView(ipa: controller.workingIPA(url)).auroraTheme()
             }
@@ -647,6 +657,19 @@ struct InstallFlowView: View {
             if showAdvanced {
                 optionDivider
                 extensionsPicker
+                if !extensions.isEmpty, extensionsMode != .remove, let url = target.customIPA {
+                    optionDivider
+                    Button { choosingExtensions = true } label: {
+                        optionLabel("checklist", String(localized: "Choose Extensions"),
+                                    String(localized: "\(keptExtensions) of \(extensions.count) stay in the app"), trailing: "chevron.forward")
+                    }
+                    .buttonStyle(.plain)
+                    .sheet(isPresented: $choosingExtensions) {
+                        countExtensions(url)
+                    } content: {
+                        ExtensionPickerView(ipa: controller.workingIPA(url), extensions: extensions).auroraTheme()
+                    }
+                }
                 if controller.otherDevice == nil, !queue.isActive {
                     optionDivider
                     Toggle(isOn: $opensAfter) { Text("Open After Install").font(.system(size: 17, weight: .semibold)).foregroundStyle(Aurora.frost) }
@@ -665,6 +688,29 @@ struct InstallFlowView: View {
             }
         }
         .cardSurface(radius: 18)
+    }
+
+    private func countExtensions(_ url: URL) {
+        let options = Customization.load(for: controller.workingIPA(url))
+        keptExtensions = extensions.filter { !options.removeFiles.contains($0) }.count
+        customized = !options.isEmpty
+    }
+
+    /// Said before the install starts, when Apple's last count is new enough to know.
+    @ViewBuilder
+    private var appIDWarning: some View {
+        if controller.signingCert == nil, email.caseInsensitiveCompare(CertificatesController.shared.appleID) == .orderedSame,
+           TeamSettings.shared.isFreeTeam(for: email), let left = CertificatesController.shared.appIDsLeft,
+           !controller.apps.contains(where: { $0.refreshTarget == target }) {
+            let needed = 1 + (extensionsMode == .keep ? keptExtensions : 0)
+            if needed > left {
+                Label(String(localized: "This app needs \(needed) App IDs, and your Apple ID has \(left) left this week."), systemImage: "exclamationmark.triangle.fill")
+                    .font(.footnote)
+                    .foregroundStyle(Aurora.ember)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 4)
+            }
+        }
     }
 
     private var optionDivider: some View {

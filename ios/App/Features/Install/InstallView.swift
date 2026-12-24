@@ -30,6 +30,7 @@ struct InstallView: View {
     @State private var showNews = false
     @ObservedObject private var news = NewsFeed.shared
     @ObservedObject private var refreshAll = RefreshAll.shared
+    @ObservedObject private var portal = CertificatesController.shared
     @State private var deleting: InstalledApp?
     @State private var backingUp: InstalledApp?
     @State private var inspecting: OpenedFile?
@@ -378,6 +379,18 @@ struct InstallView: View {
         VStack(spacing: 10) {
             HStack {
                 SectionLabel(title: "Your Apps")
+                if !AppUpdates.fromSources.isEmpty {
+                    Button { InstallQueue.shared.start(AppUpdates.fromSources) } label: {
+                        Text("Update All")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Aurora.sky)
+                            .frame(minHeight: 32)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.trailing, 10)
+                    .disabled(refreshAll.current != nil || controller.isBusy || sources.download != nil)
+                }
                 if controller.refreshable.count > 1 {
                     Button { refreshAll.start() } label: {
                         Text(refreshAll.current.map { String(localized: "Refreshing \($0.position) of \($0.total)…") } ?? String(localized: "Refresh All"))
@@ -433,6 +446,7 @@ struct InstallView: View {
                 } message: {
                     Text(movingError ?? "")
                 }
+            if TeamSettings.shared.isFreeTeam(for: AppleIDStore.email) { places }
             ForEach(controller.apps) { app in
                 appRow(app)
                     .contextMenu {
@@ -499,6 +513,22 @@ struct InstallView: View {
         }
     }
 
+    /// What a free Apple ID has left: its 3 apps, and its App IDs when Apple said so lately.
+    private var places: some View {
+        let left = portal.appIDsLeft
+        return HStack(spacing: 6) {
+            Text("\(min(AppLimit.taking.count, AppLimit.count)) of \(AppLimit.count) apps")
+            if let left {
+                Text(verbatim: "·")
+                Text("App IDs left: \(left)").foregroundStyle(left == 0 ? Aurora.ember : Aurora.secondaryText)
+            }
+            Spacer(minLength: 0)
+        }
+        .font(.footnote)
+        .foregroundStyle(Aurora.secondaryText)
+        .padding(.horizontal, 4)
+    }
+
     /// The IPA AltLoad keeps for an app, as it was before signing.
     private func savedIPA(_ app: InstalledApp) -> URL? {
         if case .ipa(let url)? = app.refreshTarget { return url }
@@ -536,6 +566,7 @@ struct InstallView: View {
             detail: appDetail(app),
             detailColor: app.isExpired || autoRefresh.revoked.contains(app.bundleID) ? Aurora.danger : Aurora.secondaryText,
             iconURL: app.store.flatMap { controller.releases[$0]?.iconURL ?? $0.defaultIconURL } ?? sources.sourceApp(for: app)?.iconURL,
+            app: app,
             symbol: app.store?.fallbackSymbol ?? "app.fill"
         ) {
             if controller.isDeactivated(app), app.refreshTarget != nil {

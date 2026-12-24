@@ -320,24 +320,38 @@ struct SettingsToolbarButton: ToolbarContent {
 
 // MARK: - App cells
 
-/// App icon from a source, or a gradient tile with a symbol while it loads.
+/// App icon from a source or an IPA, or a gradient tile with a symbol when there's none.
 struct AppIconView: View {
     var url: URL?
+    /// An app AltLoad signed. The icon in its IPA wins over its source's.
+    var app: InstalledApp? = nil
     var symbol: String = "app.fill"
     var size: CGFloat = 56
+    @ObservedObject private var icons = AppIcons.shared
+
+    init(url: URL?, app: InstalledApp? = nil, symbol: String = "app.fill", size: CGFloat = 56) {
+        self.url = url
+        self.app = app
+        self.symbol = symbol
+        self.size = size
+    }
 
     var body: some View {
-        AsyncImage(url: url) { image in
-            image.resizable().scaledToFit()
-        } placeholder: {
-            RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
-                .fill(Aurora.accentGradient)
-                .overlay {
-                    Image(systemName: symbol)
-                        .font(.system(size: size * 0.4, weight: .semibold))
-                        .foregroundStyle(Aurora.frost)
-                }
+        Group {
+            if let image = icons.image(app) ?? icons.image(url) {
+                Image(uiImage: image).resizable().scaledToFit()
+            } else {
+                RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
+                    .fill(Aurora.accentGradient)
+                    .overlay {
+                        Image(systemName: symbol)
+                            .font(.system(size: size * 0.4, weight: .semibold))
+                            .foregroundStyle(Aurora.frost)
+                    }
+            }
         }
+        .task(id: url) { icons.load(url) }
+        .task(id: app) { if let app { icons.load(app) } }
         .frame(width: size, height: size)
         .clipShape(.rect(cornerRadius: size * 0.225, style: .continuous))
         .overlay {
@@ -385,12 +399,13 @@ struct AppBannerRow<Trailing: View>: View {
     let detail: String
     var detailColor: Color = Aurora.secondaryText
     var iconURL: URL? = nil
+    var app: InstalledApp? = nil
     var symbol: String = "app.fill"
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         HStack(spacing: 14) {
-            AppIconView(url: iconURL, symbol: symbol, size: 56)
+            AppIconView(url: iconURL, app: app, symbol: symbol, size: 56)
             VStack(alignment: .leading, spacing: 3) {
                 Text(name)
                     .font(.system(size: 17, weight: .bold))

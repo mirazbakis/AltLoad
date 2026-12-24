@@ -14,23 +14,45 @@ extension InstallController {
         apps.filter { $0.refreshTarget != nil && $0.signingCertID == nil && !isDeactivated($0) }
     }
 
+    /// The same, in the order to refresh them: what stops opening first goes first, and
+    /// AltLoad itself goes last.
+    var refreshOrder: [InstalledApp] {
+        refreshable.sorted {
+            let mine = (SelfApp.isSelf($0.bundleID), SelfApp.isSelf($1.bundleID))
+            if mine.0 != mine.1 { return mine.1 }
+            return ($0.expiration ?? .distantFuture) < ($1.expiration ?? .distantFuture)
+        }
+    }
+
+    /// Waits for a refresh or install that's already running, up to a few minutes.
+    func waitUntilIdle() async {
+        for _ in 0..<360 where isBusy { try? await Task.sleep(for: .milliseconds(500)) }
+    }
+
+    /// A refresh that ended before it began. Those that did begin are noted by the install itself.
+    private func notStarted(_ app: InstalledApp, _ text: String) -> RefreshReport {
+        AppLog.shared.error(.install, "Refresh didn't start: \(text)")
+        RefreshHistory.shared.add(app.name, problem: text, automatic: true)
+        return .init(worked: false, text: text)
+    }
+
     /// Refreshes one app without the install screen. For Refresh All and Shortcuts.
     func refreshAndReport(_ app: InstalledApp) async -> RefreshReport {
         let account = app.appleID ?? AppleIDStore.email
         guard !account.isEmpty, let password = AppleIDStore.password(for: account) else {
-            return .init(worked: false, text: String(localized: "\(app.name): save its Apple ID's password in AltLoad first."))
+            return notStarted(app, String(localized: "\(app.name): save its Apple ID's password in AltLoad first."))
         }
         guard app.refreshTarget != nil else {
-            return .init(worked: false, text: String(localized: "\(app.name): AltLoad no longer has its IPA. Install it again."))
+            return notStarted(app, String(localized: "\(app.name): AltLoad no longer has its IPA. Install it again."))
         }
         switch await refreshQuietly(app, credentials: AppleIDCredentials(email: account, password: password)) {
         case .success(let refreshed):
             guard let expiration = refreshed.expiration else { return .init(worked: true, text: String(localized: "\(app.name) was refreshed")) }
             return .init(worked: true, text: String(localized: "\(app.name) works until \(expiration.formatted(date: .abbreviated, time: .omitted))."))
         case .failure(.busy):
-            return .init(worked: false, text: String(localized: "\(app.name): AltLoad is busy with another install."))
+            return notStarted(app, String(localized: "\(app.name): AltLoad is busy with another install."))
         case .failure(.vpnOff):
-            return .init(worked: false, text: String(localized: "\(app.name): the VPN is off."))
+            return notStarted(app, String(localized: "\(app.name): the VPN is off."))
         case .failure(.failed(let reason)):
             return .init(worked: false, text: "\(app.name): \(reason)")
         }
@@ -51,12 +73,7 @@ final class RefreshAll: ObservableObject {
     func start() {
         let controller = InstallController.shared
         guard current == nil, !controller.isBusy, !AutoRefresh.shared.running else { return }
-        // The ones that stop opening first go first; AltLoad itself goes last.
-        let due = controller.refreshable.sorted {
-            let mine = (SelfApp.isSelf($0.bundleID), SelfApp.isSelf($1.bundleID))
-            if mine.0 != mine.1 { return mine.1 }
-            return ($0.expiration ?? .distantFuture) < ($1.expiration ?? .distantFuture)
-        }
+        let due = controller.refreshOrder
         guard !due.isEmpty else { return }
         guard LoopbackVPN.isActive else { return LoopbackVPN.turnOn() }
         AppLog.shared.info(.install, "Refresh All: \(due.count) apps")

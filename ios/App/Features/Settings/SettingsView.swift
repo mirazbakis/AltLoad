@@ -1,4 +1,5 @@
 import SwiftUI
+@preconcurrency import UserNotifications
 
 /// Settings, opened from the gear at the top right of every tab.
 struct SettingsView: View {
@@ -15,6 +16,7 @@ struct SettingsView: View {
     @AppStorage(AppOpener.afterInstallKey) private var opensAfter = false
     @AppStorage(InstallReview.enabledKey) private var reviews = true
     @AppStorage(RefreshMode.defaultsKey) private var refreshMode = RefreshMode.smart.rawValue
+    @AppStorage(AppUpdates.enabledKey) private var tellsUpdates = true
     @AppStorage(ExpiryReminder.enabledKey) private var reminds = true
     @AppStorage(ExpiryReminder.daysKey) private var remindsBefore = 1
     private static let customTag = "custom"
@@ -536,11 +538,18 @@ struct SettingsView: View {
                 .frame(minHeight: 44)
             }
             footnote(String(localized: "A notification before an app stops opening, also when automatic refresh is off."))
+            Toggle(String(localized: "App update notifications"), systemImage: "arrow.down.app", isOn: $tellsUpdates)
+                .frame(minHeight: 44)
+            footnote(String(localized: "Looks for newer versions of your apps in the background and tells you once about each."))
             NavigationLink { RefreshHistoryView() } label: {
                 Label(String(localized: "Refresh History"), systemImage: "clock.arrow.circlepath")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(AltLoadButtonStyle(prominent: false))
+        }
+        .onChange(of: tellsUpdates) { _, on in
+            autoRefresh.schedule()
+            if on { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } }
         }
         .onChange(of: reminds) { install.rescheduleReminders() }
         .onChange(of: remindsBefore) { install.rescheduleReminders() }

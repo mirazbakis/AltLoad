@@ -67,9 +67,27 @@ enum AppleIDStore {
             kSecAttrService as String: service,
             kSecAttrAccount as String: email,
             kSecValueData as String: Data(password.utf8),
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            kSecAttrAccessible as String: accessible
         ]
         SecItemAdd(attributes as CFDictionary, nil)
+    }
+
+    /// Readable once the iPhone was unlocked after a restart, so refreshes also work while
+    /// it's locked. It never leaves this iPhone.
+    private static let accessible = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+
+    /// Passwords saved by AltLoad 3.0.0 and earlier could only be read with the iPhone
+    /// unlocked, so refreshes at night said none was saved (#53).
+    static func allowPasswordsWhileLocked() {
+        let doneKey = "appleID.readableWhileLocked"
+        guard !UserDefaults.standard.bool(forKey: doneKey) else { return }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service
+        ]
+        let status = SecItemUpdate(query as CFDictionary, [kSecAttrAccessible as String: accessible] as CFDictionary)
+        // Locked right now: try again the next time AltLoad opens.
+        if status == errSecSuccess || status == errSecItemNotFound { UserDefaults.standard.set(true, forKey: doneKey) }
     }
 
     static func deletePassword(for email: String) {
