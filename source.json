@@ -23,6 +23,14 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.1.0",
+          "date": "2026-12-25T15:45:08Z",
+          "localizedDescription": "## AltLoad 3.1.0\n\nRefreshing with the iPhone locked, Update All, a clearer developer portal and 20 new languages.\n\n### New\n- **Update All.** Update every app from your sources at once, and get a notification when newer versions are out.\n- **Choose the extensions.** Pick which extensions of an IPA stay when you install it.\n- **App and App ID counts.** See how many apps and App IDs you have left, with a warning before an install that needs more.\n- **App ID reminder.** When all your App IDs are used, AltLoad can tell you when the next one is free.\n- **Developer Portal menu.** Your account, warnings and counts on one page.\n- **Icons.** Custom IPAs show their own icon everywhere. For plain blue ones, turn on Simple Icons in Settings › Installing ([#52](https://github.com/mirazbakis/AltLoad/issues/52)).\n- **20 languages.** Azerbaijani, Czech, Danish, Filipino, Finnish, Gujarati, Hebrew, Hungarian, Icelandic, Kannada, Kazakh, Malay, Malayalam, Marathi, Norwegian, Persian, Swahili, Telugu, Urdu and Uzbek.\n\n### Fixed\n- Refreshing from Shortcuts or in the background while the iPhone is locked ([#53](https://github.com/mirazbakis/AltLoad/issues/53)).\n- A refresh that ends before it starts now shows up in the log and the refresh history.\n- Running out of App IDs is explained, with the day the next one frees up ([#54](https://github.com/mirazbakis/AltLoad/issues/54)).\n\n### Changed\n- Logs no longer include the name of your developer team, which is your own name on a free Apple ID.\n- Certificates from altload.org show the team name and bundle ID, in the app and on the Direct Install page.\n\n<!-- built:1798213321 -->",
+          "downloadURL": "https://github.com/mirazbakis/AltLoad/releases/download/v3.1.0/AltLoad.ipa",
+          "size": 19886744,
+          "minOSVersion": "27.0"
+        },
+        {
           "version": "3.0.0",
           "date": "2026-12-22T17:13:29Z",
           "localizedDescription": "## AltLoad 3.0.0\n\nPairing and sign-in fixes, a developer portal, widgets, news, and an AltLoad that refreshes itself.\n\n### New\n- **AltLoad refreshes itself.** Sign AltLoad with your own Apple ID, and it refreshes and updates like your other apps. A copy from altload.org can install one for you and hand over your settings.\n- **Developer Portal.** Certificates, App IDs, devices, app groups and profiles in one place, in Tools. Export your `.p12` and `.mobileprovision`, with a password you choose.\n- **Widgets.** See how many days your apps have left on the Home Screen and Lock Screen. They need an AltLoad signed with your own Apple ID.\n- **News.** Posts from your sources on one page. iContain and Odysseus are in AltLoad's source.\n- **App data backups.** Back up an app's data without removing the app, put it back, or export it as a `.zip`.\n- **A look before you install.** AltLoad compares an app from a source with what the source says, and shows what it may use. App pages have screenshots and permissions.\n- **Look inside an IPA.** Its files, Info.plist, entitlements and libraries.\n- **Refresh All, refresh history and reminders** before an app expires.\n- **Make room.** When a free Apple ID already has 3 apps, pick one to deactivate and go on.\n- **Error help.** Common errors come with what they mean and what to do.\n- **Connection Details**, profiles on this iPhone, AltLoad's own files, signed IPA export, and opening an app after it's installed.\n- **Shortcuts for mobile data.** Airplane Mode is still the default.\n- **Account file.** Move your Apple IDs and signing keys to another iPhone in a file locked with a password.\n\n### Fixed\n- Pairing stopped when iOS dropped the first connection. AltLoad now keeps waiting and offers a fresh pairing.\n- Files that were listed but couldn't be picked.\n- Sign-in with anisette servers that Apple treats as a very old Mac. You may be asked for a code once after updating.\n- Sign-in stopping at \"environment mismatch\" (-29004). AltLoad now makes new sign-in data when Apple refuses it, and tries the next server if that doesn't help ([#49](https://github.com/mirazbakis/AltLoad/issues/49), [#50](https://github.com/mirazbakis/AltLoad/issues/50)).\n- Restarting the tunnel could fail with \"Address already in use\". When another app holds the tunnel, AltLoad now says so.\n- JIT shows why iOS wouldn't open an app, and tries once more.\n- \"Permission denied\" when signing some IPAs.\n- Scrolling on the Install tab works differently on iOS 17, where it could get stuck.\n\n### Changed\n- The stores, AltLoad and iContain are always signed with your Apple ID.\n\n<!-- built:1798036463 -->",
@@ -297,13 +305,13 @@
   ],
   "news": [
     {
-      "identifier": "altload-3.0.0",
-      "title": "AltLoad 3.0.0",
-      "caption": "Pairing and sign-in fixes, a developer portal, widgets, news, and an AltLoad that refreshes itself.",
-      "date": "2026-12-22",
+      "identifier": "altload-3.1.0",
+      "title": "AltLoad 3.1.0",
+      "caption": "Refreshing with the iPhone locked, Update All, a clearer developer portal and 20 new languages.",
+      "date": "2026-12-25",
       "tintColor": "#4C8DFF",
       "imageURL": "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/docs/assets/news/altload.png",
-      "url": "https://github.com/mirazbakis/AltLoad/releases/tag/v3.0.0",
+      "url": "https://github.com/mirazbakis/AltLoad/releases/tag/v3.1.0",
       "appID": "com.mirazbakis.altload",
       "notify": true
     },
