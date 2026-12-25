@@ -66,6 +66,9 @@ if [ -n "$ICON_URL" ]; then
         </dict>"
 fi
 
+# A team name can hold an "&", which would break the plist.
+TITLE_XML="$(printf '%s' "$TITLE" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')"
+
 cat > "$APP_OUT/manifest.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -86,7 +89,7 @@ cat > "$APP_OUT/manifest.plist" <<EOF
         <key>bundle-identifier</key><string>${BUNDLE_ID}</string>
         <key>bundle-version</key><string>${BUNDLE_VERSION}</string>
         <key>kind</key><string>software</string>
-        <key>title</key><string>${TITLE}</string>
+        <key>title</key><string>${TITLE_XML}</string>
       </dict>
     </dict>
   </array>

@@ -293,6 +293,11 @@
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  // "Team Name (bundle.id)", or only the bundle ID when the name couldn't be read.
+  function label(s){
+    var id = s.bundleId || s.slug, t = s.title || '';
+    return t.indexOf('(' + id + ')') > 0 ? t : id;
+  }
   function num(slug){ var m=/(\d+)$/.exec(slug||''); return m ? parseInt(m[1],10) : 0; }
   function load(k, d){ try{ return JSON.parse(localStorage.getItem(k) || 'null') || d; }catch(e){ return d; } }
   function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -347,7 +352,7 @@
       var was = !!tried[key(s)];
       return '<li class="row' + (was ? ' was' : '') + '">'
         + '<img class="ico" src="' + esc(s.iconUrl || 'AltLoad.png') + '" alt="">'
-        + '<div class="t"><b class="id">' + esc(s.bundleId || s.slug).replace(/\./g, '.<wbr>') + '</b>'
+        + '<div class="t"><b class="id">' + esc(label(s)).replace(/\./g, '.<wbr>') + '</b>'
         + ((isValid(s) || was) ? '<span class="st">' + (isValid(s) ? '<span class="ok"><i></i>Valid</span>' : '')
           + (was ? '<span class="tried">' + (isValid(s) ? ' · ' : '') + 'tried</span>' : '') + '</span>' : '')
         + '</div>'
