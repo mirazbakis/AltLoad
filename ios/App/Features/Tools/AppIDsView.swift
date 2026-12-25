@@ -13,6 +13,8 @@ struct AppIDsView: View {
     @State private var newID = ""
     @State private var deleting: DevAppID?
     @State private var shared: SharedFiles?
+    @State private var reminderSet = false
+    @State private var reminderRefused = false
 
     var body: some View {
         AuroraScreen {
@@ -242,9 +244,37 @@ struct AppIDsView: View {
                     Text("Next one frees up \(nextFree.formatted(.relative(presentation: .named))).")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    if appIds.available == 0 { reminder(nextFree) }
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func reminder(_ date: Date) -> some View {
+        Group {
+            if reminderSet {
+                Label(String(localized: "You'll get a notification then."), systemImage: "bell.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else {
+                Button {
+                    Task {
+                        reminderSet = await AppIDReminder.set(for: date)
+                        reminderRefused = !reminderSet
+                    }
+                } label: {
+                    Label(String(localized: "Remind me"), systemImage: "bell")
+                }
+                .buttonStyle(AltLoadButtonStyle(prominent: false))
+                if reminderRefused {
+                    Text("Allow notifications for AltLoad in iOS Settings first.")
+                        .font(.footnote)
+                        .foregroundStyle(Aurora.ember)
+                }
+            }
+        }
+        .task { reminderSet = await AppIDReminder.isSet() }
     }
 
     private func row(_ appID: DevAppID) -> some View {

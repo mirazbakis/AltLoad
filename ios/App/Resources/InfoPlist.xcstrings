@@ -249,6 +249,24 @@
             "state": "translated",
             "value": "AltLoad bruker det lokale nettverket ditt til å finne enheter og fullføre paring."
           }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸಾಧನಗಳನ್ನು ಪತ್ತೆ ಹಚ್ಚಲು ಮತ್ತು ಜೋಡಣೆ ಪೂರ್ಣಗೊಳಿಸಲು AltLoad ನಿಮ್ಮ ಸ್ಥಳೀಯ ನೆಟ್‌ವರ್ಕ್ ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഉപകരണങ്ങൾ കണ്ടെത്താനും പെയറിംഗ് പൂർത്തിയാക്കാനും AltLoad നിങ്ങളുടെ ലോക്കൽ നെറ്റ്‌വർക്ക് ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad hutumia mtandao wako wa ndani kugundua vifaa na kukamilisha kuoanisha."
+          }
         }
       }
     },
@@ -500,6 +518,24 @@
             "state": "translated",
             "value": "AltLoad kan bruke posisjon for å fortsette å kjøre i bakgrunnen mens du fullfører paring i Innstillinger."
           }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಜೋಡಣೆ ಪೂರ್ಣಗೊಳಿಸುವಾಗ ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಚಾಲನೆಯಲ್ಲಿರಲು AltLoad ಸ್ಥಳವನ್ನು ಬಳಸಬಹುದು."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ക്രമീകരണങ്ങളിൽ പെയറിംഗ് പൂർത്തിയാക്കുമ്പോൾ പശ്ചാത്തലത്തിൽ പ്രവർത്തിക്കാൻ AltLoad ലൊക്കേഷൻ ഉപയോഗിച്ചേക്കാം."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad inaweza kutumia eneo ili kuendelea kufanya kazi nyuma unapokamilisha kuoanisha kwenye Mipangilio."
+          }
         }
       }
     },
@@ -750,6 +786,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "AltLoad kan bruke posisjon for å fortsette å kjøre i bakgrunnen mens du fullfører paring i Innstillinger."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಜೋಡಣೆ ಪೂರ್ಣಗೊಳಿಸುವಾಗ ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಚಾಲನೆಯಲ್ಲಿರಲು AltLoad ಸ್ಥಳವನ್ನು ಬಳಸಬಹುದು."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ക്രമീകരണങ്ങളിൽ പെയറിംഗ് പൂർത്തിയാക്കുമ്പോൾ പശ്ചാത്തലത്തിൽ പ്രവർത്തിക്കാൻ AltLoad ലൊക്കേഷൻ ഉപയോഗിച്ചേക്കാം."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad inaweza kutumia eneo ili kuendelea kufanya kazi nyuma unapokamilisha kuoanisha kwenye Mipangilio."
           }
         }
       }

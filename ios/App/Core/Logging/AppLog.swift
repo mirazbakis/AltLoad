@@ -101,7 +101,7 @@ final class AppLog: @unchecked Sendable {
 
     /// The whole log as text.
     func text(_ subset: [LogLine]? = nil) -> String {
-        (subset ?? snapshot()).map(\.formatted).joined(separator: "\n")
+        Self.hideTeamNames((subset ?? snapshot()).map(\.formatted).joined(separator: "\n"))
     }
 
     /// A temporary .txt copy of `lines`, for sharing.
@@ -114,7 +114,7 @@ final class AppLog: @unchecked Sendable {
 
     /// A short report for an issue: versions, the error and the last lines.
     func report(error: String, lastLines: Int = 80) -> String {
-        let tail = snapshot().suffix(lastLines).map(\.formatted).joined(separator: "\n")
+        let tail = text(snapshot().suffix(lastLines))
         return """
         \(Self.deviceSummary)
 
@@ -171,7 +171,15 @@ final class AppLog: @unchecked Sendable {
             let parts = match.split(maxSplits: 1, whereSeparator: { $0 == "=" || $0 == ":" })
             return "\(parts.first ?? "")=[redacted]"
         }
-        return out
+        return hideTeamNames(out)
+    }
+
+    /// A free account's team is named after its owner. Its ID is enough to tell teams apart.
+    /// Also run on what's shared, for lines an older AltLoad saved.
+    static func hideTeamNames(_ text: String) -> String {
+        text.replacingOccurrences(of: "(Using team |Account loaded: team )[^\\n]*?\\(([A-Z0-9]{10})(?=[,)])", with: "$1($2", options: .regularExpression)
+            .replacingOccurrences(of: "(Developer team set to )(?!Automatic for )[^\\n]*?( for \\S+@)", with: "$1[name]$2", options: .regularExpression)
+            .replacingOccurrences(of: "(\\) with team )[^\\n]*?((?: in \\d+ s)?, valid until )", with: "$1[name]$2", options: .regularExpression)
     }
 
     static func maskEmail(_ email: String) -> String {

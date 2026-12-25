@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var anisetteChoice = ""
     @AppStorage(AppOpener.afterInstallKey) private var opensAfter = false
     @AppStorage(InstallReview.enabledKey) private var reviews = true
+    @AppStorage(AppIcons.simpleKey) private var simpleIcons = false
     @AppStorage(RefreshMode.defaultsKey) private var refreshMode = RefreshMode.smart.rawValue
     @AppStorage(AppUpdates.enabledKey) private var tellsUpdates = true
     @AppStorage(ExpiryReminder.enabledKey) private var reminds = true
@@ -563,6 +564,9 @@ struct SettingsView: View {
             Toggle(String(localized: "Check Apps from Sources"), systemImage: "checkmark.shield", isOn: $reviews)
                 .frame(minHeight: 44)
             footnote(String(localized: "Shows what an app may use, and whether it's the file its source describes, before it's installed. You're only asked again when something changes."))
+            Toggle(String(localized: "Simple Icons"), systemImage: "square.grid.2x2", isOn: $simpleIcons)
+                .frame(minHeight: 44)
+            footnote(String(localized: "Shows plain blue icons in AltLoad instead of each app's own."))
         }
     }
 

@@ -9,13 +9,18 @@ enum AltLoadCerts {
     /// One certificate offered on the site, labelled the way the Installs page labels it.
     struct Listed: Identifiable, Decodable, Equatable {
         let slug: String
+        /// "Team Name (bundle.id)".
+        let title: String?
         let bundleId: String?
         let status: String?
 
         var id: String { slug }
-        /// Shown to the user. The Installs page uses the bundle id, so this does too.
+        /// Shown to the user, like on the Installs page.
         var name: String {
-            if let bundleId, !bundleId.isEmpty { return bundleId }
+            if let bundleId, !bundleId.isEmpty {
+                if let title, title.hasSuffix("(\(bundleId))") { return title }
+                return bundleId
+            }
             return slug
         }
         /// Whether this one's certificate hasn't been reported revoked.

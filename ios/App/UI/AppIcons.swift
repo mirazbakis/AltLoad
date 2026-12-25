@@ -7,6 +7,8 @@ import UIKit
 @MainActor
 final class AppIcons: ObservableObject {
     static let shared = AppIcons()
+    /// Plain symbols everywhere instead of the apps' own icons.
+    nonisolated static let simpleKey = "icons.simple"
 
     @Published private(set) var images: [String: UIImage] = [:]
     /// Asked for already, so a broken link or an IPA without an icon isn't tried on every redraw.

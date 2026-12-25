@@ -22,7 +22,7 @@ enum Backup {
             "autoRefresh.enabled": .bool, "vpn.pauseToSwitch": .bool, "signIn.handOver": .bool,
             "vpn.keepAnswering": .bool, "altserver.enabled": .bool, "altserver.keepAwake": .bool,
             "update.automatic": .bool, "reminder.enabled": .bool, "reminder.daysBefore": .int, "keepAlive.audio": .bool, "keepAlive.location": .bool,
-            "install.extensionsMode": .int, "install.openAfter": .bool, "install.review": .bool, "mobileData.method": .string,
+            "install.extensionsMode": .int, "install.openAfter": .bool, "install.review": .bool, "icons.simple": .bool, "mobileData.method": .string,
             "entitlements.enabled": .strings, "jit.pinned": .strings,
             "entitlements.overrides": .mapOfStrings,
             "account.teamSelection": .map, "jit.scriptForApp": .map, "jit.knownApps": .map,

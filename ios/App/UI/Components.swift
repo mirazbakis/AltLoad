@@ -328,6 +328,7 @@ struct AppIconView: View {
     var symbol: String = "app.fill"
     var size: CGFloat = 56
     @ObservedObject private var icons = AppIcons.shared
+    @AppStorage(AppIcons.simpleKey) private var simple = false
 
     init(url: URL?, app: InstalledApp? = nil, symbol: String = "app.fill", size: CGFloat = 56) {
         self.url = url
@@ -338,7 +339,7 @@ struct AppIconView: View {
 
     var body: some View {
         Group {
-            if let image = icons.image(app) ?? icons.image(url) {
+            if !simple, let image = icons.image(app) ?? icons.image(url) {
                 Image(uiImage: image).resizable().scaledToFit()
             } else {
                 RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
