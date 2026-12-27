@@ -23,6 +23,14 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.2.0",
+          "date": "2026-12-27T11:54:49Z",
+          "localizedDescription": "## AltLoad 3.2.0\n\nA fix for Apple ID sign-in, installs in the Dynamic Island, and more location options.\n\n### New\n- **Without the VPN (beta).** Only for pairing files made on a computer, for example with iloader. AltLoad then connects over Wi-Fi or Personal Hotspot by itself. If you paired in AltLoad itself, you still need the VPN ([#33](https://github.com/mirazbakis/AltLoad/issues/33)).\n- **Installs in the Dynamic Island.** See how far an install is and when it needs you, while you use another app.\n- **Customize stores.** SideStore, AltStore and the others keep your changes with every update.\n- **A friend's iPhone.** Install your own IPA on it, not only the stores.\n- **Early checks.** An app that needs a newer iOS or more space stops before it's signed.\n- **Server Status.** Which anisette servers answer right now, and how fast.\n- **Location.** Routes with several stops, a pause button, a choice of how a route ends, and a timer.\n- **Appearance.** AltLoad's color and sounds.\n- **App notes.** Write a line about an app, shown under its name.\n- **Language on the welcome screen.** Pick your language before you start.\n- **Passwords in backups.** A backup can include your Apple ID passwords, locked with a password you choose. Off by default.\n\n### Fixed\n- Apple ID sign-in after Apple's change of December 25. The first sign-in can take a few minutes, because Apple turns down many new sign-in identities before it takes one ([#56](https://github.com/mirazbakis/AltLoad/issues/56), [#57](https://github.com/mirazbakis/AltLoad/issues/57), [#58](https://github.com/mirazbakis/AltLoad/issues/58)).\n- With Pause to switch VPNs on, the install no longer goes back to Apple sign-in after you switch to the AltLoad tunnel ([#33](https://github.com/mirazbakis/AltLoad/issues/33)).\n- JIT follows LiveContainer when it opens itself again.\n\n### Changed\n- Automatic tries SideStore's new anisette server first and iloader's last, and at most three in one sign-in.\n\n<!-- built:1798392492 -->",
+          "downloadURL": "https://github.com/mirazbakis/AltLoad/releases/download/v3.2.0/AltLoad.ipa",
+          "size": 20386337,
+          "minOSVersion": "27.0"
+        },
+        {
           "version": "3.1.0",
           "date": "2026-12-25T15:45:08Z",
           "localizedDescription": "## AltLoad 3.1.0\n\nRefreshing with the iPhone locked, Update All, a clearer developer portal and 20 new languages.\n\n### New\n- **Update All.** Update every app from your sources at once, and get a notification when newer versions are out.\n- **Choose the extensions.** Pick which extensions of an IPA stay when you install it.\n- **App and App ID counts.** See how many apps and App IDs you have left, with a warning before an install that needs more.\n- **App ID reminder.** When all your App IDs are used, AltLoad can tell you when the next one is free.\n- **Developer Portal menu.** Your account, warnings and counts on one page.\n- **Icons.** Custom IPAs show their own icon everywhere. For plain blue ones, turn on Simple Icons in Settings › Installing ([#52](https://github.com/mirazbakis/AltLoad/issues/52)).\n- **20 languages.** Azerbaijani, Czech, Danish, Filipino, Finnish, Gujarati, Hebrew, Hungarian, Icelandic, Kannada, Kazakh, Malay, Malayalam, Marathi, Norwegian, Persian, Swahili, Telugu, Urdu and Uzbek.\n\n### Fixed\n- Refreshing from Shortcuts or in the background while the iPhone is locked ([#53](https://github.com/mirazbakis/AltLoad/issues/53)).\n- A refresh that ends before it starts now shows up in the log and the refresh history.\n- Running out of App IDs is explained, with the day the next one frees up ([#54](https://github.com/mirazbakis/AltLoad/issues/54)).\n\n### Changed\n- Logs no longer include the name of your developer team, which is your own name on a free Apple ID.\n- Certificates from altload.org show the team name and bundle ID, in the app and on the Direct Install page.\n\n<!-- built:1798213321 -->",
@@ -305,13 +313,13 @@
   ],
   "news": [
     {
-      "identifier": "altload-3.1.0",
-      "title": "AltLoad 3.1.0",
-      "caption": "Refreshing with the iPhone locked, Update All, a clearer developer portal and 20 new languages.",
-      "date": "2026-12-25",
+      "identifier": "altload-3.2.0",
+      "title": "AltLoad 3.2.0",
+      "caption": "A fix for Apple ID sign-in, installs in the Dynamic Island, and more location options.",
+      "date": "2026-12-27",
       "tintColor": "#4C8DFF",
       "imageURL": "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/docs/assets/news/altload.png",
-      "url": "https://github.com/mirazbakis/AltLoad/releases/tag/v3.1.0",
+      "url": "https://github.com/mirazbakis/AltLoad/releases/tag/v3.2.0",
       "appID": "com.mirazbakis.altload",
       "notify": true
     },
