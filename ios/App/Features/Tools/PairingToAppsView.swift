@@ -48,7 +48,7 @@ struct PairingToAppsView: View {
                         Text(loadError)
                             .font(.footnote)
                             .foregroundStyle(Aurora.secondaryText)
-                        if !LoopbackVPN.isActive {
+                        if !LoopbackVPN.canReachDevice {
                             GlassActionButton(title: LocalizedStringKey(LoopbackVPN.actionTitle),
                                               systemImage: "power", prominent: true) { LoopbackVPN.turnOn() }
                         }
@@ -88,7 +88,7 @@ struct PairingToAppsView: View {
             }
         }
         .task {
-            if apps.isEmpty, pairings.selfPairing != nil, LoopbackVPN.isActive { await load() }
+            if apps.isEmpty, pairings.selfPairing != nil, LoopbackVPN.canReachDevice { await load() }
         }
         .confirmationDialog(
             placeTitle,

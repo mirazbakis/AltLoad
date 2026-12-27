@@ -68,7 +68,7 @@ enum PlistValue: Codable, Equatable {
     }
 }
 
-/// What to change about a custom IPA when it's signed. The core reads the same keys
+/// What to change about an app when it's signed. The core reads the same keys
 /// (core/src/install/customize.rs). Empty or false leaves the app as it is.
 struct CustomOptions: Codable, Equatable {
     var name = ""
@@ -121,6 +121,12 @@ enum Customization {
     static func installedFolder(for ipa: URL) -> URL { root.appendingPathComponent(ipa.lastPathComponent + ".installed", isDirectory: true) }
     static func tweaksFolder(for ipa: URL) -> URL { folder(for: ipa).appendingPathComponent("tweaks", isDirectory: true) }
     private static func iconFolder(for ipa: URL) -> URL { folder(for: ipa).appendingPathComponent("icon", isDirectory: true) }
+
+    /// Where a store's changes are kept. Its IPA has another name with every version, and the
+    /// changes go on from one to the next. Not for AltLoad itself.
+    static func key(for store: StoreApp) -> URL? {
+        store == .altload ? nil : StoreCatalog.cacheDirectory.appendingPathComponent("Store-\(store.rawValue)")
+    }
 
     static var ellekitPath: String { Bundle.main.path(forResource: "ellekit", ofType: "deb") ?? "" }
 
@@ -308,7 +314,7 @@ enum Customization {
     }
 
     /// Saves the changed app as an unsigned IPA. Returns it and what to know about it.
-    static func export(_ ipa: URL, name: String) async throws -> (URL, [String]) {
+    static func export(_ ipa: URL, changes: URL, name: String) async throws -> (URL, [String]) {
         try await Task.detached(priority: .userInitiated) {
             struct Answer: Decodable { var error: String?; var notes: [String]? }
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("customized", isDirectory: true)
@@ -316,7 +322,7 @@ enum Customization {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let safe = name.components(separatedBy: CharacterSet(charactersIn: "/:")).joined(separator: "-")
             let out = folder.appendingPathComponent("\(safe.isEmpty ? "App" : safe).ipa")
-            let answer = try decode(Answer.self, altload_ipa_customize(ipa.path, Self.folder(for: ipa).path, ellekitPath, out.path))
+            let answer = try decode(Answer.self, altload_ipa_customize(ipa.path, Self.folder(for: changes).path, ellekitPath, out.path))
             if let error = answer.error { throw CustomizeError.core(error) }
             return (out, answer.notes ?? [])
         }.value

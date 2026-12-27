@@ -13,9 +13,9 @@ enum Aurora {
     static let navy = Color(red: 0.075, green: 0.161, blue: 0.333)       // #132955
 
     // Highlights.
-    static let accent = Color(red: 0.290, green: 0.545, blue: 0.960)     // #4A8BF5
-    static let accentDeep = Color(red: 0.122, green: 0.282, blue: 0.620) // #1F489E
-    static let sky = Color(red: 0.490, green: 0.690, blue: 0.980)        // #7DB0FA
+    static var accent: Color { AccentColor.current.accent }
+    static var accentDeep: Color { AccentColor.current.deep }
+    static var sky: Color { AccentColor.current.light }
     static let mist = Color(red: 0.640, green: 0.720, blue: 0.840)       // #A3B8D6
     static let forest = Color(red: 0.090, green: 0.420, blue: 0.290)     // #176B4A, the icon's green
     static let ember = Color.orange
@@ -32,10 +32,9 @@ enum Aurora {
     /// Row fill for Lists and Forms (opaque, since list rows can overlap while scrolling).
     static let rowFill = Color(red: 0.067, green: 0.071, blue: 0.082)   // #111215
 
-    static let accentGradient = LinearGradient(
-        colors: [accent, accentDeep],
-        startPoint: .top,
-        endPoint: .bottom)
+    static var accentGradient: LinearGradient {
+        LinearGradient(colors: [accent, accentDeep], startPoint: .top, endPoint: .bottom)
+    }
 
     /// The icon's background: midnight into dark green.
     static let markGradient = LinearGradient(
@@ -47,9 +46,7 @@ enum Aurora {
 extension View {
     /// Midnight look for every screen: forced dark, blue tint.
     func auroraTheme() -> some View {
-        self
-            .preferredColorScheme(.dark)
-            .tint(Aurora.accent)
+        modifier(AuroraTheme())
     }
 
     /// Navy cell background for Lists and Forms.

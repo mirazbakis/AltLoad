@@ -20,6 +20,11 @@ struct LocationView: View {
     @State private var placeName = ""
     @State private var importError: String?
     @State private var planning = false
+    /// Places the next planned route goes through, in order.
+    @State private var stops: [CLLocationCoordinate2D] = []
+    @State private var renaming: SavedPlace?
+    @AppStorage("location.routeEnd") private var routeEnd: LocationSpoofer.RouteEnd = .stay
+    @AppStorage(LocationSpoofer.driftKey) private var drift = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -28,6 +33,9 @@ struct LocationView: View {
                     if let pin {
                         Marker(String(localized: "Simulated"), systemImage: "location.fill", coordinate: pin)
                             .tint(Aurora.accent)
+                    }
+                    ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
+                        Marker("\(index + 1)", systemImage: "\(min(index + 1, 50)).circle.fill", coordinate: stop).tint(Aurora.ember)
                     }
                     if let route {
                         MapPolyline(coordinates: route.points).stroke(Aurora.accent, lineWidth: 4)
@@ -77,6 +85,20 @@ struct LocationView: View {
                         }
                         .disabled(planning)
                     }
+                    if let pin, stops.count < 20 {
+                        Button(String(localized: "Add Pin as a Stop"), systemImage: "plus.circle") { stops.append(pin) }
+                    }
+                    if !stops.isEmpty {
+                        Menu(String(localized: "Stops: \(stops.count)"), systemImage: "point.3.connected.trianglepath.dotted") {
+                            if allStops.count > 1 {
+                                Button(String(localized: "Plan on Foot"), systemImage: "figure.walk") { planStops(onFoot: true) }
+                                Button(String(localized: "Plan by Car"), systemImage: "car") { planStops(onFoot: false) }
+                            }
+                            Button(String(localized: "Remove the Last Stop"), systemImage: "minus.circle") { stops.removeLast() }
+                            Button(String(localized: "Remove All Stops"), systemImage: "trash", role: .destructive) { stops = [] }
+                        }
+                        .disabled(planning)
+                    }
                     Button(String(localized: "Open Route File…"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
                         showRouteImporter = true
                     }
@@ -86,11 +108,34 @@ struct LocationView: View {
                                 Button(place.name, systemImage: "mappin") { show(place.coordinate) }
                             }
                         }
+                        Menu(String(localized: "Rename a Place"), systemImage: "pencil") {
+                            ForEach(places) { place in
+                                Button(place.name) {
+                                    placeName = place.name
+                                    renaming = place
+                                }
+                            }
+                        }
                         Menu(String(localized: "Remove a Place"), systemImage: "trash") {
                             ForEach(places) { place in
                                 Button(place.name, role: .destructive) {
                                     places.removeAll { $0.id == place.id }
                                     SavedPlace.save(places)
+                                }
+                            }
+                        }
+                    }
+                    Section {
+                        Toggle(String(localized: "Move a Little, Like a Real Phone"), systemImage: "dot.radiowaves.left.and.right", isOn: $drift)
+                        if spoofer.isRunning {
+                            Menu(String(localized: "Stop by Itself"), systemImage: "timer") {
+                                ForEach([15, 30, 60, 180, 480], id: \.self) { minutes in
+                                    Button(Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide))) {
+                                        spoofer.stop(after: Double(minutes) * 60)
+                                    }
+                                }
+                                if spoofer.stopsAt != nil {
+                                    Button(String(localized: "Don't Stop")) { spoofer.stop(after: nil) }
                                 }
                             }
                         }
@@ -109,6 +154,16 @@ struct LocationView: View {
                 guard let pin else { return }
                 let name = placeName.trimmingCharacters(in: .whitespaces)
                 places.append(SavedPlace(name: name.isEmpty ? String(localized: "Place") : name, latitude: pin.latitude, longitude: pin.longitude))
+                SavedPlace.save(places)
+            }
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        }
+        .alert(String(localized: "Rename Place"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(String(localized: "Name"), text: $placeName)
+            Button(String(localized: "Save")) {
+                let name = placeName.trimmingCharacters(in: .whitespaces)
+                guard !name.isEmpty, let index = places.firstIndex(where: { $0.id == renaming?.id }) else { return }
+                places[index].name = name
                 SavedPlace.save(places)
             }
             Button(String(localized: "Cancel"), role: .cancel) {}
@@ -135,6 +190,9 @@ struct LocationView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 statusLine
+                if let stopsAt = spoofer.stopsAt {
+                    Text("Stops in \(stopsAt, style: .relative)").font(.footnote).foregroundStyle(Aurora.secondaryText)
+                }
                 if let pin {
                     InfoRow(title: "Pin", value: String(format: "%.5f, %.5f", pin.latitude, pin.longitude), monospaced: true)
                 } else {
@@ -148,13 +206,31 @@ struct LocationView: View {
                         Slider(value: $speed, in: 3...120)
                         Text(String(format: "%.0f km/h", speed)).font(.footnote.monospacedDigit())
                     }
-                    Button {
-                        spoofer.drive(route, speed: speed / 3.6)
-                    } label: {
-                        Label(String(localized: "Drive Route"), systemImage: "car.fill").frame(maxWidth: .infinity)
+                    Picker(String(localized: "At the end"), selection: $routeEnd) {
+                        ForEach(LocationSpoofer.RouteEnd.allCases) { Text($0.title).tag($0) }
                     }
-                    .buttonStyle(AltLoadButtonStyle(prominent: false))
-                    .disabled(pairings.selfPairing == nil)
+                    .font(.footnote)
+                    if spoofer.isDriving {
+                        ProgressView(value: spoofer.routeProgress).tint(Aurora.accent)
+                    }
+                    HStack(spacing: 10) {
+                        Button {
+                            spoofer.drive(route, speed: speed / 3.6, end: routeEnd)
+                        } label: {
+                            Label(String(localized: "Drive Route"), systemImage: "car.fill").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(AltLoadButtonStyle(prominent: false))
+                        .disabled(pairings.selfPairing == nil)
+                        if spoofer.isDriving {
+                            Button {
+                                spoofer.setPaused(!spoofer.isPaused)
+                            } label: {
+                                Label(spoofer.isPaused ? String(localized: "Go On") : String(localized: "Pause"),
+                                      systemImage: spoofer.isPaused ? "play.fill" : "pause.fill").frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(AltLoadButtonStyle(prominent: false))
+                        }
+                    }
                 }
                 HStack(spacing: 10) {
                     Button {
@@ -224,6 +300,23 @@ struct LocationView: View {
             defer { planning = false }
             do {
                 show(try await RoutePlanner.route(from: RoutePlanner.item(start), to: RoutePlanner.item(end), onFoot: onFoot), pin: end)
+                speed = onFoot ? 5 : 50
+            } catch {
+                importError = error.localizedDescription
+            }
+        }
+    }
+
+    /// The stops, from the simulated spot if there is one.
+    private var allStops: [CLLocationCoordinate2D] { (routeStart.map { [$0] } ?? []) + stops }
+
+    private func planStops(onFoot: Bool) {
+        let all = allStops
+        planning = true
+        Task {
+            defer { planning = false }
+            do {
+                show(try await RoutePlanner.route(through: all, onFoot: onFoot), pin: all.last)
                 speed = onFoot ? 5 : 50
             } catch {
                 importError = error.localizedDescription

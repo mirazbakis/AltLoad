@@ -75,7 +75,7 @@ final class RefreshAll: ObservableObject {
         guard current == nil, !controller.isBusy, !AutoRefresh.shared.running else { return }
         let due = controller.refreshOrder
         guard !due.isEmpty else { return }
-        guard LoopbackVPN.isActive else { return LoopbackVPN.turnOn() }
+        guard LoopbackVPN.canReachDevice else { return LoopbackVPN.turnOn() }
         AppLog.shared.info(.install, "Refresh All: \(due.count) apps")
         let keepAlive = KeepAlive()
         keepAlive.startAudio()

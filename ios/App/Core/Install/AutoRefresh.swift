@@ -155,7 +155,7 @@ final class AutoRefresh: ObservableObject {
                        body: String(localized: "AltLoad can refresh it by itself once the password for its Apple ID is saved. Open AltLoad and refresh it once with Remember password on."))
             return
         }
-        guard LoopbackVPN.isActive else {
+        guard LoopbackVPN.canReachDevice else {
             AppLog.shared.info(.install, "Automatic refresh of \(app.name) skipped: the VPN is off")
             notifyOnce(app, title: String(localized: "\(app.name) needs a refresh"),
                        body: String(localized: "Turn on the AltLoad VPN in WireGuard, then open AltLoad, and it refreshes by itself."))

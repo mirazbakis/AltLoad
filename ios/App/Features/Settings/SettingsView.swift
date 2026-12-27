@@ -33,8 +33,6 @@ struct SettingsView: View {
     @StateObject private var updates = UpdateChecker.shared
     @State private var showSignIn = false
     @State private var anisetteReset = false
-    @State private var language = AppLanguage.current
-    @State private var languageChanged = false
     @State private var reporting = false
     @State private var certificateName = CertificateName.current
     @State private var sourceURLs: [StoreApp: String] = Dictionary(uniqueKeysWithValues: StoreApp.allCases.map {
@@ -94,6 +92,9 @@ struct SettingsView: View {
 
                 Section {
                     languageRow
+                    row("Appearance", icon: .init("display", symbol: "paintpalette.fill", color: .blue)) {
+                        AppearanceView()
+                    }
                     row("Updates", icon: .init("software-update", symbol: "gear.badge", color: .gray),
                         value: updatesAutomatic ? String(localized: "Automatic") : String(localized: "By hand")) {
                         page("Updates") { updatesCard }
@@ -396,6 +397,11 @@ struct SettingsView: View {
                 InfoRow(title: "Address", value: install.anisetteURL, monospaced: true)
             }
 
+            NavigationLink { AnisetteStatusView() } label: {
+                Label(String(localized: "Server Status"), systemImage: "speedometer").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(AltLoadButtonStyle(prominent: false))
+
             Button {
                 AnisetteServers.resetProvisioning()
                 anisetteReset = true
@@ -604,26 +610,7 @@ struct SettingsView: View {
     }
 
     private var languageRow: some View {
-        HStack(spacing: 14) {
-            SettingsIcon("language", symbol: "globe", color: .blue)
-            Picker(String(localized: "Language"), selection: $language) {
-                Text("Same as iPhone").tag("")
-                ForEach(AppLanguage.all, id: \.code) { Text($0.name).tag($0.code) }
-            }
-            .pickerStyle(.menu)
-            .tint(Aurora.secondaryText)
-        }
-        .onChange(of: language) { _, code in
-            AppLanguage.current = code
-            languageChanged = true
-        }
-        .alert(String(localized: "Close AltLoad?"), isPresented: $languageChanged) {
-            Button(String(localized: "Close AltLoad")) { AppLanguage.closeApp() }
-                .disabled(install.isBusy)
-            Button(String(localized: "Later"), role: .cancel) {}
-        } message: {
-            Text("The language changes the next time AltLoad opens.")
-        }
+        row("Language", icon: .init("language", symbol: "globe", color: .blue), value: AppLanguage.currentName) { LanguagePicker() }
     }
 
     private var logsCard: some View {

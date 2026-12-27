@@ -368,7 +368,7 @@ struct InstallFlowView: View {
         let waitingForVPN = (controller.phase == .needsVPN || controller.phase == .switchVPN(.tunnel)) && item == .vpn
         return HStack(spacing: 12) {
             ZStack {
-                if item < current {
+                if controller.isDone(item) {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(Aurora.success)
@@ -390,7 +390,7 @@ struct InstallFlowView: View {
 
             Text(item.title(for: target))
                 .font(.subheadline.weight(item == current ? .semibold : .regular))
-                .foregroundStyle(item > current ? Aurora.secondaryText : Aurora.frost)
+                .foregroundStyle(item != current && !controller.isDone(item) ? Aurora.secondaryText : Aurora.frost)
             Spacer(minLength: 0)
             if item == current, let fraction = controller.stepFraction {
                 Text(fraction.formatted(.percent.precision(.fractionLength(0))))
@@ -564,7 +564,7 @@ struct InstallFlowView: View {
         }
     }
 
-    /// Opens the changes to a custom IPA. The stores are always installed as they are.
+    /// Opens the changes to a custom IPA. A store's are under Advanced Options.
     @ViewBuilder
     private var customizeRow: some View {
         if let url = target.customIPA {
@@ -668,6 +668,21 @@ struct InstallFlowView: View {
                         countExtensions(url)
                     } content: {
                         ExtensionPickerView(ipa: controller.workingIPA(url), extensions: extensions).auroraTheme()
+                    }
+                }
+                if controller.otherDevice == nil, let store = target.store, let key = Customization.key(for: store) {
+                    optionDivider
+                    Button { showCustomize = true } label: {
+                        optionLabel("paintbrush.pointed.fill", String(localized: "Customize"),
+                                    customized ? String(localized: "Your changes are added when it's signed.") : String(localized: "Name, icon, tweaks, Info.plist and more."),
+                                    trailing: "chevron.forward")
+                    }
+                    .buttonStyle(.plain)
+                    .onAppear { customized = !Customization.load(for: key).isEmpty }
+                    .fullScreenCover(isPresented: $showCustomize) {
+                        customized = !Customization.load(for: key).isEmpty
+                    } content: {
+                        CustomizeStoreView(store: store).auroraTheme()
                     }
                 }
                 if controller.otherDevice == nil, !queue.isActive {

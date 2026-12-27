@@ -88,9 +88,9 @@ impl AnisetteProvider for AcceptedProvider {
 ///
 /// `anisette_urls` is one server or several separated by newlines, best first.
 /// When Apple or a server rejects the anisette data (a dead server, -45061,
-/// -80045 and the like) one more is tried. So is -22406, which Apple also sends
-/// for anisette data it won't accept. 2FA problems and cancellations stop right
-/// away so the account isn't hammered.
+/// -80045 and the like) the next is tried, up to `MAX_SERVERS_PER_TRY`. So it is after
+/// -22406, which Apple also sends for anisette data it won't accept. 2FA problems and
+/// cancellations stop right away so the account isn't hammered.
 pub(super) async fn sign_in(
     apple_id: &str,
     password: &str,
@@ -111,7 +111,13 @@ pub(super) async fn sign_in(
     // v1.3.0 saved the developer token here; it's no longer used, so don't keep it.
     let _ = FileStorage::new("session", None).delete("xcode");
 
-    let urls = &urls[..urls.len().min(MAX_SERVERS_PER_TRY)];
+    let mut urls = urls[..urls.len().min(MAX_SERVERS_PER_TRY)].to_vec();
+    // Its identity is one Apple took. Any other server starts with a new one, and Apple
+    // refuses most of those and asks for a code again.
+    let worked = FileStorage::new("anisette", None).retrieve(WORKED_KEY).ok().flatten();
+    if let Some(i) = urls.iter().position(|u| Some(*u) == worked.as_deref()) {
+        urls[..=i].rotate_right(1);
+    }
     check_pause(apple_id)?;
 
     // Installing, refreshing and installing again a few minutes apart used to sign in
@@ -124,7 +130,7 @@ pub(super) async fn sign_in(
     }
 
     let mut failures: Vec<String> = Vec::new();
-    let mut refused = false;
+    let mut refusals = 0;
     let mut note: Option<String> = None;
     let mut sms_retried = false;
     let mut new_identities = 0;
@@ -143,6 +149,7 @@ pub(super) async fn sign_in(
         match sign_in_through(apple_id, password, url, cbs, replies.clone(), note.take()).await {
             Ok((session, identity)) => {
                 clear_pause();
+                let _ = FileStorage::new("anisette", None).store(WORKED_KEY, url);
                 remember_session(apple_id, password, &session, identity);
                 return Ok(session);
             }
@@ -159,19 +166,22 @@ pub(super) async fn sign_in(
             // until it's gone. Try the same server again with a new one.
             Err((_, detail)) if new_identities < new_identities_allowed(&detail) && forget_identity(url) => {
                 new_identities += 1;
-                cbs.progress(&format!("Note: Apple refused the saved anisette data for {}, making new data", host_of(url)), -1.0);
+                cbs.progress(&format!("Note: Apple refused the anisette data for {}, making new data", host_of(url)), -1.0);
+                cbs.progress(&format!("Signing in to Apple (try {})…", new_identities + 1), -1.0);
                 stop_if_cancelled(&replies).await.map_err(|(e, _)| e)?;
                 continue;
             }
             Err((e, detail)) => match classify_failure(&detail) {
                 SignInFailure::PasswordOrAnisette => {
-                    refused = true;
+                    refusals += 1;
                     failures.push(format!("{}: {e}", host_of(url)));
-                    if i + 1 == urls.len() {
+                    if refusals == MAX_REFUSED_PASSWORDS || i + 1 == urls.len() {
                         record_rejection(apple_id, false);
-                        return Err(PASSWORD_OR_ANISETTE.to_string());
+                        return Err(format!("{PASSWORD_OR_ANISETTE}\n\n{}", failures.join("\n")));
                     }
                 }
+                // Before the password is sent, so nothing counts towards a lock.
+                SignInFailure::UnknownAppleID => return Err(UNKNOWN_APPLE_ID.to_string()),
                 SignInFailure::Locked => {
                     record_rejection(apple_id, true);
                     return Err(LOCKED.to_string());
@@ -200,13 +210,16 @@ pub(super) async fn sign_in(
     }
 
     // One sign-in counts once towards the pause, however many servers it tried.
-    if refused {
+    if refusals > 0 {
         record_rejection(apple_id, false);
     }
     let last = failures.last().cloned().unwrap_or_default();
-    if failures.len() > 1 {
+    if failures.len() > 1 && failures.iter().all(|f| f.contains("-29004")) {
+        Err(format!("{IDENTITIES_REFUSED}\n\n{}", failures.join("\n")))
+    } else if failures.len() > 1 {
         Err(format!(
-            "Apple ID sign-in failed with every anisette server AltLoad tried.\n\n{}",
+            "Apple ID sign-in failed with {} anisette servers. AltLoad stops there so Apple doesn't lock your account. Try switching to another anisette server in Settings › Anisette.\n\n{}",
+            failures.len(),
             failures.join("\n")
         ))
     } else {
@@ -223,16 +236,21 @@ pub(super) fn normal_apple_id(apple_id: &str) -> String {
 ///
 /// Apple refuses many new identities with -29004 ("environment mismatch"),
 /// from every server and whichever Mac they're for, and keeps refusing the same ones
-/// (#49, #50). It does so before the password is checked, so trying again is safe.
+/// (#49, #50). It does so before the password is checked, so trying again is safe. On
+/// 26 December 2026 it took 3 of 58, so 45 in all (three servers) fail together about once
+/// in ten sign-ins. Each takes 3 to 7 seconds. The one it takes is kept.
 fn new_identities_allowed(detail: &str) -> u32 {
     match auth_error_code(&detail.to_lowercase()) {
-        Some(ENVIRONMENT_MISMATCH) => 6,
+        Some(ENVIRONMENT_MISMATCH) => 14,
         Some(-22410 | -45061 | -45054 | -80045) => 1,
         _ => 0,
     }
 }
 
 const ENVIRONMENT_MISMATCH: i64 = -29004;
+/// The server the last sign-in worked with. AltLoad deletes it when another is picked in
+/// Settings (AnisetteServers.forgetLastWorking).
+const WORKED_KEY: &str = "worked";
 
 /// Deletes the anisette identities saved for a server. False when there was none, so
 /// there's nothing a second try would change.
@@ -372,8 +390,12 @@ async fn sign_in_with(
 // Apple can lock an account after repeated failed sign-ins, so AltLoad remembers them
 // across launches and stops sending the password for a while.
 
-/// Each server is a different device to Apple, so one try only uses a couple.
-const MAX_SERVERS_PER_TRY: usize = 2;
+/// Each server is a different device to Apple, so one try only uses a few.
+/// AnisetteServers.swift picks as many.
+const MAX_SERVERS_PER_TRY: usize = 3;
+/// Servers the password is sent through when Apple calls it wrong. Fewer, as those
+/// answers are what locks an account.
+const MAX_REFUSED_PASSWORDS: usize = 2;
 /// A typo gets one more try before sign-ins pause.
 const REJECTIONS_BEFORE_PAUSE: u64 = 2;
 const PAUSE_SECS: u64 = 15 * 60;
@@ -381,7 +403,9 @@ const PAUSE_KEY: &str = "pause";
 
 // AppleIDStore.forgetPasswordIfRejected looks for LOCKED's wording. This one
 // mustn't match it, since the password may well be right.
-const PASSWORD_OR_ANISETTE: &str = "Apple ID sign-in failed: Apple turned down the sign-in with the anisette servers AltLoad tried. Apple answers the same way for a wrong password and for anisette data it won't accept, so check your Apple ID and password, then pick a different server in Settings › Anisette. Too many failed tries can lock your account.";
+const PASSWORD_OR_ANISETTE: &str = "Apple ID sign-in failed: Apple turned down the sign-in with the anisette servers AltLoad tried. Apple answers the same way for a wrong password and for anisette data it won't accept, so check your Apple ID and password, then try switching to another anisette server in Settings › Anisette. Too many failed tries can lock your account.";
+const UNKNOWN_APPLE_ID: &str = "Apple ID sign-in failed: Apple doesn't know this Apple ID (-20970). Check the address for a typo. Your password wasn't checked, so there's no need to change it.";
+const IDENTITIES_REFUSED: &str = "Apple ID sign-in failed: Apple refused all the sign-in data AltLoad made (-29004). It refuses most of it at the moment, before it looks at your Apple ID, so your password isn't the problem. Try again, or try switching to another anisette server in Settings › Anisette.";
 const LOCKED: &str = "Apple ID sign-in failed: Apple says this Apple ID is locked. Unlock it at iforgot.apple.com, then sign in again.";
 const SMS_REFUSED: &str = "Apple wouldn't send the code by text message just now. Use the code on one of your devices, or ask for a text again later.";
 
@@ -550,6 +574,8 @@ fn clear_pause() {
 enum SignInFailure {
     /// -22406 and -20101: a wrong password, or Apple refusing the anisette data.
     PasswordOrAnisette,
+    /// -20970: Apple has no account with this address.
+    UnknownAppleID,
     Locked,
     RateLimited,
     /// gsa.apple.com itself answering 503.
@@ -573,8 +599,9 @@ fn classify_failure(message: &str) -> SignInFailure {
     if let Some(code) = auth_error_code(&m) {
         return match code {
             -22406 | -20101 => SignInFailure::PasswordOrAnisette,
+            -20970 => SignInFailure::UnknownAppleID,
             -20209 => SignInFailure::Locked,
-            ENVIRONMENT_MISMATCH | -45061 | -45054 | -80045 | -22410 | -22411 => SignInFailure::Anisette,
+            ENVIRONMENT_MISMATCH | -45061 | -45054 | -80045 | -80046 | -23782 | -22410 | -22411 => SignInFailure::Anisette,
             _ if m.contains("locked") || m.contains("disabled") => SignInFailure::Locked,
             _ if m.contains("incorrect") => SignInFailure::PasswordOrAnisette,
             _ => SignInFailure::Other,
@@ -621,6 +648,7 @@ mod tests {
         let wrong = "Auth error -22406: Your Apple ID or password was incorrect. src/anisette/remote_v3.rs connection";
         assert_eq!(classify_failure(wrong), SignInFailure::PasswordOrAnisette);
         assert_eq!(classify_failure("Auth error -20209: This Apple ID has been locked"), SignInFailure::Locked);
+        assert_eq!(classify_failure("Auth error -20970: Your account information was entered incorrectly."), SignInFailure::UnknownAppleID);
         assert_eq!(classify_failure("Auth error -80045: password anisette"), SignInFailure::Anisette);
         assert_eq!(classify_failure("Auth error -99999: Something else"), SignInFailure::Other);
     }
@@ -630,6 +658,24 @@ mod tests {
         // AppleIDStore deletes the saved password on this wording; -22406 alone can't prove it's wrong.
         assert!(!PASSWORD_OR_ANISETTE.contains("Apple ID or password is incorrect"));
         assert!(LOCKED.contains("Apple ID is locked"));
+    }
+
+    /// Asks Apple with an address nobody has: `ALTLOAD_SERVERS=https://… cargo test
+    /// apple_reads_our_sign_in -- --ignored --nocapture`, with HOME set to an empty folder.
+    #[tokio::test]
+    #[ignore]
+    async fn apple_reads_our_sign_in() {
+        extern "C" fn show(_: *mut c_void, stage: *const c_char, _: f64) {
+            println!("{}", unsafe { std::ffi::CStr::from_ptr(stage) }.to_string_lossy());
+        }
+        let _ = rustls::crypto::ring::default_provider().install_default();
+        let cbs = Callbacks { progress: Some(show), prompt: None, ctx: std::ptr::null_mut() };
+        let (_tx, rx) = mpsc::unbounded_channel();
+        let id = format!("altload{}@example.invalid", now_secs());
+        let servers = std::env::var("ALTLOAD_SERVERS").expect("ALTLOAD_SERVERS");
+        let failed = sign_in(&id, "not-a-password", &servers, cbs, Arc::new(AsyncMutex::new(rx))).await.err().unwrap();
+        println!("{failed}");
+        assert!(failed.contains("-20970") || failed.contains("-29004"), "{failed}");
     }
 
     #[test]

@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Tools › Another iPhone: pair with someone else's iPhone on the same Wi-Fi and
 /// install a store on it from here.
@@ -12,6 +13,11 @@ struct OtherDeviceView: View {
     @State private var password = ""
     @State private var host = ""
     @State private var port = "49152"
+    /// An IPA of the user's, in place of one of the stores.
+    @State private var ipa: URL?
+    @State private var picking = false
+    @State private var customizing = false
+    @State private var problem: String?
 
     private var device: SavedPairing? {
         store.others.first { $0.id == selectedID } ?? store.others.first
@@ -123,15 +129,24 @@ struct OtherDeviceView: View {
                     Picker(String(localized: "App"), selection: $app) {
                         ForEach(StoreApp.allCases) { Text($0.name).tag($0) }
                     }
+                    .onChange(of: app) { ipa = nil }
+                    Button(String(localized: "IPA from Files…"), systemImage: "folder") { picking = true }
+                    if ipa != nil {
+                        Button(String(localized: "Use \(app.name) Instead"), systemImage: "arrow.uturn.backward") { ipa = nil }
+                    }
                 } label: {
                     HStack {
-                        Text(app.name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Aurora.frost)
+                        Text(ipa.map { InstallTarget.ipa($0).title } ?? app.name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Aurora.frost)
                         Spacer()
                         Image(systemName: "chevron.up.chevron.down").foregroundStyle(Aurora.secondaryText)
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, minHeight: 54)
                     .cardSurface(radius: 18)
+                }
+                if let ipa {
+                    GlassActionButton(title: "Customize", systemImage: "paintbrush.pointed.fill") { customizing = true }
+                        .fullScreenCover(isPresented: $customizing) { CustomizeView(ipa: ipa).auroraTheme() }
                 }
                 GlassActionButton(title: "Install", systemImage: "arrow.down.circle.fill", prominent: true, action: install)
                     .disabled(!canInstall)
@@ -140,6 +155,10 @@ struct OtherDeviceView: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(String(localized: "Another iPhone"))
         .toolbarTitleDisplayMode(.inline)
+        .filePicker(isPresented: $picking, types: UTType.ipaFiles, extensions: ["ipa"]) { result in
+            do { ipa = try StoreCatalog.importIPA(from: result.get()) } catch { problem = error.localizedDescription }
+        }
+        .problemAlert($problem)
     }
 
     private func deviceRow(_ other: SavedPairing) -> some View {
@@ -166,6 +185,6 @@ struct OtherDeviceView: View {
         guard let device, let portNumber else { return }
         let credentials = AppleIDCredentials(email: email.trimmingCharacters(in: .whitespaces), password: password)
         password = ""
-        controller.install(app, on: device, host: trimmedHost, port: portNumber, credentials: credentials)
+        controller.install(ipa.map { .ipa($0) } ?? .store(app), on: device, host: trimmedHost, port: portNumber, credentials: credentials)
     }
 }

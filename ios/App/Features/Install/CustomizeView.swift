@@ -3,9 +3,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Changes to a custom IPA before it's signed: how it looks, tweaks, what's taken out
-/// and its Info.plist. Never offered for the stores.
+/// and its Info.plist.
 struct CustomizeView: View {
     let ipa: URL
+    /// What the changes are saved under: the IPA, or a store.
+    private let key: URL
+    private let isStore: Bool
 
     @Environment(\.dismiss) private var dismiss
     @State private var options: CustomOptions
@@ -25,12 +28,15 @@ struct CustomizeView: View {
 
     private enum Importing { case tweaks, icon, preset }
 
-    init(ipa: URL) {
+    init(ipa: URL, store: URL? = nil) {
         self.ipa = ipa
-        let saved = Customization.load(for: ipa)
+        let key = store ?? ipa
+        self.key = key
+        isStore = store != nil
+        let saved = Customization.load(for: key)
         self.saved = saved
         _options = State(initialValue: saved)
-        _icon = State(initialValue: saved.hasIcon ? Customization.savedIcon(for: ipa) : nil)
+        _icon = State(initialValue: saved.hasIcon ? Customization.savedIcon(for: key) : nil)
     }
 
     var body: some View {
@@ -127,6 +133,8 @@ struct CustomizeView: View {
                 }
             }
             field("Name", $options.name, contents.name)
+            // A store with another ID or version wouldn't be found or updated any more.
+            if !isStore {
             field("Bundle ID", $options.bundleId, contents.text("CFBundleIdentifier"), code: true)
             Button(String(localized: "Make a Second Copy"), systemImage: "plus.square.on.square") {
                 let id = contents.text("CFBundleIdentifier")
@@ -136,10 +144,12 @@ struct CustomizeView: View {
             .disabled(contents.info.isEmpty)
             field("Version", $options.version, contents.text("CFBundleShortVersionString"), code: true)
             field("Build", $options.build, contents.text("CFBundleVersion"), code: true)
+            }
         } header: {
             Text("App")
         } footer: {
-            Text("Empty fields stay as they are. A new bundle ID installs it as a separate app with its own data, uses a new App ID, and can stop notifications and sign-ins that check the ID.")
+            if isStore { Text("Your changes are added to every version you install. If the app stops working, undo them and install it again.") }
+            else { Text("Empty fields stay as they are. A new bundle ID installs it as a separate app with its own data, uses a new App ID, and can stop notifications and sign-ins that check the ID.") }
         }
         .auroraRow()
     }
@@ -374,7 +384,7 @@ struct CustomizeView: View {
     private func take(_ urls: [URL], as kind: Importing?) throws {
         for url in urls {
             if kind == .tweaks {
-                let name = try Customization.addTweak(url, for: ipa)
+                let name = try Customization.addTweak(url, for: key)
                 if !options.tweaks.contains(name) { options.tweaks.append(name) }
                 continue
             }
@@ -407,9 +417,9 @@ struct CustomizeView: View {
         // The original ID typed in isn't a change.
         if options.bundleId == contents.text("CFBundleIdentifier") { options.bundleId = "" }
         do {
-            if options != Customization.load(for: ipa) || iconChanged {
-                try Customization.save(options, icon: iconChanged ? icon : nil, for: ipa)
-                options = Customization.load(for: ipa)
+            if options != Customization.load(for: key) || iconChanged {
+                try Customization.save(options, icon: iconChanged ? icon : nil, for: key)
+                options = Customization.load(for: key)
                 iconChanged = false
             }
             return true
@@ -424,7 +434,7 @@ struct CustomizeView: View {
         saving = true
         defer { saving = false }
         do {
-            (exported, exportNotes) = try await Customization.export(ipa, name: options.name.isEmpty ? contents.name : options.name)
+            (exported, exportNotes) = try await Customization.export(ipa, changes: key, name: options.name.isEmpty ? contents.name : options.name)
         } catch {
             problem = error.localizedDescription
         }
@@ -520,7 +530,7 @@ private struct PlistEditorView: View {
             }
             .auroraTheme()
         }
-        .filePicker(isPresented: $importing, types: UTType.plistFiles, extensions: ["plist"]) { result in
+        .filePicker(isPresented: $importing, types: UTType.entitlementFiles, extensions: ["plist", "entitlements", "xml"]) { result in
             guard let url = try? result.get() else { return }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -640,6 +650,48 @@ private struct PlistValueView: View {
                     }
                     .disabled(value == nil || key.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
+            }
+        }
+    }
+}
+
+/// A store's changes. They need its IPA to look into, which is downloaded first if it isn't here.
+struct CustomizeStoreView: View {
+    let store: StoreApp
+    @Environment(\.dismiss) private var dismiss
+    @State private var ipa: URL?
+    @State private var progress = 0.0
+    @State private var problem: String?
+
+    var body: some View {
+        if let ipa {
+            CustomizeView(ipa: ipa, store: Customization.key(for: store))
+        } else {
+            NavigationStack {
+                VStack(spacing: 14) {
+                    if let problem {
+                        Text(problem).font(.footnote).multilineTextAlignment(.center)
+                    } else {
+                        ProgressView(value: progress).tint(Aurora.accent)
+                        Text("Getting \(store.name)…").font(.footnote).foregroundStyle(Aurora.secondaryText)
+                    }
+                }
+                .padding(32)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(AppBackground())
+                .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
+            }
+            .task {
+                if let cached = StoreCatalog.newestCachedIPA(store) { ipa = cached; return }
+                let install = InstallController.shared
+                if install.releases[store] == nil { await install.loadCatalog(store) }
+                guard let release = install.releases[store] else {
+                    problem = install.catalogErrors[store] ?? String(localized: "Couldn't reach the \(store.name) source.")
+                    return
+                }
+                do {
+                    ipa = try await StoreCatalog.download(store, release) { done in Task { @MainActor in progress = done } }
+                } catch { problem = error.localizedDescription }
             }
         }
     }

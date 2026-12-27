@@ -39,22 +39,104 @@ final class LocationSpoofer: ObservableObject {
 
     private init() {}
 
+    /// What happens at the last point of a route.
+    enum RouteEnd: String, CaseIterable, Identifiable {
+        case stay, again, back, stop
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .stay: String(localized: "Stay There")
+            case .again: String(localized: "Start Again")
+            case .back: String(localized: "Go Back and Forth")
+            case .stop: String(localized: "Use the Real Location")
+            }
+        }
+    }
+
+    @Published private(set) var isDriving = false
+    @Published private(set) var isPaused = false
+    /// How much of the route is done, 0 to 1.
+    @Published private(set) var routeProgress = 0.0
+    /// When the simulation ends by itself.
+    @Published private(set) var stopsAt: Date?
+    private var stopTimer: Task<Void, Never>?
+    private var drifting: Task<Void, Never>?
+
+    /// A phone lying still never reports exactly the same spot. With this on, the pin moves
+    /// a metre or two around where it was put.
+    static let driftKey = "location.drift"
+
     private var driving: Task<Void, Never>?
     /// iOS goes back to the real location as soon as AltLoad is suspended.
     private let keepAlive = KeepAlive()
 
-    /// Moves along a route at `speed` metres a second, then stays at its end.
-    func drive(_ route: GPXRoute, speed: CLLocationSpeed) {
+    /// Moves along a route at `speed` metres a second.
+    func drive(_ route: GPXRoute, speed: CLLocationSpeed, end: RouteEnd = .stay) {
         simulate(route.points[0])
+        drifting?.cancel()
+        isDriving = true
+        isPaused = false
+        routeProgress = 0
         driving = Task {
             while !Task.isCancelled, case .starting = state { try? await Task.sleep(for: .milliseconds(300)) }
-            let started = Date.now
-            let length = route.length
+            let length = max(route.length, 1)
+            var gone = 0.0
+            var forward = true
+            var last = Date.now
             while !Task.isCancelled, case .active = state {
-                let gone = Date.now.timeIntervalSince(started) * speed
-                move(to: route.position(after: gone))
-                if gone >= length { return }
+                let now = Date.now
+                if !isPaused { gone += now.timeIntervalSince(last) * speed }
+                last = now
+                move(to: route.position(after: forward ? gone : length - gone))
+                routeProgress = min(gone / length, 1)
+                if gone >= length {
+                    switch end {
+                    case .stay: finishDriving(); return
+                    case .stop: stop(); return
+                    case .again: gone = 0
+                    case .back: gone = 0; forward.toggle()
+                    }
+                }
                 try? await Task.sleep(for: .seconds(1))
+            }
+            if !Task.isCancelled { finishDriving() }
+        }
+    }
+
+    func setPaused(_ paused: Bool) {
+        guard isDriving else { return }
+        isPaused = paused
+    }
+
+    private func finishDriving() {
+        isDriving = false
+        isPaused = false
+    }
+
+    /// Goes back to the real location after `seconds`, or never with nil.
+    func stop(after seconds: TimeInterval?) {
+        stopTimer?.cancel()
+        stopsAt = seconds.map { Date.now.addingTimeInterval($0) }
+        guard let seconds else { return }
+        stopTimer = Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            if !Task.isCancelled { stop() }
+        }
+    }
+
+    /// Small steps around `center` until the pin moves.
+    private func drift(around center: CLLocationCoordinate2D) {
+        drifting?.cancel()
+        guard UserDefaults.standard.bool(forKey: Self.driftKey) else { return }
+        drifting = Task {
+            while !Task.isCancelled, isRunning {
+                try? await Task.sleep(for: .seconds(.random(in: 4...9)))
+                guard !Task.isCancelled, case .active = state else { continue }
+                let metres = Double.random(in: 0...2), angle = Double.random(in: 0..<(2 * .pi))
+                let latitude = center.latitude + metres * cos(angle) / 111_320
+                let longitude = center.longitude + metres * sin(angle) / (111_320 * max(cos(center.latitude * .pi / 180), 0.01))
+                // The pin on the map stays where it was put.
+                altload_location_update(latitude, longitude)
             }
         }
     }
@@ -67,6 +149,8 @@ final class LocationSpoofer: ObservableObject {
     /// Starts simulating `coordinate`, or moves a running session there.
     func simulate(_ coordinate: CLLocationCoordinate2D) {
         driving?.cancel()
+        finishDriving()
+        drift(around: coordinate)
         if isRunning {
             altload_location_update(coordinate.latitude, coordinate.longitude)
             state = .active(coordinate)
@@ -98,15 +182,22 @@ final class LocationSpoofer: ObservableObject {
             } catch {
                 state = .failed(error.localizedDescription)
             }
+            stop(after: nil)
         }
     }
 
     /// Stays where the route got to.
-    func stopDriving() { driving?.cancel() }
+    func stopDriving() {
+        driving?.cancel()
+        finishDriving()
+    }
 
     /// Ends the session; iOS goes back to the real location.
     func stop() {
         driving?.cancel()
+        finishDriving()
+        drifting?.cancel()
+        stop(after: nil)
         stopRequested = true
         altload_location_stop()
         if case .failed = state { state = .idle }

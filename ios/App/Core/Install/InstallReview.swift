@@ -197,7 +197,7 @@ final class InstallReview: ObservableObject {
     }
 }
 
-private extension ProcessInfo {
+extension ProcessInfo {
     var versionText: String {
         let v = operatingSystemVersion
         return "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"

@@ -24,7 +24,7 @@ final class JITSession: @unchecked Sendable {
     struct Outcome {
         let pid: Int
         let requests: Int
-        /// "app", "attach", "quiet", "exited", "stopped" or "script".
+        /// "app", "attach", "quiet", "exited", "relaunched", "stopped" or "script".
         let ended: String
     }
 
@@ -54,6 +54,7 @@ final class JITSession: @unchecked Sendable {
     func run(
         bundleID: String?,
         pid: Int?,
+        after: Int? = nil,
         script: JITScript,
         target: Target,
         onEvent: @escaping @Sendable (Event) -> Void
@@ -61,7 +62,7 @@ final class JITSession: @unchecked Sendable {
         try await withCheckedThrowingContinuation { continuation in
             let thread = Thread { [self] in
                 continuation.resume(with: Result {
-                    try self.runBlocking(bundleID: bundleID, pid: pid, script: script, target: target, onEvent: onEvent)
+                    try self.runBlocking(bundleID: bundleID, pid: pid, after: after, script: script, target: target, onEvent: onEvent)
                 })
             }
             // JavaScriptCore and deep scripts want more than a secondary thread's default.
@@ -77,11 +78,12 @@ final class JITSession: @unchecked Sendable {
     private func runBlocking(
         bundleID: String?,
         pid: Int?,
+        after: Int?,
         script: JITScript,
         target: Target,
         onEvent: @escaping @Sendable (Event) -> Void
     ) throws -> Outcome {
-        let session = try open(bundleID: bundleID, pid: pid, target: target, onEvent: onEvent)
+        let session = try open(bundleID: bundleID, pid: pid, after: after, target: target, onEvent: onEvent)
         defer {
             lock.lock()
             handle = nil
@@ -116,9 +118,11 @@ final class JITSession: @unchecked Sendable {
         return Outcome(pid: processID, requests: 0, ended: "script")
     }
 
-    private func open(bundleID: String?, pid: Int?, target: Target, onEvent: @escaping @Sendable (Event) -> Void) throws -> OpaquePointer {
+    private func open(bundleID: String?, pid: Int?, after: Int?, target: Target, onEvent: @escaping @Sendable (Event) -> Void) throws -> OpaquePointer {
         var request: [String: Any] = ["ddiDir": target.ddiDirectory]
         if let pid { request["pid"] = pid } else if let bundleID { request["bundleId"] = bundleID }
+        // Waits for the app to open itself again as another process than this one.
+        if let after { request["after"] = after }
         let json = String(data: try JSONSerialization.data(withJSONObject: request), encoding: .utf8) ?? "{}"
 
         var owned: [UnsafeMutablePointer<CChar>] = []

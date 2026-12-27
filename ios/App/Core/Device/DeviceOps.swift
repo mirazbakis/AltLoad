@@ -34,7 +34,7 @@ enum DeviceOps {
     ) async throws -> Any {
         let pairingPath: String? = await MainActor.run { PairingStore.shared.selfPairing?.fileURL.path }
         guard let pairingPath else { throw OpError.noPairing }
-        guard LoopbackVPN.isActive else { throw OpError.vpnOff }
+        guard await LoopbackVPN.canReachDevice else { throw OpError.vpnOff }
         try await MobileDataLink.shared.ensure(pairingPath: pairingPath, interactive: interactive)
 
         let endpoints = await RemotePairingPort.endpoints()
@@ -75,6 +75,10 @@ enum DeviceOps {
         withExtendedLifetime(box) {}
 
         guard code == 0 else {
+            if !LoopbackVPN.isActive, output.contains("Couldn't open a tunnel") {
+                await DirectLink.noteFailure()
+                throw OpError.vpnOff
+            }
             throw OpError.failed(output.isEmpty ? String(localized: "The device operation failed (code \(code)).") : output)
         }
         return (try? JSONSerialization.jsonObject(with: Data(output.utf8), options: [.fragmentsAllowed])) ?? [:]

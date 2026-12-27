@@ -63,6 +63,7 @@ mod bundle;
 mod cert_sign;
 mod customize;
 mod device;
+mod direct;
 mod explore;
 mod extensions;
 mod jit;
@@ -674,12 +675,8 @@ async fn run_install(
         // problem is still reported first and straight away.
         cbs.progress("Signing in to Apple…", -1.0);
         if let Some(known) = &extras.pause_for_vpn {
-            let mut dev_session = sign_in(&cfg.apple_id, &cfg.password, &cfg.anisette_url, cbs, replies.clone()).await?;
-            check()?;
-            let team_id = match team_id {
-                None if ask_team => Some(ask_for_team(&mut dev_session, cbs, replies.clone()).await?.0.team.team_id),
-                team_id => team_id,
-            };
+            // Before the sign-in, so nothing from Apple is left once the user has switched
+            // to the tunnel (#33).
             let known = Some(known.clone()).filter(|u| !u.is_empty()).or_else(|| udid_in_pairing_file(&cfg.pairing_file_path));
             let udid = match known {
                 Some(udid) => udid,
@@ -690,6 +687,13 @@ async fn run_install(
                     switch_vpn("internet", cbs, &replies).await?;
                     udid
                 }
+            };
+            check()?;
+            let mut dev_session = sign_in(&cfg.apple_id, &cfg.password, &cfg.anisette_url, cbs, replies.clone()).await?;
+            check()?;
+            let team_id = match team_id {
+                None if ask_team => Some(ask_for_team(&mut dev_session, cbs, replies.clone()).await?.0.team.team_id),
+                team_id => team_id,
             };
             check()?;
             cbs.progress("Preparing the app…", -1.0);

@@ -157,6 +157,44 @@ unsafe fn text(p: *const c_char) -> String {
     if p.is_null() { String::new() } else { CStr::from_ptr(p).to_string_lossy().into_owned() }
 }
 
+/// The process an app runs as after it closed itself (`after`) and opened again.
+async fn relaunched(adapter: &mut AdapterHandle, handshake: &mut RsdHandshake, bundle_id: &str, after: u64) -> Result<u64, String> {
+    use idevice::core_device::AppServiceClient;
+    use idevice::installation_proxy::InstallationProxyClient;
+    let apps = InstallationProxyClient::connect_rsd(adapter, handshake)
+        .await
+        .map_err(|e| err("installation_proxy", e))?
+        .get_apps(Some("User"), Some(vec![bundle_id.to_string()]))
+        .await
+        .map_err(|e| err("Couldn't list apps", e))?;
+    let path = apps
+        .get(bundle_id)
+        .and_then(|v| v.as_dictionary())
+        .and_then(|d| d.get("Path"))
+        .and_then(|v| v.as_string())
+        .ok_or("The app isn't installed any more.")?
+        .trim_start_matches("/private")
+        .to_string();
+    let mut service = AppServiceClient::connect_rsd(adapter, handshake).await.map_err(|e| err("Couldn't look for the app", e))?;
+    for _ in 0..40 {
+        let running = service.list_processes().await.map_err(|e| err("Couldn't look for the app", e))?;
+        let found = running.iter().find(|p| {
+            u64::from(p.pid) != after && p.executable_url.as_ref().is_some_and(|url| is_main_executable(&url.relative, &path))
+        });
+        if let Some(process) = found {
+            return Ok(process.pid.into());
+        }
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    Err("The app closed and didn't open again.".into())
+}
+
+/// Whether a process's file:// address is the app itself, not one of its extensions.
+fn is_main_executable(url: &str, app: &str) -> bool {
+    let file = url.trim_start_matches("file://").trim_start_matches("/private").replace("%20", " ");
+    file.strip_prefix(app).and_then(|rest| rest.strip_prefix('/')).is_some_and(|name| !name.is_empty() && !name.contains('/'))
+}
+
 /// Opens a session. `request_json`: {"ddiDir":"/…/DDI", "bundleId":"com.x"} to
 /// launch the app suspended, or {"ddiDir":…, "pid":n} for one already running.
 /// Returns 0 with the session in `*out_session` and {"pid":n} in `*out_json`, or 1
@@ -192,6 +230,8 @@ pub unsafe extern "C" fn altload_debug_open(
     let ddi_dir = request.get("ddiDir").and_then(|v| v.as_str()).unwrap_or_default().to_string();
     let bundle_id = request.get("bundleId").and_then(|v| v.as_str()).unwrap_or_default().to_string();
     let pid = request.get("pid").and_then(|v| v.as_u64()).filter(|p| *p > 0);
+    // The app closed itself to open again, and is wanted under its new number.
+    let after = request.get("after").and_then(|v| v.as_u64()).filter(|p| *p > 0);
     if bundle_id.is_empty() && pid.is_none() {
         return fail("Name an app or a process for the JIT session.".into());
     }
@@ -207,9 +247,10 @@ pub unsafe extern "C" fn altload_debug_open(
         if !ddi_dir.is_empty() {
             ensure_ddi(&mut adapter, &mut handshake, &ddi_dir, cbs).await?;
         }
-        let (pid, launch) = match pid {
-            Some(pid) => (pid, None),
-            None => {
+        let (pid, launch) = match (pid, after) {
+            (Some(pid), _) => (pid, None),
+            (None, Some(after)) => (relaunched(&mut adapter, &mut handshake, &bundle_id, after).await?, None),
+            (None, None) => {
                 let (pid, server) = launch_suspended(&mut adapter, &mut handshake, &bundle_id, cbs).await?;
                 (pid, Some(server))
             }
@@ -344,6 +385,15 @@ pub unsafe extern "C" fn altload_debug_close(session: *mut AltLoadDebugSession) 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_app_itself_is_followed() {
+        let app = "/var/containers/Bundle/Application/ABC/Live Container.app";
+        assert!(is_main_executable("file:///private/var/containers/Bundle/Application/ABC/Live%20Container.app/LiveContainer", app));
+        assert!(!is_main_executable("file:///private/var/containers/Bundle/Application/ABC/Live%20Container.app/PlugIns/X.appex/X", app));
+        assert!(!is_main_executable("file:///private/var/containers/Bundle/Application/ABD/Live%20Container.app/LiveContainer", app));
+    }
+
 
     #[test]
     fn packets_carry_their_checksum() {

@@ -34,6 +34,12 @@ enum AppLanguage {
         }
     }
 
+    /// The chosen language by its own name.
+    static var currentName: String {
+        let chosen = current
+        return all.first { $0.code == chosen }?.name ?? String(localized: "Same as iPhone")
+    }
+
     /// iOS only reads the language when the app starts, and AltLoad can stay running in
     /// the background for long.
     static func closeApp() {

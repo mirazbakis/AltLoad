@@ -4,6 +4,7 @@ import SwiftUI
 struct WelcomeView: View {
     let onContinue: () -> Void
     @State private var appeared = false
+    @State private var pickingLanguage = false
 
     var body: some View {
         ZStack {
@@ -35,9 +36,37 @@ struct WelcomeView: View {
                 .padding(.bottom, 24)
             }
         }
+        // The first thing to choose, so it's in the language AltLoad opened in, by its own name.
+        .overlay(alignment: .topTrailing) {
+            Button { pickingLanguage = true } label: {
+                Label { Text(verbatim: shownLanguage) } icon: { Image(systemName: "globe") }
+                    .font(.subheadline.weight(.medium))
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 44)
+                    .cardSurface(radius: 22)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Aurora.frost)
+            .accessibilityLabel(String(localized: "Language"))
+            .accessibilityValue(shownLanguage)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+        }
+        .sheet(isPresented: $pickingLanguage) {
+            NavigationStack {
+                LanguagePicker()
+                    .toolbar { ToolbarItem(placement: .topBarTrailing) { CloseButton { pickingLanguage = false } } }
+            }
+            .auroraTheme()
+        }
         .onAppear {
             withAnimation(.spring(duration: 0.7, bounce: 0.25)) { appeared = true }
         }
+    }
+
+    private var shownLanguage: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        return AppLanguage.all.first { $0.code == code }?.name ?? "English"
     }
 }
 

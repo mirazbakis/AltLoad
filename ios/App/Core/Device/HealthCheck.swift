@@ -65,13 +65,20 @@ final class HealthCheck: ObservableObject {
     private func checkThisIPhone() async {
         states[.vpn] = .checking
         let paired = checkPairing()
-        guard LoopbackVPN.isActive else {
+        guard LoopbackVPN.canReachDevice else {
             set(.vpn, .bad(String(localized: "The AltLoad tunnel is off. Turn it on in WireGuard.")), fix: .turnOnVPN)
             skip(.loopback, .iPhone, .developerMode)
             return
         }
         set(.vpn, .good)
 
+        // Connecting without the VPN has no loopback to check.
+        guard LoopbackVPN.isActive else {
+            skip(.loopback)
+            guard paired else { return skip(.iPhone, .developerMode) }
+            await checkConnection()
+            return
+        }
         states[.loopback] = .checking
         var loopback = await LoopbackCheck.run()
         if !loopback.isGood {
@@ -86,7 +93,10 @@ final class HealthCheck: ObservableObject {
         }
         set(.loopback, .good)
         guard paired else { return skip(.iPhone, .developerMode) }
+        await checkConnection()
+    }
 
+    private func checkConnection() async {
         states[.iPhone] = .checking
         states[.developerMode] = .checking
         do {
@@ -102,6 +112,10 @@ final class HealthCheck: ObservableObject {
             if MobileDataLink.shared.isNeeded {
                 set(.iPhone, .note(String(localized: "Can't be checked on mobile data. Join Wi-Fi to check it.")))
                 return
+            }
+            if !LoopbackVPN.isActive {
+                set(.vpn, .bad(String(localized: "The AltLoad tunnel is off. Turn it on in WireGuard.")), fix: .turnOnVPN)
+                return skip(.iPhone)
             }
             let message = error.localizedDescription
             if message.contains("no longer accepts the pairing file") {

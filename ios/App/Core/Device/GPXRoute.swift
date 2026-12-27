@@ -145,7 +145,7 @@ struct GPXRoute {
 /// A spot saved in Tools › Location.
 struct SavedPlace: Codable, Identifiable, Hashable {
     var id = UUID()
-    let name: String
+    var name: String
     let latitude: Double
     let longitude: Double
 

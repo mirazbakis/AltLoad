@@ -94,18 +94,22 @@ You also need:
 - **News:** posts from your sources on one page
 - **Checks before installing:** size, version, bundle ID and SHA-256 compared with the source, and what the app may ask for
 - **Queue:** pick several apps and install them one after another
-- **A friend's iPhone:** pair another iPhone on iOS 27 and install on it from yours
+- **A friend's iPhone:** pair another iPhone on iOS 27 and install a store or your own IPA on it from yours
+- **In the Dynamic Island:** how far an install is, and when it needs you. It goes on while you use another app
+- **Says early what can't work:** an app that needs a newer iOS or more space stops before it's signed
 
 ### Customize
 - **Make it yours:** change an IPA's name, icon, bundle ID, version, Info.plist and entitlements, or force Liquid Glass on or off
 - **Tweaks:** add `.dylib`, `.deb` and `.zip` tweaks, and take out the parts you don't need
 - **Look inside:** an IPA's files, Info.plist, entitlements and libraries
 - **Export:** save the changed app, or the signed one, as an IPA
+- **Stores too:** SideStore, AltStore and the others keep your changes with every update
 
 ### Refresh
 - **Renew in place:** a new profile in seconds, with no reinstall
 - **AltLoad too:** signed with your own Apple ID, it refreshes and updates itself like any other app
 - **Automatic refresh:** renews apps before they expire and signs revoked ones again, with the tunnel on and the password saved
+- **Notes:** write a line about an app, shown under its name
 - **Refresh All, Update All**, a refresh history, and notifications before an app expires or when it has an update
 - **Widgets:** the days your apps have left, on the Home Screen and Lock Screen. For an AltLoad signed with your own Apple ID
 - **AltServer on your iPhone:** AltStore finds AltLoad the way it finds a computer
@@ -123,8 +127,8 @@ You also need:
 - **Entitlements:** per-app capabilities, with presets for emulators and network tools
 
 ### JIT, location and Shortcuts
-- **JIT:** from Tools, Shortcuts, Siri, the Home Screen or a link, `stikjit://` included. Pin your apps and run scripts
-- **Location:** simulate a place, save favourites, plan a route to a pin, and play routes from GPX, KML, GeoJSON, CSV and text files
+- **JIT:** from Tools, Shortcuts, Siri, the Home Screen or a link, `stikjit://` included. It follows LiveContainer when that opens itself again. Pin your apps and run scripts
+- **Location:** simulate a place, save favourites, plan a route with several stops, pause it, choose how it ends, and play routes from GPX, KML, GeoJSON, CSV and text files. It can stop by itself after a while
 - **Shortcuts:** refresh, install, set the location, check the VPN, place pairing files, fix SideStore's sign-in and more
 - **Links:** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://portal`, `altload://jit` and more
 
@@ -132,8 +136,11 @@ You also need:
 - **Pair on the iPhone:** on iOS 27, enter a code from your Dynamic Island. No computer
 - **Fix My Connection:** checks the internet, VPN, pairing, Developer Mode, Apple ID and anisette server, and helps fix what's wrong
 - **Error help and connection details:** what an error means, and what AltLoad sees on your network
+- **Without the VPN (beta):** with a pairing file made on a computer, AltLoad connects over Wi-Fi or Personal Hotspot by itself, and asks for the VPN only when that doesn't work
+- **Server Status:** which anisette servers answer right now, and how fast
+- **Appearance:** AltLoad's color, five app icons and sounds
 - **Mobile data (beta):** connect with Airplane Mode or two Shortcuts when there's no Wi-Fi
-- **Backup and restore:** your settings and sources in a file, without passwords or keys. A separate, locked account file moves your Apple IDs to another iPhone
+- **Backup and restore:** your settings and sources in a file, with your Apple ID passwords only if you turn that on, locked with a password you choose. A separate, locked account file moves your Apple IDs to another iPhone
 - **Logs:** copy a report or open a filled-in GitHub issue. Emails are masked and passwords are never logged
 
 **Languages:** Arabic, Azerbaijani, Bengali, Chinese (Simplified and Traditional), Czech, Danish, Dutch, English, Filipino, Finnish, French, German, Greek, Gujarati, Hebrew, Hindi, Hungarian, Icelandic, Indonesian, Italian, Japanese, Kannada, Kazakh, Korean, Malay, Malayalam, Marathi, Norwegian, Persian, Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Swahili, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Uzbek and Vietnamese.

@@ -13,6 +13,11 @@ extension UTType {
     ].compactMap { $0 } + [.zip, .data]
 
     /// Backups, pairing files and plists: names every way iOS might see them so none are greyed out.
+    /// Entitlements have no system type, so theirs comes with the property list's.
+    static let entitlementFiles: [UTType] = [
+        UTType(filenameExtension: "entitlements"), UTType(filenameExtension: "entitlements", conformingTo: .data),
+    ].compactMap { $0 } + plistFiles
+
     static let plistFiles: [UTType] = [
         .propertyList, .xml, .pairingFile,
         UTType(filenameExtension: "plist"), UTType(filenameExtension: "plist", conformingTo: .data),

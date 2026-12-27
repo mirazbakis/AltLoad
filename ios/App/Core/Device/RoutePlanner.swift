@@ -13,6 +13,16 @@ enum RoutePlanner {
         return GPXRoute(points: points)
     }
 
+    /// One route through every stop, in order.
+    static func route(through stops: [CLLocationCoordinate2D], onFoot: Bool) async throws -> GPXRoute {
+        var points: [CLLocationCoordinate2D] = []
+        for (from, to) in zip(stops, stops.dropFirst()) {
+            points += try await route(from: item(from), to: item(to), onFoot: onFoot).points
+        }
+        guard points.count > 1 else { throw NoRoute() }
+        return GPXRoute(points: points)
+    }
+
     static func item(_ coordinate: CLLocationCoordinate2D) -> MKMapItem {
         MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
     }

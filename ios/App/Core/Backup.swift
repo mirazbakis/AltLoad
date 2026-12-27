@@ -2,8 +2,8 @@ import Foundation
 
 /// AltLoad's settings in one file, to bring back after a reinstall or on a new iPhone.
 ///
-/// Passwords, certificates, signing keys and pairing files never go in. They only work
-/// for whoever holds them, and a backup often ends up in iCloud Drive or a chat.
+/// Pairing files never go in, and passwords and signing keys only when the user asks, locked
+/// the way `AccountFile` does it: a backup often ends up in iCloud Drive or a chat.
 @MainActor
 enum Backup {
     /// A property list, so Files can always pick it and dates and data stay what they are.
@@ -22,7 +22,7 @@ enum Backup {
             "autoRefresh.enabled": .bool, "vpn.pauseToSwitch": .bool, "signIn.handOver": .bool,
             "vpn.keepAnswering": .bool, "altserver.enabled": .bool, "altserver.keepAwake": .bool,
             "update.automatic": .bool, "reminder.enabled": .bool, "reminder.daysBefore": .int, "keepAlive.audio": .bool, "keepAlive.location": .bool,
-            "install.extensionsMode": .int, "install.openAfter": .bool, "install.review": .bool, "icons.simple": .bool, "mobileData.method": .string,
+            "install.extensionsMode": .int, "install.openAfter": .bool, "install.review": .bool, "icons.simple": .bool, "appearance.accent": .string, "appearance.sounds": .bool, "location.drift": .bool, "location.routeEnd": .string, "apps.notes": .map, "mobileData.method": .string,
             "entitlements.enabled": .strings, "jit.pinned": .strings,
             "entitlements.overrides": .mapOfStrings,
             "account.teamSelection": .map, "jit.scriptForApp": .map, "jit.knownApps": .map,
@@ -33,6 +33,7 @@ enum Backup {
     }()
 
     private static let appsKey = "installed.apps"
+    private static let signInKey = "lockedSignIn"
 
     private static func support(_ path: String) -> URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -41,8 +42,9 @@ enum Backup {
 
     // MARK: - Saving
 
-    /// Writes the backup to a temporary file, ready to share.
-    static func make() throws -> URL {
+    /// Writes the backup to a temporary file, ready to share. `signIn` is what
+    /// `AccountFile.locked(with:)` gave.
+    static func make(signIn: Data? = nil) throws -> URL {
         let defaults = UserDefaults.standard
         var saved: [String: Any] = [:]
         for (key, kind) in settings {
@@ -61,6 +63,7 @@ enum Backup {
             "sourceFiles": files(in: support("sources"), named: Set(sources.filter(\.isFileURL).map(\.lastPathComponent))),
             "scripts": files(in: support("JIT Scripts"), withExtension: "js"),
         ]
+        root[signInKey] = signIn
         // Deactivated apps aren't on the iPhone, so there's nothing to refresh.
         let apps = InstallController.shared.apps.filter { !InstallController.shared.deactivated.contains($0.bundleID) }
         if !apps.isEmpty { root["apps"] = try JSONEncoder().encode(apps) }
@@ -92,6 +95,8 @@ enum Backup {
         let defaultAccount: String
         let sources: [URL]
         let apps: [InstalledApp]
+        /// Passwords and signing keys, for `AccountFile.open`.
+        let signIn: Data?
         fileprivate let settings: [String: Any]
         fileprivate let sourceFiles: [String: Data]
         fileprivate let scripts: [String: Data]
@@ -139,6 +144,7 @@ enum Backup {
                 // The IPA's name is used as a path in the cache.
                 !($0.ipaFile ?? "").contains("/") && $0.ipaFile != ".."
             },
+            signIn: root[signInKey] as? Data,
             settings: saved.filter { key, value in settings[key].map { isValid(value, $0, key: key) } ?? false },
             sourceFiles: safeFiles(root["sourceFiles"], withExtension: "json").filter { name, data in
                 (try? AppSources.parse(data, url: URL(fileURLWithPath: "/\(name)"))) != nil
@@ -175,6 +181,7 @@ enum Backup {
             return inet_pton(AF_INET, text, &address) == 1
         }
         if key == "anisette.url" { return text == AnisetteServers.automatic || isHTTPS(text) }
+        if key == AccentColor.key { return text.count == 6 && text.allSatisfy(\.isHexDigit) }
         if key.hasSuffix(".sourceURL") { return isHTTPS(text) }
         if key == "signing.certificateName" { return text.count <= CertificateName.maxLength }
         return text.count < 500

@@ -28,6 +28,8 @@ idevice = { version = "0.1.61", default-features = false, features = [
   "dvt",
   "location_simulation",
   "debug_proxy",
+  # Which process an app runs as, for apps that open themselves again under JIT.
+  "core_device",
   "tcp",
   "ring",
 ] }
@@ -68,14 +70,13 @@ flate2 = "1"
 lzma-rs = "0.3"
 bzip2-rs = "0.1"
 ruzstd = "0.8"
+# The socket options in core/src/install/direct.rs.
+libc = "0.2"
 
 # Keychain storage is only read to migrate values saved by older iOS builds. On Linux
 # it would pull in D-Bus (C code, no session bus in a phone shell), so it is left out.
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 isideload = { version = "0.6.4", default-features = false, features = ["install", "keyring-storage", "tokio-mt"] }
-
-[target.'cfg(target_os = "linux")'.dependencies]
-libc = "0.2"
 
 [dev-dependencies]
 rsa = { version = "0.9", features = ["getrandom"] }
@@ -83,6 +84,9 @@ rsa = { version = "0.9", features = ["getrandom"] }
 # isideload pulls idevice from crates.io; pin both to the same recent git revision so
 # the tunnel types we build (AdapterHandle / RsdHandshake) are the ones it accepts.
 [patch.crates-io]
+# isideload 0.6.4 with one change, `app_headers` in src/auth/apple_account.rs. Can go once
+# a release of it signs in again.
+isideload = { path = "vendor/isideload" }
 idevice = { git = "https://github.com/jkcoxson/idevice.git", rev = "49e95846" }
 
 [profile.release]

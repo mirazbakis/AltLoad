@@ -131,7 +131,8 @@ while (!detached) {
   var reply = continue_for(resume, requests === 0 ? FIRST_REQUEST_MS : IDLE_MS);
   resume = "c";
   if (!reply) { leave(requests === 0 ? "attach" : "quiet"); break; }
-  if (/^[WX]/.test(reply)) { detached = true; ended = "exited"; break; }
+  // LiveContainer ends with status 45 (0x2d) when it opens itself again for an app.
+  if (/^[WX]/.test(reply)) { detached = true; ended = /^W2d/i.test(reply) ? "relaunched" : "exited"; break; }
   var stop = parseStop(reply);
   if (!stop || stop.regs[0x20] === undefined) continue;
   tid = stop.thread;

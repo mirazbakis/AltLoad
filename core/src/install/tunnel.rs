@@ -173,6 +173,16 @@ async fn open_new_tunnel(
         .map_err(|e| err("Couldn't read the pairing file", e))?;
     // A file made with a computer can also (or only) hold a lockdown record.
     let lockdown = lockdown_record(&bytes);
+    // It then connects without a VPN, on Wi-Fi or with Personal Hotspot on.
+    if let (Some(record), Some(address)) = (&lockdown, super::direct::local_address()) {
+        if super::direct::worth_trying(address) {
+            let direct = connect_direct(address, record, host_name).await;
+            super::direct::note(address, direct.is_ok());
+            if let Ok(tunnel) = direct {
+                return Ok(tunnel);
+            }
+        }
+    }
     let mut rpf = match RpPairingFile::from_bytes(&bytes) {
         Ok(rpf) => rpf,
         Err(_) => {
@@ -584,16 +594,28 @@ async fn connect_lockdown(
     host_name: &str,
 ) -> Result<(AdapterHandle, RsdHandshake), String> {
     let addr = host.parse().map_err(|e| err("address", e))?;
+    let provider = TcpProvider { addr, scope_id: None, pairing_file: record.clone(), label: host_name.to_string() };
+    connect_core_device(provider, Duration::from_secs(20)).await
+}
+
+/// The same tunnel from this iPhone's own address, with no VPN (direct.rs).
+async fn connect_direct(
+    address: std::net::Ipv4Addr,
+    record: &PairingFile,
+    host_name: &str,
+) -> Result<(AdapterHandle, RsdHandshake), String> {
+    let provider = super::direct::DirectProvider { address, pairing_file: record.clone(), label: host_name.to_string() };
+    connect_core_device(provider, Duration::from_secs(8)).await
+}
+
+async fn connect_core_device(
+    provider: impl idevice::provider::IdeviceProvider + 'static,
+    limit: Duration,
+) -> Result<(AdapterHandle, RsdHandshake), String> {
     let _turn = tokio::time::timeout(HANDSHAKE_WAIT, HANDSHAKE.lock())
         .await
         .map_err(|_| "timed out waiting for another connection to this device".to_string())?;
     let connect = async {
-        let provider = TcpProvider {
-            addr,
-            scope_id: None,
-            pairing_file: record.clone(),
-            label: host_name.to_string(),
-        };
         // iOS closes what's opened this way unless its heartbeat is answered.
         let mut heartbeat = HeartbeatClient::connect(&provider).await.map_err(|e| err("lockdown", e))?;
         tokio::spawn(async move {
@@ -613,7 +635,7 @@ async fn connect_lockdown(
         let handshake = RsdHandshake::new(stream).await.map_err(|e| err("RSD handshake", e))?;
         Ok((adapter, handshake))
     };
-    tokio::time::timeout(Duration::from_secs(20), connect)
+    tokio::time::timeout(limit, connect)
         .await
         .unwrap_or_else(|_| Err("timed out".into()))
 }

@@ -6,6 +6,7 @@ import WidgetKit
 struct AltLoadWidgets: WidgetBundle {
     var body: some Widget {
         PairingLiveActivity()
+        InstallLiveActivity()
         AppsExpiryWidget()
         AltLoadExpiryWidget()
     }

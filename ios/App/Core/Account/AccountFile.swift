@@ -50,7 +50,8 @@ enum AccountFile {
         SHA256.hash(data: Data(email.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    static func make(password: String) async throws -> URL {
+    /// Every saved Apple ID with its password and signing key, locked with `password`.
+    static func locked(with password: String) async throws -> Data {
         let accounts = AppleIDStore.accounts.map { email in
             let start = prefix(for: email)
             let files = (try? FileManager.default.contentsOfDirectory(at: signingFolder(), includingPropertiesForKeys: nil)) ?? []
@@ -59,7 +60,11 @@ enum AccountFile {
                            signing: Dictionary(uniqueKeysWithValues: mine.compactMap { file in (try? Data(contentsOf: file)).map { (file.lastPathComponent, $0) } }))
         }
         guard !accounts.isEmpty else { throw FileError.nothing }
-        let data = try await Task.detached(priority: .userInitiated) { try seal(accounts, password: password) }.value
+        return try await Task.detached(priority: .userInitiated) { try seal(accounts, password: password) }.value
+    }
+
+    static func make(password: String) async throws -> URL {
+        let data = try await locked(with: password)
         let day = Date.now.formatted(.iso8601.year().month().day())
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("AltLoad Account \(day).\(fileExtension)")
         try data.write(to: file, options: [.atomic, .completeFileProtection])
@@ -69,8 +74,11 @@ enum AccountFile {
     static func open(_ url: URL, password: String) async throws -> [Account] {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let data = try Data(contentsOf: url)
-        return try await Task.detached(priority: .userInitiated) { try unseal(data, password: password) }.value
+        return try await open(Data(contentsOf: url), password: password)
+    }
+
+    static func open(_ data: Data, password: String) async throws -> [Account] {
+        try await Task.detached(priority: .userInitiated) { try unseal(data, password: password) }.value
     }
 
     /// Adds the accounts to the ones that are here. A key that's already here stays: it's the

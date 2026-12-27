@@ -10,10 +10,23 @@ struct BackupView: View {
     @State private var withApps = false
     @State private var restored = false
     @State private var problem: String?
+    @State private var withPasswords = false
+    @State private var password = ""
+    @State private var again = ""
+    @State private var openPassword = ""
+    @State private var restoreProblem: String?
+    @State private var working = false
 
     var body: some View {
         List {
             Section {
+                Toggle(String(localized: "Include Apple ID passwords"), isOn: $withPasswords)
+                    .onChange(of: withPasswords) { file = nil }
+                    .disabled(working)
+                if withPasswords, file == nil {
+                    SecureField(String(localized: "New password for the file"), text: $password)
+                    SecureField(String(localized: "Repeat the password"), text: $again)
+                }
                 if let file {
                     ShareLink(item: file) {
                         Label(String(localized: "Save or Share Backup"), systemImage: "square.and.arrow.up")
@@ -22,11 +35,16 @@ struct BackupView: View {
                     Button(action: make) {
                         Label(String(localized: "Back Up Now"), systemImage: "arrow.up.doc")
                     }
+                    .disabled(working || withPasswords && (password.count < AccountFile.shortestPassword || password != again))
                 }
             } header: {
                 Text("Back up")
             } footer: {
-                Text("Saves your settings, Apple ID emails, sources, JIT scripts, saved places and the list of your apps. Passwords, certificates and pairing files are never included.")
+                if withPasswords {
+                    Text("Adds the passwords saved in AltLoad and your signing keys, locked with the password you choose here. At least \(AccountFile.shortestPassword) characters. It can't be recovered.")
+                } else {
+                    Text("Saves your settings, Apple ID emails, sources, JIT scripts, saved places and the list of your apps. Without passwords, you have to sign in again after restoring.")
+                }
             }
             .auroraRow()
 
@@ -56,6 +74,7 @@ struct BackupView: View {
             do {
                 let contents = try Backup.read(result.get())
                 withApps = false
+                openPassword = ""
                 found = contents
             } catch {
                 problem = error.localizedDescription
@@ -70,7 +89,17 @@ struct BackupView: View {
     }
 
     private func make() {
-        do { file = try Backup.make() } catch { problem = error.localizedDescription }
+        working = true
+        Task {
+            do {
+                file = try Backup.make(signIn: withPasswords ? await AccountFile.locked(with: password) : nil)
+                password = ""
+                again = ""
+            } catch {
+                problem = error.localizedDescription
+            }
+            working = false
+        }
     }
 
     /// What the backup holds, before anything is changed.
@@ -98,10 +127,20 @@ struct BackupView: View {
                     .auroraRow()
                 }
 
+                if contents.signIn != nil {
+                    Section {
+                        SecureField(String(localized: "Password of the file"), text: $openPassword)
+                    } footer: {
+                        Text("Brings back your Apple ID passwords. Leave it empty to restore without them.")
+                    }
+                    .auroraRow()
+                }
+
                 Section {
                     Button { restore(contents) } label: {
                         Text("Restore").fontWeight(.semibold).frame(maxWidth: .infinity)
                     }
+                    .disabled(working)
                 }
                 .auroraRow()
             }
@@ -111,6 +150,7 @@ struct BackupView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { CloseButton { found = nil } }
             }
+            .problemAlert($restoreProblem)
             .alert(String(localized: "Restored"), isPresented: $restored) {
                 Button(String(localized: "Close AltLoad")) { AppLanguage.closeApp() }
             } message: {
@@ -121,12 +161,22 @@ struct BackupView: View {
     }
 
     private func restore(_ contents: Backup.Contents) {
-        do {
-            try Backup.restore(contents, withApps: withApps)
-            restored = true
-        } catch {
-            found = nil
-            problem = error.localizedDescription
+        working = true
+        Task {
+            defer { working = false }
+            do {
+                // Opened first, so a wrong password changes nothing.
+                var accounts: [AccountFile.Account] = []
+                if let signIn = contents.signIn, !openPassword.isEmpty {
+                    accounts = try await AccountFile.open(signIn, password: openPassword)
+                }
+                try Backup.restore(contents, withApps: withApps)
+                AccountFile.add(accounts)
+                openPassword = ""
+                restored = true
+            } catch {
+                restoreProblem = error.localizedDescription
+            }
         }
     }
 }

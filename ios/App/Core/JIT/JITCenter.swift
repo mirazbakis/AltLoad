@@ -77,8 +77,16 @@ final class JITCenter: ObservableObject {
             }
             do {
                 let target = try await Self.target { text, _ in self.active?.stage = text }
-                let outcome = try await session.run(bundleID: bundleID, pid: pid, script: script, target: target) { event in
+                var outcome = try await session.run(bundleID: bundleID, pid: pid, script: script, target: target) { event in
                     Task { @MainActor in JITCenter.shared.handle(event) }
+                }
+                // LiveContainer closes and opens itself again to run an app, which needs JIT anew.
+                for _ in 0..<5 where outcome.ended == "relaunched" && bundleID != nil {
+                    AppLog.shared.info(.jit, "\(name) opened itself again; following it")
+                    active?.stage = String(localized: "Following \(name)…")
+                    outcome = try await session.run(bundleID: bundleID, pid: nil, after: outcome.pid, script: script, target: target) { event in
+                        Task { @MainActor in JITCenter.shared.handle(event) }
+                    }
                 }
                 finished = Self.summary(outcome, appName: name, scriptName: script.name)
                 AppLog.shared.info(.jit, "JIT session ended (\(outcome.ended), \(outcome.requests) JIT requests, pid \(outcome.pid))")
@@ -164,7 +172,7 @@ final class JITCenter: ObservableObject {
 
     private static func target(progress: @escaping @MainActor (String, Double?) -> Void) async throws -> JITSession.Target {
         guard let pairing = PairingStore.shared.selfPairing else { throw DeviceOps.OpError.noPairing }
-        guard LoopbackVPN.isActive else { throw DeviceOps.OpError.vpnOff }
+        guard LoopbackVPN.canReachDevice else { throw DeviceOps.OpError.vpnOff }
         let ddi = try await DeveloperDiskImage.ensureDownloaded(progress: progress)
         try await MobileDataLink.shared.ensure(pairingPath: pairing.fileURL.path, interactive: true)
         return JITSession.Target(
@@ -183,7 +191,7 @@ final class JITCenter: ObservableObject {
             return Finished(success: true, title: title, message: message)
         case "attach":
             return Finished(success: true, title: title, message: String(localized: "\(appName) has JIT until you close it."))
-        case "exited":
+        case "exited", "relaunched":
             return Finished(success: true, title: String(localized: "JIT session ended"), message: String(localized: "\(appName) closed. Open it with JIT again next time."))
         case "stopped":
             return Finished(success: true, title: String(localized: "JIT stopped"), message: String(localized: "AltLoad let go of \(appName)."))

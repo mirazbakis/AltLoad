@@ -284,6 +284,7 @@ final class InstallController: ObservableObject {
     @Published var phase: Phase = .idle {
         didSet {
             logPhase(oldValue)
+            InstallActivity.shared.follow(self)
             if case .success = phase { InstallQueue.shared.didInstall() }
         }
     }
@@ -303,10 +304,13 @@ final class InstallController: ObservableObject {
     @Published private(set) var catalogErrors: [StoreApp: String] = [:]
     /// Everything AltLoad installed, newest first.
     @Published private(set) var apps: [InstalledApp] = []
-    @Published var twoFactor: TwoFactorPrompt?
-    @Published var revoke: RevokePrompt?
+    @Published var twoFactor: TwoFactorPrompt? { didSet { InstallActivity.shared.follow(self) } }
+    @Published var revoke: RevokePrompt? { didSet { InstallActivity.shared.follow(self) } }
     /// Where the install is, for the progress bar.
     @Published private(set) var step: InstallStep = .download
+    /// Whether everything from Apple comes before the tunnel in this install (`PauseForVPN`).
+    private var appleFirst = false
+
     /// Progress inside `step`, when known.
     @Published private(set) var stepFraction: Double?
     /// Steps this install goes through. The pairing step is added only when a
@@ -325,7 +329,10 @@ final class InstallController: ObservableObject {
     @Published private(set) var presence: [StoreApp: DevicePresence] = [:]
 
     @Published var anisetteURL: String = InstallController.savedAnisette {
-        didSet { UserDefaults.standard.set(anisetteURL, forKey: "anisette.url") }
+        didSet {
+            UserDefaults.standard.set(anisetteURL, forKey: "anisette.url")
+            if anisetteURL != oldValue { AnisetteServers.forgetLastWorking() }
+        }
     }
 
     /// AltLoad picks a working server itself unless the user chose one.
@@ -487,7 +494,7 @@ final class InstallController: ObservableObject {
         let store = requested.base
         if presence[store] == nil { presence[store] = .checking }
 
-        if PairingStore.shared.selfPairing != nil, LoopbackVPN.isActive,
+        if PairingStore.shared.selfPairing != nil, LoopbackVPN.canReachDevice,
            let deviceApps = try? await DeviceOps.listApps(interactive: false) {
             settle(installed: deviceApps)
             if let app = deviceApps.first(where: { StoreApp.matching(bundleID: $0.bundleID) == store }) {
@@ -711,14 +718,33 @@ final class InstallController: ObservableObject {
         if newStep == .pairing && !steps.contains(.pairing) { steps.append(.pairing) }
         step = newStep
         stepFraction = fraction
+        InstallActivity.shared.follow(self)
     }
+
+    /// Whether the install is past `item`, in the order of `steps`.
+    func isDone(_ item: InstallStep) -> Bool { position(item) < position(step) }
+
+    private func position(_ item: InstallStep) -> Int { steps.firstIndex(of: item) ?? (item == .pairing ? steps.count : 0) }
+
+    /// The step a message from the core belongs to. Some of its work for one step comes
+    /// after the next has begun, and the list mustn't look like it starts over then (#33).
+    private func advance(to newStep: InstallStep, _ fraction: Double?) {
+        // With Apple first, a look at this iPhone before signing isn't the link step yet.
+        if appleFirst, newStep == .link, position(step) < position(.vpn) { return }
+        guard position(newStep) >= position(step) else { return }
+        enter(newStep, fraction)
+    }
+
+    /// What the Live Activity calls the install, or nil when there's nothing to show.
+    var activityTitle: String? { quiet ? nil : (current?.target ?? flow)?.title }
+    var activityStep: String { (current?.target ?? flow).map { step.title(for: $0) } ?? "" }
 
     /// 0…1 across all steps, for the progress bar.
     var overallProgress: Double {
         let total = steps.reduce(0) { $0 + $1.weight }
         guard total > 0 else { return 0 }
         if case .success = phase { return 1 }
-        let done = steps.filter { $0 < step }.reduce(0) { $0 + $1.weight }
+        let done = steps.filter(isDone).reduce(0) { $0 + $1.weight }
         return min(1, (done + step.weight * (stepFraction ?? 0)) / total)
     }
 
@@ -803,9 +829,18 @@ final class InstallController: ObservableObject {
         altload_install_session_customize(session, folder.path, Customization.ellekitPath)
     }
 
+    /// What the changes to a target are saved under. A store on someone else's iPhone is
+    /// installed as it is: the changes here are for this one.
+    private func changes(for target: InstallTarget) -> URL? {
+        switch target {
+        case .ipa(let url): url
+        case .store(let store): otherDevice == nil ? Customization.key(for: store) : nil
+        }
+    }
+
     private func recordChanges(of ipa: URL, in app: inout InstalledApp) {
         if quiet {
-            let before = apps.first { $0.ipaFile == ipa.lastPathComponent }
+            let before = apps.first { $0.ipaFile == ipa.lastPathComponent || $0.bundleID == app.bundleID }
             app.customRevision = before?.customRevision
             app.customBundleID = before?.customBundleID
             return
@@ -845,12 +880,12 @@ final class InstallController: ObservableObject {
 
     /// Installs on someone else's iPhone with the Apple ID typed for it. This iPhone's
     /// saved accounts aren't touched. `host` is its Wi-Fi address, or empty to look for it.
-    func install(_ store: StoreApp, on device: SavedPairing, host: String, port: Int, credentials: AppleIDCredentials) {
+    func install(_ target: InstallTarget, on device: SavedPairing, host: String, port: Int, credentials: AppleIDCredentials) {
         guard !isBusy else { return }
-        begin(.store(store), on: device)
+        begin(target, on: device)
         otherHost = host
         otherPort = port
-        Task { await run(credentials, target: .store(store)) }
+        Task { await run(credentials, target: target) }
     }
 
     private var otherHost = ""
@@ -893,7 +928,7 @@ final class InstallController: ObservableObject {
     /// Pauses the install until the VPN that `need` is about is on. False when cancelled.
     private func switchVPN(to need: VPNNeed) async -> Bool {
         endSwitch(false)
-        if need == .tunnel { enter(.vpn) }
+        if need == .tunnel, !isBeforeSigning { enter(.vpn) }
         AppLog.shared.info(.vpn, "Paused to switch VPNs: needs the \(need.rawValue)")
         phase = .switchVPN(need)
         guard await withCheckedContinuation({ switching = $0 }) else { return false }
@@ -905,6 +940,8 @@ final class InstallController: ObservableObject {
         catch {}
         return true
     }
+
+    private var isBeforeSigning: Bool { position(step) < position(.sign) }
 
     private func endSwitch(_ goOn: Bool) {
         let waiting = switching
@@ -1038,6 +1075,7 @@ final class InstallController: ObservableObject {
         pairingNote = nil
         notes = []
         // A certificate install has no download or sign-in step.
+        appleFirst = false
         steps = [.vpn, .link, .sign, .install]
         step = .vpn
         stepFraction = nil
@@ -1046,7 +1084,7 @@ final class InstallController: ObservableObject {
 
         // The loopback VPN has to be on so the tunnel reaches this iPhone.
         enter(.vpn)
-        guard skipVPNCheck || LoopbackVPN.isActive else {
+        guard skipVPNCheck || LoopbackVPN.canReachDevice else {
             pendingCert = (cert, ipa)
             phase = .needsVPN
             return
@@ -1204,6 +1242,8 @@ final class InstallController: ObservableObject {
         // 0. An app that's already signed may only need a new profile.
         let other = otherDevice
         let pauses = PauseForVPN.isOn && other == nil && !quiet
+        appleFirst = pauses
+        steps = pauses ? [.download, .signIn, .sign, .vpn, .link, .install] : InstallStep.allCases.filter { $0 != .pairing }
         if pauses, LoopbackVPN.isActive {
             guard await switchVPN(to: .internet) else {
                 phase = .idle
@@ -1215,7 +1255,7 @@ final class InstallController: ObservableObject {
         if let chosen { AppLog.shared.info(.install, "Version \(chosen.version) was picked") }
         if other == nil, !pauses, let existing, !deactivated.contains(existing.bundleID), !unsettled.contains(existing.bundleID), ipaOverride == nil, await canRenew(existing, target: target, credentials: credentials) {
             enter(.vpn)
-            guard skipVPNCheck || LoopbackVPN.isActive else {
+            guard skipVPNCheck || LoopbackVPN.canReachDevice else {
                 pending = (credentials, target, nil)
                 phase = .needsVPN
                 return
@@ -1247,6 +1287,11 @@ final class InstallController: ObservableObject {
                 phase = .checking
                 enter(.download)
             case .failed(let message):
+                if needsVPNAfterAll(message) {
+                    pending = (credentials, target, nil)
+                    phase = .needsVPN
+                    return
+                }
                 fail(message, credentials: credentials)
                 return
             }
@@ -1305,9 +1350,15 @@ final class InstallController: ObservableObject {
             }
         }
 
+        // What can't work is said now, not after minutes of signing.
+        if let problem = await Self.problem(with: ipa, options: changes(for: target).map { Customization.load(for: $0) }, onThisIPhone: other == nil) {
+            fail(problem, credentials: credentials)
+            return
+        }
+
         // 2. the loopback VPN has to be on so 10.7.0.1 loops back into this iPhone.
         if !pauses { enter(.vpn) }
-        if other == nil && !pauses && !skipVPNCheck && !LoopbackVPN.isActive {
+        if other == nil && !pauses && !skipVPNCheck && !LoopbackVPN.canReachDevice {
             pending = (credentials, target, ipa)
             phase = .needsVPN
             return
@@ -1334,7 +1385,7 @@ final class InstallController: ObservableObject {
         if other == nil {
             AppLog.shared.info(.vpn, "Network: \(MobileDataLink.shared.summary) · pairing ports to try: \(endpoints.map { String($0.port) }.joined(separator: ", "))")
         }
-        enter(.link)
+        enter(.signIn)
         phase = .working(String(localized: "Connecting to this device…"), nil)
         func session() async -> Outcome {
             await runSession(
@@ -1345,10 +1396,16 @@ final class InstallController: ObservableObject {
                 fallbackName: target.title,
                 existingBundleID: existing?.bundleID,
                 customIPA: target.store == nil,
+                changes: changes(for: target),
                 pauses: pauses,
                 handsOver: target.store?.takesSignIn == true && SignInHandover.isOn)
         }
         var outcome = await session()
+        if other == nil, !pauses, case .failed(let message) = outcome, needsVPNAfterAll(message) {
+            pending = (credentials, target, ipa)
+            phase = .needsVPN
+            return
+        }
         if other == nil, !pauses, case .failed(let message) = outcome, message.contains("Couldn't open a tunnel") {
             // Each fallback is tried at most once. The Apple sign-in is kept for a while,
             // so going again doesn't ask for a code, and the download is already here.
@@ -1373,7 +1430,7 @@ final class InstallController: ObservableObject {
                 endpoints = await RemotePairingPort.endpoints()
             }
             if LoopbackVPN.isActive || MobileDataLink.shared.isNeeded {
-                enter(.link)
+                enter(.signIn)
                 phase = .working(String(localized: "Connecting to this device…"), nil)
                 outcome = await session()
                 if case .failed = outcome { AppLog.shared.info(.vpn, "The second try didn't connect either") }
@@ -1389,6 +1446,7 @@ final class InstallController: ObservableObject {
             }
             if case .store(let store) = target {
                 app.channel = store.rawValue
+                if other == nil, let key = Customization.key(for: store) { recordChanges(of: key, in: &app) }
                 if other == nil { pin(chosen, for: store) }
             }
             app.appleID = credentials.email
@@ -1439,14 +1497,32 @@ final class InstallController: ObservableObject {
         AppleIDStore.forgetPasswordIfRejected(message: message, email: credentials.email)
         if message == "Cancelled." {
             phase = .idle
-        } else if message.contains("(503)") {
-            // Apple's sign-in server is busy; the core's message already says to wait.
+        } else if message.contains("(503)") || message.localizedCaseInsensitiveContains("try switching to another anisette server") {
+            // The core's message already says what to do.
             phase = .failed(message)
         } else if message.localizedCaseInsensitiveContains("anisette") || message.contains("-80045") || message.contains("-45061") || message.contains("-29004") {
             phase = .failed(message + String(localized: "\n\nApple refused the sign-in data from the anisette servers AltLoad tried. Open Settings › Anisette, tap Reset Anisette Data, and try again in a few minutes."))
         } else {
             phase = .failed(message)
         }
+    }
+
+    /// Why an IPA can't be installed: it needs a newer iOS, or there's no room for it.
+    private static func problem(with ipa: URL, options: CustomOptions?, onThisIPhone: Bool) async -> String? {
+        guard let contents = try? await AppContents.read(ipa) else { return nil }
+        let minimum = options.flatMap { $0.minimumOs.isEmpty ? nil : $0.minimumOs } ?? contents.minimum
+        let mine = ProcessInfo.processInfo.versionText
+        if onThisIPhone, !minimum.isEmpty, AppSources.isNewer(minimum, than: mine) {
+            return String(localized: "This app needs iOS \(minimum) or later, and this iPhone has iOS \(mine). Pick an older version of the app, or update iOS.")
+        }
+        // It's unpacked here to be signed, whichever iPhone it's for.
+        let size = contents.files.reduce(0) { $0 + $1.size }
+        let free = (try? StoreCatalog.cacheDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? 0
+        if free > 0, free < size {
+            let format = { (n: Int64) in ByteCountFormatter.string(fromByteCount: n, countStyle: .file) }
+            return String(localized: "There isn't enough space. The app takes \(format(size)) to sign, and \(format(free)) is free on this iPhone.")
+        }
+        return nil
     }
 
     // MARK: - Renewing in place
@@ -1468,6 +1544,10 @@ final class InstallController: ObservableObject {
             return (options.isEmpty ? nil : options.revision) == app.customRevision
         }
         if store.isNightly { return false }
+        if !quiet, let key = Customization.key(for: store) {
+            let options = Customization.load(for: key)
+            guard (options.isEmpty ? nil : options.revision) == app.customRevision else { return false }
+        }
         if let chosen = chosenRelease(for: target) { return chosen.version == app.version }
         if releases[store] == nil { await loadCatalog(store) }
         // Not updateAvailable: going back to Latest has to install it.
@@ -1476,6 +1556,13 @@ final class InstallController: ObservableObject {
 
     private func existingTeam(_ bundleID: String?) -> String? {
         apps.first { $0.bundleID == bundleID }.flatMap { $0.teamID.isEmpty ? nil : $0.teamID }
+    }
+
+    /// The connection without a VPN didn't come about, so the install waits for the VPN.
+    private func needsVPNAfterAll(_ message: String) -> Bool {
+        guard message.contains("Couldn't open a tunnel"), !LoopbackVPN.isActive, !MobileDataLink.shared.isNeeded else { return false }
+        DirectLink.noteFailure()
+        return true
     }
 
     private enum RenewOutcome {
@@ -1645,6 +1732,7 @@ final class InstallController: ObservableObject {
         fallbackName: String,
         existingBundleID: String?,
         customIPA: Bool,
+        changes: URL?,
         pauses: Bool,
         handsOver: Bool
     ) async -> Outcome {
@@ -1667,7 +1755,7 @@ final class InstallController: ObservableObject {
         if let teamID {
             teamID.withCString { altload_install_session_set_team(session, $0) }
         }
-        if customIPA { customize(session, ipa: ipa) }
+        if let changes { customize(session, ipa: changes) }
         let kept = keepSigned(session, name: fallbackName)
         defer { takeSigned(kept) }
         altload_install_session_give_sign_in(session, handsOver)
@@ -1814,14 +1902,14 @@ final class InstallController: ObservableObject {
         let lower = stage.lowercased()
         if lower.hasPrefix("signing in") || lower.hasPrefix("registering")
             || lower.hasPrefix("loading your developer") || lower.hasPrefix("using team") || lower.hasPrefix("team ") {
-            enter(.signIn, value)
+            advance(to: .signIn, value)
         } else if lower.hasPrefix("signing the app in") {
-            enter(.install, value)
+            advance(to: .install, value)
         } else if lower.hasPrefix("signing") || lower.hasPrefix("enabling entitlements")
                     || lower.hasPrefix("preparing altstore") {
-            enter(.sign, value)
+            advance(to: .sign, value)
         } else if lower.hasPrefix("installing") {
-            enter(.install, value)
+            advance(to: .install, value)
             if steppingAside {
                 steppingAside = false
                 Task {
@@ -1831,7 +1919,7 @@ final class InstallController: ObservableObject {
                 }
             }
         } else {
-            enter(.link, value)
+            advance(to: .link, value)
         }
         phase = .working(stage, fraction < 0 ? nil : fraction)
     }

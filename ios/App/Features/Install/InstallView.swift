@@ -38,7 +38,10 @@ struct InstallView: View {
     @ObservedObject private var menuIcons = StoreMenuIcons.shared
     @State private var importError: String?
     @ObservedObject private var link = InstallLink.shared
-    @State private var vpnActive = LoopbackVPN.isActive
+    @ObservedObject private var appNotes = AppNotes.shared
+    @State private var noting: InstalledApp?
+    @State private var noteText = ""
+    @State private var vpnActive = LoopbackVPN.canReachDevice
     @Environment(\.scenePhase) private var scenePhase
 
     private var store: StoreApp { StoreApp(rawValue: selectedRaw) ?? .altstore }
@@ -106,7 +109,7 @@ struct InstallView: View {
             }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
-                vpnActive = LoopbackVPN.isActive
+                vpnActive = LoopbackVPN.canReachDevice
                 Task { await controller.checkDevice(store) }
             }
             .filePicker(isPresented: $showImporter, types: UTType.ipaFiles, extensions: ["ipa"]) { result in
@@ -435,6 +438,13 @@ struct InstallView: View {
                 } message: { app in
                     Text("\(app.name) also keeps data in a shared folder that iOS deletes with the app. AltStore and SideStore keep their list of apps there. Nothing was removed yet.")
                 }
+                .alert(String(localized: "Note"), isPresented: presence(of: $noting), presenting: noting) { app in
+                    TextField(String(localized: "Note"), text: $noteText)
+                    Button(String(localized: "Save")) { appNotes.set(noteText, for: app) }
+                    Button(String(localized: "Cancel"), role: .cancel) {}
+                } message: { app in
+                    Text("Shown under \(app.name). Leave it empty to remove it.")
+                }
                 .alert(String(localized: "Delete its saved data?"), isPresented: presence(of: $forgetting), presenting: forgetting) { app in
                     Button(String(localized: "Delete"), role: .destructive) { controller.forget(app) }
                     Button(String(localized: "Cancel"), role: .cancel) {}
@@ -488,6 +498,10 @@ struct InstallView: View {
                                 }
                                 .disabled(controller.isBusy)
                             }
+                        }
+                        Button(appNotes.note(for: app).isEmpty ? String(localized: "Add a Note…") : String(localized: "Edit Note…"), systemImage: "note.text") {
+                            noteText = appNotes.note(for: app)
+                            noting = app
                         }
                         if let ipa = savedIPA(app) {
                             ShareLink(item: ipa) { Label(String(localized: "Share IPA"), systemImage: "square.and.arrow.up") }
@@ -603,8 +617,9 @@ struct InstallView: View {
         if autoRefresh.revoked.contains(app.bundleID) { return String(localized: "Certificate revoked") }
         if app.store == nil && app.refreshTarget == nil { return String(localized: "Add the IPA again to refresh") }
         let version = String(localized: "Version \(app.version)")
-        if let store = app.store, store.isNightly { return "\(store.channel) · \(version)" }
-        return version
+        let note = appNotes.note(for: app)
+        let parts = [app.store.flatMap { $0.isNightly ? $0.channel : nil }, version, note.isEmpty ? nil : note]
+        return parts.compactMap { $0 }.joined(separator: " · ")
     }
 }
 

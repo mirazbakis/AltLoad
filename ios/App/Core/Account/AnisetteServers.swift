@@ -17,24 +17,28 @@ final class AnisetteServers: ObservableObject {
     /// Stored as the anisette choice when AltLoad should pick a working server itself.
     static let automatic = "auto"
 
-    /// Used when the live list can't be fetched. Since Apple started refusing most
-    /// remote anisette on 12 October 2026, the Windows-ADI servers are the ones that
-    /// still sign in, so they come first. jkcoxson's macOS-ADI server is next: when it's
-    /// down, Automatic's health check skips it and the PC sign-in carries on as before.
+    /// The most servers one sign-in goes through. Each is a new device to Apple, and too
+    /// many in a row can lock the account. The core has the same limit.
+    nonisolated private static let perSignIn = 3
+
+    /// In the order Automatic tries them, whichever answer. On 26 December 2026 all of them
+    /// gave Apple sign-in data but Lill q (offline) and win.ani.sidestore.io (502).
+    /// Servers of different people come first, so one outage doesn't take out all three.
+    /// iloader's often fails at sign-in though it answers the check, so it's last.
     static let builtIn: [AnisetteServer] = [
-        AnisetteServer(name: "jkcoxson (Windows ADI)", address: "https://ani.jkcoxson.com"),
-        AnisetteServer(name: "jkcoxson (Mac ADI)", address: "https://mac-ani.jkcoxson.com"),
-        AnisetteServer(name: "iloader", address: "https://ani.iloader.app"),
-        AnisetteServer(name: "SideStore (Mac ADI)", address: "https://new.ani.sidestore.io"),
+        AnisetteServer(name: "SideStore (New)", address: "https://new.ani.sidestore.io"),
+        AnisetteServer(name: "Lill q", address: "https://anisette.lillq.me"),
         AnisetteServer(name: "StikStore", address: "https://ani3.stikstore.app"),
-        AnisetteServer(name: "SideStore (Windows ADI)", address: "https://win.ani.sidestore.io"),
+        AnisetteServer(name: "jkcoxson (Mac ADI)", address: "https://mac-ani.jkcoxson.com"),
+        AnisetteServer(name: "jkcoxson (Windows ADI)", address: "https://ani.jkcoxson.com"),
+        AnisetteServer(name: "StikStore 2", address: "https://ani2.stikstore.app"),
         AnisetteServer(name: "SideStore", address: "https://ani.sidestore.io"),
         AnisetteServer(name: "SideStore (.app)", address: "https://ani.sidestore.app"),
         AnisetteServer(name: "SideStore (.zip)", address: "https://ani.sidestore.zip"),
         AnisetteServer(name: "SideStore (.xyz)", address: "https://ani.846969.xyz"),
         AnisetteServer(name: "nythepegasus", address: "https://ani.npeg.us"),
-        AnisetteServer(name: "WE. Studio", address: "https://anisette.wedotstud.io"),
-        AnisetteServer(name: "crystall1nedev", address: "https://anisette.crystall1ne.dev")
+        AnisetteServer(name: "SideStore (Windows ADI)", address: "https://win.ani.sidestore.io"),
+        AnisetteServer(name: "iloader", address: "https://ani.iloader.app")
     ]
 
     @Published private(set) var servers: [AnisetteServer] = AnisetteServers.builtIn
@@ -72,44 +76,49 @@ final class AnisetteServers: ObservableObject {
     /// which moves on to the next one when Apple or a server rejects the anisette data.
     /// A server the user picked goes first; servers that don't answer are dropped.
     func signInList(preferred: String) async -> String {
-        var order = servers.map(\.address)
+        // Only the built-in ones: many on the live list run Apple's Android library, which
+        // Apple turns down after the password. They can still be picked in Settings.
+        var order = Self.builtIn.map(\.address)
         let pinned = preferred != Self.automatic && !preferred.isEmpty
         if pinned {
             order.removeAll { $0 == preferred }
             order.insert(preferred, at: 0)
         }
-        let candidates = Array(order.prefix(8))
+        let candidates = order
         let health = await withTaskGroup(of: (String, Health).self) { group in
             for address in candidates {
                 group.addTask { (address, await Self.check(address)) }
             }
             var results: [String: Health] = [:]
-            // The core takes four at most, so the slow ones aren't waited for.
+            // Done once the first three that work are certain, without waiting for the rest.
             for await (address, found) in group {
                 results[address] = found
-                if results.values.filter({ $0 == .good }).count >= 4, !pinned || results[preferred] != nil { break }
+                let answered = candidates.prefix { results[$0] != nil }
+                if answered.filter({ results[$0] != .dead }).count >= Self.perSignIn { break }
             }
             group.cancelAll()
             return results
         }
-        // The core corrects how the second kind describes itself, but the first needs
-        // no correcting, so it goes first.
-        var picked = candidates.filter { health[$0] == .good } + candidates.filter { health[$0] == .turnedAway }
+        // The core corrects servers that describe themselves in a way Apple refuses.
+        var picked = candidates.filter { health[$0] == .good || health[$0] == .turnedAway }
         // A server the user chose is always tried, even if the check missed it.
         if pinned {
             picked.removeAll { $0 == preferred }
             picked.insert(preferred, at: 0)
         }
-        if picked.isEmpty { picked = Array(candidates.prefix(3)) }
+        if picked.isEmpty { picked = candidates.filter { $0 != "https://anisette.lillq.me" } }
+        picked = Array(picked.prefix(Self.perSignIn))
         // Problem reports need this to tell Apple's answer from the server's.
-        let hosts = picked.prefix(4).map { URL(string: $0)?.host() ?? $0 }
-        AppLog.shared.info(.account, "Anisette servers\(pinned ? " (picked in Settings)" : ""): \(hosts.joined(separator: ", "))")
-        return picked.prefix(4).joined(separator: "\n")
+        let hosts = { (list: [String]) in list.map { URL(string: $0)?.host() ?? $0 }.joined(separator: ", ") }
+        AppLog.shared.info(.account, "Anisette servers\(pinned ? " (picked in Settings)" : ""): \(hosts(picked))")
+        let dead = candidates.filter { health[$0] == .dead }
+        if !dead.isEmpty { AppLog.shared.info(.account, "Anisette servers not answering: \(hosts(dead))") }
+        return picked.joined(separator: "\n")
     }
 
     /// The servers that answer, and whether Apple accepts what they say they are.
     func report() async -> [(server: AnisetteServer, accepted: Bool)] {
-        let candidates = Array(servers.prefix(12))
+        let candidates = Array(servers.prefix(Self.builtIn.count))
         let health = await withTaskGroup(of: (String, Health).self) { group in
             for server in candidates {
                 group.addTask { (server.address, await Self.check(server.address)) }
@@ -122,6 +131,20 @@ final class AnisetteServers: ObservableObject {
             case .turnedAway: (server, false)
             default: nil
             }
+        }
+    }
+
+    /// How long each server on the list takes to answer, nil when it doesn't. Fastest first.
+    func measure(_ found: @escaping @MainActor (AnisetteServer, Duration?) -> Void) async {
+        await withTaskGroup(of: (AnisetteServer, Duration?).self) { group in
+            for server in servers {
+                group.addTask {
+                    let clock = ContinuousClock()
+                    let start = clock.now
+                    return (server, await Self.check(server.address) == .dead ? nil : clock.now - start)
+                }
+            }
+            for await (server, time) in group { found(server, time) }
         }
     }
 
@@ -158,6 +181,13 @@ final class AnisetteServers: ObservableObject {
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let info = json["client_info"] as? String else { return .dead }
         return info.contains("<macOS;") ? .turnedAway : .good
+    }
+
+    /// The core starts with the server that worked last. Picking one in Settings undoes that.
+    nonisolated static func forgetLastWorking() {
+        let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("AltLoad/anisette/worked")
+        try? FileManager.default.removeItem(at: file)
     }
 
     /// Removes the anisette identities AltLoad provisioned, so the next sign-in
