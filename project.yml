@@ -31,14 +31,6 @@ targets:
           - Resources/Tweaks
       - path: ios/App/Resources/AltLoad.icon
         buildPhase: resources
-      - path: ios/App/Resources/AltLoad-Midnight.icon
-        buildPhase: resources
-      - path: ios/App/Resources/AltLoad-Blue.icon
-        buildPhase: resources
-      - path: ios/App/Resources/AltLoad-Sunset.icon
-        buildPhase: resources
-      - path: ios/App/Resources/AltLoad-Violet.icon
-        buildPhase: resources
       - path: ios/App/Resources/Sounds
         buildPhase: resources
       - path: ios/App/Resources/JIT
@@ -55,8 +47,6 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.mirazbakis.altload
         INFOPLIST_FILE: ios/App/Resources/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AltLoad
-        # The other icons in Settings › Appearance.
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AltLoad-Midnight AltLoad-Blue AltLoad-Sunset AltLoad-Violet"
         OTHER_LDFLAGS: "-lc++"
         GENERATE_INFOPLIST_FILE: NO
 

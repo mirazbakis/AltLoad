@@ -136,9 +136,9 @@ You also need:
 - **Pair on the iPhone:** on iOS 27, enter a code from your Dynamic Island. No computer
 - **Fix My Connection:** checks the internet, VPN, pairing, Developer Mode, Apple ID and anisette server, and helps fix what's wrong
 - **Error help and connection details:** what an error means, and what AltLoad sees on your network
-- **Without the VPN (beta):** with a pairing file made on a computer, AltLoad connects over Wi-Fi or Personal Hotspot by itself, and asks for the VPN only when that doesn't work
+- **Without the VPN (beta):** only for pairing files made on a computer, for example with iloader. AltLoad then connects over Wi-Fi or Personal Hotspot by itself. If you paired in AltLoad itself, you still need the VPN
 - **Server Status:** which anisette servers answer right now, and how fast
-- **Appearance:** AltLoad's color, five app icons and sounds
+- **Appearance:** AltLoad's color and sounds
 - **Mobile data (beta):** connect with Airplane Mode or two Shortcuts when there's no Wi-Fi
 - **Backup and restore:** your settings and sources in a file, with your Apple ID passwords only if you turn that on, locked with a password you choose. A separate, locked account file moves your Apple IDs to another iPhone
 - **Logs:** copy a report or open a filled-in GitHub issue. Emails are masked and passwords are never logged
