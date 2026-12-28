@@ -84,7 +84,8 @@ rsa = { version = "0.9", features = ["getrandom"] }
 # isideload pulls idevice from crates.io; pin both to the same recent git revision so
 # the tunnel types we build (AdapterHandle / RsdHandshake) are the ones it accepts.
 [patch.crates-io]
-# isideload 0.6.4 with one change, `app_headers` in src/auth/apple_account.rs. Can go once
+# isideload 0.6.4 with three changes: `app_headers` and the resynced data in
+# src/auth/apple_account.rs, and the serial number in src/auth/grandslam.rs. Can go once
 # a release of it signs in again.
 isideload = { path = "vendor/isideload" }
 idevice = { git = "https://github.com/jkcoxson/idevice.git", rev = "49e95846" }

@@ -131,6 +131,7 @@ pub(super) async fn sign_in(
 
     let mut failures: Vec<String> = Vec::new();
     let mut refusals = 0;
+    let mut refused: Vec<&str> = Vec::new();
     let mut note: Option<String> = None;
     let mut sms_retried = false;
     let mut new_identities = 0;
@@ -174,9 +175,15 @@ pub(super) async fn sign_in(
             Err((e, detail)) => match classify_failure(&detail) {
                 SignInFailure::PasswordOrAnisette => {
                     refusals += 1;
+                    refused.push(url);
                     failures.push(format!("{}: {e}", host_of(url)));
                     if refusals == MAX_REFUSED_PASSWORDS || i + 1 == urls.len() {
                         record_rejection(apple_id, false);
+                        // It may be the identities Apple refused, and kept they'd be refused
+                        // every time. The next sign-in makes new ones.
+                        for url in refused {
+                            forget_identity(url);
+                        }
                         return Err(format!("{PASSWORD_OR_ANISETTE}\n\n{}", failures.join("\n")));
                     }
                 }

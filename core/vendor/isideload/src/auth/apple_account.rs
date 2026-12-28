@@ -358,7 +358,7 @@ impl AppleAccount {
         let gs_service_url = self.grandslam_client.get_url("gsService")?;
         debug!("GrandSlam service URL: {}", gs_service_url);
 
-        let cpd = anisette_data.get_client_provided_data();
+        let mut cpd = anisette_data.get_client_provided_data();
 
         let srp_client = srp::Client::<G2048, Sha256>::new_with_options(false);
         let a: Vec<u8> = (0..32).map(|_| rand::random::<u8>()).collect();
@@ -375,9 +375,10 @@ impl AppleAccount {
                 .resync(&sim)
                 .await
                 .context("Anisette resync failed")?;
-            let fresh_cpd = fresh_anisette.get_client_provided_data();
+            // AltLoad's change: the password proof below has to use the resynced data too.
+            cpd = fresh_anisette.get_client_provided_data();
             raw_response = self
-                .send_init_request(&gs_service_url, &fresh_cpd, &a_pub)
+                .send_init_request(&gs_service_url, &cpd, &a_pub)
                 .await
                 .context("Failed to send resynced init request")?;
         }

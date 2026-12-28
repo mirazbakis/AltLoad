@@ -225,6 +225,9 @@ impl GrandSlam {
             "X-Apple-App-Info",
             HeaderValue::from_static("com.apple.gs.xcode.auth"),
         );
+        // AltLoad's change, as in isideload 1.0.1: without a serial number Apple refuses
+        // most new identities with -29004.
+        headers.insert("X-Apple-I-SRL-NO", HeaderValue::from_static("C02000000000"));
         headers.insert(
             reqwest::header::CONNECTION,
             HeaderValue::from_static("close"),
