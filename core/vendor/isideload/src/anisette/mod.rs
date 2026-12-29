@@ -15,6 +15,9 @@ use web_time::SystemTime;
 pub struct AnisetteClientInfo {
     pub client_info: String,
     pub user_agent: String,
+    /// `X-Xcode-Version`, when it isn't isideload's.
+    #[serde(default)]
+    pub xcode_version: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -25,6 +28,8 @@ pub struct AnisetteData {
     _device_description: String,
     device_unique_identifier: String,
     _local_user_id: String,
+    /// More headers, sent with everything this data goes into.
+    extra: Vec<(&'static str, String)>,
     generated_at: SystemTime,
 }
 
@@ -53,7 +58,9 @@ impl AnisetteData {
             //     "X-Mme-Client-Info".to_string(),
             //     self.device_description.clone(),
             // ),
-        ])
+        ]
+        .into_iter()
+        .chain(self.extra.iter().map(|(name, value)| (name.to_string(), value.clone()))))
     }
 
     pub fn get_header_map(&self) -> Result<HeaderMap, Report> {
@@ -81,6 +88,10 @@ impl AnisetteData {
             "prkgen": "true",
             "svct": "iCloud"
         });
+
+        if let Some(locale) = headers.get("X-Apple-Locale") {
+            cpd.insert("loc".to_string(), plist::Value::String(locale.clone()));
+        }
 
         for (key, value) in headers {
             cpd.insert(key.to_string(), plist::Value::String(value));

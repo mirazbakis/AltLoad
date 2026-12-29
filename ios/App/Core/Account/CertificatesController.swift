@@ -200,8 +200,9 @@ final class CertificatesController: ObservableObject {
         run(request: request, done: done)
     }
 
-    func signOut() {
-        AppleIDStore.forgetSession()
+    /// `leavingSession` for switching to another Apple ID, which stays signed in.
+    func signOut(leavingSession: Bool = false) {
+        if !leavingSession { AppleIDStore.forgetSession(for: credentials?.email ?? AppleIDStore.email) }
         credentials = nil
         overview = nil
         lastUpdated = nil
@@ -284,6 +285,7 @@ final class CertificatesController: ObservableObject {
                     overview = loaded
                     lastUpdated = .now
                     remember(data, email: credentials.email)
+                    RefusedSignIns.clear(credentials.email)
                     phase = .loaded
                     exported = export
                     done()

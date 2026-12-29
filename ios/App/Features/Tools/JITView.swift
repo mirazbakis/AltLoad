@@ -10,6 +10,8 @@ struct JITView: View {
     @ObservedObject private var scripts = JITScripts.shared
     @ObservedObject private var favorites = JITFavorites.shared
 
+    @State private var contained: [DeviceOps.ContainedApp] = []
+    @State private var containedFailed = false
     @State private var apps: [DeviceOps.DeviceApp] = []
     @State private var loading = false
     @State private var stage: String?
@@ -102,6 +104,8 @@ struct JITView: View {
                         .padding(.horizontal, 4)
                 }
             }
+
+            containedCard
 
             linksCard
         }
@@ -233,6 +237,31 @@ struct JITView: View {
         Array(favorites.recents.filter { !favorites.isPinned($0.bundleID) }.prefix(4))
     }
 
+    /// The apps inside LiveContainer.
+    @ViewBuilder
+    private var containedCard: some View {
+        let query = search.trimmingCharacters(in: .whitespaces)
+        let shown = contained.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) || $0.bundleID.localizedCaseInsensitiveContains(query) }
+        if !shown.isEmpty || containedFailed {
+            LazyVStack(spacing: 10) {
+                SectionLabel(title: "In LiveContainer", trailing: "\(shown.count)")
+                if containedFailed {
+                    Text("AltLoad couldn't read the apps in LiveContainer.")
+                        .font(.footnote)
+                        .foregroundStyle(Aurora.secondaryText)
+                }
+                ForEach(shown) { app in
+                    AppBannerRow(name: app.name, detail: String(localized: "Opens in LiveContainer with JIT."), symbol: "square.stack.3d.up.fill") {
+                        PillButton(title: String(localized: "JIT"), tint: Aurora.accent) {
+                            jit.start(bundleID: app.host, appName: app.name, arguments: app.launchArguments)
+                        }
+                        .disabled(jit.isRunning)
+                    }
+                }
+            }
+        }
+    }
+
     private var linksCard: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 8) {
@@ -275,6 +304,14 @@ struct JITView: View {
         do {
             apps = try await DeviceOps.listApps { text, _ in stage = text }
             favorites.remember(apps)
+            contained = []
+            containedFailed = false
+            for host in apps where host.debuggable && host.bundleID.lowercased().hasPrefix("com.kdt.livecontainer") {
+                do { contained += try await DeviceOps.liveContainerApps(in: host.bundleID) } catch {
+                    containedFailed = true
+                    AppLog.shared.error(.jit, "Couldn't read the apps in \(host.bundleID): \(error.localizedDescription)")
+                }
+            }
         } catch {
             loadError = error.localizedDescription
             AppLog.shared.error(.jit, "Couldn't list apps: \(error.localizedDescription)")

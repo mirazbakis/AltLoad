@@ -467,8 +467,10 @@ struct InstallView: View {
                                 Button(String(localized: "Refresh"), systemImage: "arrow.triangle.2.circlepath") {
                                     controller.begin(target)
                                 }
-                                Button(String(localized: "Sign and Install Again"), systemImage: "signature") {
-                                    controller.begin(target, reinstall: true)
+                                if app.canSignAgain {
+                                    Button(String(localized: "Sign and Install Again"), systemImage: "signature") {
+                                        controller.begin(target, reinstall: true)
+                                    }
                                 }
                                 if !SelfApp.isSelf(app.bundleID) {
                                     Button(String(localized: "Open"), systemImage: "arrow.up.forward.app") {
@@ -484,7 +486,7 @@ struct InstallView: View {
                             }
                         }
                         if !controller.isDeactivated(app) || controller.stillTakesSlot(app), app.bundleID != Bundle.main.bundleIdentifier {
-                            if app.refreshTarget != nil, !controller.hasDataWaiting(app) {
+                            if app.canSignAgain, !controller.hasDataWaiting(app) {
                                 Button(controller.stillTakesSlot(app) ? String(localized: "Free up a slot") : String(localized: "Deactivate"),
                                        systemImage: "moon.zzz") { takingOff = app }
                                     .disabled(controller.moving != nil || controller.isBusy)
@@ -507,7 +509,7 @@ struct InstallView: View {
                             ShareLink(item: ipa) { Label(String(localized: "Share IPA"), systemImage: "square.and.arrow.up") }
                             Button(String(localized: "Look Inside"), systemImage: "doc.text.magnifyingglass") { inspecting = OpenedFile(url: ipa) }
                         }
-                        if let target = app.refreshTarget, !controller.isDeactivated(app), !SelfApp.isSelf(app.bundleID) {
+                        if app.canSignAgain, let target = app.refreshTarget, !controller.isDeactivated(app), !SelfApp.isSelf(app.bundleID) {
                             Button(String(localized: "Export Signed IPA"), systemImage: "signature") {
                                 controller.begin(target, reinstall: true)
                                 controller.keepsSigned = true
@@ -545,7 +547,7 @@ struct InstallView: View {
 
     /// The IPA AltLoad keeps for an app, as it was before signing.
     private func savedIPA(_ app: InstalledApp) -> URL? {
-        if case .ipa(let url)? = app.refreshTarget { return url }
+        if case .ipa(let url)? = app.refreshTarget { return app.canSignAgain ? url : nil }
         return app.store.flatMap { StoreCatalog.newestCachedIPA($0) }
     }
 

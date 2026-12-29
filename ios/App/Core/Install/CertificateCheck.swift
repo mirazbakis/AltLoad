@@ -37,6 +37,7 @@ enum CertificateCheck {
                 }
                 let text = out.map { String(cString: $0) } ?? ""
                 if let out { altload_string_free(out) }
+                if rc != 0 { RefusedSignIns.note(text, for: credentials.email) }
                 guard rc == 0,
                       let overview = try? JSONDecoder().decode(Overview.self, from: Data(text.utf8)) else {
                     continuation.resume(returning: nil)

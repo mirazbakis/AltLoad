@@ -49,6 +49,41 @@
         <string>he</string>
         <string>fa</string>
         <string>ms</string>
+        <string>pt-PT</string>
+        <string>bg</string>
+        <string>hr</string>
+        <string>sr</string>
+        <string>bs</string>
+        <string>sk</string>
+        <string>sl</string>
+        <string>lt</string>
+        <string>lv</string>
+        <string>ca</string>
+        <string>et</string>
+        <string>af</string>
+        <string>be</string>
+        <string>ha</string>
+        <string>hy</string>
+        <string>ka</string>
+        <string>mk</string>
+        <string>mn</string>
+        <string>ne</string>
+        <string>sq</string>
+        <string>si</string>
+        <string>tg</string>
+        <string>ga</string>
+        <string>km</string>
+        <string>lo</string>
+        <string>zu</string>
+        <string>mt</string>
+        <string>so</string>
+        <string>am</string>
+        <string>ig</string>
+        <string>my</string>
+        <string>ps</string>
+        <string>ky</string>
+        <string>pa</string>
+        <string>cy</string>
     </array>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>

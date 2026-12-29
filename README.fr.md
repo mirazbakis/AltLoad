@@ -37,7 +37,7 @@
 - **Automatisez.** 31 actions Raccourcis, actualisation automatique, rappels et widgets
 - **De l'aide quand quelque chose cloche.** Un bouton vérifie toute votre configuration, et les erreurs sont accompagnées de leur sens et de la marche à suivre
 - **Installez-le aussi vous-même.** [altpair](https://github.com/mirazbakis/AltPair) met AltLoad sur votre iPhone en une commande, avec votre identifiant Apple et un guide pas à pas
-- **45 langues**, gratuit et sans publicité
+- **80 langues**, gratuit et sans publicité
 
 ## Ce qu'il fait
 
@@ -161,7 +161,7 @@ Le service de jumelage a répondu, mais la connexion suivante s'est bloquée. D�
 <summary><b>La connexion échoue</b></summary>
 <br>
 
-Laissez **Réglages › Anisette** sur **Automatique**. Si la connexion échoue toujours, touchez **Réinitialiser les données Anisette** et réessayez quelques minutes plus tard. Si AltLoad indique que le serveur de connexion d'Apple est occupé (503), attendez environ 10 minutes : AltLoad suspend les connexions pendant ce temps. Si AltLoad indique que les connexions sont suspendues, attendez le délai affiché.
+Laissez **Réglages › Anisette** sur **Automatique**. Si la connexion échoue toujours, touchez **Réinitialiser les données Anisette** et réessayez quelques minutes plus tard. Si AltLoad indique que le serveur de connexion d'Apple est occupé (503), attendez environ 10 minutes.
 </details>
 
 <details>

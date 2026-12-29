@@ -105,6 +105,9 @@ struct TwoFactorSheet: View {
                     ForEach(prompt.numbers.filter { $0.id != prompt.selectedNumberID || !prompt.sms }) { number in
                         Button("Text \(number.number)") { respond("sms:\(number.id)") }
                     }
+                    ForEach(prompt.numbers) { number in
+                        Button("Call \(number.number)") { respond("call:\(number.id)") }
+                    }
                     if !prompt.unknown {
                         Button(String(localized: "Resend code")) { respond("resend") }
                     }

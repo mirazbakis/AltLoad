@@ -47,8 +47,8 @@ struct ErrorHelp: Identifiable {
                       steps: String(localized: "Apple turns sign-ins away for a while when there are too many. Wait 10 to 20 minutes before trying again. Trying often makes it last longer.")),
             // PASSWORD_OR_ANISETTE in sign_in.rs. It mentions a wrong password, but Apple gives
             // the same answer for anisette data, so it can't be called one.
-            ErrorHelp(id: "refused", signs: ["Apple turned down the sign-in with the anisette servers"],
-                      title: String(localized: "Apple refused the sign-in data"),
+            ErrorHelp(id: "refused", signs: ["Apple turned down the sign-in. It answers"],
+                      title: String(localized: "Apple refused the sign-in"),
                       steps: String(localized: "Type your normal password, not an app-specific one. If you're sure it's right, sign in at account.apple.com once, then try again here.")),
             ErrorHelp(id: "-22406", signs: ["-22406", "-20101", "password is incorrect", "wrong password"],
                       title: String(localized: "Wrong Apple ID or password"),

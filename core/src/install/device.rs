@@ -246,7 +246,7 @@ async fn run(
         "launch_app" => {
             let bundle_id = string_field(&request, "bundleId")?;
             ensure_ddi(&mut adapter, &mut handshake, &string_field(&request, "ddiDir")?, cbs).await?;
-            launch(&mut adapter, &mut handshake, &bundle_id, false, cbs).await?;
+            launch(&mut adapter, &mut handshake, &bundle_id, &[], false, cbs).await?;
             Ok(serde_json::json!({ "ok": true }))
         }
         "list_profiles" => {
@@ -358,6 +358,10 @@ async fn run(
                 a["name"].as_str().unwrap_or("").to_lowercase().cmp(&b["name"].as_str().unwrap_or("").to_lowercase())
             });
             Ok(serde_json::Value::Array(list))
+        }
+        "live_container_apps" => {
+            let bundle_id = string_field(&request, "bundleId")?;
+            live_container_apps(&mut adapter, &mut handshake, &bundle_id).await
         }
         "place_file" => {
             let bundle_id = string_field(&request, "bundleId")?;
@@ -710,6 +714,32 @@ async fn place_file(
     write_to_container(&mut afc, name, &data).await
 }
 
+/// The apps inside a LiveContainer: [{"folder":"X.app","name":"X","bundleId":"com.x"}].
+async fn live_container_apps(
+    adapter: &mut AdapterHandle,
+    handshake: &mut RsdHandshake,
+    bundle_id: &str,
+) -> Result<serde_json::Value, String> {
+    const FOLDER: &str = "/Documents/Applications";
+    let mut afc = open_container(adapter, handshake, bundle_id).await?;
+    let mut found = Vec::new();
+    // No folder yet means no apps.
+    for folder in afc.list_dir(FOLDER.to_string()).await.unwrap_or_default() {
+        if !folder.ends_with(".app") {
+            continue;
+        }
+        let Ok(mut file) = afc.open(format!("{FOLDER}/{folder}/Info.plist"), AfcFopenMode::RdOnly).await else { continue };
+        let data = file.read_entire().await;
+        let _ = file.close().await;
+        let Some(info) = data.ok().and_then(|d| plist::from_bytes::<plist::Dictionary>(&d).ok()) else { continue };
+        let text = |key: &str| info.get(key).and_then(|v| v.as_string()).filter(|s| !s.is_empty()).map(str::to_string);
+        let name = text("CFBundleDisplayName").or_else(|| text("CFBundleName")).unwrap_or_else(|| folder.trim_end_matches(".app").to_string());
+        found.push(serde_json::json!({ "folder": folder, "name": name, "bundleId": text("CFBundleIdentifier").unwrap_or_default() }));
+    }
+    found.sort_by_key(|app| app["name"].as_str().unwrap_or_default().to_lowercase());
+    Ok(found.into())
+}
+
 /// Sets keys in a plist inside an app's container, keeping everything else in it,
 /// so a refresh doesn't wipe the app's settings. `fix` is SideStore's sign-in: it's only
 /// set when the saved client info is one Apple turns away. Returns whether it was.
@@ -880,9 +910,10 @@ pub(super) async fn launch_suspended(
     adapter: &mut AdapterHandle,
     handshake: &mut RsdHandshake,
     bundle_id: &str,
+    arguments: &[String],
     cbs: Callbacks,
 ) -> Result<(u64, RemoteServerClient<Box<dyn idevice::ReadWrite>>), String> {
-    launch(adapter, handshake, bundle_id, true, cbs).await
+    launch(adapter, handshake, bundle_id, arguments, true, cbs).await
 }
 
 /// A launch iOS turns down is tried once more on a new connection: right after the
@@ -892,15 +923,16 @@ async fn launch(
     adapter: &mut AdapterHandle,
     handshake: &mut RsdHandshake,
     bundle_id: &str,
+    arguments: &[String],
     suspended: bool,
     cbs: Callbacks,
 ) -> Result<(u64, RemoteServerClient<Box<dyn idevice::ReadWrite>>), String> {
     cbs.progress("Launching the app…", -1.0);
-    match launch_once(adapter, handshake, bundle_id, suspended).await {
+    match launch_once(adapter, handshake, bundle_id, arguments, suspended).await {
         Err(e) if e.starts_with(LAUNCH_REFUSED) => {
             cbs.progress(&format!("Note: {e}, trying again"), -1.0);
             tokio::time::sleep(Duration::from_secs(2)).await;
-            launch_once(adapter, handshake, bundle_id, suspended).await
+            launch_once(adapter, handshake, bundle_id, arguments, suspended).await
         }
         done => done,
     }
@@ -913,6 +945,7 @@ async fn launch_once(
     adapter: &mut AdapterHandle,
     handshake: &mut RsdHandshake,
     bundle_id: &str,
+    arguments: &[String],
     suspended: bool,
 ) -> Result<(u64, RemoteServerClient<Box<dyn idevice::ReadWrite>>), String> {
     let mut server = RemoteServerClient::connect_rsd(adapter, handshake)
@@ -935,7 +968,7 @@ async fn launch_once(
             AuxValue::archived_value(""),
             AuxValue::archived_value(bundle_id),
             AuxValue::archived_value(plist::Dictionary::new()),
-            AuxValue::archived_value(plist::Value::Array(Vec::new())),
+            AuxValue::archived_value(plist::Value::Array(arguments.iter().cloned().map(plist::Value::String).collect())),
             AuxValue::archived_value(options),
         ];
         let method = "launchSuspendedProcessWithDevicePath:bundleIdentifier:environment:arguments:options:";

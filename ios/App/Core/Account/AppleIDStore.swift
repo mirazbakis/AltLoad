@@ -1,3 +1,4 @@
+import AltLoadFFI
 import Foundation
 import Security
 
@@ -38,11 +39,12 @@ enum AppleIDStore {
     /// Forgets one Apple ID and its password. If it was the default, the next one takes over.
     static func remove(_ account: String) {
         deletePassword(for: account)
+        forgetSession(for: account)
+        RefusedSignIns.clear(account)
         let rest = accounts.filter { $0.caseInsensitiveCompare(account) != .orderedSame }
         UserDefaults.standard.set(rest, forKey: accountsKey)
         if email.caseInsensitiveCompare(account) == .orderedSame {
             UserDefaults.standard.set(rest.first ?? "", forKey: emailKey)
-            forgetSession()
         }
     }
 
@@ -154,7 +156,7 @@ enum AppleIDStore {
         SecItemDelete(query as CFDictionary)
         UserDefaults.standard.removeObject(forKey: emailKey)
         UserDefaults.standard.removeObject(forKey: accountsKey)
-        forgetSession()
+        forgetAllSessions()
         if let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
             try? FileManager.default.removeItem(at: support.appendingPathComponent("AltLoad/signin", isDirectory: true))
         }
@@ -164,14 +166,20 @@ enum AppleIDStore {
     /// sent again. A plain refusal keeps it, since Apple gives the same answer for
     /// anisette data it won't accept. The wording comes from sign_in.rs in the Rust core.
     static func forgetPasswordIfRejected(message: String, email: String) {
+        RefusedSignIns.note(message, for: email)
         if message.contains("Apple ID is locked") {
             deletePassword(for: email)
         }
     }
 
-    /// Removes the developer session the Rust core saves after a sign-in, so the
-    /// next install or account request has to sign in again.
-    static func forgetSession() {
+    /// Signs one Apple ID out: deletes the session the Rust core keeps after a sign-in, so
+    /// the next install or account request signs in to Apple again.
+    static func forgetSession(for account: String) {
+        altload_forget_session(account)
+    }
+
+    /// Signs every Apple ID out.
+    static func forgetAllSessions() {
         guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return }
         try? FileManager.default.removeItem(at: support.appendingPathComponent("AltLoad/session", isDirectory: true))
     }

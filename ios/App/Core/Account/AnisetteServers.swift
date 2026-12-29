@@ -17,9 +17,15 @@ final class AnisetteServers: ObservableObject {
     /// Stored as the anisette choice when AltLoad should pick a working server itself.
     static let automatic = "auto"
 
-    /// The most servers one sign-in goes through. Each is a new device to Apple, and too
-    /// many in a row can lock the account. The core has the same limit.
-    nonisolated private static let perSignIn = 3
+    /// The check stops once this many are certain to answer. The rest follow unchecked.
+    nonisolated private static let enough = 3
+
+    /// Run Apple's Android library. Apple takes the password and the code through these and
+    /// then refuses to finish (-80046), so Automatic leaves them out.
+    nonisolated private static let android: Set<String> = [
+        "https://ani.sidestore.io", "https://ani.sidestore.app", "https://ani.sidestore.zip",
+        "https://ani.846969.xyz", "https://ani.npeg.us",
+    ]
 
     /// In the order Automatic tries them, whichever answer. On 26 December 2026 all of them
     /// gave Apple sign-in data but Lill q (offline) and win.ani.sidestore.io (502).
@@ -74,12 +80,17 @@ final class AnisetteServers: ObservableObject {
 
     /// The servers to sign in with, best first, joined by newlines for the Rust side,
     /// which moves on to the next one when Apple or a server rejects the anisette data.
-    /// A server the user picked goes first; servers that don't answer are dropped.
-    func signInList(preferred: String) async -> String {
+    /// A server the user picked is the only one, unless `withOthers` puts the rest after it.
+    /// Servers that don't answer are dropped.
+    func signInList(preferred: String, withOthers: Bool = false) async -> String {
+        let pinned = preferred != Self.automatic && !preferred.isEmpty
+        if pinned, !withOthers {
+            AppLog.shared.info(.account, "Anisette server (picked in Settings): \(URL(string: preferred)?.host() ?? preferred)")
+            return preferred
+        }
         // Only the built-in ones: many on the live list run Apple's Android library, which
         // Apple turns down after the password. They can still be picked in Settings.
-        var order = Self.builtIn.map(\.address)
-        let pinned = preferred != Self.automatic && !preferred.isEmpty
+        var order = Self.builtIn.map(\.address).filter { !Self.android.contains($0) }
         if pinned {
             order.removeAll { $0 == preferred }
             order.insert(preferred, at: 0)
@@ -94,20 +105,20 @@ final class AnisetteServers: ObservableObject {
             for await (address, found) in group {
                 results[address] = found
                 let answered = candidates.prefix { results[$0] != nil }
-                if answered.filter({ results[$0] != .dead }).count >= Self.perSignIn { break }
+                if answered.filter({ results[$0] != .dead }).count >= Self.enough { break }
             }
             group.cancelAll()
             return results
         }
         // The core corrects servers that describe themselves in a way Apple refuses.
         var picked = candidates.filter { health[$0] == .good || health[$0] == .turnedAway }
+        picked += candidates.filter { health[$0] == nil }
         // A server the user chose is always tried, even if the check missed it.
         if pinned {
             picked.removeAll { $0 == preferred }
             picked.insert(preferred, at: 0)
         }
         if picked.isEmpty { picked = candidates.filter { $0 != "https://anisette.lillq.me" } }
-        picked = Array(picked.prefix(Self.perSignIn))
         // Problem reports need this to tell Apple's answer from the server's.
         let hosts = { (list: [String]) in list.map { URL(string: $0)?.host() ?? $0 }.joined(separator: ", ") }
         AppLog.shared.info(.account, "Anisette servers\(pinned ? " (picked in Settings)" : ""): \(hosts(picked))")
@@ -191,8 +202,10 @@ final class AnisetteServers: ObservableObject {
     }
 
     /// Removes the anisette identities AltLoad provisioned, so the next sign-in
-    /// starts clean. Useful after Apple rejects one.
+    /// starts clean. Useful after Apple rejects one. The saved sessions belong to them, so
+    /// those go too.
     nonisolated static func resetProvisioning() {
+        AppleIDStore.forgetAllSessions()
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AltLoad/anisette", isDirectory: true)
         try? FileManager.default.removeItem(at: dir)

@@ -265,7 +265,7 @@ final class AltServerHost: ObservableObject {
             switch identifier {
             case "AnisetteDataRequest":
                 // The same servers AltLoad signs in with ("Automatic" picks working ones).
-                let servers = await AnisetteServers.shared.signInList(preferred: InstallController.shared.anisetteURL)
+                let servers = await AnisetteServers.shared.signInList(preferred: InstallController.shared.anisetteURL, withOthers: true)
                 let data = try await AnisetteV1.fetchFirst(servers.split(separator: "\n").map(String.init))
                 try await session.send(["version": 1, "identifier": "AnisetteDataResponse", "anisetteData": data])
                 log("Sent anisette data", detail: "AltStore is signing in (\(route)).", kind: .info)

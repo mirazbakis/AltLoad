@@ -109,7 +109,7 @@ const USER_AGENT: &str = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0";
 /// SideStore's settings: this iPhone is registered, and what it signs in with is set to what AltLoad signed in with. It must not move to
 /// another server by itself: one on another Apple library makes a new identity, which
 /// ends the sign-in.
-fn sidestore_settings(server: &str) -> serde_json::Value {
+fn sidestore_settings(server: &str, serial: &str) -> serde_json::Value {
     let server = server.trim().trim_end_matches('/');
     let listed = SIDESTORE_SERVERS.contains(&host_of(server).as_str());
     serde_json::json!({
@@ -119,6 +119,8 @@ fn sidestore_settings(server: &str) -> serde_json::Value {
         "disableAnisetteRotation": true,
         "customAnisetteClientInfo": CLIENT_INFO,
         "customAnisetteUserAgent": USER_AGENT,
+        // The one the identity was made with, or Apple takes it for another device.
+        "customAnisetteSerialNumber": serial,
     })
 }
 
@@ -186,7 +188,7 @@ pub(super) async fn gather(
     if taker.service == Some("com.rileytestut.AltStore") {
         return given;
     }
-    let Some((identity, (identifier, adi_pb))) = identity.and_then(|i| i.state().map(|state| (i, state))) else {
+    let Some((identity, (identifier, adi_pb, serial))) = identity.and_then(|i| i.identity().and_then(|state| Some((i, (state.keychain_identifier, state.adi_pb?, state.serial_number))))) else {
         missing("token", "its anisette identity wasn't found");
         return given;
     };
@@ -206,7 +208,7 @@ pub(super) async fn gather(
     given["adsid"] = adsid.into();
     given["identifier"] = BASE64.encode(identifier).into();
     given["adiPb"] = BASE64.encode(adi_pb).into();
-    given["settings"] = sidestore_settings(&identity.server);
+    given["settings"] = sidestore_settings(&identity.server, serial.as_deref().unwrap_or(isideload::anisette::remote_v3::SERIAL_NUMBER));
     given
 }
 
@@ -343,7 +345,7 @@ mod tests {
 
     #[test]
     fn sidestore_stays_on_the_server_that_signed_in() {
-        let on = |server: &str| sidestore_settings(server)["menuAnisetteURL"].as_str().unwrap().to_string();
+        let on = |server: &str| sidestore_settings(server, "C02X")["menuAnisetteURL"].as_str().unwrap().to_string();
         assert_eq!(on("https://ani.jkcoxson.com/"), "https://ani.jkcoxson.com");
         assert_eq!(on("https://ani3.stikstore.app"), SIDESTORE_FALLBACK);
         assert!(!CLIENT_INFO.contains("<macOS;"));

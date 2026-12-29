@@ -261,7 +261,7 @@ struct SettingsView: View {
             Button {
                 guard !isDefault else { return }
                 AppleIDStore.email = saved
-                account.signOut()
+                account.signOut(leavingSession: true)
                 syncAccounts()
             } label: {
                 HStack(spacing: 10) {
@@ -281,7 +281,7 @@ struct SettingsView: View {
 
             Button(role: .destructive) {
                 AppleIDStore.remove(saved)
-                if isDefault { account.signOut() }
+                if isDefault { account.signOut(leavingSession: true) }
                 syncAccounts()
             } label: {
                 Image(systemName: "trash")
@@ -402,6 +402,11 @@ struct SettingsView: View {
             }
             .buttonStyle(AltLoadButtonStyle(prominent: false))
 
+            NavigationLink { ClientConfigView() } label: {
+                Label(String(localized: "Client Config"), systemImage: "desktopcomputer").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(AltLoadButtonStyle(prominent: false))
+
             Button {
                 AnisetteServers.resetProvisioning()
                 anisetteReset = true
@@ -413,7 +418,7 @@ struct SettingsView: View {
             .buttonStyle(AltLoadButtonStyle(prominent: false))
             .disabled(anisetteReset)
 
-            footnote(String(localized: "Apple needs this to sign in. The server never sees your password. Reset if sign-in keeps failing."))
+            footnote(String(localized: "Apple needs this to sign in. The server never sees your password. Reset if sign-in keeps failing. That signs you out, so Apple asks for a code again."))
         }
     }
 

@@ -46,6 +46,15 @@ impl GrandSlam {
         })
     }
 
+    /// One that only talks to the developer portal, which needs none of the bag's URLs.
+    pub fn without_url_bag(client_info: AnisetteClientInfo) -> Result<Self, Report> {
+        Ok(Self {
+            client: Self::build_reqwest_client(false, None).context("Failed to build HTTP client")?,
+            client_info,
+            url_bag: Dictionary::new(),
+        })
+    }
+
     /// Fetch the URL bag from GrandSlam and cache it
     pub async fn fetch_url_bag(
         client: &reqwest_middleware::ClientWithMiddleware,
@@ -162,6 +171,8 @@ impl GrandSlam {
                     "Received 429 Too Many Requests, retrying request ({} retries left)",
                     retries
                 );
+                // Asking again at once only makes Apple's limit last longer.
+                tokio::time::sleep(std::time::Duration::from_secs(if retries > 1 { 2 } else { 5 })).await;
                 return Box::pin(self.plist_request(
                     url,
                     body,
@@ -219,15 +230,12 @@ impl GrandSlam {
         );
         headers.insert(
             "X-Xcode-Version",
-            HeaderValue::from_static("27.0 (27A5218g)"),
+            HeaderValue::from_str(client_info.xcode_version.as_deref().unwrap_or("27.0 (27A5218g)"))?,
         );
         headers.insert(
             "X-Apple-App-Info",
             HeaderValue::from_static("com.apple.gs.xcode.auth"),
         );
-        // AltLoad's change, as in isideload 1.0.1: without a serial number Apple refuses
-        // most new identities with -29004.
-        headers.insert("X-Apple-I-SRL-NO", HeaderValue::from_static("C02000000000"));
         headers.insert(
             reqwest::header::CONNECTION,
             HeaderValue::from_static("close"),

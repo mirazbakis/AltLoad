@@ -49,6 +49,10 @@ pub struct AnisetteState {
         deserialize_with = "bin_deserialize_opt"
     )]
     pub adi_pb: Option<Vec<u8>>,
+    /// The serial number it was made with, empty for none. Not there for one made before
+    /// this was kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub serial_number: Option<String>,
 }
 
 impl Default for AnisetteState {
@@ -56,6 +60,7 @@ impl Default for AnisetteState {
         AnisetteState {
             keychain_identifier: random::<[u8; 16]>(),
             adi_pb: None,
+            serial_number: None,
         }
     }
 }

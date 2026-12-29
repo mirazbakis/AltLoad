@@ -33,11 +33,13 @@ The iPhone no longer trusts the saved pairing, for example after resetting its s
 
 Leave **Settings › Anisette** on **Automatic**. If sign-in still fails, tap **Reset Anisette Data** and try again a few minutes later. Don't reset it more than you have to: Apple asks for a new code afterwards.
 
-Several sign-ins close together don't each ask for a code. AltLoad reuses a signed-in session for 20 minutes for the same Apple ID and password.
+You stay signed in: AltLoad keeps Apple's token and uses it for installs, refreshes and updates until it ends or Apple refuses it. Only then does it sign in again, and Apple may ask for a code. **Reset Anisette Data** and **Sign out** end it early.
+
+A server you pick in Settings is the only one AltLoad uses. **Automatic** goes on to the others when one fails.
 
 ### "Apple's sign-in server is busy" (503)
 
-Apple's sign-in server answered 503, which means it's busy. Wait about 10 minutes and try again. AltLoad pauses sign-ins for that long so it doesn't keep asking. Resetting anisette data doesn't help here, and it makes Apple ask for a new code.
+Apple's sign-in server answered 503, which means it's busy. Wait about 10 minutes and try again. Resetting anisette data doesn't help here, and it makes Apple ask for a new code.
 
 ### SideStore says "503 Service Temporarily Unavailable"
 
@@ -46,9 +48,9 @@ Since 20 November 2026 Apple turns away SideStore's default client info. AltLoad
 - If SideStore still shows 503, restart your iPhone. iOS can keep using an app's old settings until then.
 - If it says -22410 or -45061, open SideStore's **Settings › User Customizations**, tap **Reset adi.pb** with **Keep header customizations** on, and sign in again.
 
-### "Sign-ins are paused"
+### Apple turned down the sign-in
 
-After two wrong passwords in a row, a locked account, or Apple's "too many requests", AltLoad pauses sign-ins for that Apple ID for a while so Apple doesn't lock it. Wait for the time AltLoad shows.
+AltLoad stops at the first refusal, so your account isn't locked by more tries. Check the Apple ID and the password. If both are right, Apple may be limiting sign-ins, so wait a while. Automatic refresh doesn't use that Apple ID again until a refresh you start yourself works.
 
 ## Installing
 

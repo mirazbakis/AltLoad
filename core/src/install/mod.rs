@@ -61,6 +61,7 @@ mod borrowed;
 mod appdata;
 mod bundle;
 mod cert_sign;
+mod client_config;
 mod customize;
 mod device;
 mod direct;
@@ -70,6 +71,7 @@ mod jit;
 mod macho;
 mod prompts;
 mod refresh;
+mod session;
 mod sign_in;
 mod signin;
 mod slots;
@@ -518,7 +520,6 @@ pub unsafe extern "C" fn altload_install_session_run(
             0
         }
         Err(e) => {
-            sign_in::note_failure(&e);
             (*out).error = cstr(e);
             1
         }
@@ -526,7 +527,7 @@ pub unsafe extern "C" fn altload_install_session_run(
 }
 
 /// Answer the prompt that is currently open.
-/// Two-factor prompt: "code:123456", "sms:<id>", "devices", "resend" or "abort".
+/// Two-factor prompt: "code:123456", "sms:<id>", "call:<id>", "devices", "resend" or "abort".
 /// Certificate prompt: a JSON array of serial numbers to revoke, or "abort".
 #[no_mangle]
 pub unsafe extern "C" fn altload_install_session_respond(

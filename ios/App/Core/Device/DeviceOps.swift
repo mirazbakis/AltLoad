@@ -111,6 +111,26 @@ enum DeviceOps {
         }
     }
 
+    /// An app inside LiveContainer, in its Documents/Applications.
+    struct ContainedApp: Identifiable, Hashable {
+        /// The LiveContainer it's in.
+        let host: String
+        let folder: String
+        let name: String
+        let bundleID: String
+        var id: String { "\(host)/\(folder)" }
+        /// What LiveContainer opens it with instead of showing its own screen.
+        var launchArguments: [String] { ["-selected", folder] }
+    }
+
+    static func liveContainerApps(in host: String) async throws -> [ContainedApp] {
+        let rows = try await run(["op": "live_container_apps", "bundleId": host]) as? [[String: Any]] ?? []
+        return rows.compactMap { row in
+            guard let folder = row["folder"] as? String else { return nil }
+            return ContainedApp(host: host, folder: folder, name: row["name"] as? String ?? folder, bundleID: row["bundleId"] as? String ?? "")
+        }
+    }
+
     /// Copies a local file into an installed app's container at `name`
     /// (e.g. "Documents/PairingFile_RemoteRP.plist").
     static func placeFile(_ source: URL, in bundleID: String, as name: String,
@@ -267,13 +287,17 @@ enum PairingDestination {
     /// calls the Mac's system "macOS", and turns down the identities it makes on the
     /// device. A current Mac spelled
     /// "Mac OS X" gets through, and isn't refused later the way the servers' 10.12 one is.
-    private static let clientInfo = "<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
-    private static let userAgent = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
+    static let clientInfo = "<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+    static let userAgent = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
+
+    /// Apple refuses most identities made without one. It's no real Mac's.
+    private static let serialNumber = "C02000000000"
 
     private static func signInSettings() async -> [String: Any] {
         [
             "customAnisetteClientInfo": clientInfo,
             "customAnisetteUserAgent": userAgent,
+            "customAnisetteSerialNumber": serialNumber,
             "useOnDeviceAnisette": false,
             "menuAnisetteURL": await AnisetteServers.serverForSideStore(),
         ]
@@ -284,7 +308,7 @@ enum PairingDestination {
     private static func placeSignInConfig(_ home: String, _ bundleID: String) async throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: file) }
-        try JSONSerialization.data(withJSONObject: ["clientInfo": clientInfo, "userAgent": userAgent]).write(to: file)
+        try JSONSerialization.data(withJSONObject: ["clientInfo": clientInfo, "userAgent": userAgent, "customSerialNumber": serialNumber]).write(to: file)
         try await DeviceOps.placeFile(file, in: bundleID, as: home + "Library/anisette-config.json")
     }
 

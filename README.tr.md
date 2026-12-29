@@ -37,7 +37,7 @@
 - **Otomatikleştirin.** 31 Kestirmeler eylemi, otomatik yenileme, anımsatıcılar ve araç takımları
 - **Bir sorun çıktığında yardım eder.** Tek düğme tüm kurulumunuzu kontrol eder; hatalar ne anlama geldikleri ve ne yapılacağıyla birlikte gelir
 - **Kendiniz de yükleyin.** [altpair](https://github.com/mirazbakis/AltPair) tek komutla ve kendi Apple ID'nizle AltLoad'u iPhone'unuza yükler, adım adım gösterir
-- **45 dil**, ücretsiz ve reklamsız
+- **80 dil**, ücretsiz ve reklamsız
 
 ## Ne yapar
 
@@ -160,7 +160,7 @@ Eşleştirme hizmeti yanıt verdi ama sonraki bağlantı takıldı. WireGuard'da
 <summary><b>Giriş başarısız oluyor</b></summary>
 <br>
 
-**Ayarlar › Anisette** seçeneğini **Otomatik** olarak bırakın. Giriş yine başarısız olursa **Anisette Verilerini Sıfırla**'ya dokunun ve birkaç dakika sonra tekrar deneyin. AltLoad, Apple'ın giriş sunucusunun meşgul olduğunu (503) söylerse yaklaşık 10 dakika bekleyin: AltLoad girişleri o süre boyunca duraklatır. AltLoad girişlerin duraklatıldığını söylerse gösterdiği süreyi bekleyin.
+**Ayarlar › Anisette** seçeneğini **Otomatik** olarak bırakın. Giriş yine başarısız olursa **Anisette Verilerini Sıfırla**'ya dokunun ve birkaç dakika sonra tekrar deneyin. AltLoad, Apple'ın giriş sunucusunun meşgul olduğunu (503) söylerse yaklaşık 10 dakika bekleyin.
 </details>
 
 <details>

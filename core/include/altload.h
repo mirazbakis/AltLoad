@@ -206,6 +206,12 @@ int32_t altload_account_session_run(AltLoadInstallSession *session,
                                     char **out_json);
 void altload_string_free(char *s);
 
+/* Signs an Apple ID out: deletes the session AltLoad keeps after a sign-in. */
+void altload_forget_session(const char *apple_id);
+/* What sign-ins tell Apple about the device, as JSON with SideStore's names. NULL or "{}"
+   for AltLoad's own. Returns 0, or 2 when it can't be read. */
+int32_t altload_set_client_config(const char *json);
+
 /* Loopback tunnel (core/src/loopback.rs): AltLoad answers the "AltLoad" tunnel in the
    WireGuard app on 127.0.0.1, reflecting 10.7.0.1 back to this iPhone. */
 int32_t altload_loopback_start(void);            /* 0 running, 1 port unavailable */

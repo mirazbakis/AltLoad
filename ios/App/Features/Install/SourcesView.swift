@@ -92,7 +92,7 @@ struct SourcesView: View {
     @ViewBuilder
     private var searchResults: some View {
         let found = matches
-        VStack(spacing: 10) {
+        LazyVStack(spacing: 10) {
             SectionLabel(title: "Results", trailing: "\(found.count)")
             if found.isEmpty {
                 GlassCard {
@@ -151,15 +151,21 @@ struct SourcesView: View {
             addCard
 
             if !sources.updates.isEmpty {
-                VStack(spacing: 10) {
+                LazyVStack(spacing: 10) {
                     SectionLabel(title: "Updates", trailing: "\(sources.updates.count)")
                     ForEach(sources.updates) { appRow($0) }
                 }
             }
 
             ForEach(sources.sources) { source in
-                VStack(spacing: 10) {
+                LazyVStack(spacing: 10) {
                     SectionLabel(title: LocalizedStringKey(source.name), trailing: "\(source.apps.count)")
+                    if let date = sources.saved[source.url.absoluteString] {
+                        Text("This source didn't answer. These are its apps from \(date.formatted(date: .abbreviated, time: .shortened)).")
+                            .font(.caption)
+                            .foregroundStyle(Aurora.secondaryText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     if source.apps.isEmpty {
                         GlassCard {
                             Text("This source lists no apps.")
@@ -544,29 +550,37 @@ struct SourceAppView: View {
             }
         }
 
-        if app.versions.count > 1 {
-            CardSection(title: "Versions", symbol: "clock.arrow.circlepath") {
-                ForEach(app.versions.dropFirst()) { version in
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(version.version)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Aurora.frost)
-                            if let date = version.date {
-                                Text(String(date.prefix(10)))
-                                    .font(.caption)
-                                    .foregroundStyle(Aurora.secondaryText)
-                            }
-                        }
-                        Spacer(minLength: 0)
-                        Button(String(localized: "Install")) { olderVersion = version }
-                            .font(.footnote.weight(.semibold))
-                            .disabled(pairings.selfPairing == nil || controller.isBusy || sources.download != nil)
-                    }
-                    .frame(minHeight: 40)
-                }
+        if !app.betas.isEmpty {
+            CardSection(title: "Betas", symbol: "testtube.2") {
+                ForEach(app.betas) { versionRow($0) }
             }
         }
+
+        if app.versions.count > 1 {
+            CardSection(title: "Versions", symbol: "clock.arrow.circlepath") {
+                ForEach(app.versions.dropFirst()) { versionRow($0) }
+            }
+        }
+    }
+
+    private func versionRow(_ version: SourceVersion) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(version.version)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Aurora.frost)
+                if let date = version.date {
+                    Text(String(date.prefix(10)))
+                        .font(.caption)
+                        .foregroundStyle(Aurora.secondaryText)
+                }
+            }
+            Spacer(minLength: 0)
+            Button(String(localized: "Install")) { olderVersion = version }
+                .font(.footnote.weight(.semibold))
+                .disabled(pairings.selfPairing == nil || controller.isBusy || sources.download != nil)
+        }
+        .frame(minHeight: 40)
     }
 
     private func primaryTitle(_ app: SourceApp, _ latest: SourceVersion) -> String {

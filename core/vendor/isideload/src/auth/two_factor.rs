@@ -27,7 +27,9 @@ pub(crate) enum SmsSendOutcome {
     ActiveChallenge,
     /// Apple rejected the requested phone number id but supplied the
     /// numbers that are actually valid on the account.
-    StaleNumber(Vec<TrustedNumber>),
+    StaleNumber(Vec<TrustedNumber>, u32),
+    /// Apple won't send a code this way, without saying why.
+    Refused(u16),
     ServiceError(SMSTwoFactorError),
 }
 
@@ -53,8 +55,22 @@ pub(crate) struct SmsSecurityCode {
     security_code_cooldown: bool,
 }
 
+/// Shown at the code question when Apple wouldn't text or call.
+const PHONE_REFUSED: &str = "Apple won't text or call with a code right now. Use the code on one of your Apple devices.";
+/// Shown when Apple didn't confirm that a code went to the devices. It often arrives anyway.
+const DEVICES_UNCONFIRMED: &str = "Apple didn't confirm that it sent a code to your devices. If one arrived, enter it. If not, choose another way.";
+
 impl AppleAccount {
+    fn phone_mode(&self) -> &'static str {
+        if self.by_call { "voice" } else { "sms" }
+    }
+
     pub(crate) async fn send_sms_2fa(&mut self, id: u32) -> Result<LoginState, Report> {
+        self.send_phone_code(id, true).await
+    }
+
+    /// `again` allows one more request, for the number Apple says it already sent a code to.
+    async fn send_phone_code(&mut self, id: u32, again: bool) -> Result<LoginState, Report> {
         let anisette_data = self
             .anisette_generator
             .get_anisette_data(self.grandslam_client.clone())
@@ -76,7 +92,7 @@ impl AppleAccount {
             "phoneNumber": {
                 "id": id
             },
-            "mode": "sms"
+            "mode": self.phone_mode()
         });
 
         let res = self
@@ -97,14 +113,24 @@ impl AppleAccount {
                 .context("Failed to read SMS 2FA response text")?
         };
 
-        match Self::classify_sms_send_response(status.as_u16(), &text, id)? {
+        match Self::classify_sms_send_response(status.as_u16(), &text, id, self.phone_mode()) {
             SmsSendOutcome::Sent => {
                 info!("SMS 2FA request sent");
             }
             SmsSendOutcome::ActiveChallenge => {
                 info!("SMS 2FA challenge already active, proceeding to verification");
             }
-            SmsSendOutcome::StaleNumber(numbers) => {
+            SmsSendOutcome::StaleNumber(numbers, sent_to) if again && numbers.iter().any(|n| n.id == sent_to) => {
+                info!("Apple already sent a code to another number, using that one");
+                self.trusted_phone_numbers = Some(numbers);
+                return Box::pin(self.send_phone_code(sent_to, false)).await;
+            }
+            SmsSendOutcome::Refused(status) => {
+                warn!("Apple refused to send a phone code (http status {status})");
+                self.last_error = Some(PHONE_REFUSED.into());
+                return Ok(LoginState::NeedsDevice2FA);
+            }
+            SmsSendOutcome::StaleNumber(numbers, _) => {
                 warn!(
                     "SMS 2FA requested for unknown phone number id {}, Apple reported different trusted numbers",
                     id
@@ -121,12 +147,6 @@ impl AppleAccount {
                 return Ok(LoginState::NeedsUnknown2FA);
             }
             SmsSendOutcome::ServiceError(error) => {
-                if error.code == "-28248" {
-                    warn!("{} - {}", error.title, error.message);
-                    self.last_error = format!("{} - {}", error.title, error.message).into();
-                    return Ok(LoginState::NeedsUnknown2FA);
-                }
-
                 if matches!(error.code.as_str(), "-22979" | "-22981") {
                     // Apple refused to send a new SMS, but the last code sent is
                     // still valid: keep the selected number and let the user
@@ -136,12 +156,10 @@ impl AppleAccount {
                     return Ok(LoginState::NeedsSMS2FAVerification(id));
                 }
 
-                bail!(
-                    "SMS 2FA request failed (code {}): {} - {}",
-                    error.code,
-                    error.title,
-                    error.message
-                );
+                // Another way may still work.
+                warn!("{} - {}", error.title, error.message);
+                self.last_error = format!("{} - {}", error.title, error.message).into();
+                return Ok(LoginState::NeedsUnknown2FA);
             }
         }
 
@@ -166,7 +184,7 @@ impl AppleAccount {
             "phoneNumber": {
                 "id": id
             },
-            "mode": "sms"
+            "mode": self.phone_mode()
         });
 
         let res = self
@@ -210,18 +228,19 @@ impl AppleAccount {
         status: u16,
         text: &str,
         requested_number_id: u32,
-    ) -> Result<SmsSendOutcome, Report> {
+        mode: &str,
+    ) -> SmsSendOutcome {
         if (200..300).contains(&status) {
-            return Ok(SmsSendOutcome::Sent);
+            return SmsSendOutcome::Sent;
         }
 
         if let Some(error) = Self::parse_sms_service_error(text) {
-            return Ok(SmsSendOutcome::ServiceError(error));
+            return SmsSendOutcome::ServiceError(error);
         }
 
         if status == 412
             && let Ok(challenge) = serde_json::from_str::<SmsChallengeResponse>(text)
-            && challenge.mode == "sms"
+            && challenge.mode == mode
             && challenge.challenge_type == "verification"
             && challenge.authentication_type == "hsa2"
             && challenge.security_code.length == 6
@@ -236,17 +255,13 @@ impl AppleAccount {
                     .iter()
                     .any(|number| number.id == requested_number_id)
             {
-                return Ok(SmsSendOutcome::ActiveChallenge);
+                return SmsSendOutcome::ActiveChallenge;
             }
 
-            return Ok(SmsSendOutcome::StaleNumber(challenge.trusted_phone_numbers));
+            return SmsSendOutcome::StaleNumber(challenge.trusted_phone_numbers, challenge.trusted_phone_number.id);
         }
 
-        bail!(
-            "SMS 2FA request failed with http status {}: {}",
-            status,
-            text
-        );
+        SmsSendOutcome::Refused(status)
     }
 
     pub(crate) fn parse_sms_service_error(text: &str) -> Option<SMSTwoFactorError> {
@@ -390,14 +405,17 @@ impl AppleAccount {
             .grandslam_client
             .get_url("trustedDeviceSecondaryAuth")?;
 
-        self.grandslam_client
+        let response = self.grandslam_client
             .get(&request_code_url)?
             .headers(self.build_2fa_headers(&anisette_data).await?)
             .send()
             .await
-            .context("Failed to request trusted device 2fa")?
-            .error_for_status()
-            .context("Trusted device 2FA request failed")?;
+            .context("Failed to request trusted device 2fa")?;
+        if !response.status().is_success() {
+            warn!("Trusted device 2FA request got http status {}", response.status());
+            self.last_error = Some(DEVICES_UNCONFIRMED.into());
+            return Ok(());
+        }
 
         info!("Trusted device 2FA request sent");
 
@@ -461,5 +479,31 @@ impl AppleAccount {
         debug!("Trusted device 2FA completed, need to login again");
 
         Ok(LoginState::NeedsLogin)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_refused_phone_code_leaves_the_other_ways_open() {
+        let sent = |status, text, mode| AppleAccount::classify_sms_send_response(status, text, 1, mode);
+        assert!(matches!(sent(200, "", "sms"), SmsSendOutcome::Sent));
+        assert!(matches!(sent(403, "", "sms"), SmsSendOutcome::Refused(403)));
+        let error = r#"{"serviceErrors":[{"code":"-28248","title":"No","message":"Not now"}]}"#;
+        assert!(matches!(sent(423, error, "voice"), SmsSendOutcome::ServiceError(_)));
+    }
+
+    #[test]
+    fn a_challenge_counts_only_for_the_way_it_was_sent() {
+        let number = |id: u32| format!(r#"{{"id":{id},"numberWithDialCode":"+1","pushMode":"sms","obfuscatedNumber":"1","lastTwoDigits":"11"}}"#);
+        let text = |to: u32| format!(
+            r#"{{"mode":"sms","type":"verification","authenticationType":"hsa2","trustedPhoneNumbers":[{},{}],"trustedPhoneNumber":{},"securityCode":{{"length":6,"tooManyCodesSent":false,"tooManyCodesValidated":false,"securityCodeLocked":false,"securityCodeCooldown":false}}}}"#,
+            number(1), number(2), number(to));
+        let sent = |to, mode| AppleAccount::classify_sms_send_response(412, &text(to), 1, mode);
+        assert!(matches!(sent(1, "sms"), SmsSendOutcome::ActiveChallenge));
+        assert!(matches!(sent(2, "sms"), SmsSendOutcome::StaleNumber(_, 2)));
+        assert!(matches!(sent(1, "voice"), SmsSendOutcome::Refused(412)));
     }
 }

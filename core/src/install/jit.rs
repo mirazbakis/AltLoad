@@ -195,7 +195,7 @@ fn is_main_executable(url: &str, app: &str) -> bool {
     file.strip_prefix(app).and_then(|rest| rest.strip_prefix('/')).is_some_and(|name| !name.is_empty() && !name.contains('/'))
 }
 
-/// Opens a session. `request_json`: {"ddiDir":"/…/DDI", "bundleId":"com.x"} to
+/// Opens a session. `request_json`: {"ddiDir":"/…/DDI", "bundleId":"com.x"[,"arguments":[…]]} to
 /// launch the app suspended, or {"ddiDir":…, "pid":n} for one already running.
 /// Returns 0 with the session in `*out_session` and {"pid":n} in `*out_json`, or 1
 /// with an error message in `*out_json`. Free the JSON with `altload_string_free`.
@@ -230,6 +230,11 @@ pub unsafe extern "C" fn altload_debug_open(
     let ddi_dir = request.get("ddiDir").and_then(|v| v.as_str()).unwrap_or_default().to_string();
     let bundle_id = request.get("bundleId").and_then(|v| v.as_str()).unwrap_or_default().to_string();
     let pid = request.get("pid").and_then(|v| v.as_u64()).filter(|p| *p > 0);
+    let arguments: Vec<String> = request
+        .get("arguments")
+        .and_then(|v| v.as_array())
+        .map(|list| list.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
+        .unwrap_or_default();
     // The app closed itself to open again, and is wanted under its new number.
     let after = request.get("after").and_then(|v| v.as_u64()).filter(|p| *p > 0);
     if bundle_id.is_empty() && pid.is_none() {
@@ -251,7 +256,7 @@ pub unsafe extern "C" fn altload_debug_open(
             (Some(pid), _) => (pid, None),
             (None, Some(after)) => (relaunched(&mut adapter, &mut handshake, &bundle_id, after).await?, None),
             (None, None) => {
-                let (pid, server) = launch_suspended(&mut adapter, &mut handshake, &bundle_id, cbs).await?;
+                let (pid, server) = launch_suspended(&mut adapter, &mut handshake, &bundle_id, &arguments, cbs).await?;
                 (pid, Some(server))
             }
         };

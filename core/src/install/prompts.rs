@@ -24,6 +24,9 @@ pub(super) fn parse_two_factor(reply: &str) -> TwoFactorCallbackResponse {
     if let Some(id) = reply.strip_prefix("sms:").and_then(|s| s.trim().parse::<u32>().ok()) {
         return TwoFactorCallbackResponse::SendSms(id);
     }
+    if let Some(id) = reply.strip_prefix("call:").and_then(|s| s.trim().parse::<u32>().ok()) {
+        return TwoFactorCallbackResponse::CallNumber(id);
+    }
     match reply {
         "devices" => TwoFactorCallbackResponse::SendToDevices,
         "resend" => TwoFactorCallbackResponse::ResendCode,

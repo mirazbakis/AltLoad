@@ -8,6 +8,7 @@ struct AltLoadApp: App {
         AppLog.shared.info(.app, "Launched: \(AppLog.deviceSummary)")
         AppleIDStore.restoreLostAccounts()
         AppleIDStore.allowPasswordsWhileLocked()
+        ClientConfig.saved.use()
         SelfHandover.take()
         AppleIDStore.takeHandedOverSignIn()
         InstallController.shared.adoptSelf()

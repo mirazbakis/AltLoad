@@ -50,12 +50,9 @@ tokio::task_local! {
 
 impl FileStorage {
     pub(super) fn new(sub: &str, legacy_service: Option<&str>) -> Self {
-        // The sign-in pause still counts for every run.
-        if sub != "signin" {
-            if let Ok(dir) = PRIVATE_FOLDER.try_with(|root| root.join(sub)) {
-                let _ = std::fs::create_dir_all(&dir);
-                return Self { dir, legacy: None };
-            }
+        if let Ok(dir) = PRIVATE_FOLDER.try_with(|root| root.join(sub)) {
+            let _ = std::fs::create_dir_all(&dir);
+            return Self { dir, legacy: None };
         }
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
         let dir = PathBuf::from(home).join(STATE_DIR).join(sub);

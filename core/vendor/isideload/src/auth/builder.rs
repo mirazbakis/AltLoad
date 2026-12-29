@@ -28,7 +28,7 @@ impl AppleAccountBuilder {
             debug: None,
             anisette_generator: None,
             proxy_url: None,
-            err_429_retries: Some(10),
+            err_429_retries: Some(2),
         }
     }
 
@@ -65,7 +65,7 @@ impl AppleAccountBuilder {
         self
     }
 
-    /// Sets the number of retries to attempt when receiving a 429 Too Many Requests response from Apple servers, default is 10.
+    /// Sets the number of retries to attempt when receiving a 429 Too Many Requests response from Apple servers, default is 2.
     /// Set to None to disable retries.
     ///
     /// # Errors

@@ -55,6 +55,7 @@ final class JITSession: @unchecked Sendable {
         bundleID: String?,
         pid: Int?,
         after: Int? = nil,
+        arguments: [String] = [],
         script: JITScript,
         target: Target,
         onEvent: @escaping @Sendable (Event) -> Void
@@ -62,7 +63,7 @@ final class JITSession: @unchecked Sendable {
         try await withCheckedThrowingContinuation { continuation in
             let thread = Thread { [self] in
                 continuation.resume(with: Result {
-                    try self.runBlocking(bundleID: bundleID, pid: pid, after: after, script: script, target: target, onEvent: onEvent)
+                    try self.runBlocking(bundleID: bundleID, pid: pid, after: after, arguments: arguments, script: script, target: target, onEvent: onEvent)
                 })
             }
             // JavaScriptCore and deep scripts want more than a secondary thread's default.
@@ -79,11 +80,12 @@ final class JITSession: @unchecked Sendable {
         bundleID: String?,
         pid: Int?,
         after: Int?,
+        arguments: [String],
         script: JITScript,
         target: Target,
         onEvent: @escaping @Sendable (Event) -> Void
     ) throws -> Outcome {
-        let session = try open(bundleID: bundleID, pid: pid, after: after, target: target, onEvent: onEvent)
+        let session = try open(bundleID: bundleID, pid: pid, after: after, arguments: arguments, target: target, onEvent: onEvent)
         defer {
             lock.lock()
             handle = nil
@@ -118,9 +120,10 @@ final class JITSession: @unchecked Sendable {
         return Outcome(pid: processID, requests: 0, ended: "script")
     }
 
-    private func open(bundleID: String?, pid: Int?, after: Int?, target: Target, onEvent: @escaping @Sendable (Event) -> Void) throws -> OpaquePointer {
+    private func open(bundleID: String?, pid: Int?, after: Int?, arguments: [String], target: Target, onEvent: @escaping @Sendable (Event) -> Void) throws -> OpaquePointer {
         var request: [String: Any] = ["ddiDir": target.ddiDirectory]
         if let pid { request["pid"] = pid } else if let bundleID { request["bundleId"] = bundleID }
+        if !arguments.isEmpty { request["arguments"] = arguments }
         // Waits for the app to open itself again as another process than this one.
         if let after { request["after"] = after }
         let json = String(data: try JSONSerialization.data(withJSONObject: request), encoding: .utf8) ?? "{}"

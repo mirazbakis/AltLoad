@@ -267,6 +267,168 @@
             "state": "translated",
             "value": "AltLoad hutumia mtandao wako wa ndani kugundua vifaa na kukamilisha kuoanisha."
           }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AltLoad usa a rede local para encontrar dispositivos e concluir o emparelhamento."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad използва локалната мрежа, за да намира устройства и да завърши сдвояването."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad koristi lokalnu mrežu za pronalaženje uređaja i dovršetak uparivanja."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad користи локалну мрежу да пронађе уређаје и заврши упаривање."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad koristi lokalnu mrežu da pronađe uređaje i završi uparivanje."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad používa lokálnu sieť na vyhľadanie zariadení a dokončenie párovania."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad uporablja lokalno omrežje za iskanje naprav in dokončanje seznanjanja."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad naudoja vietinį tinklą įrenginiams rasti ir susiejimui užbaigti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad izmanto lokālo tīklu, lai atrastu ierīces un pabeigtu savienošanu pārī."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'AltLoad utilitza la xarxa local per trobar dispositius i acabar l'enllaç."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kasutab kohalikku võrku seadmete leidmiseks ja sidumise lõpetamiseks."
+          }
+        },
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad gebruik die plaaslike netwerk om toestelle te vind en die saambinding te voltooi."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad выкарыстоўвае лакальную сетку, каб знаходзіць прылады і завяршаць спалучэнне."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad yana amfani da cibiyar sadarwa ta gida don nemo na'urori da kammala haɗawa."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad-ն օգտագործում է տեղային ցանցը՝ սարքեր գտնելու և զուգակցումն ավարտելու համար։"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad იყენებს ლოკალურ ქსელს მოწყობილობების მოსაძებნად და დაწყვილების დასასრულებლად."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad ја користи локалната мрежа за да најде уреди и да го заврши спарувањето."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad төхөөрөмж олж, хослуулалтыг дуусгахын тулд дотоод сүлжээг ашигладаг."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad ले डिभाइसहरू फेला पार्न र पेयरिङ पूरा गर्न स्थानीय नेटवर्क प्रयोग गर्छ।"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad përdor rrjetin lokal për të gjetur pajisje dhe për të përfunduar çiftimin."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Úsáideann AltLoad an líonra áitiúil chun gléasanna a aimsiú agus an phéireáil a chríochnú."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad шабакаи маҳаллиро барои ёфтани дастгоҳҳо ва анҷоми ҷуфткунӣ истифода мебарад."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad juża n-netwerk lokali biex isib apparati u jlesti t-tqabbil."
+          }
+        },
+        "so": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad wuxuu isticmaalaa shabakadda gudaha si uu u helo qalabka una dhammeeyo isku xirka."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad түзмөктөрдү табуу жана жупташтырууну аяктоо үчүн жергиликтүү тармакты колдонот."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad ਡਿਵਾਈਸਾਂ ਲੱਭਣ ਅਤੇ ਪੇਅਰਿੰਗ ਪੂਰੀ ਕਰਨ ਲਈ ਲੋਕਲ ਨੈੱਟਵਰਕ ਵਰਤਦਾ ਹੈ।"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mae AltLoad yn defnyddio'r rhwydwaith lleol i ddod o hyd i ddyfeisiau a gorffen paru."
+          }
         }
       }
     },
@@ -536,6 +698,168 @@
             "state": "translated",
             "value": "AltLoad inaweza kutumia eneo ili kuendelea kufanya kazi nyuma unapokamilisha kuoanisha kwenye Mipangilio."
           }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AltLoad pode usar a sua localização para continuar em segundo plano enquanto conclui o emparelhamento nas Definições."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad може да използва местоположението, за да работи на заден план, докато завършвате сдвояването в Настройки."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad može koristiti lokaciju kako bi radio u pozadini dok dovršavate uparivanje u Postavkama."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad може да користи локацију како би радио у позадини док завршавате упаривање у Подешавањима."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad može koristiti lokaciju kako bi radio u pozadini dok završavate uparivanje u Postavkama."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad môže používať polohu, aby fungoval na pozadí, kým dokončujete párovanie v Nastaveniach."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad lahko uporablja lokacijo, da deluje v ozadju, medtem ko v Nastavitvah dokončate seznanjanje."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad gali naudoti vietą, kad veiktų fone, kol Nustatymuose užbaigiate susiejimą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad var izmantot atrašanās vietu, lai darbotos fonā, kamēr iestatījumos pabeidzat savienošanu pārī."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'AltLoad pot utilitzar la ubicació per continuar en segon pla mentre acabes l'enllaç a Configuració."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad võib kasutada asukohta, et töötada taustal, kuni lõpetad sidumise seadetes."
+          }
+        },
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kan jou ligging gebruik om in die agtergrond te werk terwyl jy die saambinding in Instellings voltooi."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad можа выкарыстоўваць геапазіцыю, каб працаваць у фоне, пакуль вы завяршаеце спалучэнне ў Наладах."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad zai iya amfani da wurinka don yin aiki a bango yayin da kake kammala haɗawa a Settings."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad-ը կարող է օգտագործել տեղադրությունը՝ ֆոնում աշխատելու համար, մինչ դուք ավարտում եք զուգակցումը Կարգավորումներում։"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad-ს შეუძლია გამოიყენოს მდებარეობა, რომ ფონურად იმუშაოს, სანამ პარამეტრებში დაწყვილებას დაასრულებთ."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad може да ја користи локацијата за да работи во заднина додека го завршувате спарувањето во Поставки."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таныг Тохиргоонд хослуулалтыг дуусгах үед AltLoad цаана ажиллахын тулд байршлыг ашиглаж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले सेटिङमा पेयरिङ पूरा गर्दा पृष्ठभूमिमा काम गर्न AltLoad ले स्थान प्रयोग गर्न सक्छ।"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad mund të përdorë vendndodhjen për të punuar në sfond ndërsa përfundoni çiftimin te Cilësimet."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is féidir le AltLoad do shuíomh a úsáid chun oibriú sa chúlra agus tú ag críochnú na péireála sna Socruithe."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad метавонад ҷойгиршавиро истифода барад, то ҳангоми анҷоми ҷуфткунӣ дар Танзимот дар замина кор кунад."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad jista' juża l-post tiegħek biex jaħdem fl-isfond waqt li tlesti t-tqabbil fis-Settings."
+          }
+        },
+        "so": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad wuxuu isticmaali karaa goobtaada si uu gadaal uga shaqeeyo inta aad isku xirka ku dhammaynayso Settings."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жөндөөлөрдөн жупташтырууну аяктаганыңызча, AltLoad фондо иштөө үчүн жайгашкан жерди колдоно алат."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਜਦੋਂ ਤੁਸੀਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਪੇਅਰਿੰਗ ਪੂਰੀ ਕਰਦੇ ਹੋ, AltLoad ਬੈਕਗ੍ਰਾਊਂਡ ਵਿੱਚ ਚੱਲਣ ਲਈ ਟਿਕਾਣਾ ਵਰਤ ਸਕਦਾ ਹੈ।"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gall AltLoad ddefnyddio eich lleoliad i weithio yn y cefndir wrth i chi orffen paru yn y Gosodiadau."
+          }
         }
       }
     },
@@ -804,6 +1128,168 @@
           "stringUnit": {
             "state": "translated",
             "value": "AltLoad inaweza kutumia eneo ili kuendelea kufanya kazi nyuma unapokamilisha kuoanisha kwenye Mipangilio."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AltLoad pode usar a sua localização para continuar em segundo plano enquanto conclui o emparelhamento nas Definições."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad може да използва местоположението, за да работи на заден план, докато завършвате сдвояването в Настройки."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad može koristiti lokaciju kako bi radio u pozadini dok dovršavate uparivanje u Postavkama."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad може да користи локацију како би радио у позадини док завршавате упаривање у Подешавањима."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad može koristiti lokaciju kako bi radio u pozadini dok završavate uparivanje u Postavkama."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad môže používať polohu, aby fungoval na pozadí, kým dokončujete párovanie v Nastaveniach."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad lahko uporablja lokacijo, da deluje v ozadju, medtem ko v Nastavitvah dokončate seznanjanje."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad gali naudoti vietą, kad veiktų fone, kol Nustatymuose užbaigiate susiejimą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad var izmantot atrašanās vietu, lai darbotos fonā, kamēr iestatījumos pabeidzat savienošanu pārī."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'AltLoad pot utilitzar la ubicació per continuar en segon pla mentre acabes l'enllaç a Configuració."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad võib kasutada asukohta, et töötada taustal, kuni lõpetad sidumise seadetes."
+          }
+        },
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad kan jou ligging gebruik om in die agtergrond te werk terwyl jy die saambinding in Instellings voltooi."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad можа выкарыстоўваць геапазіцыю, каб працаваць у фоне, пакуль вы завяршаеце спалучэнне ў Наладах."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad zai iya amfani da wurinka don yin aiki a bango yayin da kake kammala haɗawa a Settings."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad-ը կարող է օգտագործել տեղադրությունը՝ ֆոնում աշխատելու համար, մինչ դուք ավարտում եք զուգակցումը Կարգավորումներում։"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad-ს შეუძლია გამოიყენოს მდებარეობა, რომ ფონურად იმუშაოს, სანამ პარამეტრებში დაწყვილებას დაასრულებთ."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad може да ја користи локацијата за да работи во заднина додека го завршувате спарувањето во Поставки."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таныг Тохиргоонд хослуулалтыг дуусгах үед AltLoad цаана ажиллахын тулд байршлыг ашиглаж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले सेटिङमा पेयरिङ पूरा गर्दा पृष्ठभूमिमा काम गर्न AltLoad ले स्थान प्रयोग गर्न सक्छ।"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad mund të përdorë vendndodhjen për të punuar në sfond ndërsa përfundoni çiftimin te Cilësimet."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is féidir le AltLoad do shuíomh a úsáid chun oibriú sa chúlra agus tú ag críochnú na péireála sna Socruithe."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad метавонад ҷойгиршавиро истифода барад, то ҳангоми анҷоми ҷуфткунӣ дар Танзимот дар замина кор кунад."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad jista' juża l-post tiegħek biex jaħdem fl-isfond waqt li tlesti t-tqabbil fis-Settings."
+          }
+        },
+        "so": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AltLoad wuxuu isticmaali karaa goobtaada si uu gadaal uga shaqeeyo inta aad isku xirka ku dhammaynayso Settings."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жөндөөлөрдөн жупташтырууну аяктаганыңызча, AltLoad фондо иштөө үчүн жайгашкан жерди колдоно алат."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਜਦੋਂ ਤੁਸੀਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਪੇਅਰਿੰਗ ਪੂਰੀ ਕਰਦੇ ਹੋ, AltLoad ਬੈਕਗ੍ਰਾਊਂਡ ਵਿੱਚ ਚੱਲਣ ਲਈ ਟਿਕਾਣਾ ਵਰਤ ਸਕਦਾ ਹੈ।"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gall AltLoad ddefnyddio eich lleoliad i weithio yn y cefndir wrth i chi orffen paru yn y Gosodiadau."
           }
         }
       }

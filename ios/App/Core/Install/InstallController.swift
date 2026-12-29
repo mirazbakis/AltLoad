@@ -169,9 +169,14 @@ struct InstalledApp: Codable, Equatable, Identifiable {
     var refreshTarget: InstallTarget? {
         if let channel, let chosen = StoreApp(rawValue: channel) { return .store(chosen) }
         if let store { return .store(store) }
-        guard let ipaFile else { return nil }
-        let url = StoreCatalog.cacheDirectory.appendingPathComponent(ipaFile)
-        return FileManager.default.fileExists(atPath: url.path) ? .ipa(url) : nil
+        return ipaFile.map { .ipa(StoreCatalog.cacheDirectory.appendingPathComponent($0)) }
+    }
+
+    /// Whether it can be signed again. A custom app's IPA may be deleted, and then only its
+    /// profile can be renewed.
+    var canSignAgain: Bool {
+        guard case .ipa(let url)? = refreshTarget else { return refreshTarget != nil }
+        return FileManager.default.fileExists(atPath: url.path)
     }
 }
 
@@ -569,7 +574,7 @@ final class InstallController: ObservableObject {
         guard !isBusy, !AutoRefresh.shared.running else { throw Busy() }
         // Without its IPA it couldn't come back, and data still waiting to go back in
         // would be replaced by what's in the app now.
-        guard app.refreshTarget != nil, !hasDataWaiting(app) else { return true }
+        guard app.canSignAgain, !hasDataWaiting(app) else { return true }
         unsettled.insert(app.bundleID)
         defer { moving = nil }
         moving = (app.bundleID, String(localized: "Saving its data…"), nil)
@@ -1280,6 +1285,7 @@ final class InstallController: ObservableObject {
                 scheduleExpiryReminder(for: app)
                 if case .store(let store) = target { pin(chosen, for: store) }
                 lastInstallDuration = Date().timeIntervalSince(started)
+                RefusedSignIns.clear(credentials.email)
                 phase = .success(app)
                 return
             case .reinstall(let reason):
@@ -1348,6 +1354,11 @@ final class InstallController: ObservableObject {
                     return
                 }
             }
+        }
+
+        if case .ipa(let url) = target, ipaOverride == nil, !FileManager.default.fileExists(atPath: url.path) {
+            fail(String(localized: "\(existing?.name ?? target.title): AltLoad no longer has its IPA. Install it again."), credentials: credentials)
+            return
         }
 
         // What can't work is said now, not after minutes of signing.
@@ -1487,6 +1498,8 @@ final class InstallController: ObservableObject {
             scheduleExpiryReminder(for: app)
             if let store = app.store { presence[store.base] = .installed(version: app.version) }
             lastInstallDuration = Date().timeIntervalSince(started)
+            AppSources.shared.noteInstalled(app)
+            RefusedSignIns.clear(credentials.email)
             phase = .success(app)
         case .failed(let message):
             fail(message, credentials: credentials)
@@ -1497,7 +1510,7 @@ final class InstallController: ObservableObject {
         AppleIDStore.forgetPasswordIfRejected(message: message, email: credentials.email)
         if message == "Cancelled." {
             phase = .idle
-        } else if message.contains("(503)") || message.localizedCaseInsensitiveContains("try switching to another anisette server") {
+        } else if message.contains("(503)") || message.localizedCaseInsensitiveContains("try switching to another anisette server") || message.contains("Apple turned down the sign-in. It answers") {
             // The core's message already says what to do.
             phase = .failed(message)
         } else if message.localizedCaseInsensitiveContains("anisette") || message.contains("-80045") || message.contains("-45061") || message.contains("-29004") {
@@ -2016,10 +2029,14 @@ final class InstallController: ObservableObject {
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
             let content = UNMutableNotificationContent()
-            content.title = String(localized: "\(app.name) expires \(expiration.formatted(date: .abbreviated, time: .omitted))")
-            content.body = refreshesItself
+            // The name is in the text, since iOS cuts a long title off before the date (#66).
+            content.title = String(localized: "Expiry reminders")
+            let expires = String(localized: "\(app.name) expires \(expiration.formatted(date: .abbreviated, time: .omitted))")
+            let days = Int((expiration.timeIntervalSince(fireDate) / (24 * 60 * 60)).rounded())
+            let left = days == 1 ? String(localized: "1 day left") : String(localized: "\(days) days left")
+            content.body = "\(expires) · \(left)\n" + (refreshesItself
                 ? String(localized: "AltLoad will try to refresh it by itself. If it can't, open AltLoad and tap Refresh.")
-                : String(localized: "Open AltLoad and tap Refresh to keep it working.")
+                : String(localized: "Open AltLoad and tap Refresh to keep it working."))
             content.sound = .default
             let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
             let request = UNNotificationRequest(

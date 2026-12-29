@@ -1,4 +1,4 @@
-mod state;
+pub mod state;
 mod websocket;
 
 use std::sync::Arc;
@@ -22,18 +22,66 @@ use crate::anisette::{
     AnisetteDataResponse,
     remote_v3::{state::AnisetteState, websocket::WsMessage},
 };
-use crate::auth::grandslam::GrandSlam;
+use crate::auth::grandslam::{GrandSlam, GrandSlamErrorChecker};
 use crate::util::plist::PlistDataExtract;
 use crate::util::storage::{SideloadingStorage, new_storage};
 
 pub const DEFAULT_ANISETTE_V3_URL: &str = "https://ani.iloader.app";
 pub const ANISETTE_STATE_KEY: &str = "ani_state"; // TODO: Incorporate hash of client info
 
+/// The serial number new identities are made with. Without one Apple refuses most of them
+/// with -29004. No real Mac has this one.
+pub const SERIAL_NUMBER: &str = "C02000000000";
+
+/// What the user set by hand of the device Apple is told about. Empty means isideload's own.
+#[derive(Clone, Debug, Default)]
+pub struct DeviceOverrides {
+    pub device_id: String,
+    pub local_user_id: String,
+    pub serial_number: String,
+    pub routing_info: String,
+    pub locale: String,
+    pub time_zone: String,
+}
+
+impl DeviceOverrides {
+    fn device_id(&self, state: &AnisetteState) -> String {
+        if self.device_id.is_empty() { state.get_device_id() } else { self.device_id.clone() }
+    }
+
+    fn local_user_id(&self, state: &AnisetteState) -> String {
+        if self.local_user_id.is_empty() { hex::encode(state.get_md_lu()) } else { self.local_user_id.clone() }
+    }
+
+    fn serial_number(&self, state: &AnisetteState) -> String {
+        if self.serial_number.is_empty() {
+            state.serial_number.clone().unwrap_or_else(|| SERIAL_NUMBER.to_string())
+        } else {
+            self.serial_number.clone()
+        }
+    }
+
+    /// The headers isideload doesn't send by itself.
+    fn extra_headers(&self, state: &AnisetteState) -> Vec<(&'static str, String)> {
+        [
+            ("X-Apple-I-SRL-NO", self.serial_number(state)),
+            ("X-Apple-I-MD-LU", self.local_user_id.clone()),
+            ("X-Apple-I-MD-RINFO", self.routing_info.clone()),
+            ("X-Apple-Locale", self.locale.clone()),
+            ("X-Apple-I-TimeZone", self.time_zone.clone()),
+        ]
+        .into_iter()
+        .filter(|(_, value)| !value.is_empty())
+        .collect()
+    }
+}
+
 pub struct RemoteV3AnisetteProvider {
     pub state: Option<AnisetteState>,
     url: String,
     storage: Box<dyn SideloadingStorage>,
     serial_number: String,
+    overrides: DeviceOverrides,
     client: reqwest_middleware::ClientWithMiddleware,
     websocket_proxy: Option<String>,
     client_info_override: Option<AnisetteClientInfo>,
@@ -56,6 +104,7 @@ impl RemoteV3AnisetteProvider {
             url: url.to_string(),
             storage,
             serial_number,
+            overrides: DeviceOverrides::default(),
             client: Self::build_reqwest_client(None)?,
             websocket_proxy: None,
             client_info_override: Some(AnisetteClientInfo {
@@ -63,6 +112,7 @@ impl RemoteV3AnisetteProvider {
                         "<MacBookPro17,1> <Mac OS X;27.2.1;26B131> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
                             .to_string(),
                     user_agent: "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0".to_string(),
+                    xcode_version: None,
                 }),
         })
     }
@@ -85,7 +135,11 @@ impl RemoteV3AnisetteProvider {
                 .with(WasmProxyMiddleware::new(websocket_proxy))
                 .build())
         } else {
-            let client = ClientBuilder::new().build()?;
+            // A server that never answers would hold up the ones after it.
+            let client = ClientBuilder::new()
+                .connect_timeout(std::time::Duration::from_secs(10))
+                .timeout(std::time::Duration::from_secs(30))
+                .build()?;
 
             Ok(MwClientBuilder::new(client).build())
         }
@@ -95,7 +149,7 @@ impl RemoteV3AnisetteProvider {
         Self::new(
             DEFAULT_ANISETTE_V3_URL,
             Box::new(new_storage()),
-            "0".to_string(),
+            SERIAL_NUMBER.to_string(),
         )
     }
 
@@ -109,10 +163,19 @@ impl RemoteV3AnisetteProvider {
         self
     }
 
-    /// Set the serial number of the fake Mac. This doesn't affect much but it does show up in the user's apple id settings.
+    /// Set the serial number new identities are made with, empty for none. Each keeps its own.
     pub fn set_serial_number(mut self, serial_number: String) -> RemoteV3AnisetteProvider {
         self.serial_number = serial_number;
         self
+    }
+
+    pub fn set_device_overrides(mut self, overrides: DeviceOverrides) -> RemoteV3AnisetteProvider {
+        self.overrides = overrides;
+        self
+    }
+
+    fn new_state(&self) -> AnisetteState {
+        AnisetteState { serial_number: Some(self.serial_number.clone()), ..AnisetteState::new() }
     }
 
     /// Provide a custom client info string to use for anisette requests.
@@ -185,8 +248,8 @@ impl RemoteV3AnisetteProvider {
         });
         if let Some(sim) = sim {
             body["sim"] = serde_json::Value::String(sim.to_string());
-            body["device_id"] = serde_json::Value::String(state.get_device_id());
-            body["md_lu"] = serde_json::Value::String(hex::encode(state.get_md_lu()));
+            body["device_id"] = serde_json::Value::String(self.overrides.device_id(state));
+            body["md_lu"] = serde_json::Value::String(self.overrides.local_user_id(state));
         }
 
         let headers = self
@@ -208,10 +271,11 @@ impl RemoteV3AnisetteProvider {
             } => Ok(AnisetteDataResponse::Data(AnisetteData {
                 machine_id,
                 one_time_password,
-                routing_info,
+                routing_info: if self.overrides.routing_info.is_empty() { routing_info } else { self.overrides.routing_info.clone() },
                 _device_description: client_info.client_info.clone(),
-                device_unique_identifier: state.get_device_id(),
-                _local_user_id: hex::encode(state.get_md_lu()),
+                device_unique_identifier: self.overrides.device_id(state),
+                _local_user_id: self.overrides.local_user_id(state),
+                extra: self.overrides.extra_headers(state),
                 generated_at: SystemTime::now(),
             })),
             AnisetteHeaders::GetHeadersError { message } => {
@@ -231,7 +295,7 @@ impl RemoteV3AnisetteProvider {
     ) -> Result<&mut AnisetteState, Report> {
         if force_reset {
             warn!("Resetting anisette state");
-            self.state = Some(AnisetteState::new());
+            self.state = Some(self.new_state());
         } else if self.state.is_none() {
             if let Ok(Some(state)) = &self.storage.retrieve_data(ANISETTE_STATE_KEY) {
                 if let Ok(state) = plist::from_bytes(state) {
@@ -239,18 +303,18 @@ impl RemoteV3AnisetteProvider {
                     self.state = Some(state);
                 } else {
                     warn!("Failed to parse existing anisette state, starting fresh");
-                    self.state = Some(AnisetteState::new());
+                    self.state = Some(self.new_state());
                 }
             } else {
                 info!("No existing anisette state found");
-                self.state = Some(AnisetteState::new());
+                self.state = Some(self.new_state());
             }
         }
 
         let state = self.state.as_mut().ok_or_report()?;
         if !state.is_provisioned() {
             info!("Provisioning required...");
-            Self::provision(state, gs, &self.url, self.websocket_proxy.as_deref())
+            Self::provision(state, gs, &self.url, self.websocket_proxy.as_deref(), &self.overrides)
                 .await
                 .context("Failed to provision")?;
         }
@@ -263,11 +327,11 @@ impl RemoteV3AnisetteProvider {
         Ok(state)
     }
 
-    async fn provisioning_headers(state: &AnisetteState) -> Result<HeaderMap, Report> {
+    async fn provisioning_headers(state: &AnisetteState, overrides: &DeviceOverrides) -> Result<HeaderMap, Report> {
         let mut headers = HeaderMap::new();
         headers.insert(
             "X-Apple-I-MD-LU",
-            HeaderValue::from_str(&hex::encode(state.get_md_lu()))?,
+            HeaderValue::from_str(&overrides.local_user_id(state))?,
         );
         // headers.insert(
         //     "X-Apple-I-Client-Time",
@@ -283,8 +347,11 @@ impl RemoteV3AnisetteProvider {
         // headers.insert("X-Apple-Locale", HeaderValue::from_static("en_US"));
         headers.insert(
             "X-Mme-Device-Id",
-            HeaderValue::from_str(&state.get_device_id())?,
+            HeaderValue::from_str(&overrides.device_id(state))?,
         );
+        for (name, value) in overrides.extra_headers(state) {
+            headers.insert(name, HeaderValue::from_str(&value)?);
+        }
 
         Ok(headers)
     }
@@ -293,6 +360,7 @@ impl RemoteV3AnisetteProvider {
         gs: &Arc<GrandSlam>,
         url: &str,
         proxy_url: Option<&str>,
+        overrides: &DeviceOverrides,
     ) -> Result<(), Report> {
         let start_provisioning = gs.get_url("midStartProvisioning")?;
         let end_provisioning = gs.get_url("midFinishProvisioning")?;
@@ -352,11 +420,13 @@ impl RemoteV3AnisetteProvider {
                         .plist_request(
                             &start_provisioning,
                             &body,
-                            Some(Self::provisioning_headers(state).await?),
+                            Some(Self::provisioning_headers(state, overrides).await?),
                             None,
                         )
                         .await
-                        .context("Failed to send start provisioning request")?;
+                        .context("Failed to send start provisioning request")?
+                        .check_grandslam_error()
+                        .context("Apple turned down the start provisioning request")?;
 
                     let spim = response
                         .get_str("spim")
@@ -383,11 +453,13 @@ impl RemoteV3AnisetteProvider {
                         .plist_request(
                             &end_provisioning,
                             &body,
-                            Some(Self::provisioning_headers(state).await?),
+                            Some(Self::provisioning_headers(state, overrides).await?),
                             None,
                         )
                         .await
-                        .context("Failed to send end provisioning request")?;
+                        .context("Failed to send end provisioning request")?
+                        .check_grandslam_error()
+                        .context("Apple turned down the end provisioning request")?;
 
                     ws.send_text(
                         serde_json::json!({

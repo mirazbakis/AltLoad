@@ -35,6 +35,8 @@ pub struct AppleAccount {
     pub(crate) debug: bool,
     pub(crate) last_error: Option<String>,
     pub(crate) err_429_retries: Option<u32>,
+    /// Whether the code for a phone number comes as a call.
+    pub(crate) by_call: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -73,6 +75,8 @@ pub struct TwoFactorCallbackParams {
 pub enum TwoFactorCallbackResponse {
     SubmitCode(String),
     SendSms(u32),
+    /// Apple calls this number and reads the code out.
+    CallNumber(u32),
     SendToDevices,
     ResendCode,
     Abort,
@@ -153,6 +157,7 @@ impl AppleAccount {
             trusted_phone_numbers: None,
             last_error: None,
             err_429_retries,
+            by_call: false,
         })
     }
 
@@ -189,9 +194,9 @@ impl AppleAccount {
 
         loop {
             attempts += 1;
-            if attempts > 15 {
+            if attempts > 30 {
                 bail!(
-                    "Couldn't login after 15 attempts, aborting (current state: {:?})",
+                    "Couldn't login after 30 attempts, aborting (current state: {:?})",
                     self.login_state
                 );
             }
@@ -225,6 +230,11 @@ impl AppleAccount {
                                 .context("Failed to verify trusted device 2FA")?;
                         }
                         TwoFactorCallbackResponse::SendSms(selected_number_id) => {
+                            self.by_call = false;
+                            self.login_state = self.select_number(selected_number_id)?;
+                        }
+                        TwoFactorCallbackResponse::CallNumber(selected_number_id) => {
+                            self.by_call = true;
                             self.login_state = self.select_number(selected_number_id)?;
                         }
                         TwoFactorCallbackResponse::SendToDevices
@@ -262,6 +272,11 @@ impl AppleAccount {
                                 .context("Failed to verify trusted device 2FA")?;
                         }
                         TwoFactorCallbackResponse::SendSms(selected_number_id) => {
+                            self.by_call = false;
+                            self.login_state = self.select_number(selected_number_id)?;
+                        }
+                        TwoFactorCallbackResponse::CallNumber(selected_number_id) => {
+                            self.by_call = true;
                             self.login_state = self.select_number(selected_number_id)?;
                         }
                         TwoFactorCallbackResponse::ResendCode => {
@@ -307,6 +322,11 @@ impl AppleAccount {
                             bail!("Cannot submit code without knowing which method to use");
                         }
                         TwoFactorCallbackResponse::SendSms(selected_number_id) => {
+                            self.by_call = false;
+                            self.login_state = self.select_number(selected_number_id)?;
+                        }
+                        TwoFactorCallbackResponse::CallNumber(selected_number_id) => {
+                            self.by_call = true;
                             self.login_state = self.select_number(selected_number_id)?;
                         }
                         TwoFactorCallbackResponse::SendToDevices => {

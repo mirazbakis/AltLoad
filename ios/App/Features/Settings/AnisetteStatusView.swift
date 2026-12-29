@@ -37,7 +37,7 @@ struct AnisetteStatusView: View {
                     .accessibilityAddTraits(install.anisetteURL == server.address ? .isSelected : [])
                 }
             } footer: {
-                Text("Tap a server and AltLoad tries that one before the others. A server that answers can still be refused by Apple. Automatic uses the first three of AltLoad's own list that answer.")
+                Text("Tap a server and AltLoad only signs in through that one. A server that answers can still be refused by Apple. Automatic starts with the one that worked last and goes on to the others.")
             }
             .auroraRow()
 

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// An AltStore-format source the user added, and the apps it lists.
@@ -24,6 +25,8 @@ struct SourceApp: Identifiable, Equatable, Sendable {
     var screenshots: [URL] = []
     /// Nil when the source says nothing about them.
     var permissions: DeclaredPermissions?
+    /// Test versions, from the source's release channels. Never offered as an update.
+    var betas: [SourceVersion] = []
 
     var id: String { "\(sourceURL.absoluteString)#\(bundleIdentifier)" }
     var latest: SourceVersion? { versions.first }
@@ -37,8 +40,10 @@ struct SourceVersion: Identifiable, Equatable, Sendable {
     let minOSVersion: String?
     let notes: String?
     var sha256: String?
+    var buildVersion: String?
+    var marketingVersion: String?
 
-    var id: String { "\(version)#\(downloadURL.absoluteString)" }
+    var id: String { "\(version)#\(buildVersion ?? "")#\(downloadURL.absoluteString)" }
 }
 
 /// Sources the user added. Installing one of their apps downloads the IPA into the
@@ -50,6 +55,8 @@ final class AppSources: ObservableObject {
     @Published private(set) var sources: [AppSource] = []
     /// Why a saved source couldn't be read, by its URL.
     @Published private(set) var errors: [String: String] = [:]
+    /// Sources that didn't answer, and when the copy shown instead was saved.
+    @Published private(set) var saved: [String: Date] = [:]
     @Published private(set) var loading = false
     /// The app being downloaded and how far along it is (0…1).
     @Published private(set) var download: (appID: String, fraction: Double)?
@@ -85,22 +92,29 @@ final class AppSources: ObservableObject {
         let urls = urls
         var loaded: [String: AppSource] = [:]
         var failed: [String: String] = [:]
+        var old: [String: Date] = [:]
         await withTaskGroup(of: (URL, Result<AppSource, Error>).self) { group in
             for url in urls {
                 group.addTask {
-                    do { return (url, .success(try await Self.fetch(url))) } catch { return (url, .failure(error)) }
+                    do { return (url, .success(try await Self.fetchAgain(url))) } catch { return (url, .failure(error)) }
                 }
             }
             for await (url, result) in group {
                 switch result {
                 case .success(let source): loaded[url.absoluteString] = source
-                case .failure(let error): failed[url.absoluteString] = error.localizedDescription
+                case .failure(let error):
+                    failed[url.absoluteString] = error.localizedDescription
+                    if let copy = Self.savedCopy(of: url) {
+                        loaded[url.absoluteString] = copy.source
+                        old[url.absoluteString] = copy.date
+                    }
                 }
             }
         }
         // Keep the order they were added in.
         sources = urls.compactMap { loaded[$0.absoluteString] }
         errors = failed
+        saved = old
         for (url, message) in failed {
             AppLog.shared.error(.install, "Couldn't read source \(url): \(message)")
         }
@@ -167,7 +181,37 @@ final class AppSources: ObservableObject {
 
     func hasUpdate(_ app: SourceApp) -> Bool {
         guard let installed = installed(app), let latest = app.latest else { return false }
-        return Self.isNewer(latest.version, than: installed.version)
+        if Self.isNewer(latest.version, than: installed.version) { return true }
+        // The same version can be built again. Only known for apps installed from a source.
+        guard latest.version == installed.version, let mine = builds[installed.bundleID], mine.version == latest.version else { return false }
+        func newer(_ theirs: String?, _ ours: String?) -> Bool {
+            guard let theirs, let ours else { return false }
+            return Self.isNewer(theirs, than: ours)
+        }
+        return newer(latest.buildVersion, mine.build) || newer(latest.marketingVersion, mine.marketing)
+    }
+
+    /// Which build of a version a download is, by file name, and which one is installed, by bundle ID.
+    private struct Build: Codable { var version: String; var build: String?; var marketing: String? }
+
+    private func readBuilds(_ key: String) -> [String: Build] {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([String: Build].self, from: $0) } ?? [:]
+    }
+
+    private static let downloadedKey = "sources.downloadedBuilds"
+    private static let installedKey = "sources.installedBuilds"
+    private lazy var builds: [String: Build] = readBuilds(Self.installedKey)
+
+    private func noteDownload(_ version: SourceVersion, as file: URL) {
+        var all = readBuilds(Self.downloadedKey)
+        all[file.lastPathComponent] = Build(version: version.version, build: version.buildVersion, marketing: version.marketingVersion)
+        UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: Self.downloadedKey)
+    }
+
+    /// After an install, so a newer build of the same version counts as an update.
+    func noteInstalled(_ app: InstalledApp) {
+        builds[app.bundleID] = app.ipaFile.flatMap { readBuilds(Self.downloadedKey)[$0] }
+        UserDefaults.standard.set(try? JSONEncoder().encode(builds), forKey: Self.installedKey)
     }
 
     /// The source app an installed app came from, if any source lists it.
@@ -217,6 +261,7 @@ final class AppSources: ObservableObject {
         let destination = StoreCatalog.cacheDirectory.appendingPathComponent(Self.cacheName(app, version))
         try? FileManager.default.removeItem(at: destination)
         try FileManager.default.moveItem(at: temp, to: destination)
+        noteDownload(version, as: destination)
         Self.mark(destination, asOurs: Self.sameSource(app.sourceURL, NewsFeed.ownSource))
         // Only the newest download of each app is kept.
         let old = (try? FileManager.default.contentsOfDirectory(at: StoreCatalog.cacheDirectory, includingPropertiesForKeys: nil)) ?? []
@@ -329,6 +374,27 @@ final class AppSources: ObservableObject {
         return false
     }
 
+    /// Asks a source that doesn't answer twice more.
+    nonisolated private static func fetchAgain(_ url: URL) async throws -> AppSource {
+        for wait in [1, 2] {
+            do { return try await fetch(url) } catch is URLError { try await Task.sleep(for: .seconds(wait)) }
+        }
+        return try await fetch(url)
+    }
+
+    /// The last answer of a source, for when it can't be reached.
+    nonisolated private static func copyFile(_ url: URL) -> URL {
+        let name = SHA256.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined()
+        return FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("Sources/\(name).json")
+    }
+
+    nonisolated private static func savedCopy(of url: URL) -> (source: AppSource, date: Date)? {
+        let file = copyFile(url)
+        guard let data = try? Data(contentsOf: file), let source = try? parse(data, url: url) else { return nil }
+        let date = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .now
+        return (source, date)
+    }
+
     nonisolated static func fetch(_ url: URL) async throws -> AppSource {
         // The container moves on every install, so only the name of a file counts.
         if url.isFileURL {
@@ -342,7 +408,11 @@ final class AppSources: ObservableObject {
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw SourceError.http(http.statusCode)
         }
-        return try parse(data, url: url)
+        let source = try parse(data, url: url)
+        let file = copyFile(url)
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: file, options: .atomic)
+        return source
     }
 
     nonisolated static func parse(_ data: Data, url: URL) throws -> AppSource {
@@ -420,11 +490,16 @@ final class AppSources: ObservableObject {
         }
         let apps: [SourceApp] = raw.apps.compactMap { item in
             guard let app = item.value, let bundleID = app.bundleIdentifier, !bundleID.isEmpty else { return nil }
-            var versions: [SourceVersion] = (app.versions ?? []).compactMap { item in
-                guard let v = item.value, let version = v.version, let link = v.downloadURL.flatMap(URL.init(string:)) else { return nil }
-                return SourceVersion(version: version, date: v.date, downloadURL: link, size: v.size?.value,
-                                     minOSVersion: v.minOSVersion, notes: v.localizedDescription, sha256: v.sha256)
+            func read(_ list: [Lenient<RawVersion>]?) -> [SourceVersion] {
+                (list ?? []).compactMap { item in
+                    guard let v = item.value, let version = v.version, let link = v.downloadURL.flatMap(URL.init(string:)) else { return nil }
+                    return SourceVersion(version: version, date: v.date, downloadURL: link, size: v.size?.value,
+                                         minOSVersion: v.minOSVersion, notes: v.localizedDescription, sha256: v.sha256,
+                                         buildVersion: v.buildVersion?.value?.text, marketingVersion: v.marketingVersion?.value?.text)
+                }
             }
+            var versions = read(app.versions)
+            let betas = (app.releaseChannels ?? []).compactMap(\.value).filter { $0.track?.lowercased() != "stable" }.flatMap { read($0.releases) }
             // Older sources put the only version on the app itself.
             if versions.isEmpty, let version = app.version, let link = app.downloadURL.flatMap(URL.init(string:)) {
                 versions = [SourceVersion(version: version, date: app.versionDate, downloadURL: link, size: app.size?.value,
@@ -436,7 +511,7 @@ final class AppSources: ObservableObject {
                              description: app.localizedDescription,
                              iconURL: app.iconURL.flatMap(URL.init(string:)), versions: versions,
                              screenshots: (app.screenshots?.value?.links ?? app.screenshotURLs?.value?.links ?? []).compactMap(web),
-                             permissions: app.appPermissions?.value?.declared)
+                             permissions: app.appPermissions?.value?.declared, betas: betas)
         }
         let news: [SourceNews] = (raw.news ?? []).compactMap(\.value).compactMap { item in
             guard let title = item.title, !title.isEmpty else { return nil }
@@ -484,6 +559,7 @@ final class AppSources: ObservableObject {
         let localizedDescription: String?
         let iconURL: String?
         let versions: [Lenient<RawVersion>]?
+        let releaseChannels: [Lenient<RawChannel>]?
         let version: String?
         let versionDate: String?
         let versionDescription: String?
@@ -545,7 +621,23 @@ final class AppSources: ObservableObject {
         }
     }
 
+    private struct RawChannel: Decodable {
+        let track: String?
+        let releases: [Lenient<RawVersion>]?
+    }
+
+    /// A build number, written as text or as a number.
+    private struct Word: Decodable {
+        let text: String
+        init(from decoder: Decoder) throws {
+            let value = try decoder.singleValueContainer()
+            text = try (try? value.decode(String.self)) ?? String(value.decode(Int.self))
+        }
+    }
+
     private struct RawVersion: Decodable {
+        let buildVersion: Lenient<Word>?
+        let marketingVersion: Lenient<Word>?
         let version: String?
         let date: String?
         let downloadURL: String?

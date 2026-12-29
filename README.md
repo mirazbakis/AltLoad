@@ -37,7 +37,7 @@ English · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) �
 - **Automate it.** 31 Shortcuts actions, automatic refresh, reminders and widgets
 - **Helps when something's wrong.** One button checks your whole setup, and errors come with what they mean and what to do
 - **Install it yourself, too.** [altpair](https://github.com/mirazbakis/AltPair) puts AltLoad on your iPhone with one command and your own Apple ID, guided step by step
-- **45 languages**, free, with no ads
+- **80 languages**, free, with no ads
 
 ## What it does
 
@@ -167,7 +167,7 @@ The pairing service answered, but the next connection stalled. Turn AltLoad off 
 <summary><b>Sign-in fails</b></summary>
 <br>
 
-Leave **Settings › Anisette** on **Automatic**. If sign-in still fails, tap **Reset Anisette Data** and try again a few minutes later. If AltLoad says Apple's sign-in server is busy (503), wait about 10 minutes: AltLoad pauses sign-ins for that long. If it says sign-ins are paused, wait for the time it shows.
+Leave **Settings › Anisette** on **Automatic**. If sign-in still fails, tap **Reset Anisette Data** and try again a few minutes later. If AltLoad says Apple's sign-in server is busy (503), wait about 10 minutes.
 </details>
 
 <details>

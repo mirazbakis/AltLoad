@@ -47,7 +47,7 @@ final class JITCenter: ObservableObject {
 
     /// Starts a session for an app, or for a running process when `pid` is set.
     /// Returns at once; the result arrives in `finished`.
-    func start(bundleID: String?, pid: Int? = nil, appName: String? = nil, script: JITScript? = nil) {
+    func start(bundleID: String?, pid: Int? = nil, appName: String? = nil, script: JITScript? = nil, arguments: [String] = []) {
         let name = appName ?? bundleID ?? pid.map { String(localized: "process \($0)") } ?? ""
         guard bundleID?.isEmpty == false || pid != nil else {
             finished = Finished(success: false, title: String(localized: "Couldn't enable JIT"),
@@ -62,7 +62,7 @@ final class JITCenter: ObservableObject {
         let script = script ?? bundleID.map { JITScripts.shared.script(for: $0) } ?? JITScripts.shared.builtIn
         AppLog.shared.info(.jit, "JIT session started for \(bundleID ?? "pid \(pid ?? 0)") with script \(script.name)")
         LoopbackVPN.logState()
-        if let bundleID, !bundleID.isEmpty { JITFavorites.shared.recordLaunch(bundleID: bundleID, name: name) }
+        if let bundleID, !bundleID.isEmpty, arguments.isEmpty { JITFavorites.shared.recordLaunch(bundleID: bundleID, name: name) }
         let session = JITSession()
         self.session = session
         log = []
@@ -77,7 +77,7 @@ final class JITCenter: ObservableObject {
             }
             do {
                 let target = try await Self.target { text, _ in self.active?.stage = text }
-                var outcome = try await session.run(bundleID: bundleID, pid: pid, script: script, target: target) { event in
+                var outcome = try await session.run(bundleID: bundleID, pid: pid, arguments: arguments, script: script, target: target) { event in
                     Task { @MainActor in JITCenter.shared.handle(event) }
                 }
                 // LiveContainer closes and opens itself again to run an app, which needs JIT anew.

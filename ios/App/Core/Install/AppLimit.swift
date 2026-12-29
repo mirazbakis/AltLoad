@@ -35,7 +35,7 @@ struct AppLimitSheet: View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(controller.apps.filter { !controller.isDeactivated($0) && $0.refreshTarget != nil && !SelfApp.isSelf($0.bundleID) }) { app in
+                    ForEach(controller.apps.filter { !controller.isDeactivated($0) && $0.canSignAgain && !SelfApp.isSelf($0.bundleID) }) { app in
                         Button { take(off: app) } label: {
                             HStack {
                                 TwoLineRow(title: app.name, detail: moving(app) ?? String(localized: "Version \(app.version)"))

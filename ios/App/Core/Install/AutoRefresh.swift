@@ -113,6 +113,12 @@ final class AutoRefresh: ObservableObject {
         }
         for app in due {
             if Task.isCancelled { return }
+            if RefusedSignIns.contains(app.appleID ?? AppleIDStore.email) {
+                AppLog.shared.info(.install, "Automatic refresh of \(app.name) skipped: Apple refused the last sign-in")
+                notifyOnce(app, title: String(localized: "\(app.name) needs a refresh"),
+                           body: String(localized: "Apple refused the last sign-in. Open AltLoad and refresh it there."))
+                continue
+            }
             await refresh(app)
         }
     }
@@ -133,7 +139,7 @@ final class AutoRefresh: ObservableObject {
         for (account, accountApps) in byAccount where !account.isEmpty {
             if Task.isCancelled { return }
             if let last = checks[account], Date.now.timeIntervalSince(last) < Self.accountInterval { continue }
-            guard let password = AppleIDStore.password(for: account) else { continue }
+            guard !RefusedSignIns.contains(account), let password = AppleIDStore.password(for: account) else { continue }
             let anisette = await AnisetteServers.shared.signInList(preferred: InstallController.shared.anisetteURL)
             guard let active = await CertificateCheck.activeSerials(
                 for: AppleIDCredentials(email: account, password: password), anisette: anisette) else { continue }
@@ -214,5 +220,26 @@ final class AutoRefresh: ObservableObject {
             let request = UNNotificationRequest(identifier: "altload.autorefresh.\(app.bundleID)", content: content, trigger: nil)
             UNUserNotificationCenter.current().add(request)
         }
+    }
+}
+
+/// Apple IDs whose last sign-in Apple refused. Nothing signs in with them by itself until a
+/// sign-in started by hand works, as a wrong password sent again and again locks the account.
+enum RefusedSignIns {
+    private static let key = "autoRefresh.refusedSignIns"
+
+    private static var all: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: key) ?? []) }
+        set { UserDefaults.standard.set(Array(newValue), forKey: key) }
+    }
+
+    static func contains(_ account: String) -> Bool { all.contains(account.lowercased()) }
+
+    static func clear(_ account: String) { all.remove(account.lowercased()) }
+
+    /// Notes a failure if Apple refused the sign-in itself. The wording is sign_in.rs's.
+    static func note(_ message: String, for account: String) {
+        let refusals = ["Apple turned down the sign-in. It answers", "Apple ID is locked", "doesn't know this Apple ID", "(429)"]
+        if refusals.contains(where: message.contains) { all.insert(account.lowercased()) }
     }
 }
