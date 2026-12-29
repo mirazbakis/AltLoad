@@ -23,6 +23,14 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.3.0",
+          "date": "2026-12-29T18:24:22Z",
+          "localizedDescription": "## AltLoad 3.3.0\n\nAltLoad stays signed in, Sources got better, and there are 35 new languages.\n\n### New\n- **Staying signed in.** AltLoad keeps Apple's token after a sign-in, so installs, refreshes and updates don't need a new sign-in until the token ends or Apple refuses it. You sign in once after this update. Signing out deletes it ([#64](https://github.com/mirazbakis/AltLoad/issues/64)).\n- **Codes by phone call.** Apple can call one of your numbers and read the code out.\n- **Client Config.** Settings › Anisette › Client Config sets what AltLoad tells Apple about the device it signs in from. It reads and writes SideStore's file.\n- **JIT for apps inside LiveContainer.** Tools › JIT lists them and opens them directly.\n- **Betas in Sources.** Test versions have their own section and are never offered as an update.\n- **35 new languages**, 80 in all, including Bulgarian, Croatian, Georgian, Nepali, Serbian, Slovak and Welsh. Native speakers haven't read the new ones yet.\n\n### Fixed\n- Apple ID sign-in stops at the first refused password instead of trying another server, so an Apple ID is less likely to be locked ([#68](https://github.com/mirazbakis/AltLoad/issues/68)).\n- Two sign-ins no longer run at the same time, so it's clear which one a code is for.\n- When Apple won't send a text, you can still get the code another way.\n- A source that doesn't answer keeps its apps in the list, with the date they were last read.\n- Very long sources only build the rows on screen.\n- An app can be refreshed after its IPA was deleted, when it only needs a new profile.\n- The expiry reminder has a short title, with the app, the date and the days left in the text ([#66](https://github.com/mirazbakis/AltLoad/issues/66)).\n- Many corrections in the older languages.\n\n### Changed\n- AltLoad no longer pauses sign-ins for 15 minutes ([#63](https://github.com/mirazbakis/AltLoad/issues/63), [#67](https://github.com/mirazbakis/AltLoad/issues/67)). After a refusal, automatic refresh leaves that Apple ID alone until a refresh you start yourself works.\n- Automatic goes on to every anisette server that may work, not only three. A server you pick in Settings is the only one used.\n- A new build of the same version counts as an update, for apps installed from a source with this version or later.\n- Reset Anisette Data signs you out.\n\n<!-- built:1798568417 -->",
+          "downloadURL": "https://github.com/mirazbakis/AltLoad/releases/download/v3.3.0/AltLoad.ipa",
+          "size": 25553481,
+          "minOSVersion": "27.0"
+        },
+        {
           "version": "3.2.0",
           "date": "2026-12-27T11:54:49Z",
           "localizedDescription": "## AltLoad 3.2.0\n\nA fix for Apple ID sign-in, installs in the Dynamic Island, and more location options.\n\n### New\n- **Without the VPN (beta).** Only for pairing files made on a computer, for example with iloader. AltLoad then connects over Wi-Fi or Personal Hotspot by itself. If you paired in AltLoad itself, you still need the VPN ([#33](https://github.com/mirazbakis/AltLoad/issues/33)).\n- **Installs in the Dynamic Island.** See how far an install is and when it needs you, while you use another app.\n- **Customize stores.** SideStore, AltStore and the others keep your changes with every update.\n- **A friend's iPhone.** Install your own IPA on it, not only the stores.\n- **Early checks.** An app that needs a newer iOS or more space stops before it's signed.\n- **Server Status.** Which anisette servers answer right now, and how fast.\n- **Location.** Routes with several stops, a pause button, a choice of how a route ends, and a timer.\n- **Appearance.** AltLoad's color and sounds.\n- **App notes.** Write a line about an app, shown under its name.\n- **Language on the welcome screen.** Pick your language before you start.\n- **Passwords in backups.** A backup can include your Apple ID passwords, locked with a password you choose. Off by default.\n\n### Fixed\n- Apple ID sign-in after Apple's change of December 25. Updated December 28: AltLoad now sends a serial number, so Apple takes new sign-in identities much more often and the first sign-in is faster ([#56](https://github.com/mirazbakis/AltLoad/issues/56), [#57](https://github.com/mirazbakis/AltLoad/issues/57), [#58](https://github.com/mirazbakis/AltLoad/issues/58)).\n- AltLoad no longer says \"Wrong Apple ID or password\" when Apple may have refused the sign-in data, and the next try uses new data.\n- With Pause to switch VPNs on, the install no longer goes back to Apple sign-in after you switch to the AltLoad tunnel ([#33](https://github.com/mirazbakis/AltLoad/issues/33)).\n- JIT follows LiveContainer when it opens itself again.\n\n### Changed\n- Automatic tries SideStore's new anisette server first and iloader's last, and at most three in one sign-in.\n\n<!-- built:1798471749 -->",
@@ -313,13 +321,13 @@
   ],
   "news": [
     {
-      "identifier": "altload-3.2.0",
-      "title": "AltLoad 3.2.0",
-      "caption": "A fix for Apple ID sign-in, installs in the Dynamic Island, and more location options.",
-      "date": "2026-12-27",
+      "identifier": "altload-3.3.0",
+      "title": "AltLoad 3.3.0",
+      "caption": "AltLoad stays signed in, Sources got better, and there are 35 new languages.",
+      "date": "2026-12-29",
       "tintColor": "#4C8DFF",
       "imageURL": "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/docs/assets/news/altload.png",
-      "url": "https://github.com/mirazbakis/AltLoad/releases/tag/v3.2.0",
+      "url": "https://github.com/mirazbakis/AltLoad/releases/tag/v3.3.0",
       "appID": "com.mirazbakis.altload",
       "notify": true
     },
