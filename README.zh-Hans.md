@@ -23,33 +23,49 @@
 > [!CAUTION]
 > **[altload.org](https://altload.org/) 和本仓库是仅有的官方来源。** AltLoad 免费，并会处理你的 Apple ID 密码和配对数据，所以来自其他地方的副本可能被修改以窃取它们。已经用过？请删除它，并在 [account.apple.com](https://account.apple.com) 修改你的 Apple ID 密码。
 
-## 为什么选择 AltLoad
+## 一切尽在你的 iPhone
 
-**一切都由你的 iPhone 完成。** 在一个应用中用你自己的证书完成配对、签名、安装、刷新和 JIT。
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/install.svg" width="56" alt=""><br><b>安装任何应用</b><br><sub>商店、模拟器、源、链接和你自己的 IPA，可逐个安装，也可排队安装</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/friend.svg" width="56" alt=""><br><b>朋友的 iPhone 也能装</b><br><sub>在 iOS 27 上与朋友的 iPhone 配对，直接从你的 iPhone 为其安装商店或 IPA</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/refresh.svg" width="56" alt=""><br><b>数秒完成刷新</b><br><sub>原地更换新描述文件，无需重新安装。应用过期前自动完成</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/signing.svg" width="56" alt=""><br><b>你自己的证书</b><br><sub>使用你的 Apple ID 签名，免费或付费均可。其他人无法为所有人一并吊销</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/customize.svg" width="56" alt=""><br><b>按你的喜好定制</b><br><sub>名称、图标、插件、Bundle ID、权限等，每次更新都会保留</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/jit.svg" width="56" alt=""><br><b>内置 JIT</b><br><sub>轻点一下、通过 Siri 或主屏幕启动，支持脚本和 LiveContainer</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/data.svg" width="56" alt=""><br><b>保留你的数据</b><br><sub>备份应用，或将应用从 iPhone 移除后，再原样装回</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/location.svg" width="56" alt=""><br><b>设置位置</b><br><sub>地点、多站点路线，以及 GPX、KML 或 GeoJSON 文件</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/history.svg" width="56" alt=""><br><b>回退到旧版本</b><br><sub>只要 AltLoad 或某个源仍保有，你安装过的每个版本都可一键找回</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/shortcuts.svg" width="56" alt=""><br><b>自动化操作</b><br><sub>31 个快捷指令操作、Siri、链接、小组件和提醒</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/help.svg" width="56" alt=""><br><b>了解出了什么问题</b><br><sub>一键检查设置，崩溃报告会用简明的语言说明应用为何关闭</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/logs.svg" width="56" alt=""><br><b>实时查看应用</b><br><sub>使用应用时查看它写入的日志，然后筛选并分享</sub></td>
+</tr>
+</table>
 
-- **用你自己的证书，不用别人的。** 应用用你自己的 Apple ID 签名，免费或付费均可，因此没有人能一次性吊销所有人的应用
-- **几秒完成刷新。** AltLoad 原地更新应用的描述文件，无需重新下载和安装，也能刷新它自己
-- **任何应用，不只是商店。** 从“文件”、链接和源安装 IPA，还可以先更改名称、图标、插件等
-- **看清你要安装什么。** AltLoad 会将应用与源中的说明进行比对，显示它可能使用的权限，还能让你查看内部
-- **内置 JIT。** 轻点、Siri 或主屏幕即可启动，支持脚本
-- **数据始终属于你。** 备份应用数据，或将应用从 iPhone 上移除，之后带着原来的数据装回来
-- **完整的开发者门户。** 在 iPhone 上管理证书、App ID、设备、App 群组和描述文件
-- **自动化。** 31 个快捷指令操作、自动刷新、提醒和小组件
-- **出问题时有帮助。** 一个按钮检查整套设置，错误会附带含义说明和解决办法
-- **也可以自己安装。** [altpair](https://github.com/mirazbakis/AltPair) 只需一条命令和你自己的 Apple ID，就能把 AltLoad 装到 iPhone 上，并逐步引导
-- **80 种语言**，免费，无广告
+## 只需要你的 iPhone
 
-## 功能简介
+**只需配对一次、登录一次，之后 AltLoad 会自动处理。** 它用你自己的 Apple ID 为应用签名、安装应用，并能在应用过期前自动续期。无需数据线，无需等待电脑，也不会出现一夜之间失效的证书。
 
-侧载通常需要一台为应用签名并每 7 天刷新一次的电脑，或者一个 Apple 随时可能吊销的共享证书。AltLoad 在 iPhone 上完成电脑的工作：它让手机与自身配对，用你自己的 Apple ID 为商店签名并安装，然后在同一台设备上充当 AltServer，让 AltStore 能够刷新。它可以使用免费的 Apple ID，你的密码只会发送给 Apple。
+<table>
+<tr>
+<td width="25%" align="center"><b>0</b><br><sub>iOS 27 上所需的电脑数量</sub></td>
+<td width="25%" align="center"><b>数秒</b><br><sub>即可刷新一个应用，无需重新安装</sub></td>
+<td width="25%" align="center"><b>31</b><br><sub>快捷指令操作，轻松实现自动化</sub></td>
+<td width="25%" align="center"><b>80</b><br><sub>支持的语言</sub></td>
+</tr>
+</table>
 
-| | 使用电脑 | 使用共享证书 | 使用 AltLoad |
-| :-- | :-- | :-- | :-- |
-| 需要电脑 | 是，安装和每次刷新都需要 | 通常只在设置时需要 | iOS 27 上不需要。iOS 17.4 至 26 需要一个配对文件 |
-| 可能被无预警吊销 | 否 | 是，由 Apple 或证书所有者吊销 | 否。证书属于你 |
-| 每周刷新 | 电脑需与其处于同一网络 | 与你的 Apple ID 无关 | 在 iPhone 上完成 |
-| JIT | 需要电脑端工具 | 不属于证书的功能 | 内置 |
-| 费用 | 免费 Apple ID 即可 | 由运行证书的人决定 | 免费 |
+- **也为你的朋友。** 在你的 iPhone 上为朋友的 iPhone 安装应用，对方同样无需电脑
+- **免费 Apple ID 即可使用。** 付费 Apple ID 同样适用，应用的有效期也长得多
+- **一个应用全部搞定。** 商店、你自己的 IPA、插件、JIT、备份和开发者门户
+- **兼容 AltStore。** AltLoad 同时也是 AltServer，因此 AltStore 无需电脑即可刷新
+- **免费，无广告。** 你的密码只会发送给 Apple
 
 ## 系统要求
 
@@ -75,69 +91,116 @@
 
 | 方式 | 适用场景 | 做法 |
 | :-- | :-- | :-- |
-| **Apple ID 安装**（推荐） | 使用你自己的 Apple ID 签名，无需电脑，也无需 DNS 描述文件 | 安装三款免费的 App Store 应用，并按照 [altload.org](https://altload.org/) 上的步骤操作。参见 [AltPair](https://github.com/mirazbakis/AltPair) |
 | **直接安装** | 最快的方式。使用共享证书，因此可能被吊销 | 在 Safari 中打开 [altload.org](https://altload.org/)，接受条款，添加 DNS 描述文件，然后点按已签名的安装 |
 | **AltStore 或 SideStore** | 你已经在使用其中之一 | [添加源](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json)并在那里获取更新 |
 | **你自己的签名工具** | 你自己为 IPA 签名 | 从[发布版本](https://github.com/mirazbakis/AltLoad/releases)下载 `AltLoad.ipa` |
 
-**2. 配对你的 iPhone。** 在 AltLoad 中打开 **工具 › 配对**，然后前往 **设置 › 隐私与安全性 › 开发者模式 › 与 AltLoad 配对**，输入验证码。
+**2. 配对你的 iPhone。** 在 iOS 27 及更高版本上，在 AltLoad 中打开 **工具 › 配对**，然后前往 **设置 › 隐私与安全性 › 开发者模式 › 与 AltLoad 配对**，输入验证码。在 iOS 17.4 至 26 上，在 **工具 › 配对** 中点按 **导入配对文件**，然后选择你在电脑上制作的文件。
 
 **3. 安装商店。** 在 WireGuard 中打开 AltLoad 隧道（AltLoad 会在 **设置 › VPN** 或“安装”标签页的 VPN 步骤中添加它），在 **安装** 标签页中选择一个商店并登录。
 
 **4. 安装更多应用（可选）。** 在“安装”标签页的 **+** 菜单中，打开 **源** 添加源并安装其中的应用，或选择 **来自“文件”的 IPA** 安装你已有的 IPA。参见 [Sources](docs/SOURCES.md)（英文）。
 
-## 功能
+## 全部功能
 
-### 安装
-- **商店：** AltStore Classic 与 Beta、SideStore 以及 SideStore + LiveContainer，可选稳定版或每夜版。还有 Husk、UTM、MeloNX 和 Madeira
+<details>
+<summary><img src="docs/assets/icons/install.svg" width="20" align="top" alt=""> <b>安装</b></summary>
+<br>
+
+- **商店：** AltStore Classic 与 Beta、SideStore 以及 SideStore + LiveContainer，可选稳定版或每夜版。另有 Husk、UTM、MeloNX 和 Madeira
 - **你自己的 IPA：** 来自“文件”、链接或其他应用的共享菜单。它们会自动获得提高内存上限
-- **源：** 添加 AltStore、ESign、Scarlet 以及普通的应用列表。应用页面包含截图、权限、更新说明和旧版本
-- **新闻：** 在一个页面查看各个源发布的消息
-- **安装前检查：** 将大小、版本、Bundle ID 和 SHA-256 与源进行比对，并查看应用可能请求的权限
+- **源：** 添加 AltStore、ESign、Scarlet 以及普通应用列表。应用页面包含截图、权限、更新说明和旧版本
+- **新闻：** 在一个页面查看你的源发布的内容
+- **安装前检查：** 将大小、版本、Bundle ID 和 SHA-256 与源进行比对，并显示应用可能请求的权限
+- **历史记录：** 你安装过的每个版本，以及返回它的方式
 - **队列：** 选择多个应用，依次安装
-- **朋友的 iPhone：** 在 iOS 27 上与另一台 iPhone 配对，用你的手机给它安装
+- **朋友的 iPhone：** 在 iOS 27 上与另一部 iPhone 配对，并从你的 iPhone 为其安装商店或你自己的 IPA
+- **在灵动岛中：** 显示安装进度，以及何时需要你操作。你使用其他应用时也会继续进行
+- **提前告知无法运行的情况：** 需要更新 iOS 或更多空间的应用，会在签名前停止
 
-### 自定义
-- **改成你想要的样子：** 更改 IPA 的名称、图标、Bundle ID、版本、Info.plist 和权限，或强制开启或关闭 Liquid Glass
-- **插件：** 添加 `.dylib`、`.deb` 和 `.zip` 插件，并去掉不需要的部分
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/customize.svg" width="20" align="top" alt=""> <b>自定义</b></summary>
+<br>
+
+- **按你的喜好定制：** 更改 IPA 的名称、图标、Bundle ID、版本、Info.plist 和权限，或强制开启或关闭 Liquid Glass
+- **插件：** 添加 `.dylib`、`.deb` 和 `.zip` 插件、框架与扩展，并去掉不需要的部分
+- **URL 方案：** 添加你自己的方案，以区分同一应用的两个副本
 - **查看内部：** IPA 的文件、Info.plist、权限和库
 - **导出：** 将修改后或签名后的应用保存为 IPA
+- **商店同样适用：** SideStore、AltStore 等会在每次更新时保留你的更改
 
-### 刷新
-- **原地续期：** 几秒换上新的描述文件，无需重新安装
-- **AltLoad 也一样：** 用你自己的 Apple ID 签名后，它会像其他应用一样刷新和更新自己
-- **自动刷新：** 在应用过期前续期，并为被吊销的应用重新签名，前提是已开启隧道且已保存密码
-- **全部刷新**、刷新历史，以及应用过期前的提醒
-- **小组件：** 在主屏幕和锁定屏幕上显示应用剩余天数。适用于用你自己的 Apple ID 签名的 AltLoad
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/refresh.svg" width="20" align="top" alt=""> <b>刷新</b></summary>
+<br>
+
+- **原地续期：** 几秒钟换上新的描述文件，无需重新安装
+- **AltLoad 也是：** 用你的 Apple ID 签名后，它会像其他应用一样自行刷新和更新
+- **自动刷新：** 在应用过期前续期，并为被吊销的应用重新签名，前提是已开启隧道并保存了密码
+- **备注：** 为应用写一句说明，显示在应用名称下方
+- **每个应用的进度**，在刷新时直接显示在列表中
+- **跳过不需要的更新**，直到出现更新的版本
+- **全部刷新、全部更新**、刷新历史，以及应用过期前或有更新时的通知
+- **小组件：** 在主屏幕和锁定屏幕上显示应用剩余天数。适用于用你的 Apple ID 签名的 AltLoad
 - **iPhone 上的 AltServer：** AltStore 像查找电脑一样查找 AltLoad
 
-### 你的应用及其数据
-- **App 数据备份：** 保存应用数据、恢复数据，或以 `.zip` 形式转移
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/data.svg" width="20" align="top" alt=""> <b>你的应用及其数据</b></summary>
+<br>
+
+- **应用数据备份：** 保存应用数据、恢复数据，或以 `.zip` 形式迁移
 - **停用与激活：** 腾出免费 Apple ID 的 3 个名额之一，之后可带着数据把应用装回来
-- **配对文件：** 将此 iPhone 的配对文件放入 SideStore、StikDebug 及其他应用中
+- **配对文件：** 将此 iPhone 的配对文件放入 SideStore、StikDebug 及其他应用
 
-### 签名与你的 Apple ID
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/signing.svg" width="20" align="top" alt=""> <b>签名与你的 Apple ID</b></summary>
+<br>
+
 - **开发者门户：** 查看并管理证书、App ID、设备、App 群组和描述文件
-- **多个 Apple ID 和团队：** 每个应用都会记住签名它的那一个
-- **你已有的证书：** 使用 SideStore、AltStore 或电脑工具的证书签名，而不是吊销它
-- **导出：**受密码保护的 `.p12` 和你的 `.mobileprovision`
-- **权限：** 按应用设置功能，提供模拟器和网络工具的预设
+- **多个 Apple ID 与团队：** 每个应用都会记住签名它的那一个
+- **你已有的证书：** 使用 SideStore、AltStore 或电脑工具中的证书签名，无需吊销
+- **导出：** 受密码保护的 `.p12` 和你的 `.mobileprovision`
+- **权限：** 为每个应用设置功能，并提供模拟器和网络工具的预设
 
-### JIT、位置和快捷指令
-- **JIT：** 可从“工具”、快捷指令、Siri、主屏幕或链接启动，包括 `stikjit://`。可固定常用应用并运行脚本
-- **位置：** 模拟某个地点、保存收藏、规划前往图钉的路线，并播放来自 GPX、KML、GeoJSON、CSV 和文本文件的路线
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/jit.svg" width="20" align="top" alt=""> <b>JIT、位置与快捷指令</b></summary>
+<br>
+
+- **JIT：** 可从“工具”、快捷指令、Siri、主屏幕或链接启动，包括 `stikjit://`。LiveContainer 再次打开自身时会跟随。可固定应用并运行脚本
+- **位置：** 模拟某个地点、保存收藏、规划多站点路线、暂停、选择结束方式，并播放来自 GPX、KML、GeoJSON、CSV 和文本文件的路线。可在一段时间后自动停止
 - **快捷指令：** 刷新、安装、设置位置、检查 VPN、放置配对文件、修复 SideStore 登录等
 - **链接：** `altload://install?url=…`、`altload://source?url=…`、`altload://refresh`、`altload://portal`、`altload://jit` 等
 
-### 设置与帮助
-- **在 iPhone 上配对：** 在 iOS 27 上，输入灵动岛显示的验证码即可。无需电脑
-- **修复连接：** 检查网络、VPN、配对、开发者模式、Apple ID 和 anisette 服务器，并帮助修复问题
-- **错误帮助和连接详情：** 错误是什么意思，以及 AltLoad 在你的网络上看到了什么
-- **移动数据（测试版）：** 没有 Wi-Fi 时，通过飞行模式或两个快捷指令连接
-- **备份与恢复：** 将设置和源保存到文件，不含密码和密钥。单独的加锁账户文件可将你的 Apple ID 转移到另一台 iPhone
-- **日志：** 拷贝报告，或打开一个已填好内容的 GitHub 问题反馈。邮箱会被遮蔽，密码从不记录
+</details>
 
-**语言：** 阿拉伯语、孟加拉语、中文（简体和繁体）、荷兰语、英语、法语、德语、希腊语、印地语、印度尼西亚语、意大利语、日语、韩语、波兰语、葡萄牙语（巴西）、罗马尼亚语、俄语、西班牙语、瑞典语、泰米尔语、泰语、土耳其语、乌克兰语、越南语、马来语、波斯语、希伯来语、乌尔都语、菲律宾语、阿塞拜疆语、哈萨克语、泰卢固语、马拉地语、乌兹别克语、古吉拉特语、丹麦语、挪威语、芬兰语、冰岛语、捷克语、匈牙利语、卡纳达语、马拉雅拉姆语和斯瓦希里语。
+<details>
+<summary><img src="docs/assets/icons/help.svg" width="20" align="top" alt=""> <b>设置与帮助</b></summary>
+<br>
+
+- **在 iPhone 上配对：** 在 iOS 27 上，输入灵动岛中显示的代码即可。无需电脑
+- **修复连接：** 检查网络、VPN、配对、开发者模式、Apple ID 和 anisette 服务器，并帮助修复存在的问题
+- **实时日志：** 应用运行时写入的内容，可针对单个或所有应用
+- **此 iPhone：** 电池健康度与充电次数、可用空间和重新启动
+- **家中无需 VPN：** 适用于已设置为将 10.7.0.1 回传至 iPhone 的路由器
+- **崩溃报告：** 你的哪些应用崩溃了、用简明语言说明原因，以及可分享给开发者的报告
+- **错误帮助与连接详情：** 错误的含义，以及 AltLoad 在你的网络中看到的内容
+- **无需 VPN（测试版）：** 仅适用于在电脑上制作的配对文件，例如使用 iloader 制作的。AltLoad 随后会自动通过 Wi-Fi 或个人热点连接。如果你是在 AltLoad 中自行配对的，仍然需要 VPN
+- **服务器状态：** 当前有哪些 anisette 服务器响应，以及响应速度
+- **外观：** AltLoad 的颜色和声音
+- **移动数据（测试版）：** 没有 Wi-Fi 时，通过飞行模式或两个快捷指令连接
+- **备份与恢复：** 将设置和源保存到文件中；只有在你开启该选项时才包含 Apple ID 密码，文件使用你选择的密码加锁。单独的加锁账户文件可将你的 Apple ID 转移到另一台 iPhone
+- **日志：** 复制报告，或打开一个已填好内容的 GitHub 问题。邮箱会被遮蔽，密码从不记录在日志中
+
+</details>
 
 ## 故障排除
 

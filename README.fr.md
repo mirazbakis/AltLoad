@@ -23,33 +23,49 @@
 > [!CAUTION]
 > **[altload.org](https://altload.org/) et ce dépôt sont les seules sources officielles.** AltLoad est gratuit et traite le mot de passe de votre identifiant Apple et vos données de jumelage : une copie provenant d'ailleurs pourrait être modifiée pour les voler. Vous en avez déjà utilisé une ? Supprimez-la et changez le mot de passe de votre identifiant Apple sur [account.apple.com](https://account.apple.com).
 
-## Pourquoi AltLoad
+## Tout sur votre iPhone
 
-**Votre iPhone fait tout.** Jumeler, signer, installer, renouveler et activer le JIT dans une seule app, avec votre propre certificat.
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/install.svg" width="56" alt=""><br><b>Installez n'importe quelle app</b><br><sub>Magasins, émulateurs, sources, liens et vos propres IPA, un par un ou en file d'attente</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/friend.svg" width="56" alt=""><br><b>Les iPhone de vos amis aussi</b><br><sub>Jumelez l'iPhone d'un ami sous iOS 27 et installez-y un magasin ou une IPA, directement depuis le vôtre</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/refresh.svg" width="56" alt=""><br><b>Actualisez en quelques secondes</b><br><sub>Un nouveau profil en place, sans réinstallation. Automatiquement, avant l'expiration des apps</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/signing.svg" width="56" alt=""><br><b>Votre propre certificat</b><br><sub>Signé avec votre identifiant Apple, gratuit ou payant. Personne d'autre ne peut le révoquer pour tout le monde</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/customize.svg" width="56" alt=""><br><b>Faites-la vôtre</b><br><sub>Nom, icône, tweaks, identifiant de bundle, droits et plus, conservés à chaque mise à jour</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/jit.svg" width="56" alt=""><br><b>JIT intégré</b><br><sub>D'un geste, avec Siri ou depuis l'écran d'accueil, avec scripts et prise en charge de LiveContainer</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/data.svg" width="56" alt=""><br><b>Gardez vos données</b><br><sub>Sauvegardez une app, ou retirez-la de l'iPhone et retrouvez-la telle que vous l'aviez laissée</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/location.svg" width="56" alt=""><br><b>Réglez votre position</b><br><sub>Lieux, itinéraires à plusieurs étapes et fichiers GPX, KML ou GeoJSON</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/history.svg" width="56" alt=""><br><b>Revenez à une version précédente</b><br><sub>Chaque version installée, à un geste, tant qu'AltLoad ou une source la propose encore</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/shortcuts.svg" width="56" alt=""><br><b>Automatisez</b><br><sub>31 actions Raccourcis, Siri, liens, widgets et rappels</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/help.svg" width="56" alt=""><br><b>Sachez ce qui s'est mal passé</b><br><sub>Un bouton vérifie votre configuration, et les rapports de plantage expliquent simplement pourquoi une app s'est fermée</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/logs.svg" width="56" alt=""><br><b>Suivez une app en direct</b><br><sub>Lisez ce qu'une app écrit dans le journal pendant que vous l'utilisez, puis filtrez-le et partagez-le</sub></td>
+</tr>
+</table>
 
-- **Votre certificat, celui de personne d'autre.** Les apps sont signées avec votre propre identifiant Apple, gratuit ou payant : personne ne peut les révoquer pour tout le monde d'un coup
-- **Renouvellement en quelques secondes.** AltLoad renouvelle le profil d'une app sur place au lieu de la retélécharger et réinstaller, et il peut aussi se renouveler lui-même
-- **Toutes les apps, pas seulement les stores.** Installez des IPA depuis Fichiers, des liens et des sources, et changez d'abord leur nom, leur icône, leurs tweaks et plus
-- **Voyez ce que vous installez.** AltLoad compare une app avec ce qu'annonce sa source, montre ce qu'elle peut utiliser et vous laisse voir l'intérieur
-- **JIT intégré.** D'un geste, avec Siri ou depuis l'écran d'accueil, avec des scripts
-- **Vos données restent les vôtres.** Sauvegardez les données d'une app, ou retirez-la de l'iPhone et retrouvez-la là où vous l'aviez laissée
-- **Tout un portail développeur.** Certificats, identifiants d'app, appareils, groupes d'apps et profils, gérés depuis votre iPhone
-- **Automatisez.** 31 actions Raccourcis, actualisation automatique, rappels et widgets
-- **De l'aide quand quelque chose cloche.** Un bouton vérifie toute votre configuration, et les erreurs sont accompagnées de leur sens et de la marche à suivre
-- **Installez-le aussi vous-même.** [altpair](https://github.com/mirazbakis/AltPair) met AltLoad sur votre iPhone en une commande, avec votre identifiant Apple et un guide pas à pas
-- **80 langues**, gratuit et sans publicité
+## Votre iPhone suffit
 
-## Ce qu'il fait
+**Jumelez-le une fois, connectez-vous une fois, et AltLoad s'occupe du reste.** Il signe les apps avec votre propre identifiant Apple, les installe et peut les renouveler seul avant leur expiration. Pas de câble, pas d'attente devant un ordinateur, pas de certificat qui cesse de fonctionner du jour au lendemain.
 
-L'installation hors App Store (sideloading) demande en général soit un ordinateur qui signe vos apps et les renouvelle tous les 7 jours, soit un certificat partagé qu'Apple peut révoquer à tout moment. AltLoad fait le travail de l'ordinateur directement sur l'iPhone : il jumelle le téléphone avec lui-même, signe le store avec votre propre identifiant Apple, l'installe, puis agit comme AltServer sur le même appareil afin qu'AltStore puisse se renouveler. Il fonctionne avec un identifiant Apple gratuit, et votre mot de passe n'est transmis qu'à Apple.
+<table>
+<tr>
+<td width="25%" align="center"><b>0</b><br><sub>ordinateur nécessaire sous iOS 27</sub></td>
+<td width="25%" align="center"><b>Secondes</b><br><sub>pour actualiser une app, sans réinstallation</sub></td>
+<td width="25%" align="center"><b>31</b><br><sub>actions Raccourcis pour tout automatiser</sub></td>
+<td width="25%" align="center"><b>80</b><br><sub>langues</sub></td>
+</tr>
+</table>
 
-| | Avec un ordinateur | Avec un certificat partagé | Avec AltLoad |
-| :-- | :-- | :-- | :-- |
-| Nécessite un ordinateur | Oui, pour l'installation et chaque renouvellement | Généralement seulement pour la configuration | Non sous iOS 27. Un fichier de jumelage sous iOS 17.4 à 26 |
-| Peut être révoqué sans préavis | Non | Oui, par Apple ou par le propriétaire du certificat | Non. Le certificat vous appartient |
-| Renouvellement hebdomadaire | Ordinateur sur le même réseau | Non lié à votre identifiant Apple | Sur l'iPhone |
-| JIT | Nécessite un outil sur ordinateur | Ne fait pas partie du certificat | Intégré |
-| Coût | L'identifiant Apple gratuit suffit | Fixé par celui qui gère le certificat | Gratuit |
+- **Pour vos amis aussi.** Installez des apps sur l'iPhone d'un ami depuis le vôtre. Eux non plus n'ont pas besoin d'ordinateur
+- **Fonctionne avec un identifiant Apple gratuit.** Un identifiant Apple payant fonctionne aussi, et ses apps durent bien plus longtemps
+- **Tout dans une seule app.** Magasins, vos propres IPA, tweaks, JIT, sauvegardes et un portail développeur
+- **Compatible avec AltStore.** AltLoad est aussi un AltServer, donc AltStore peut actualiser sans ordinateur
+- **Gratuit, sans publicité.** Votre mot de passe ne va qu'à Apple
 
 ## Prérequis
 
@@ -75,69 +91,116 @@ Vous avez aussi besoin de :
 
 | Méthode | Idéal pour | Comment |
 | :-- | :-- | :-- |
-| **Installation avec identifiant Apple** (recommandée) | Signer avec votre propre identifiant Apple, sans ordinateur et sans profil DNS | Installez trois apps gratuites de l'App Store et suivez les étapes sur [altload.org](https://altload.org/). Voir [AltPair](https://github.com/mirazbakis/AltPair) |
 | **Installation directe** | La méthode la plus rapide. Utilise un certificat partagé, donc révocable | Ouvrez [altload.org](https://altload.org/) dans Safari, acceptez les Conditions, ajoutez le profil DNS et touchez une installation signée |
 | **AltStore ou SideStore** | Vous en utilisez déjà un | [Ajoutez la source](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) et recevez les mises à jour depuis là |
 | **Votre propre outil de signature** | Vous signez vous-même les IPA | Téléchargez `AltLoad.ipa` depuis les [Versions](https://github.com/mirazbakis/AltLoad/releases) |
 
-**2. Jumeler votre iPhone.** Dans AltLoad, ouvrez **Outils › Jumeler**, puis allez dans **Réglages › Confidentialité et sécurité › Mode développeur › Jumeler avec AltLoad** et saisissez le code.
+**2. Jumeler votre iPhone.** Sous iOS 27 et versions ultérieures, ouvrez dans AltLoad **Outils › Jumeler**, puis allez dans **Réglages › Confidentialité et sécurité › Mode développeur › Jumeler avec AltLoad** et saisissez le code. Sous iOS 17.4 à 26, touchez **Importer un fichier de jumelage** dans **Outils › Jumeler** et choisissez le fichier créé sur un ordinateur.
 
 **3. Installer un store.** Activez le tunnel AltLoad dans WireGuard (AltLoad l'ajoute depuis **Réglages › VPN** ou depuis l'étape VPN de l'onglet Installer), choisissez un store dans l'onglet **Installer** et connectez-vous.
 
 **4. Installer d'autres apps (facultatif).** Dans le menu **+** de l'onglet Installer, ouvrez **Sources** pour ajouter une source et installer ses apps, ou choisissez **IPA depuis Fichiers** pour un IPA que vous avez déjà. Voir [Sources](docs/SOURCES.md) (en anglais).
 
-## Fonctionnalités
+## Toutes les fonctionnalités
 
-### Installer
-- **Stores :** AltStore Classic et Beta, SideStore et SideStore + LiveContainer, stable ou nightly. Aussi Husk, UTM, MeloNX et Madeira
+<details>
+<summary><img src="docs/assets/icons/install.svg" width="20" align="top" alt=""> <b>Installer</b></summary>
+<br>
+
+- **Magasins :** AltStore Classic et Beta, SideStore et SideStore + LiveContainer, stable ou nightly. Aussi Husk, UTM, MeloNX et Madeira
 - **Vos propres IPA :** depuis Fichiers, un lien ou le menu de partage d'une autre app. Elles reçoivent d'office la limite de mémoire augmentée
 - **Sources :** ajoutez des sources AltStore, ESign, Scarlet et de simples listes d'apps. Les pages d'app ont des captures d'écran, les autorisations, les notes de version et les anciennes versions
 - **Actualités :** les publications de vos sources sur une seule page
 - **Vérifications avant l'installation :** taille, version, identifiant de bundle et SHA-256 comparés avec la source, et ce que l'app peut demander
+- **Historique :** chaque version installée, et un moyen d'y revenir
 - **File d'attente :** choisissez plusieurs apps et installez-les l'une après l'autre
-- **L'iPhone d'un ami :** jumelez un autre iPhone sous iOS 27 et installez dessus depuis le vôtre
+- **L'iPhone d'un ami :** jumelez un autre iPhone sous iOS 27 et installez-y un magasin ou votre propre IPA depuis le vôtre
+- **Dans la Dynamic Island :** l'avancement d'une installation, et quand elle a besoin de vous. Elle continue pendant que vous utilisez une autre app
+- **Signale tout de suite ce qui ne peut pas fonctionner :** une app qui demande un iOS plus récent ou plus d'espace s'arrête avant d'être signée
 
-### Personnaliser
-- **Faites-la vôtre :** changez le nom, l'icône, l'identifiant de bundle, la version, l'Info.plist et les droits d'une IPA, ou forcez l'activation ou la désactivation de Liquid Glass
-- **Tweaks :** ajoutez des tweaks `.dylib`, `.deb` et `.zip`, et retirez les parties dont vous n'avez pas besoin
-- **Voir l'intérieur :** les fichiers, l'Info.plist, les droits et les bibliothèques d'une IPA
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/customize.svg" width="20" align="top" alt=""> <b>Personnaliser</b></summary>
+<br>
+
+- **Faites-la vôtre :** changez le nom, l'icône, l'identifiant de bundle, la version, l'Info.plist et les droits d'une IPA, ou forcez Liquid Glass activé ou désactivé
+- **Tweaks :** ajoutez des tweaks `.dylib`, `.deb` et `.zip`, des frameworks et des extensions, et retirez les parties dont vous n'avez pas besoin
+- **Schémas d'URL :** ajoutez les vôtres pour distinguer deux copies d'une app
+- **Voir à l'intérieur :** les fichiers d'une IPA, son Info.plist, ses droits et ses bibliothèques
 - **Exporter :** enregistrez l'app modifiée, ou signée, sous forme d'IPA
+- **Aussi pour les magasins :** SideStore, AltStore et les autres conservent vos modifications à chaque mise à jour
 
-### Actualiser
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/refresh.svg" width="20" align="top" alt=""> <b>Actualiser</b></summary>
+<br>
+
 - **Renouvellement sur place :** un nouveau profil en quelques secondes, sans réinstallation
-- **AltLoad aussi :** signé avec votre propre identifiant Apple, il s'actualise et se met à jour comme n'importe quelle app
+- **AltLoad aussi :** signé avec votre identifiant Apple, il s'actualise et se met à jour comme n'importe quelle app
 - **Actualisation automatique :** renouvelle les apps avant leur expiration et re-signe celles qui ont été révoquées, avec le tunnel activé et le mot de passe enregistré
-- **Tout actualiser**, un historique des actualisations et des rappels avant l'expiration d'une app
-- **Widgets :** les jours qu'il reste à vos apps, sur l'écran d'accueil et l'écran verrouillé. Pour un AltLoad signé avec votre propre identifiant Apple
+- **Notes :** écrivez une ligne sur une app, affichée sous son nom
+- **Progression pour chaque app** pendant son actualisation, directement dans la liste
+- **Ignorez une mise à jour** dont vous ne voulez pas, jusqu'à la suivante
+- **Tout actualiser, Tout mettre à jour**, un historique des actualisations et des notifications avant l'expiration d'une app ou lorsqu'une mise à jour est disponible
+- **Widgets :** les jours restants à vos apps, sur l'écran d'accueil et l'écran verrouillé. Pour un AltLoad signé avec votre propre identifiant Apple
 - **AltServer sur votre iPhone :** AltStore trouve AltLoad comme il trouve un ordinateur
 
-### Vos apps et leurs données
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/data.svg" width="20" align="top" alt=""> <b>Vos apps et leurs données</b></summary>
+<br>
+
 - **Sauvegardes des données d'app :** enregistrez les données d'une app, restaurez-les ou déplacez-les en `.zip`
 - **Désactiver et activer :** libérez l'une des 3 places d'un identifiant Apple gratuit et retrouvez l'app plus tard avec ses données
 - **Fichiers de jumelage :** placez le fichier de jumelage de cet iPhone dans SideStore, StikDebug et d'autres apps
 
-### Signature et identifiant Apple
-- **Portail développeur :** consultez et gérez certificats, identifiants d'app, appareils, groupes d'apps et profils
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/signing.svg" width="20" align="top" alt=""> <b>Signature et identifiant Apple</b></summary>
+<br>
+
+- **Portail développeur :** consultez et gérez certificats, App IDs, appareils, groupes d'apps et profils
 - **Plusieurs identifiants Apple et équipes :** chaque app mémorise celui qui l'a signée
-- **Les certificats que vous avez déjà :** signez avec celui de SideStore, d'AltStore ou d'un outil d'ordinateur au lieu de le révoquer
+- **Vos certificats existants :** signez avec celui de SideStore, AltStore ou d'un outil sur ordinateur au lieu de le révoquer
 - **Exportation :** un `.p12` protégé par mot de passe et votre `.mobileprovision`
 - **Droits :** capacités par app, avec des préréglages pour les émulateurs et les outils réseau
 
-### JIT, position et Raccourcis
-- **JIT :** depuis Outils, Raccourcis, Siri, l'écran d'accueil ou un lien, `stikjit://` compris. Épinglez vos apps et exécutez des scripts
-- **Position :** simulez un lieu, enregistrez des favoris, tracez un itinéraire vers un repère et rejouez des itinéraires à partir de fichiers GPX, KML, GeoJSON, CSV et texte
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/jit.svg" width="20" align="top" alt=""> <b>JIT, position et Raccourcis</b></summary>
+<br>
+
+- **JIT :** depuis Outils, Raccourcis, Siri, l'écran d'accueil ou un lien, `stikjit://` compris. Il suit LiveContainer quand celui-ci se rouvre tout seul. Épinglez vos apps et exécutez des scripts
+- **Position :** simulez un lieu, enregistrez des favoris, tracez un itinéraire à plusieurs étapes, mettez-le en pause, choisissez sa fin et lisez des itinéraires issus de fichiers GPX, KML, GeoJSON, CSV et texte. Il peut s'arrêter tout seul après un moment
 - **Raccourcis :** actualiser, installer, définir la position, vérifier le VPN, placer les fichiers de jumelage, réparer la connexion de SideStore et plus
 - **Liens :** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://portal`, `altload://jit` et plus
 
-### Configuration et aide
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/help.svg" width="20" align="top" alt=""> <b>Configuration et aide</b></summary>
+<br>
+
 - **Jumeler sur l'iPhone :** sous iOS 27, saisissez un code depuis la Dynamic Island. Sans ordinateur
 - **Réparer ma connexion :** vérifie internet, le VPN, le jumelage, le Mode développeur, l'identifiant Apple et le serveur anisette, et aide à réparer ce qui ne va pas
-- **Aide sur les erreurs et détails de la connexion :** ce que signifie une erreur, et ce qu'AltLoad voit sur votre réseau
+- **Journaux en direct :** ce qu'une app écrit pendant son exécution, pour une app ou pour toutes
+- **Cet iPhone :** santé de la batterie et cycles de charge, espace libre et redémarrage
+- **Sans VPN à la maison :** pour les routeurs configurés pour renvoyer 10.7.0.1 vers l'iPhone
+- **Rapports de plantage :** quelles apps ont planté, pourquoi en termes simples, et le rapport à transmettre à leur développeur
+- **Aide sur les erreurs et détails de connexion :** ce que signifie une erreur, et ce qu'AltLoad voit sur votre réseau
+- **Sans VPN (bêta) :** uniquement pour les fichiers de jumelage créés sur un ordinateur, par exemple avec iloader. AltLoad se connecte alors seul par Wi-Fi ou Partage de connexion. Si vous avez jumelé dans AltLoad lui-même, le VPN reste nécessaire
+- **État du serveur :** quels serveurs anisette répondent en ce moment, et à quelle vitesse
+- **Apparence :** couleurs et sons d'AltLoad
 - **Données mobiles (bêta) :** connectez-vous avec le mode Avion ou deux Raccourcis quand il n'y a pas de Wi-Fi
-- **Sauvegarde et restauration :** vos réglages et sources dans un fichier, sans mots de passe ni clés. Un fichier de compte séparé et verrouillé transfère vos identifiants Apple vers un autre iPhone
+- **Sauvegarde et restauration :** vos réglages et sources dans un fichier, avec vos mots de passe d'identifiant Apple seulement si vous l'activez, verrouillé par un mot de passe de votre choix. Un fichier de compte séparé et verrouillé transfère vos identifiants Apple vers un autre iPhone
 - **Journaux :** copiez un rapport ou ouvrez un ticket GitHub prérempli. Les adresses e-mail sont masquées et les mots de passe ne sont jamais journalisés
 
-**Langues :** arabe, bengali, chinois (simplifié et traditionnel), néerlandais, anglais, français, allemand, grec, hindi, indonésien, italien, japonais, coréen, polonais, portugais (Brésil), roumain, russe, espagnol, suédois, tamoul, thaï, turc, ukrainien, vietnamien, malais, persan, hébreu, ourdou, filipino, azerbaïdjanais, kazakh, télougou, marathi, ouzbek, gujarati, danois, norvégien, finnois, islandais, tchèque, hongrois, kannada, malayalam et swahili.
+</details>
 
 ## Dépannage
 

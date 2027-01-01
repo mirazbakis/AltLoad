@@ -23,33 +23,49 @@
 > [!CAUTION]
 > **altload.org** ve bu depo tek resmî kaynaklardır. AltLoad ücretsizdir ve Apple ID parolanızı ile eşleştirme verilerinizi işler; bu yüzden başka bir yerden alınan kopya bunları çalmak için değiştirilmiş olabilir. Birini kullandınız mı? Silin ve Apple ID parolanızı [account.apple.com](https://account.apple.com) adresinden değiştirin.
 
-## Neden AltLoad
+## Her şey iPhone'unuzda
 
-**Her şeyi iPhone'unuz yapar.** Tek uygulamada, kendi sertifikanızla eşleştirin, imzalayın, yükleyin, yenileyin ve JIT'i açın.
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/install.svg" width="56" alt=""><br><b>Her şeyi yükleyin</b><br><sub>Mağazalar, emülatörler, kaynaklar, bağlantılar ve kendi IPA'larınız; tek tek ya da bir kuyrukta</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/friend.svg" width="56" alt=""><br><b>Arkadaşlarınızın iPhone'ları da</b><br><sub>iOS 27'de bir arkadaşın iPhone'unu eşleştirin ve doğrudan sizin iPhone'unuzdan ona bir mağaza ya da IPA yükleyin</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/refresh.svg" width="56" alt=""><br><b>Saniyeler içinde yenileyin</b><br><sub>Yeniden yüklemeden, yerinde yeni bir profil. Uygulamaların süresi dolmadan, kendiliğinden</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/signing.svg" width="56" alt=""><br><b>Kendi sertifikanız</b><br><sub>Ücretsiz ya da ücretli kendi Apple ID'nizle imzalanır. Kimse bunu herkes için iptal edemez</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/customize.svg" width="56" alt=""><br><b>Kendinize göre yapın</b><br><sub>Ad, simge, tweak'ler, paket kimliği, yetkiler ve daha fazlası; her güncellemede korunur</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/jit.svg" width="56" alt=""><br><b>Yerleşik JIT</b><br><sub>Tek dokunuş, Siri ya da Ana Ekran; betik ve LiveContainer desteğiyle</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/data.svg" width="56" alt=""><br><b>Verilerinizi koruyun</b><br><sub>Bir uygulamayı yedekleyin ya da iPhone'dan kaldırıp bıraktığınız gibi geri getirin</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/location.svg" width="56" alt=""><br><b>Konumunuzu ayarlayın</b><br><sub>Yerler, birden çok duraklı rotalar ve GPX, KML ya da GeoJSON dosyaları</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/history.svg" width="56" alt=""><br><b>Eski bir sürüme dönün</b><br><sub>Yüklediğiniz her sürüm tek dokunuş uzakta, AltLoad'da ya da bir kaynakta bulunduğu sürece</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/shortcuts.svg" width="56" alt=""><br><b>Otomatikleştirin</b><br><sub>31 Kestirmeler eylemi, Siri, bağlantılar, araç takımları ve anımsatıcılar</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/help.svg" width="56" alt=""><br><b>Neyin ters gittiğini öğrenin</b><br><sub>Tek düğme kurulumunuzu denetler; çökme raporları bir uygulamanın neden kapandığını sade bir dille anlatır</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/logs.svg" width="56" alt=""><br><b>Bir uygulamayı canlı izleyin</b><br><sub>Kullanırken bir uygulamanın günlüğe ne yazdığını okuyun, ardından süzün ve paylaşın</sub></td>
+</tr>
+</table>
 
-- **Sertifika sizin, başkasının değil.** Uygulamalar ücretsiz ya da ücretli kendi Apple ID'nizle imzalanır; kimse onları herkes için bir anda iptal edemez
-- **Saniyeler içinde yenileme.** AltLoad uygulamayı indirip yeniden yüklemek yerine profilini yerinde yeniler, kendisini de yenileyebilir
-- **Yalnızca mağazalar değil, her uygulama.** Dosyalar'dan, bağlantılardan ve kaynaklardan IPA yükleyin; önce adını, simgesini, tweak'lerini ve daha fazlasını değiştirin
-- **Ne yüklediğinizi görün.** AltLoad uygulamayı kaynağının söyledikleriyle karşılaştırır, neleri kullanabileceğini gösterir ve içine bakmanızı sağlar
-- **JIT yerleşik.** Tek dokunuş, Siri veya Ana Ekran; betik desteğiyle
-- **Verileriniz sizde kalır.** Bir uygulamanın verilerini yedekleyin ya da uygulamayı iPhone'dan kaldırıp bıraktığınız haliyle geri getirin
-- **Eksiksiz bir geliştirici portalı.** Sertifikalar, App ID'ler, aygıtlar, uygulama grupları ve profiller iPhone'unuzdan yönetilir
-- **Otomatikleştirin.** 31 Kestirmeler eylemi, otomatik yenileme, anımsatıcılar ve araç takımları
-- **Bir sorun çıktığında yardım eder.** Tek düğme tüm kurulumunuzu kontrol eder; hatalar ne anlama geldikleri ve ne yapılacağıyla birlikte gelir
-- **Kendiniz de yükleyin.** [altpair](https://github.com/mirazbakis/AltPair) tek komutla ve kendi Apple ID'nizle AltLoad'u iPhone'unuza yükler, adım adım gösterir
-- **80 dil**, ücretsiz ve reklamsız
+## iPhone'unuz yeter
 
-## Ne yapar
+**Bir kez eşleştirin, bir kez giriş yapın; gerisini AltLoad halleder.** Uygulamaları kendi Apple ID'nizle imzalar, yükler ve süreleri dolmadan kendiliğinden yenileyebilir. Kablo yok, bilgisayar beklemek yok, bir gecede çalışmayı bırakan sertifika yok.
 
-Yan yükleme genellikle ya uygulamalarınızı imzalayıp her 7 günde bir yenileyen bir bilgisayar ya da Apple'ın istediği zaman iptal edebileceği ortak bir sertifika gerektirir. AltLoad bilgisayarın işini iPhone'da yapar: telefonu kendisiyle eşleştirir, mağazayı kendi Apple ID'nizle imzalar, yükler ve ardından aynı aygıtta AltServer görevi görür; böylece AltStore yenileme yapabilir. Ücretsiz bir Apple ID ile çalışır ve parolanız yalnızca Apple'a gider.
+<table>
+<tr>
+<td width="25%" align="center"><b>0</b><br><sub>iOS 27'de gereken bilgisayar</sub></td>
+<td width="25%" align="center"><b>Saniyeler</b><br><sub>içinde uygulama yenileme, yeniden yüklemeden</sub></td>
+<td width="25%" align="center"><b>31</b><br><sub>Kestirmeler eylemiyle otomatikleştirin</sub></td>
+<td width="25%" align="center"><b>80</b><br><sub>dil</sub></td>
+</tr>
+</table>
 
-| | Bilgisayarla | Ortak sertifikayla | AltLoad ile |
-| :-- | :-- | :-- | :-- |
-| Bilgisayar gerekir mi | Evet, yükleme ve her yenileme için | Genellikle yalnızca kurulum için | iOS 27'de hayır. iOS 17.4 ile 26'da tek bir eşleştirme dosyası |
-| Haber verilmeden iptal edilebilir mi | Hayır | Evet, Apple veya sertifikanın sahibi tarafından | Hayır. Sertifika sizin |
-| Haftalık yenileme | Aynı ağdaki bilgisayar | Apple ID'nize bağlı değil | iPhone'da |
-| JIT | Bilgisayar tarafında bir araç gerekir | Sertifikanın parçası değil | Yerleşik |
-| Maliyet | Ücretsiz Apple ID yeterli | Sertifikayı işleten kişi belirler | Ücretsiz |
+- **Arkadaşlarınız için de.** Arkadaşınızın iPhone'una sizin iPhone'unuzdan uygulama yükleyin. Onlara da bilgisayar gerekmez
+- **Ücretsiz Apple ID ile çalışır.** Ücretli olan da çalışır ve uygulamaları çok daha uzun süre kalır
+- **Her şey tek uygulamada.** Mağazalar, kendi IPA'larınız, tweak'ler, JIT, yedeklemeler ve bir geliştirici portalı
+- **AltStore ile çalışır.** AltLoad da bir AltServer'dır; bu yüzden AltStore bilgisayar olmadan yenileyebilir
+- **Ücretsiz, reklamsız.** Parolanız yalnızca Apple'a gider
 
 ## Gereksinimler
 
@@ -85,58 +101,106 @@ Ayrıca şunlar gerekir:
 
 **4. Daha fazla uygulama yükleyin (isteğe bağlı).** Yükle sekmesindeki **+** menüsünde, bir kaynak ekleyip uygulamalarını yüklemek için **Kaynaklar**'ı açın ya da elinizdeki bir IPA için **Dosyalar'dan IPA**'yı seçin. Bkz. [Kaynaklar](docs/SOURCES.md).
 
-## Özellikler
+## Tüm özellikler
 
-### Yükleme
-- **Mağazalar:** AltStore Classic ve Beta, SideStore ile SideStore + LiveContainer, kararlı veya nightly. Ayrıca Husk, UTM, MeloNX ve Madeira
+<details>
+<summary><img src="docs/assets/icons/install.svg" width="20" align="top" alt=""> <b>Yükleme</b></summary>
+<br>
+
+- **Mağazalar:** AltStore Classic ve Beta, SideStore ve SideStore + LiveContainer, kararlı ya da nightly. Ayrıca Husk, UTM, MeloNX ve Madeira
 - **Kendi IPA'larınız:** Dosyalar'dan, bir bağlantıdan ya da başka bir uygulamanın paylaşma menüsünden. Artırılmış Bellek Sınırı'nı kendiliğinden alırlar
 - **Kaynaklar:** AltStore, ESign, Scarlet ve düz uygulama listeleri ekleyin. Uygulama sayfalarında ekran görüntüleri, izinler, sürüm notları ve eski sürümler bulunur
 - **Haberler:** kaynaklarınızın gönderileri tek sayfada
 - **Yüklemeden önce kontroller:** boyut, sürüm, paket kimliği ve SHA-256 kaynakla karşılaştırılır; uygulamanın neler isteyebileceği de gösterilir
+- **Geçmiş:** yüklediğiniz her sürüm ve onlara geri dönmenin bir yolu
 - **Kuyruk:** birkaç uygulama seçip arka arkaya yükleyin
-- **Arkadaşınızın iPhone'u:** iOS 27'deki başka bir iPhone'u eşleştirin ve sizinkinden ona yükleyin
+- **Arkadaşınızın iPhone'u:** iOS 27'deki başka bir iPhone'u eşleştirin ve sizinkinden ona mağaza ya da kendi IPA'nızı yükleyin
+- **Dynamic Island'da:** yüklemenin ne kadar ilerlediği ve ne zaman sizi beklediği. Siz başka bir uygulama kullanırken de sürer
+- **Neyin çalışmayacağını önceden söyler:** daha yeni bir iOS ya da daha fazla alan isteyen uygulama, imzalanmadan önce durur
 
-### Özelleştirme
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/customize.svg" width="20" align="top" alt=""> <b>Özelleştirme</b></summary>
+<br>
+
 - **Kendinize göre yapın:** bir IPA'nın adını, simgesini, paket kimliğini, sürümünü, Info.plist dosyasını ve yetkilerini değiştirin ya da Liquid Glass'ı zorla açıp kapatın
-- **Tweak'ler:** `.dylib`, `.deb` ve `.zip` tweak'leri ekleyin, ihtiyacınız olmayan parçaları çıkarın
+- **Tweak'ler:** `.dylib`, `.deb` ve `.zip` tweak'leri, çerçeveleri ve uzantıları ekleyin; ihtiyacınız olmayan parçaları çıkarın
+- **URL şemaları:** iki kopya uygulamayı birbirinden ayırmak için kendi şemalarınızı ekleyin
 - **İçine Bak:** bir IPA'nın dosyaları, Info.plist'i, yetkileri ve kitaplıkları
 - **Dışa aktarma:** değiştirilen ya da imzalanan uygulamayı IPA olarak kaydedin
+- **Mağazalar da:** SideStore, AltStore ve diğerleri değişikliklerinizi her güncellemede korur
 
-### Yenileme
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/refresh.svg" width="20" align="top" alt=""> <b>Yenileme</b></summary>
+<br>
+
 - **Yerinde yenileme:** yeniden yüklemeden, saniyeler içinde yeni profil
 - **AltLoad da:** kendi Apple ID'nizle imzalandığında diğer uygulamalar gibi kendini yeniler ve günceller
 - **Otomatik yenileme:** tünel açık ve parola kayıtlıyken uygulamaları süresi dolmadan yeniler, iptal edilmiş olanları yeniden imzalar
-- **Tümünü Yenile**, yenileme geçmişi ve bir uygulamanın süresi dolmadan önce anımsatıcılar
+- **Notlar:** bir uygulama hakkında bir satır yazın, adının altında gösterilir
+- **Her uygulamanın ilerlemesi**, yenilenirken doğrudan listede
+- **İstemediğiniz bir güncellemeyi atlayın**, daha yenisi çıkana kadar
+- **Tümünü Yenile, Tümünü Güncelle**, yenileme geçmişi ve bir uygulamanın süresi dolmadan önce ya da güncellemesi olduğunda bildirimler
 - **Araç takımları:** uygulamalarınızın kalan gün sayısı Ana Ekran'da ve Kilit Ekranı'nda. Kendi Apple ID'nizle imzalanmış AltLoad için
 - **iPhone'unuzda AltServer:** AltStore, AltLoad'u bir bilgisayarı bulduğu gibi bulur
 
-### Uygulamalarınız ve verileri
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/data.svg" width="20" align="top" alt=""> <b>Uygulamalarınız ve verileri</b></summary>
+<br>
+
 - **Uygulama verisi yedekleri:** bir uygulamanın verilerini kaydedin, geri yükleyin ya da `.zip` olarak taşıyın
 - **Devre dışı bırakma ve etkinleştirme:** ücretsiz bir Apple ID'nin 3 yerinden birini boşaltın, uygulamayı sonra verileriyle geri alın
 - **Eşleştirme dosyaları:** bu iPhone'un eşleştirme dosyasını SideStore'a, StikDebug'a ve diğer uygulamalara yerleştirin
 
-### İmzalama ve Apple ID'niz
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/signing.svg" width="20" align="top" alt=""> <b>İmzalama ve Apple ID'niz</b></summary>
+<br>
+
 - **Geliştirici Portalı:** sertifikaları, App ID'leri, aygıtları, uygulama gruplarını ve profilleri görün ve yönetin
 - **Birden fazla Apple ID ve ekip:** her uygulama kendisini imzalayanı hatırlar
 - **Elinizdeki sertifikalar:** SideStore, AltStore veya bir bilgisayar aracının sertifikasını iptal etmek yerine onunla imzalayın
 - **Dışa aktarma:** parolayla korunan bir `.p12` ve `.mobileprovision` dosyanız
 - **Yetkiler:** uygulama başına yetenekler; emülatörler ve ağ araçları için hazır ayarlarla
 
-### JIT, konum ve Kestirmeler
-- **JIT:** Araçlar'dan, Kestirmeler'den, Siri'den, Ana Ekran'dan ya da `stikjit://` dahil bir bağlantıdan. Uygulamalarınızı sabitleyin ve betik çalıştırın
-- **Konum:** bir yeri simüle edin, favorileri kaydedin, bir iğneye rota çizin ve GPX, KML, GeoJSON, CSV ile metin dosyalarındaki rotaları oynatın
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/jit.svg" width="20" align="top" alt=""> <b>JIT, konum ve Kestirmeler</b></summary>
+<br>
+
+- **JIT:** Araçlar'dan, Kestirmeler'den, Siri'den, Ana Ekran'dan ya da `stikjit://` dahil bir bağlantıdan. LiveContainer kendini yeniden açtığında onu izler. Uygulamalarınızı sabitleyin ve betik çalıştırın
+- **Konum:** bir yeri simüle edin, favorileri kaydedin, birden çok duraklı bir rota planlayın, duraklatın, bitişini seçin ve GPX, KML, GeoJSON, CSV ile metin dosyalarındaki rotaları oynatın. Bir süre sonra kendiliğinden durabilir
 - **Kestirmeler:** yenileme, yükleme, konum ayarlama, VPN'i kontrol etme, eşleştirme dosyalarını yerleştirme, SideStore girişini düzeltme ve daha fazlası
 - **Bağlantılar:** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://portal`, `altload://jit` ve daha fazlası
 
-### Kurulum ve yardım
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/help.svg" width="20" align="top" alt=""> <b>Kurulum ve yardım</b></summary>
+<br>
+
 - **iPhone'da eşleştirme:** iOS 27'de Dynamic Island'ınızdaki bir kodu girin. Bilgisayar yok
 - **Bağlantımı Düzelt:** interneti, VPN'i, eşleştirmeyi, Geliştirici Modu'nu, Apple ID'yi ve anisette sunucusunu kontrol eder, yanlış olanı düzeltmeye yardım eder
-- **Hata Yardımı ve Bağlantı Ayrıntıları:** bir hatanın ne anlama geldiği ve AltLoad'un ağınızda ne gördüğü
-- **Mobil veri (beta):** Wi-Fi yokken Uçak Modu veya iki Kestirme ile bağlanın
-- **Yedekleme ve Geri Yükleme:** ayarlarınız ve kaynaklarınız bir dosyada, parola ve anahtar olmadan. Ayrı, kilitli bir hesap dosyası Apple ID'lerinizi başka bir iPhone'a taşır
-- **Günlükler:** bir rapor kopyalayın ya da doldurulmuş bir GitHub issue'su açın. E-postalar maskelenir ve parolalar asla günlüğe yazılmaz
+- **Canlı Günlükler:** bir uygulamanın çalışırken yazdıkları, tek bir uygulama ya da hepsi için
+- **Bu iPhone:** pil sağlığı ve şarj döngüleri, boş alan ve yeniden başlatma
+- **Evde VPN'siz:** 10.7.0.1 adresini iPhone'a geri gönderecek şekilde ayarlanmış yönlendiriciler için
+- **Çökme Raporları:** hangi uygulamalarınızın çöktüğü, sade bir dille nedeni ve geliştiricisiyle paylaşabileceğiniz rapor
+- **Hata yardımı ve bağlantı ayrıntıları:** bir hatanın ne anlama geldiği ve AltLoad'un ağınızda ne gördüğü
+- **VPN olmadan (beta):** yalnızca bir bilgisayarda yapılmış eşleştirme dosyaları için, örneğin iloader ile. AltLoad bu durumda Wi-Fi ya da Kişisel Erişim Noktası üzerinden kendiliğinden bağlanır. AltLoad içinde kendiniz eşleştirdiyseniz VPN yine gerekir
+- **Sunucu Durumu:** şu anda hangi anisette sunucularının yanıt verdiği ve ne kadar hızlı olduğu
+- **Görünüm:** AltLoad'un rengi ve sesleri
+- **Mobil veri (beta):** Wi-Fi olmadığında Uçak Modu ya da iki Kestirme ile bağlanın
+- **Yedekleme ve geri yükleme:** ayarlarınız ve kaynaklarınız bir dosyada; Apple ID parolalarınız yalnızca bunu açarsanız eklenir ve dosya sizin seçtiğiniz bir parolayla kilitlenir. Ayrı, kilitli bir hesap dosyası Apple ID'lerinizi başka bir iPhone'a taşır
+- **Günlükler:** bir raporu kopyalayın ya da doldurulmuş bir GitHub issue'su açın. E-postalar maskelenir ve parolalar asla günlüğe yazılmaz
 
-**Diller:** Arapça, Bengalce, Çince (Basitleştirilmiş ve Geleneksel), Felemenkçe, İngilizce, Fransızca, Almanca, Yunanca, Hintçe, Endonezce, İtalyanca, Japonca, Korece, Lehçe, Portekizce (Brezilya), Rumence, Rusça, İspanyolca, İsveççe, Tamilce, Tayca, Türkçe, Ukraynaca, Vietnamca, Malayca, Farsça, İbranice, Urduca, Filipince, Azerbaycanca, Kazakça, Telugu dili, Marathi, Özbekçe, Gucaratça, Danca, Norveççe, Fince, İzlandaca, Çekçe, Macarca, Kannada dili, Malayalam dili ve Svahili.
+</details>
 
 ## Sorun giderme
 

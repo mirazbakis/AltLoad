@@ -23,33 +23,49 @@
 > [!CAUTION]
 > **altload.org**와 이 저장소만 공식 출처입니다. AltLoad는 무료이며 Apple ID 암호와 페어링 데이터를 다루므로, 다른 곳에서 받은 사본은 이를 탈취하도록 변조되었을 수 있습니다. 이미 사용했다면 삭제하고 [account.apple.com](https://account.apple.com)에서 Apple ID 암호를 변경하십시오.
 
-## AltLoad를 선택하는 이유
+## 모든 것이 iPhone에서
 
-**모든 작업을 iPhone이 합니다.** 페어링, 서명, 설치, 새로 고침, JIT까지 하나의 앱에서, 자신의 인증서로 처리합니다.
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/install.svg" width="56" alt=""><br><b>무엇이든 설치</b><br><sub>스토어, 에뮬레이터, 소스, 링크, 내 IPA를 하나씩 또는 대기열로</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/friend.svg" width="56" alt=""><br><b>친구의 iPhone도</b><br><sub>iOS 27에서 친구의 iPhone을 페어링하고, 내 iPhone에서 바로 스토어나 IPA를 설치하세요</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/refresh.svg" width="56" alt=""><br><b>몇 초 만에 새로 고침</b><br><sub>재설치 없이 그 자리에서 새 프로파일. 앱이 만료되기 전에 자동으로</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/signing.svg" width="56" alt=""><br><b>나만의 인증서</b><br><sub>무료든 유료든 내 Apple ID로 서명됩니다. 다른 누구도 모두를 대상으로 폐기할 수 없습니다</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/customize.svg" width="56" alt=""><br><b>나만의 앱으로</b><br><sub>이름, 아이콘, 트윅, 번들 ID, 권한 등을 설정하고, 업데이트해도 유지됩니다</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/jit.svg" width="56" alt=""><br><b>JIT 내장</b><br><sub>탭 한 번, Siri 또는 홈 화면에서, 스크립트와 LiveContainer 지원 포함</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/data.svg" width="56" alt=""><br><b>데이터 보존</b><br><sub>앱을 백업하거나 iPhone에서 제거했다가 그대로 되돌릴 수 있습니다</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/location.svg" width="56" alt=""><br><b>위치 설정</b><br><sub>장소, 여러 경유지가 있는 경로, GPX, KML 또는 GeoJSON 파일</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/history.svg" width="56" alt=""><br><b>이전 버전으로 되돌리기</b><br><sub>AltLoad나 소스에 남아 있는 동안, 설치했던 모든 버전을 탭 한 번으로</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/shortcuts.svg" width="56" alt=""><br><b>자동화</b><br><sub>31개의 단축어 동작, Siri, 링크, 위젯과 알림</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/help.svg" width="56" alt=""><br><b>무엇이 잘못됐는지 확인</b><br><sub>버튼 하나로 설정을 점검하고, 충돌 보고서가 앱이 닫힌 이유를 쉬운 말로 알려 줍니다</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/logs.svg" width="56" alt=""><br><b>앱을 실시간으로 보기</b><br><sub>사용하는 동안 앱이 로그에 기록하는 내용을 보고, 필터링하고 공유하세요</sub></td>
+</tr>
+</table>
 
-- **남의 인증서가 아닌 나의 인증서.** 앱은 무료든 유료든 자신의 Apple ID로 서명되므로, 누구도 모두의 앱을 한꺼번에 폐기할 수 없습니다
-- **몇 초 만에 새로 고침.** 앱을 다시 다운로드하고 설치하는 대신 프로파일을 그 자리에서 갱신하며, AltLoad 자신도 새로 고칠 수 있습니다
-- **스토어만이 아닌 모든 앱.** 파일, 링크, 소스에서 IPA를 설치하고, 그 전에 이름, 아이콘, 트윅 등을 바꿀 수 있습니다
-- **설치할 것을 미리 확인.** AltLoad는 앱을 소스의 설명과 비교하고, 앱이 사용할 수 있는 항목을 보여 주며, 내부를 살펴볼 수 있게 합니다
-- **JIT 내장.** 탭 한 번, Siri 또는 홈 화면에서 실행하며 스크립트도 지원합니다
-- **데이터는 계속 내 것.** 앱 데이터를 백업하거나, 앱을 iPhone에서 내렸다가 그 상태 그대로 다시 가져올 수 있습니다
-- **온전한 개발자 포털.** 인증서, App ID, 기기, 앱 그룹, 프로파일을 iPhone에서 관리합니다
-- **자동화.** 단축어 동작 31개, 자동 새로 고침, 알림, 위젯
-- **문제가 생기면 도와줌.** 버튼 하나로 전체 설정을 점검하고, 오류에는 그 의미와 해결 방법이 함께 나옵니다
-- **직접 설치도 가능.** [altpair](https://github.com/mirazbakis/AltPair)는 명령 한 번과 자신의 Apple ID로 AltLoad를 iPhone에 설치하며 단계별로 안내합니다
-- **80개 언어**, 무료, 광고 없음
+## iPhone만 있으면 됩니다
 
-## 기능 소개
+**한 번 페어링하고 한 번 로그인하면, 이후는 AltLoad가 처리합니다.** 내 Apple ID로 앱에 서명하고 설치하며, 만료되기 전에 스스로 새로 고칠 수 있습니다. 케이블도, 컴퓨터를 기다릴 필요도, 하룻밤 사이에 작동을 멈추는 인증서도 없습니다.
 
-사이드로딩에는 보통 앱에 서명하고 7일마다 새로 고치는 컴퓨터가 필요하거나, Apple이 언제든 폐기할 수 있는 공유 인증서가 필요합니다. AltLoad는 컴퓨터의 역할을 iPhone에서 수행합니다. iPhone을 자기 자신과 페어링하고, 자신의 Apple ID로 스토어에 서명하여 설치한 뒤, 같은 기기에서 AltServer 역할을 하여 AltStore가 새로 고칠 수 있게 합니다. 무료 Apple ID로도 동작하며, 암호는 Apple에만 전송됩니다.
+<table>
+<tr>
+<td width="25%" align="center"><b>0</b><br><sub>iOS 27에서 필요한 컴퓨터</sub></td>
+<td width="25%" align="center"><b>몇 초</b><br><sub>재설치 없이 앱을 새로 고치는 시간</sub></td>
+<td width="25%" align="center"><b>31</b><br><sub>자동화를 위한 단축어 동작</sub></td>
+<td width="25%" align="center"><b>80</b><br><sub>지원 언어</sub></td>
+</tr>
+</table>
 
-| | 컴퓨터 사용 | 공유 인증서 사용 | AltLoad 사용 |
-| :-- | :-- | :-- | :-- |
-| 컴퓨터 필요 여부 | 설치와 매번의 새로 고침에 필요 | 보통 설정할 때만 필요 | iOS 27에서는 불필요. iOS 17.4~26에서는 페어링 파일 1개 필요 |
-| 예고 없이 폐기될 수 있는지 | 아니요 | 예. Apple 또는 인증서 소유자가 폐기 가능 | 아니요. 인증서는 사용자 본인의 것입니다 |
-| 주간 새로 고침 | 같은 네트워크의 컴퓨터 | Apple ID와 무관 | iPhone에서 수행 |
-| JIT | 컴퓨터 쪽 도구 필요 | 인증서에 포함되지 않음 | 내장 |
-| 비용 | 무료 Apple ID로 가능 | 인증서 운영자가 정함 | 무료 |
+- **친구를 위해서도.** 내 iPhone에서 친구의 iPhone에 앱을 설치하세요. 친구도 컴퓨터가 필요 없습니다
+- **무료 Apple ID로 작동합니다.** 유료 Apple ID도 작동하며, 앱이 훨씬 오래 유지됩니다
+- **앱 하나에 모두.** 스토어, 내 IPA, 트윅, JIT, 백업, 개발자 포털
+- **AltStore와 함께 작동합니다.** AltLoad도 AltServer 역할을 하므로, AltStore가 컴퓨터 없이 새로 고칠 수 있습니다
+- **무료, 광고 없음.** 비밀번호는 Apple에만 전송됩니다
 
 ## 요구 사항
 
@@ -75,69 +91,116 @@
 
 | 방법 | 적합한 경우 | 방법 설명 |
 | :-- | :-- | :-- |
-| **Apple ID 설치** (권장) | 컴퓨터와 DNS 프로파일 없이 자신의 Apple ID로 서명하려는 경우 | App Store의 무료 앱 3개를 설치하고 [altload.org](https://altload.org/)의 단계를 따르십시오. [AltPair](https://github.com/mirazbakis/AltPair)를 참고하십시오 |
 | **직접 설치** | 가장 빠른 방법. 공유 인증서를 사용하므로 폐기될 수 있습니다 | Safari에서 [altload.org](https://altload.org/)를 열고 약관에 동의한 뒤 DNS 프로파일을 추가하고 서명된 설치를 탭하십시오 |
 | **AltStore 또는 SideStore** | 이미 사용 중인 경우 | [소스를 추가](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json)하고 거기서 업데이트를 받으십시오 |
 | **직접 서명** | IPA에 직접 서명하는 경우 | [릴리스](https://github.com/mirazbakis/AltLoad/releases)에서 `AltLoad.ipa`를 다운로드하십시오 |
 
-**2. iPhone 페어링.** AltLoad에서 **도구 › 페어링**을 열고, **설정 › 개인정보 보호 및 보안 › 개발자 모드 › AltLoad와 페어링**으로 이동하여 코드를 입력하십시오.
+**2. iPhone 페어링.** iOS 27 이상에서는 AltLoad에서 **도구 › 페어링**을 열고, **설정 › 개인정보 보호 및 보안 › 개발자 모드 › AltLoad와 페어링**으로 이동하여 코드를 입력하십시오. iOS 17.4~26에서는 **도구 › 페어링**에서 **페어링 파일 가져오기**를 탭하고 컴퓨터에서 만든 파일을 선택하십시오.
 
 **3. 스토어 설치.** WireGuard에서 AltLoad 터널을 켜고(AltLoad가 **설정 › VPN** 또는 설치 탭의 VPN 단계에서 추가합니다), **설치** 탭에서 스토어를 선택한 뒤 로그인하십시오.
 
 **4. 앱 추가 설치(선택 사항).** 설치 탭의 **+** 메뉴에서 **소스**를 열어 소스를 추가하고 그 앱을 설치하거나, 가지고 있는 IPA는 **파일의 IPA**를 선택해 설치하십시오. [Sources](docs/SOURCES.md)(영어)를 참고하십시오.
 
-## 기능
+## 모든 기능
 
-### 설치
-- **스토어:** AltStore Classic 및 Beta, SideStore 및 SideStore + LiveContainer(안정 버전 또는 나이틀리). 그리고 Husk, UTM, MeloNX, Madeira
-- **내 IPA:** 파일 앱, 링크, 다른 앱의 공유 시트에서 가져오기. 메모리 한도 증가가 자동으로 적용됨
-- **소스:** AltStore, ESign, Scarlet 및 일반 앱 목록 추가. 앱 페이지에는 스크린샷, 권한, 릴리스 노트, 이전 버전이 있음
-- **뉴스:** 소스의 게시물을 한 페이지에서 보기
-- **설치 전 확인:** 크기, 버전, 번들 ID, SHA-256을 소스와 비교하고, 앱이 요청할 수 있는 항목 확인
-- **대기열:** 여러 앱을 골라 차례로 설치
-- **친구의 iPhone:** iOS 27의 다른 iPhone과 페어링하고 내 iPhone에서 설치
+<details>
+<summary><img src="docs/assets/icons/install.svg" width="20" align="top" alt=""> <b>설치</b></summary>
+<br>
 
-### 사용자화
-- **내 마음대로:** IPA의 이름, 아이콘, 번들 ID, 버전, Info.plist, 권한을 바꾸거나 Liquid Glass를 강제로 켜고 끄기
-- **트윅:** `.dylib`, `.deb`, `.zip` 트윅을 추가하고, 필요 없는 부분은 제거
+- **스토어:** AltStore Classic과 Beta, SideStore와 SideStore + LiveContainer(안정 또는 나이틀리). 그리고 Husk, UTM, MeloNX, Madeira
+- **내 IPA:** 파일, 링크 또는 다른 앱의 공유 시트에서. 메모리 한도 증가가 자동으로 적용됩니다
+- **소스:** AltStore, ESign, Scarlet 및 일반 앱 목록을 추가하세요. 앱 페이지에는 스크린샷, 권한, 릴리스 노트, 이전 버전이 있습니다
+- **뉴스:** 소스의 게시물을 한 페이지에서
+- **설치 전 확인:** 크기, 버전, 번들 ID, SHA-256을 소스와 비교하고, 앱이 요청할 수 있는 항목을 보여 줍니다
+- **기록:** 설치한 모든 버전과 그 버전으로 돌아가는 방법
+- **대기열:** 여러 앱을 고르고 차례로 설치하세요
+- **친구의 iPhone:** iOS 27의 다른 iPhone을 페어링하고 내 iPhone에서 스토어나 내 IPA를 설치하세요
+- **Dynamic Island에서:** 설치가 얼마나 진행됐는지, 언제 사용자가 필요한지 보여 줍니다. 다른 앱을 쓰는 동안에도 계속됩니다
+- **실행할 수 없는 항목을 미리 알려 줍니다:** 더 새로운 iOS나 더 많은 공간이 필요한 앱은 서명되기 전에 멈춥니다
+
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/customize.svg" width="20" align="top" alt=""> <b>사용자화</b></summary>
+<br>
+
+- **내 방식으로:** IPA의 이름, 아이콘, 번들 ID, 버전, Info.plist, 권한을 바꾸거나 Liquid Glass를 강제로 켜고 끌 수 있습니다
+- **트윅:** `.dylib`, `.deb`, `.zip` 트윅, 프레임워크, 확장을 추가하고 필요 없는 부분은 제거하세요
+- **URL 스킴:** 직접 추가해서 같은 앱의 두 사본을 구분하세요
 - **내부 보기:** IPA의 파일, Info.plist, 권한, 라이브러리
-- **내보내기:** 수정한 앱 또는 서명한 앱을 IPA로 저장
+- **내보내기:** 수정한 앱이나 서명된 앱을 IPA로 저장하세요
+- **스토어도 마찬가지:** SideStore, AltStore 등은 업데이트할 때도 변경 사항을 유지합니다
 
-### 새로 고침
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/refresh.svg" width="20" align="top" alt=""> <b>새로 고침</b></summary>
+<br>
+
 - **그 자리에서 갱신:** 재설치 없이 몇 초 만에 새 프로파일
-- **AltLoad도:** 자신의 Apple ID로 서명했다면 다른 앱처럼 스스로 새로 고치고 업데이트함
-- **자동 새로 고침:** 터널이 켜져 있고 암호가 저장된 경우, 만료 전에 앱을 갱신하고 폐기된 앱은 다시 서명
-- **모두 새로 고침**, 새로 고침 기록, 앱 만료 전 알림
-- **위젯:** 앱의 남은 일수를 홈 화면과 잠금 화면에 표시. 자신의 Apple ID로 서명한 AltLoad에서 사용 가능
-- **iPhone의 AltServer:** AltStore가 컴퓨터를 찾는 방식 그대로 AltLoad를 찾음
+- **AltLoad도:** 내 Apple ID로 서명하면 다른 앱처럼 스스로 새로 고치고 업데이트합니다
+- **자동 새로 고침:** 터널이 켜져 있고 비밀번호가 저장되어 있으면 앱이 만료되기 전에 갱신하고, 폐기된 앱은 다시 서명합니다
+- **메모:** 앱에 대한 한 줄 메모를 작성하면 앱 이름 아래에 표시됩니다
+- **앱별 진행 상황:** 새로 고침 중에는 목록에서 바로 확인할 수 있습니다
+- **원하지 않는 업데이트 건너뛰기:** 더 새로운 업데이트가 나올 때까지
+- **모두 새로 고침, 모두 업데이트**, 새로 고침 기록, 앱이 만료되기 전이나 업데이트가 있을 때 알림
+- **위젯:** 홈 화면과 잠금 화면에서 앱의 남은 일수를 보여 줍니다. 내 Apple ID로 서명한 AltLoad용
+- **iPhone의 AltServer:** AltStore가 컴퓨터를 찾는 것처럼 AltLoad를 찾습니다
 
-### 앱과 데이터
-- **앱 데이터 백업:** 앱 데이터를 저장하고, 복원하거나, `.zip`으로 옮기기
-- **비활성화와 활성화:** 무료 Apple ID의 3개 자리 중 하나를 비우고, 나중에 데이터와 함께 앱을 되찾기
-- **페어링 파일:** 이 iPhone의 페어링 파일을 SideStore, StikDebug 및 기타 앱에 넣기
+</details>
 
-### 서명과 Apple ID
-- **개발자 포털:** 인증서, App ID, 기기, 앱 그룹, 프로파일 확인 및 관리
-- **여러 Apple ID와 팀:** 각 앱은 자신을 서명한 것을 기억함
-- **이미 가진 인증서:** 폐기하는 대신 SideStore, AltStore 또는 컴퓨터 도구의 인증서로 서명
-- **내보내기:** 암호로 보호된 `.p12`와 `.mobileprovision`
-- **권한(Entitlements):** 앱별 기능, 에뮬레이터 및 네트워크 도구용 프리셋 포함
+<details>
+<summary><img src="docs/assets/icons/data.svg" width="20" align="top" alt=""> <b>앱과 앱 데이터</b></summary>
+<br>
 
-### JIT, 위치, 단축어
-- **JIT:** 도구, 단축어, Siri, 홈 화면 또는 `stikjit://`를 포함한 링크에서 실행. 앱을 고정하고 스크립트 실행
-- **위치:** 장소를 시뮬레이션하고, 즐겨찾기를 저장하고, 핀까지의 경로를 만들며, GPX, KML, GeoJSON, CSV, 텍스트 파일의 경로를 재생
+- **앱 데이터 백업:** 앱 데이터를 저장하고 복원하거나 `.zip`으로 옮기세요
+- **비활성화와 활성화:** 무료 Apple ID의 3개 자리 중 하나를 비우고, 나중에 데이터와 함께 앱을 되돌리세요
+- **페어링 파일:** 이 iPhone의 페어링 파일을 SideStore, StikDebug 등 다른 앱에 넣으세요
+
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/signing.svg" width="20" align="top" alt=""> <b>서명과 Apple ID</b></summary>
+<br>
+
+- **개발자 포털:** 인증서, App ID, 기기, 앱 그룹, 프로파일을 보고 관리하세요
+- **여러 Apple ID와 팀:** 각 앱이 자신을 서명한 계정을 기억합니다
+- **이미 가진 인증서:** 폐기하는 대신 SideStore, AltStore 또는 컴퓨터 도구의 인증서로 서명하세요
+- **내보내기:** 비밀번호로 보호된 `.p12`와 `.mobileprovision`
+- **권한:** 앱별 기능 설정, 에뮬레이터와 네트워크 도구용 프리셋 포함
+
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/jit.svg" width="20" align="top" alt=""> <b>JIT, 위치, 단축어</b></summary>
+<br>
+
+- **JIT:** 도구, 단축어, Siri, 홈 화면이나 `stikjit://`를 포함한 링크에서 실행하세요. LiveContainer가 스스로 다시 열려도 따라갑니다. 앱을 고정하고 스크립트를 실행하세요
+- **위치:** 장소를 시뮬레이션하고, 즐겨찾기를 저장하고, 여러 경유지가 있는 경로를 계획하고, 일시 정지하고, 끝나는 방식을 고르고, GPX, KML, GeoJSON, CSV, 텍스트 파일의 경로를 재생하세요. 잠시 후 자동으로 멈출 수 있습니다
 - **단축어:** 새로 고침, 설치, 위치 설정, VPN 확인, 페어링 파일 넣기, SideStore 로그인 수정 등
 - **링크:** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://portal`, `altload://jit` 등
 
-### 설정과 도움말
-- **iPhone에서 페어링:** iOS 27에서는 Dynamic Island의 코드를 입력. 컴퓨터 불필요
-- **연결 수정:** 인터넷, VPN, 페어링, 개발자 모드, Apple ID, anisette 서버를 점검하고 문제 해결을 도움
-- **오류 도움말과 연결 세부사항:** 오류의 의미와, AltLoad가 네트워크에서 무엇을 보고 있는지 확인
-- **모바일 데이터(베타):** Wi-Fi가 없을 때 비행기 모드 또는 단축어 두 개로 연결
-- **백업 및 복원:** 암호와 키를 제외한 설정과 소스를 파일로 저장. 잠긴 별도의 계정 파일로 Apple ID를 다른 iPhone으로 옮기기
-- **로그:** 보고서를 복사하거나 내용이 채워진 GitHub 이슈 열기. 이메일은 가려지며 암호는 절대 기록되지 않음
+</details>
 
-**언어:** 아랍어, 벵골어, 중국어(간체 및 번체), 네덜란드어, 영어, 프랑스어, 독일어, 그리스어, 힌디어, 인도네시아어, 이탈리아어, 일본어, 한국어, 폴란드어, 포르투갈어(브라질), 루마니아어, 러시아어, 스페인어, 스웨덴어, 타밀어, 태국어, 튀르키예어, 우크라이나어, 베트남어, 말레이어, 페르시아어, 히브리어, 우르두어, 필리핀어, 아제르바이잔어, 카자흐어, 텔루구어, 마라티어, 우즈베크어, 구자라트어, 덴마크어, 노르웨이어, 핀란드어, 아이슬란드어, 체코어, 헝가리어, 칸나다어, 말라얄람어, 스와힐리어
+<details>
+<summary><img src="docs/assets/icons/help.svg" width="20" align="top" alt=""> <b>설정과 도움말</b></summary>
+<br>
+
+- **iPhone에서 페어링:** iOS 27에서는 Dynamic Island에 나오는 코드를 입력하세요. 컴퓨터는 필요 없습니다
+- **연결 수정:** 인터넷, VPN, 페어링, 개발자 모드, Apple ID, anisette 서버를 확인하고 문제를 고치는 데 도움을 줍니다
+- **실시간 로그:** 앱이 실행되는 동안 기록하는 내용을 한 앱 또는 모든 앱에 대해 보여 줍니다
+- **이 iPhone:** 배터리 상태와 충전 횟수, 여유 공간, 재시동
+- **집에서는 VPN 없이:** 10.7.0.1을 iPhone으로 되돌려 보내도록 설정된 라우터용
+- **충돌 보고서:** 어떤 앱이 충돌했는지와 그 이유를 쉬운 말로 알려 주고, 개발자에게 보낼 보고서를 제공합니다
+- **오류 도움말과 연결 정보:** 오류의 의미와 AltLoad가 네트워크에서 보는 정보
+- **VPN 없이(베타):** 예를 들어 iloader로 컴퓨터에서 만든 페어링 파일에만 해당합니다. 그러면 AltLoad가 Wi-Fi나 개인용 핫스팟으로 스스로 연결합니다. AltLoad 안에서 직접 페어링했다면 여전히 VPN이 필요합니다
+- **서버 상태:** 지금 응답하는 anisette 서버와 그 속도
+- **모양:** AltLoad의 색과 소리
+- **모바일 데이터(베타):** Wi-Fi가 없을 때 비행기 모드나 단축어 두 개로 연결하세요
+- **백업과 복원:** 설정과 소스를 파일로 저장합니다. Apple ID 비밀번호는 옵션을 켠 경우에만 포함되며, 직접 고른 비밀번호로 잠급니다. 별도로 잠긴 계정 파일로 Apple ID를 다른 iPhone으로 옮길 수 있습니다
+- **로그:** 보고서를 복사하거나 채워진 GitHub 이슈를 엽니다. 이메일은 가려지고 비밀번호는 절대 기록되지 않습니다
+
+</details>
 
 ## 문제 해결
 
