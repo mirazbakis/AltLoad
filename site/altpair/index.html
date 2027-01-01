@@ -164,10 +164,6 @@
 
   .t small{white-space:normal}
 
-  /* the command to paste */
-  .cmd{display:flex;align-items:center;gap:10px;margin:0 14px 14px;padding:12px 14px;border-radius:14px;border:1px solid var(--edge-hi);background:#000}
-  .cmd code{flex:1;min-width:0;font-family:var(--mono);font-size:13px;overflow-x:auto;white-space:nowrap}
-  .cmd .cp{flex:none;font-size:13px;font-weight:650;padding:4px 11px;border-radius:99px;border:1px solid var(--edge-hi)}
   .tip{padding:0 16px 14px;font-size:14px;color:var(--ink-2)}
   .tip b{color:var(--ink)}
   .howp{text-align:center;margin-top:-6px;font-size:14px}
@@ -270,14 +266,17 @@
   </section>
 
   <section class="step">
-    <div class="step-h"><span class="n">3</span><h2>Run altpair in a-Shell</h2></div>
+    <div class="step-h"><span class="n">3</span><h2>Open altpair</h2></div>
     <div class="group">
-      <p class="tip" style="padding-top:14px">Copy this, paste it into a-Shell mini and press Return:</p>
-      <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/mirazbakis/AltPair/main/install.sh | sh</code><button type="button" class="cp" data-copy="curl -fsSL https://raw.githubusercontent.com/mirazbakis/AltPair/main/install.sh | sh">Copy</button></div>
-      <p class="tip">altpair opens its own page inside a-Shell, with AltLoad already picked: tap <b>Install AltLoad</b>. The first time, it shows a code to pair the iPhone with itself and asks for your Apple ID. Your password goes only to Apple. Next time, just type <code>altpair</code>.</p>
+      <div class="quick">
+        <a class="big gated" href="ashellmini:curl%20-fsSL%20https%3A%2F%2Fraw.githubusercontent.com%2Fmirazbakis%2FAltPair%2Fmain%2Finstall.sh%20%7C%20sh" aria-disabled="true">Open altpair in a-Shell mini</a>
+        <p>If Safari asks, tap <b>Open</b>. Using the full a-Shell? <a class="gated" href="ashellplus:curl%20-fsSL%20https%3A%2F%2Fraw.githubusercontent.com%2Fmirazbakis%2FAltPair%2Fmain%2Finstall.sh%20%7C%20sh" aria-disabled="true">Open it there</a></p>
+      </div>
+      <p class="tip">altpair opens its own page inside a-Shell, with AltLoad already picked: tap <b>Install AltLoad</b>. The first time, it shows a code to pair the iPhone with itself and asks for your Apple ID. Your password goes only to Apple. Next time, tap the button again or type <code>altpair</code> in a-Shell.</p>
       <details class="how">
         <summary>If something doesn't work</summary>
         <ol>
+          <li>The button does nothing: get a-Shell mini in step 1 first. You can also type the install line from <a href="https://github.com/mirazbakis/AltPair#install">altpair's GitHub page</a>.</li>
           <li><b>Pair with AltLoad</b> doesn't show up: leave the Developer Mode screen and open it again while altpair waits.</li>
           <li>It can't reach the iPhone: turn the AltLoad tunnel in WireGuard off and on, then try again.</li>
           <li>a-Shell stopped while you were in Settings: go back to a-Shell, type <code>altpair</code>, and pair again.</li>
