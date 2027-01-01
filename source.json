@@ -302,18 +302,18 @@
       "bundleIdentifier": "com.mirazbakis.Odysseus",
       "developerName": "mirazbakis",
       "subtitle": "An on-device app store and signer.",
-      "localizedDescription": "Odysseus combines every app from your sources into one catalog, signs apps on your iPhone with your own certificate or your Apple ID, and installs them. It's based on Feather and FreeSign, under the GPL-3.0. These are nightly builds.",
+      "localizedDescription": "Odysseus combines every app from your sources into one catalog, signs apps on your iPhone with your own certificate or your Apple ID, and installs them. It's based on Feather and FreeSign, under the GPL-3.0.",
       "iconURL": "https://raw.githubusercontent.com/mirazbakis/Odysseus/master/Images/logo.png",
       "tintColor": "#5B7DB8",
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.0-nightly.6",
-          "buildVersion": "6",
-          "date": "2026-11-19T22:15:17Z",
-          "localizedDescription": "Automatic unsigned build from the latest commit on master.",
-          "downloadURL": "https://github.com/mirazbakis/Odysseus/releases/download/nightly/Odysseus.ipa",
-          "size": 16241916,
+          "version": "1.0",
+          "buildVersion": "8",
+          "date": "2027-01-01T16:03:07Z",
+          "localizedDescription": "The first full release of Odysseus.\n\n### New\n- **File manager.** Look inside your apps, edit text files and property lists, unzip, and package an app as an IPA.\n- **App updates.** See when a source has a newer version of an app you signed, and install it over the old one.\n- **Refresh All** signs your Apple ID apps for another 7 days.\n- **Several apps at once.** Select apps in the Library to sign, install or delete them together.\n- **More tweak types.** Add a `.zip` with a `.framework` or `.bundle`.\n- **Entitlements.** See an app's entitlements, use your own file, or keep its keychain groups.\n- **Disable Liquid Glass** for apps that look wrong with it.\n- **11 more languages:** Arabic, Chinese (Simplified), German, Italian, Japanese, Korean, Lithuanian, Polish, Russian, Turkish and Vietnamese.\n- **More sources** to start with.\n\n### Faster\n- Your sources show up right away and refresh in the background.\n- One slow source no longer holds up the others.\n- Smoother scrolling with very big sources.\n\n### Changed\n- Remove Provisioning is on by default. If an app won't install, turn it off in Signing Options.\n- Installs use Semi Local with the localhost address by default.\n- The expiry warning comes 30 days ahead.\n- Install links ask before they download.\n\n### Fixed\n- Apple ID sign-ins that Apple always turned away.\n- Installs that got stuck in Fully Local, because its certificate has expired. Semi Local is used instead.\n- Files that were greyed out in the file picker.\n- Signing options no longer reset after an update.\n- A newer signing engine.",
+          "downloadURL": "https://github.com/mirazbakis/Odysseus/releases/download/v1.0/Odysseus.ipa",
+          "size": 16746963,
           "minOSVersion": "17.0"
         }
       ],

@@ -71,7 +71,7 @@ OTHERS = [
         "subtitle": "An on-device app store and signer.",
         "description": "Odysseus combines every app from your sources into one catalog, signs apps on your iPhone "
                        "with your own certificate or your Apple ID, and installs them. It's based on Feather and "
-                       "FreeSign, under the GPL-3.0. These are nightly builds.",
+                       "FreeSign, under the GPL-3.0.",
         "icon": "https://raw.githubusercontent.com/mirazbakis/Odysseus/master/Images/logo.png",
         "tint": "#5B7DB8",
         "category": "utilities",
