@@ -53,6 +53,7 @@ struct CustomizeView: View {
                 tweaks
                 features
                 removals
+                schemes
                 advanced
                 risky
                 output
@@ -249,6 +250,23 @@ struct CustomizeView: View {
             }
         } header: {
             Text("Remove")
+        }
+        .auroraRow()
+    }
+
+    /// Links that open the app, for telling two copies of it apart.
+    private var schemes: some View {
+        Section {
+            TextField("myapp", text: Binding(
+                get: { options.addUrlSchemes.joined(separator: " ") },
+                set: { options.addUrlSchemes = $0.split(whereSeparator: { " ,\n".contains($0) }).map(String.init) }))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.URL)
+        } header: {
+            Text("Add URL Schemes")
+        } footer: {
+            Text("myapp makes myapp:// open this app. Separate several with a space.")
         }
         .auroraRow()
     }

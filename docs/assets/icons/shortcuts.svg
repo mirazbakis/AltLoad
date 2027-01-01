@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="bg" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#4FE0D0"/><stop offset="1" stop-color="#0B8C9E"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="64" height="64" rx="15" fill="url(#bg)"/>
+<rect x=".75" y=".75" width="62.500" height="62.500" rx="14.250" fill="none" stroke="url(#top)" stroke-width="1.500"/>
+<g opacity=".18" transform="translate(0 2)"><path fill="#000" opacity=".7" d="M12.500 38.500 32 48.800l19.500-10.300c1.400.8 1.400 2.800 0 3.500L34 52.500a4.300 4.300 0 0 1-4 0L12.500 42c-1.400-.7-1.400-2.700 0-3.500z"/><path fill="#000" d="M30 12.700a4.300 4.300 0 0 1 4 0l18 9.900c1.600.9 1.600 3.100 0 4L34 36.500a4.300 4.300 0 0 1-4 0L12 26.600c-1.600-.9-1.600-3.100 0-4z"/><path fill="#000" opacity=".85" d="M12.500 30.500 32 41l19.500-10.500c1.400.8 1.400 2.800 0 3.500L34 43.700a4.300 4.300 0 0 1-4 0L12.500 34c-1.400-.7-1.400-2.700 0-3.500z"/></g>
+<path fill="#fff" opacity=".7" d="M12.500 38.500 32 48.800l19.500-10.300c1.400.8 1.400 2.800 0 3.500L34 52.500a4.300 4.300 0 0 1-4 0L12.500 42c-1.400-.7-1.400-2.700 0-3.500z"/><path fill="#fff" d="M30 12.700a4.300 4.300 0 0 1 4 0l18 9.900c1.600.9 1.600 3.100 0 4L34 36.500a4.300 4.300 0 0 1-4 0L12 26.600c-1.600-.9-1.600-3.100 0-4z"/><path fill="#fff" opacity=".85" d="M12.500 30.500 32 41l19.500-10.500c1.400.8 1.400 2.800 0 3.500L34 43.700a4.300 4.300 0 0 1-4 0L12.500 34c-1.400-.7-1.400-2.700 0-3.500z"/>
+</svg>

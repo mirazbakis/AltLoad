@@ -66,6 +66,11 @@ use super::{
 ///   (a value can also be {"hex":"…"} for data; with "unless":"key", nothing is written
 ///   when the plist already has that key)
 ///   {"op":"device_udid"}
+///   {"op":"list_crashes"} → [{file,process,date}]  {"op":"save_crash","file":"…","path":"/…"}
+///   {"op":"remove_crashes","files":["…"]}
+///   {"op":"watch_logs","processes":["…"]}: blocks until `altload_logs_stop`; the progress
+///   callback gets {"lines":[{time,process,level,category,text}],"missed":n}
+///   {"op":"device_status"} → {product,version,build,battery,storage}  {"op":"restart_device"}
 ///   {"op":"launch_app","bundleId":"com.x","ddiDir":"/…/DDI"}: brings it to the front
 ///   {"op":"device_info"}: what it is, and what's ready on it
 ///   {"op":"list_profiles"} → [{uuid,name,bundleId,teamId,teamName,expires,free,devices}]
@@ -348,6 +353,7 @@ async fn run(
                         "bundleId": bundle_id,
                         "name": name,
                         "version": s("CFBundleShortVersionString"),
+                        "executable": s("CFBundleExecutable"),
                         "fileSharing": b("UIFileSharingEnabled"),
                         "debuggable": debuggable,
                         "expires": expires.get(&bundle_id).copied().unwrap_or(0),
@@ -404,6 +410,17 @@ async fn run(
             }
             Ok(serde_json::json!({ "on": on }))
         }
+        "watch_logs" => {
+            super::logs::watch(&mut adapter, &mut handshake, string_list(&request, "processes"), cbs).await?;
+            Ok(serde_json::json!({ "ok": true }))
+        }
+        "device_status" => super::status::read(&mut adapter, &mut handshake, cbs).await,
+        "restart_device" => super::status::restart(&mut adapter, &mut handshake).await,
+        "list_crashes" => super::crashes::list(&mut adapter, &mut handshake, cbs).await,
+        "save_crash" => {
+            super::crashes::save(&mut adapter, &mut handshake, &string_field(&request, "file")?, &string_field(&request, "path")?).await
+        }
+        "remove_crashes" => super::crashes::remove(&mut adapter, &mut handshake, &string_list(&request, "files")).await,
         "device_udid" => {
             let udid = handshake
                 .properties
@@ -478,9 +495,9 @@ async fn install_unpacked(
         app_dir,
         |f| cbs.progress("Installing…", f.clamp(0.0, 1.0)),
         |why| cbs.progress(why, -1.0),
+        || Ok(()),
     )
-    .await
-    .map_err(|e| err("Install failed", e));
+    .await;
 
     // Put things back even if the install failed.
     let mut mis = misagent(adapter, handshake).await?;

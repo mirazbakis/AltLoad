@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum ToolRoute: Hashable {
-    case altServer, pair, pairingToApps, entitlements, appIDs, certificates, portal, jit, location, deviceApps, otherDevice
+    case altServer, pair, pairingToApps, entitlements, appIDs, certificates, portal, jit, location, deviceApps, otherDevice, crashes, logs, thisDevice, history
 }
 
 /// Lets other screens open a tool (e.g. "Go to Pair" from Install).
@@ -20,6 +20,7 @@ struct ToolsView: View {
     @ObservedObject private var pairings = PairingStore.shared
     @ObservedObject private var entitlements = EntitlementSettings.shared
     @ObservedObject private var location = LocationSpoofer.shared
+    @ObservedObject private var logs = LiveLogs.shared
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -29,11 +30,15 @@ struct ToolsView: View {
                     .init(.jit, String(localized: "JIT")),
                     .init(.otherDevice, String(localized: "Another iPhone")),
                     .init(.location, String(localized: "Location"), active: location.isRunning),
+                    .init(.history, String(localized: "History")),
+                    .init(.crashes, String(localized: "Crash Reports")),
                 ])
                 section("Device", [
                     .init(.pair, String(localized: "Pair"), active: pairings.selfPairing != nil),
                     .init(.pairingToApps, String(localized: "Pairing Files")),
                     .init(.altServer, String(localized: "AltServer"), active: altServer.isRunning),
+                    .init(.thisDevice, String(localized: "This iPhone")),
+                    .init(.logs, String(localized: "Live Logs"), active: logs.running),
                 ])
                 section("Apple ID", [
                     .init(.portal, String(localized: "Developer Portal")),
@@ -56,6 +61,10 @@ struct ToolsView: View {
                 case .location: LocationView()
                 case .deviceApps: DeviceAppsView()
                 case .otherDevice: OtherDeviceView()
+                case .crashes: CrashReportsView()
+                case .logs: LiveLogsView()
+                case .thisDevice: ThisDeviceView()
+                case .history: InstallHistoryView()
                 }
             }
         }

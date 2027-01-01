@@ -668,7 +668,7 @@ enum StoreCatalog {
             at: cacheDirectory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
             .filter { $0.pathExtension == "ipa" && $0.lastPathComponent.hasPrefix(store.cacheName + "-") }
             .sorted { modified($0) > modified($1) }
-        for old in files.dropFirst(2) where old != keeping {
+        for old in files.dropFirst(2) where old.lastPathComponent != keeping.lastPathComponent {
             try? FileManager.default.removeItem(at: old)
         }
     }

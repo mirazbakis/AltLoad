@@ -189,6 +189,8 @@ enum PairingDestination {
     /// StikDebug (and StosDebug) read pairingFile.plist, and delete the other name unread.
     private static func isStikDebug(_ bundleID: String) -> Bool {
         let id = bundleID.lowercased()
+        // Others that read it under the same name.
+        if ["antrag", "protokolle", "feather", "sparsebox", "enswilde", "reynard", "ksign"].contains(where: id.contains) { return true }
         return id.contains("stikdebug") || id.contains("stikjit") || id.contains("stosdebug") || id.hasPrefix("com.stik.")
     }
 
@@ -245,6 +247,7 @@ enum PairingDestination {
                 return
             }
             try await put(record, as: isHusk(bundleID) || stikJIT ? "Documents/StikJIT/pairingFile.plist"
+                          : bundleID.lowercased().contains("byetunes") ? "Documents/pairing file/pairingFile.plist"
                           : isStikDebug(bundleID) ? "Documents/pairingFile.plist" : idevice)
             return
         }
@@ -290,8 +293,15 @@ enum PairingDestination {
     static let clientInfo = "<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
     static let userAgent = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
 
-    /// Apple refuses most identities made without one. It's no real Mac's.
-    private static let serialNumber = "C02000000000"
+    /// Apple refuses most identities made without one, and every sign-in with the one all
+    /// sideloaders used to share. So this iPhone's SideStore gets one of its own and keeps it.
+    private static var serialNumber: String {
+        let key = "sideStore.serialNumber"
+        if let saved = UserDefaults.standard.string(forKey: key) { return saved }
+        let made = String((0..<10).compactMap { _ in "0123456789CDFGHJKLMNPQRTVWXY".randomElement() })
+        UserDefaults.standard.set(made, forKey: key)
+        return made
+    }
 
     private static func signInSettings() async -> [String: Any] {
         [

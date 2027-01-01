@@ -179,8 +179,30 @@ final class AppSources: ObservableObject {
         }
     }
 
+    /// Updates the user doesn't want, by bundle ID. A newer one is offered again.
+    @Published private(set) var skipped = UserDefaults.standard.dictionary(forKey: "sources.skippedUpdates") as? [String: String] ?? [:]
+
+    private static func build(_ version: SourceVersion) -> String { "\(version.version) \(version.buildVersion ?? "")" }
+
+    func skipsUpdate(_ app: SourceApp) -> Bool {
+        app.latest.map { skipped[app.bundleIdentifier] == Self.build($0) } ?? false
+    }
+
+    func skipUpdate(_ app: SourceApp, _ skip: Bool) {
+        skipped[app.bundleIdentifier] = skip ? app.latest.map(Self.build) : nil
+        UserDefaults.standard.set(skipped, forKey: "sources.skippedUpdates")
+    }
+
+    /// Sources whose updates don't send a notification.
+    @Published private(set) var quietSources = Set(UserDefaults.standard.stringArray(forKey: "sources.quiet") ?? [])
+
+    func setQuiet(_ url: URL, _ quiet: Bool) {
+        if quiet { quietSources.insert(url.absoluteString) } else { quietSources.remove(url.absoluteString) }
+        UserDefaults.standard.set(Array(quietSources), forKey: "sources.quiet")
+    }
+
     func hasUpdate(_ app: SourceApp) -> Bool {
-        guard let installed = installed(app), let latest = app.latest else { return false }
+        guard let installed = installed(app), let latest = app.latest, skipped[app.bundleIdentifier] != Self.build(latest) else { return false }
         if Self.isNewer(latest.version, than: installed.version) { return true }
         // The same version can be built again. Only known for apps installed from a source.
         guard latest.version == installed.version, let mine = builds[installed.bundleID], mine.version == latest.version else { return false }
@@ -265,17 +287,26 @@ final class AppSources: ObservableObject {
         Self.mark(destination, asOurs: Self.sameSource(app.sourceURL, NewsFeed.ownSource))
         // Only the newest download of each app is kept.
         let old = (try? FileManager.default.contentsOfDirectory(at: StoreCatalog.cacheDirectory, includingPropertiesForKeys: nil)) ?? []
-        let before = old.filter { $0 != destination && $0.lastPathComponent.hasPrefix("Imported-\(base) ") && $0.pathExtension == "ipa" }
+        let before = old.filter { Self.isAnotherVersion($0, of: base, than: destination) }
         if let changed = before.filter({ !Customization.load(for: $0).isEmpty }).max(by: { $0.lastPathComponent < $1.lastPathComponent }) {
             Customization.carryOver(from: changed, to: destination)
         }
-        for file in old where file != destination && file.lastPathComponent.hasPrefix("Imported-\(base) ") && file.pathExtension == "ipa" {
+        for file in before {
             if !InstallController.shared.apps.contains(where: { $0.ipaFile == file.lastPathComponent }) {
                 try? FileManager.default.removeItem(at: file)
                 Customization.remove(for: file)
             }
         }
         return destination
+    }
+
+    /// Goes by the names: the folder's list can spell the same path in another way
+    /// (/private/var), and then the new download itself was deleted (#71). What follows the
+    /// name has to be a version, or "YouTube" would take "YouTube Music" along.
+    nonisolated private static func isAnotherVersion(_ file: URL, of base: String, than new: URL) -> Bool {
+        let name = file.lastPathComponent, prefix = "Imported-\(base) "
+        guard file.pathExtension == "ipa", name != new.lastPathComponent, name.hasPrefix(prefix) else { return false }
+        return name.dropFirst(prefix.count).first?.isNumber == true
     }
 
     nonisolated static func cacheName(_ app: SourceApp, _ version: SourceVersion) -> String {

@@ -58,10 +58,13 @@ struct DeviceAppsView: View {
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await load() } } label: {
-                    Label(String(localized: "Reload"), systemImage: "arrow.clockwise")
+                if loading {
+                    ProgressView()
+                } else {
+                    Button { Task { await load() } } label: {
+                        Label(String(localized: "Reload"), systemImage: "arrow.clockwise")
+                    }
                 }
-                .disabled(loading)
             }
         }
         .task { if apps.isEmpty { await load() } }

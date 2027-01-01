@@ -34,5 +34,5 @@ enum DirectLink {
 extension LoopbackVPN {
     /// Whether AltLoad can try to connect to this iPhone right now.
     @MainActor
-    static var canReachDevice: Bool { isActive || DirectLink.isPossible }
+    static var canReachDevice: Bool { isActive || DirectLink.isPossible || RouterLoopback.isPossible }
 }

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="bg" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#FF7B6B"/><stop offset="1" stop-color="#D92B3A"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="64" height="64" rx="15" fill="url(#bg)"/>
+<rect x=".75" y=".75" width="62.500" height="62.500" rx="14.250" fill="none" stroke="url(#top)" stroke-width="1.500"/>
+<g opacity=".18" transform="translate(0 2)"><ellipse fill="#000" cx="32" cy="50.500" rx="12" ry="3.500" opacity=".45"/><path fill="#000" fill-rule="evenodd" d="M32 10.500c-8.600 0-15.500 6.700-15.500 15.200C16.500 36.500 32 50 32 50s15.500-13.500 15.500-24.300c0-8.500-6.900-15.200-15.500-15.200zM32 32a6.300 6.300 0 1 1 0-12.600A6.300 6.300 0 0 1 32 32z"/></g>
+<ellipse fill="#fff" cx="32" cy="50.500" rx="12" ry="3.500" opacity=".45"/><path fill="#fff" fill-rule="evenodd" d="M32 10.500c-8.600 0-15.500 6.700-15.500 15.200C16.500 36.500 32 50 32 50s15.500-13.500 15.500-24.300c0-8.500-6.900-15.200-15.500-15.200zM32 32a6.300 6.300 0 1 1 0-12.600A6.300 6.300 0 0 1 32 32z"/>
+</svg>

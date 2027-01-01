@@ -20,6 +20,9 @@ const UPLOAD_SHARE: f64 = 0.7;
 /// Packing's share, before the upload.
 const PACK_SHARE: f64 = 0.1;
 
+/// iOS's code for an app signed with a revoked certificate. Sending it another way can't help.
+const CERTIFICATE_REVOKED: &str = "0xe8008018";
+
 /// Set once an app installed file by file after the packed IPA didn't work, so the
 /// installs after it don't spend time on the IPA again until AltLoad restarts.
 static PACKED_FAILS: AtomicBool = AtomicBool::new(false);
@@ -77,6 +80,7 @@ async fn install_packed(
     handshake: &mut RsdHandshake,
     app: &Path,
     progress: &(impl Fn(f64) + Sync),
+    check: &impl Fn() -> Result<(), String>,
 ) -> Result<(), String> {
     use tokio::io::AsyncReadExt;
 
@@ -103,6 +107,7 @@ async fn install_packed(
                 if n == 0 {
                     break;
                 }
+                check()?;
                 file.write_entire(&buffer[..n]).await.map_err(|e| err("AFC write", e))?;
                 done += n as u64;
                 progress(PACK_SHARE + (UPLOAD_SHARE - PACK_SHARE) * done as f64 / total);
@@ -115,7 +120,7 @@ async fn install_packed(
             return Err(e);
         }
 
-        let installed = install_staged(adapter, handshake, remote.clone(), false, progress).await;
+        let installed = install_staged(adapter, handshake, remote.clone(), false, progress, check).await;
         // iOS usually removes what it installed from; a refused IPA would stay behind.
         let _ = afc.remove(remote).await;
         installed
@@ -132,6 +137,7 @@ async fn install_staged(
     staged: String,
     developer: bool,
     progress: &(impl Fn(f64) + Sync),
+    check: &impl Fn() -> Result<(), String>,
 ) -> Result<(), String> {
     let mut proxy = InstallationProxyClient::connect_rsd(adapter, handshake)
         .await
@@ -140,15 +146,18 @@ async fn install_staged(
     if developer {
         options.insert("PackageType".into(), plist::Value::String("Developer".into()));
     }
-    proxy
-        .install_with_callback(
-            staged,
-            Some(plist::Value::Dictionary(options)),
-            async |(percentage, _): (u64, ())| progress(UPLOAD_SHARE + (1.0 - UPLOAD_SHARE) * percentage as f64 / 100.0),
-            (),
-        )
-        .await
-        .map_err(|e| e.to_string())
+    let installing = async {
+        proxy
+            .install_with_callback(
+                staged,
+                Some(plist::Value::Dictionary(options)),
+                async |(percentage, _): (u64, ())| progress(UPLOAD_SHARE + (1.0 - UPLOAD_SHARE) * percentage as f64 / 100.0),
+                (),
+            )
+            .await
+            .map_err(|e| e.to_string())
+    };
+    until_cancelled(|| check().is_err(), installing).await
 }
 
 /// Every folder (parents first) and file under `root`, as paths relative to it.
@@ -192,19 +201,22 @@ pub(super) async fn install_signed(
     app: &Path,
     progress: impl Fn(f64) + Sync,
     note: impl Fn(&str),
+    check: impl Fn() -> Result<(), String>,
 ) -> Result<(), String> {
+    let failed = |e: String| if e == CANCELLED { e } else { err("Install failed", e) };
     if PACKED_FAILS.load(Ordering::Relaxed) {
-        return install_files(adapter, handshake, app, &progress).await;
+        return install_files(adapter, handshake, app, &progress, &check).await.map_err(failed);
     }
-    let packed_error = match install_packed(adapter, handshake, app, &progress).await {
+    let packed_error = match install_packed(adapter, handshake, app, &progress, &check).await {
         Ok(()) => return Ok(()),
+        Err(e) if e == CANCELLED || e.contains(CERTIFICATE_REVOKED) => return Err(failed(e)),
         Err(e) => e,
     };
     // Going file by file still works, only slower. An app iOS refuses for its own
     // reasons fails that way too, and then the IPA isn't to blame.
     note(&format!("Note: installing as one file didn't work ({packed_error}); sending it file by file"));
     progress(0.0);
-    install_files(adapter, handshake, app, &progress).await?;
+    install_files(adapter, handshake, app, &progress, &check).await.map_err(failed)?;
     PACKED_FAILS.store(true, Ordering::Relaxed);
     Ok(())
 }
@@ -215,6 +227,7 @@ async fn install_files(
     handshake: &mut RsdHandshake,
     app: &Path,
     progress: &(impl Fn(f64) + Sync),
+    check: &impl Fn() -> Result<(), String>,
 ) -> Result<(), String> {
     let name = app.file_name().ok_or("The app has no name.")?.to_string_lossy().into_owned();
     let staging = format!("PublicStaging/{name}");
@@ -241,13 +254,14 @@ async fn install_files(
         let (next, files, remote, sent) = (&next, &files, &remote, &sent);
         async move {
             while let Some((path, _)) = files.get(next.fetch_add(1, Ordering::Relaxed)) {
+                check()?;
                 upload_file(&mut afc, &app.join(path), remote(path), sent).await?;
             }
             Ok::<(), String>(())
         }
     });
     futures_util::future::try_join_all(workers).await?;
-    install_staged(adapter, handshake, staging, true, progress).await
+    install_staged(adapter, handshake, staging, true, progress, check).await
 }
 
 #[cfg(test)]

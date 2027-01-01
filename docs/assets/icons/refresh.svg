@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="bg" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#3EC6FF"/><stop offset="1" stop-color="#0A6BD6"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="64" height="64" rx="15" fill="url(#bg)"/>
+<rect x=".75" y=".75" width="62.500" height="62.500" rx="14.250" fill="none" stroke="url(#top)" stroke-width="1.500"/>
+<g opacity=".18" transform="translate(0 2)"><path fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" d="M46.500 27A16 16 0 0 0 18 24.500"/><path fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" d="M17.500 37A16 16 0 0 0 46 39.500" opacity=".75"/><path fill="#000" d="M14.500 15.500 17 29l12.500-4.500z"/><path fill="#000" d="M49.500 48.500 47 35l-12.500 4.500z" opacity=".75"/></g>
+<path fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" d="M46.500 27A16 16 0 0 0 18 24.500"/><path fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" d="M17.500 37A16 16 0 0 0 46 39.500" opacity=".75"/><path fill="#fff" d="M14.500 15.500 17 29l12.500-4.500z"/><path fill="#fff" d="M49.500 48.500 47 35l-12.500 4.500z" opacity=".75"/>
+</svg>

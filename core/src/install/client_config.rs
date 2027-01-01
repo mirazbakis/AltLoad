@@ -3,7 +3,7 @@
 
 use super::*;
 
-use isideload::anisette::remote_v3::DeviceOverrides;
+use isideload::anisette::remote_v3::{state::REFUSED_SERIAL_NUMBER, DeviceOverrides};
 use isideload::anisette::AnisetteClientInfo;
 use serde::Deserialize;
 use std::sync::RwLock;
@@ -74,7 +74,11 @@ impl ClientConfig {
 /// Returns 0, or 2 when it can't be read.
 #[no_mangle]
 pub unsafe extern "C" fn altload_set_client_config(json: *const c_char) -> i32 {
-    let Ok(config) = serde_json::from_str::<ClientConfig>(&opt(json, "{}")) else { return 2 };
+    let Ok(mut config) = serde_json::from_str::<ClientConfig>(&opt(json, "{}")) else { return 2 };
+    // Typed in or imported while Apple still took it.
+    if config.custom_serial_number == REFUSED_SERIAL_NUMBER {
+        config.custom_serial_number.clear();
+    }
     match CURRENT.write() {
         Ok(mut current) => {
             *current = Some(config);

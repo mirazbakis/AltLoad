@@ -37,6 +37,19 @@ where
     Ok(s.try_into().unwrap())
 }
 
+/// The number every sideloader used to send. Since 1 January 2027 Apple answers a sign-in
+/// with it with -20970, "entered incorrectly", whatever the account.
+pub const REFUSED_SERIAL_NUMBER: &str = "C02000000000";
+
+/// Ten characters without vowels, as Macs have had since 2021.
+fn serial_number_for(identifier: &[u8]) -> String {
+    const LETTERS: &[u8] = b"0123456789CDFGHJKLMNPQRTVWXY";
+    let mut hasher = Sha256::new();
+    hasher.update(b"serial number");
+    hasher.update(identifier);
+    hasher.finalize().iter().take(10).map(|b| LETTERS[*b as usize % LETTERS.len()] as char).collect()
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct AnisetteState {
     #[serde(
@@ -49,8 +62,8 @@ pub struct AnisetteState {
         deserialize_with = "bin_deserialize_opt"
     )]
     pub adi_pb: Option<Vec<u8>>,
-    /// The serial number it was made with, empty for none. Not there for one made before
-    /// this was kept.
+    /// The serial number it was made with, empty for none. Usually not there: then it's the
+    /// one `serial_number()` makes from the identifier.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub serial_number: Option<String>,
 }
@@ -80,7 +93,34 @@ impl AnisetteState {
         hasher.finalize().into()
     }
 
+    /// What Apple is told. Each identity has a number of its own, always the same one.
+    /// Identities made with the shared one are taken with another, so they're kept.
+    pub fn serial_number(&self) -> String {
+        match &self.serial_number {
+            Some(serial) if serial != REFUSED_SERIAL_NUMBER => serial.clone(),
+            _ => serial_number_for(&self.keychain_identifier),
+        }
+    }
+
     pub fn get_device_id(&self) -> String {
         Uuid::from_bytes(self.keychain_identifier).to_string()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_identity_has_a_serial_number_of_its_own() {
+        let mut state = AnisetteState::new();
+        let own = state.serial_number();
+        assert_eq!(own.len(), 10);
+        assert_eq!(own, state.clone().serial_number());
+        assert_ne!(own, AnisetteState::new().serial_number());
+        state.serial_number = Some(REFUSED_SERIAL_NUMBER.into());
+        assert_eq!(state.serial_number(), own);
+        state.serial_number = Some(String::new());
+        assert_eq!(state.serial_number(), "");
     }
 }

@@ -32,6 +32,8 @@ struct Options {
     game_mode: bool,
     full_screen: bool,
     remove_url_schemes: bool,
+    /// Links the app opens besides its own, such as "myapp" for myapp://.
+    add_url_schemes: Vec<String>,
     remove_device_limits: bool,
     remove_watch: bool,
     hide_profile: bool,
@@ -179,6 +181,7 @@ impl Customization {
                 info.remove(key);
             }
         }
+        add_url_schemes(info, &o.add_url_schemes)?;
         if !o.bundle_id.is_empty() {
             if !is_bundle_id(&o.bundle_id) {
                 return Err("The bundle ID can only have letters, numbers, dots and hyphens, like com.example.app.".into());
@@ -311,13 +314,17 @@ impl Customization {
             let found = unpack_tweak(&source, &work.join(i.to_string())).map_err(|e| err(&format!("Couldn't open {name}"), e))?;
             // A framework is loaded by the libraries that need it, unless it came alone.
             let has_tweak = found.iter().any(|f| has_extension(f, "dylib"));
-            if !has_tweak && !found.iter().any(|f| has_extension(f, "framework") || has_extension(f, "bundle")) {
+            if !has_tweak && !found.iter().any(|f| ["framework", "bundle", "appex"].iter().any(|e| has_extension(f, e))) {
                 return Err(format!("There's nothing in {name} that AltLoad can add to an app."));
             }
             for file in found {
                 let file_name = file.file_name().unwrap_or_default().to_string_lossy().into_owned();
                 if has_extension(&file, "bundle") {
                     copy_all(&file, &app.join(&file_name))?;
+                    continue;
+                }
+                if has_extension(&file, "appex") {
+                    add_extension(app, &file, &file_name)?;
                     continue;
                 }
                 let is_framework = has_extension(&file, "framework");
@@ -342,6 +349,25 @@ impl Customization {
     }
 }
 
+/// An extension belongs to the app only when its bundle ID is under the app's.
+fn add_extension(app: &Path, extension: &Path, name: &str) -> Result<(), String> {
+    let id_of = |bundle: &Path| {
+        plist::from_file::<_, plist::Dictionary>(bundle.join("Info.plist"))
+            .ok()
+            .and_then(|info| info.get("CFBundleIdentifier").and_then(|v| v.as_string()).map(str::to_string))
+    };
+    let (Some(app_id), Some(old)) = (id_of(app), id_of(extension)) else {
+        return Err(format!("{name} isn't a whole extension."));
+    };
+    let target = app.join("PlugIns").join(name);
+    copy_all(extension, &target)?;
+    if !old.starts_with(&format!("{app_id}.")) {
+        let last = old.rsplit('.').next().unwrap_or("extension");
+        rename_bundle(&target, &old, &format!("{app_id}.{last}"))?;
+    }
+    Ok(())
+}
+
 struct Placed {
     name: String,
     binary: PathBuf,
@@ -352,6 +378,26 @@ struct Placed {
 /// Keys the app couldn't be found or opened without.
 fn is_fixed(key: &str) -> bool {
     matches!(key, "CFBundleIdentifier" | "CFBundleExecutable" | "CFBundlePackageType")
+}
+
+/// Links such as myapp:// that open the app, next to the ones it has.
+fn add_url_schemes(info: &mut plist::Dictionary, schemes: &[String]) -> Result<(), String> {
+    if schemes.is_empty() {
+        return Ok(());
+    }
+    let valid = |s: &str| {
+        s.starts_with(|c: char| c.is_ascii_alphabetic()) && s.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))
+    };
+    if let Some(bad) = schemes.iter().find(|s| !valid(s)) {
+        return Err(format!("{bad} can't be a URL scheme. It starts with a letter and has only letters, numbers, dots, plus signs and hyphens."));
+    }
+    let mut entry = plist::Dictionary::new();
+    entry.insert("CFBundleTypeRole".into(), plist::Value::String("Editor".into()));
+    entry.insert("CFBundleURLSchemes".into(), plist::Value::Array(schemes.iter().cloned().map(plist::Value::String).collect()));
+    let mut types = info.remove("CFBundleURLTypes").and_then(|v| v.into_array()).unwrap_or_default();
+    types.push(plist::Value::Dictionary(entry));
+    info.insert("CFBundleURLTypes".into(), plist::Value::Array(types));
+    Ok(())
 }
 
 fn is_bundle_id(id: &str) -> bool {
@@ -569,7 +615,9 @@ fn collect(folder: &Path, found: &mut Vec<PathBuf>) -> Result<(), String> {
             continue;
         }
         if kind.is_dir() {
-            match has_extension(&path, "framework") || has_extension(&path, "bundle") {
+            // Not the extensions of an app that came along with a tweak.
+            let extension = has_extension(&path, "appex") && !path.components().any(|c| has_extension(Path::new(&c), "app"));
+            match extension || ["framework", "bundle"].iter().any(|e| has_extension(&path, e)) {
                 true => found.push(path),
                 false => collect(&path, found)?,
             }
@@ -798,6 +846,34 @@ mod tests {
         for bad in ["", "app", "com..app", "com.ex ample", ".com.app", "com.ünal.app", "com/app.x"] {
             assert!(!is_bundle_id(bad), "{bad}");
         }
+    }
+
+    #[test]
+    fn url_schemes_join_the_apps_own() {
+        let mut info = plist::Dictionary::new();
+        info.insert("CFBundleURLTypes".into(), plist::Value::Array(vec![plist::Value::Dictionary(plist::Dictionary::new())]));
+        add_url_schemes(&mut info, &["my-app2".into()]).unwrap();
+        let types = info.get("CFBundleURLTypes").unwrap().as_array().unwrap();
+        assert_eq!(types.len(), 2);
+        assert_eq!(types[1].as_dictionary().unwrap().get("CFBundleURLSchemes").unwrap().as_array().unwrap()[0].as_string(), Some("my-app2"));
+        for bad in ["", "2app", "my app", "a://"] {
+            assert!(add_url_schemes(&mut info, &[bad.into()]).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn an_added_extension_gets_an_id_under_the_app() {
+        let root = std::env::temp_dir().join(format!("altload-appex-{}", uuid::Uuid::new_v4()));
+        let (app, extension) = (root.join("A.app"), root.join("W.appex"));
+        let info = |id: &str| plist::Dictionary::from_iter([("CFBundleIdentifier".to_string(), plist::Value::String(id.into()))]);
+        for (folder, id) in [(&app, "com.a"), (&extension, "org.other.widget")] {
+            std::fs::create_dir_all(folder).unwrap();
+            plist::to_file_binary(folder.join("Info.plist"), &info(id)).unwrap();
+        }
+        add_extension(&app, &extension, "W.appex").unwrap();
+        let added: plist::Dictionary = plist::from_file(app.join("PlugIns/W.appex/Info.plist")).unwrap();
+        assert_eq!(added.get("CFBundleIdentifier").unwrap().as_string(), Some("com.a.widget"));
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

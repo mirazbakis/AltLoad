@@ -26,6 +26,26 @@ struct AboutView: View {
                     StatTile(title: "AltServer", value: altServer.isRunning ? "On" : "Off")
                 }
 
+                Link(destination: URL(string: "https://discord.gg/KZQFCpcrss")!) {
+                    HStack(spacing: 14) {
+                        IconTile(symbol: "bubble.left.and.bubble.right.fill", tint: Color(red: 0.35, green: 0.40, blue: 0.95), size: 36)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: "Discord").font(.subheadline.weight(.semibold)).foregroundStyle(Aurora.frost)
+                            Text("Get help, share ideas and hear about new versions").font(.caption).foregroundStyle(Aurora.secondaryText)
+                                .multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "arrow.up.right").flipsForRightToLeftLayoutDirection(true)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Aurora.secondaryText)
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 64)
+                    .contentShape(.rect)
+                    .cardSurface()
+                }
+                .buttonStyle(.plain)
+
                 NavigationLink {
                     AuroraScreen { thanksList }
                         .navigationTitle(String(localized: "Special Thanks"))

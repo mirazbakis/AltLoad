@@ -394,6 +394,27 @@ struct PillButton: View {
     }
 }
 
+/// Stands in for a `PillButton` while its app is being worked on, and fills up.
+struct ProgressPill: View {
+    let caption: String
+    let value: Double
+
+    var body: some View {
+        PillButton(caption: caption, title: value.formatted(.percent.precision(.fractionLength(0))), prominent: false) {}
+            .allowsHitTesting(false)
+            .background {
+                GeometryReader { geo in
+                    Rectangle().fill(Aurora.accent.opacity(0.45)).frame(width: geo.size.width * min(max(value, 0), 1))
+                }
+                .clipShape(.capsule)
+            }
+            .animation(.spring(duration: 0.5), value: value)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(caption)
+            .accessibilityValue(Text(value.formatted(.percent.precision(.fractionLength(0)))))
+    }
+}
+
 /// An app row: icon, name, detail line and a button on the right.
 struct AppBannerRow<Trailing: View>: View {
     let name: String

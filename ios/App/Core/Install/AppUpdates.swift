@@ -28,7 +28,8 @@ enum AppUpdates {
         await controller.loadCatalogs()
         guard !Task.isCancelled else { return }
 
-        var found = fromSources.compactMap { app in app.latest.map { (name: app.name, key: "\(app.bundleIdentifier)@\($0.version)") } }
+        let quiet = AppSources.shared.quietSources
+        var found = fromSources.filter { !quiet.contains($0.sourceURL.absoluteString) }.compactMap { app in app.latest.map { (name: app.name, key: "\(app.bundleIdentifier)@\($0.version)") } }
         // AltLoad announces its own updates.
         for app in controller.apps where !controller.isDeactivated(app) {
             guard let store = app.store, store != .altload, controller.updateAvailable(store), let release = controller.releases[store] else { continue }

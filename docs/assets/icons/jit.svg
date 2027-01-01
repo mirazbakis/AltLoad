@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="bg" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#FFE04A"/><stop offset="1" stop-color="#F2A100"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="64" height="64" rx="15" fill="url(#bg)"/>
+<rect x=".75" y=".75" width="62.500" height="62.500" rx="14.250" fill="none" stroke="url(#top)" stroke-width="1.500"/>
+<g opacity=".18" transform="translate(0 2)"><path fill="#000" d="M36.500 9.500 16.800 34.700a1.800 1.800 0 0 0 1.400 2.900h11.300L26.300 53c-.4 1.900 1.900 3 3.100 1.500l18-24.700a1.800 1.800 0 0 0-1.400-2.900H35.800l3.700-15.800c.5-2-1.800-3.200-3-1.600z"/></g>
+<path fill="#fff" d="M36.500 9.500 16.800 34.700a1.800 1.800 0 0 0 1.400 2.900h11.300L26.300 53c-.4 1.900 1.900 3 3.100 1.500l18-24.700a1.800 1.800 0 0 0-1.400-2.900H35.800l3.700-15.800c.5-2-1.800-3.200-3-1.600z"/>
+</svg>

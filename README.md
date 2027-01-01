@@ -23,33 +23,49 @@ English · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) �
 > [!CAUTION]
 > **altload.org** and this repository are the only official sources. AltLoad is free and handles your Apple ID password and pairing data, so a copy from anywhere else could be modified to steal them. Already used one? Delete it and change your Apple ID password at [account.apple.com](https://account.apple.com).
 
-## Why AltLoad
+## Everything on your iPhone
 
-**Your iPhone does everything.** Pair, sign, install, refresh and turn on JIT in one app, with your own certificate.
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/install.svg" width="56" alt=""><br><b>Install anything</b><br><sub>Stores, emulators, sources, links and your own IPAs, one by one or in a queue</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/friend.svg" width="56" alt=""><br><b>Your friends' iPhones too</b><br><sub>Pair a friend's iPhone on iOS 27 and install a store or an IPA on it, straight from yours</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/refresh.svg" width="56" alt=""><br><b>Refresh in seconds</b><br><sub>A new profile in place, no reinstall. By itself, before apps expire</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/signing.svg" width="56" alt=""><br><b>Your own certificate</b><br><sub>Signed with your Apple ID, free or paid. Nobody else can revoke it for everyone</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/customize.svg" width="56" alt=""><br><b>Make it yours</b><br><sub>Name, icon, tweaks, bundle ID, entitlements and more, kept with every update</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/jit.svg" width="56" alt=""><br><b>JIT built in</b><br><sub>One tap, Siri or the Home Screen, with scripts and LiveContainer support</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/data.svg" width="56" alt=""><br><b>Keep your data</b><br><sub>Back up an app, or take it off the iPhone and bring it back as you left it</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/location.svg" width="56" alt=""><br><b>Set your location</b><br><sub>Places, routes with several stops, and GPX, KML or GeoJSON files</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/history.svg" width="56" alt=""><br><b>Go back a version</b><br><sub>Every version you installed, one tap away while AltLoad or a source still has it</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icons/shortcuts.svg" width="56" alt=""><br><b>Automate it</b><br><sub>31 Shortcuts actions, Siri, links, widgets and reminders</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/help.svg" width="56" alt=""><br><b>Know what went wrong</b><br><sub>One button checks your setup, and crash reports say in plain words why an app closed</sub></td>
+<td width="33%" valign="top"><img src="docs/assets/icons/logs.svg" width="56" alt=""><br><b>Watch an app live</b><br><sub>Read what an app writes to the log while you use it, then filter and share it</sub></td>
+</tr>
+</table>
 
-- **Your certificate, nobody else's.** Apps are signed with your own Apple ID, free or paid, so nobody can revoke them for everyone at once
-- **Refreshes in seconds.** AltLoad renews an app's profile in place instead of downloading and reinstalling it, and it can refresh itself too
-- **Any app, not just stores.** Install IPAs from Files, links and sources, and change their name, icon, tweaks and more first
-- **See what you install.** AltLoad compares an app with what its source says, shows what it may use, and lets you look inside
-- **JIT built in.** One tap, Siri or the Home Screen, with scripts
-- **Your data stays yours.** Back up an app's data, or take an app off the iPhone and bring it back where you left it
-- **A whole developer portal.** Certificates, App IDs, devices, app groups and profiles, managed from your iPhone
-- **Automate it.** 31 Shortcuts actions, automatic refresh, reminders and widgets
-- **Helps when something's wrong.** One button checks your whole setup, and errors come with what they mean and what to do
-- **Install it yourself, too.** [altpair](https://github.com/mirazbakis/AltPair) puts AltLoad on your iPhone with one command and your own Apple ID, guided step by step
-- **80 languages**, free, with no ads
+## Your iPhone is all you need
 
-## What it does
+**Pair it once, sign in once, and AltLoad takes it from there.** It signs apps with your own Apple ID, installs them, and can renew them by itself before they run out. No cable, no waiting for a computer, no certificate that stops working overnight.
 
-Sideloading usually needs either a computer that signs your apps and refreshes them every 7 days, or a shared certificate that Apple can revoke at any time. AltLoad does the computer's job on the iPhone: it pairs the phone with itself, signs the store with your own Apple ID, installs it, and then acts as AltServer on the same device so AltStore can refresh. It works with a free Apple ID, and your password goes to Apple only.
+<table>
+<tr>
+<td width="25%" align="center"><b>0</b><br><sub>computers needed on iOS 27</sub></td>
+<td width="25%" align="center"><b>Seconds</b><br><sub>to refresh an app, with no reinstall</sub></td>
+<td width="25%" align="center"><b>31</b><br><sub>Shortcuts actions to automate it</sub></td>
+<td width="25%" align="center"><b>80</b><br><sub>languages</sub></td>
+</tr>
+</table>
 
-| | With a computer | With a shared certificate | With AltLoad |
-| :-- | :-- | :-- | :-- |
-| Needs a computer | Yes, for install and every refresh | Usually only to set up | No on iOS 27. One pairing file on iOS 17.4 to 26 |
-| Can be revoked without notice | No | Yes, by Apple or the certificate's owner | No. The certificate is yours |
-| Weekly refresh | Computer on the same network | Not tied to your Apple ID | On the iPhone |
-| JIT | Needs a computer-side tool | Not part of the certificate | Built in |
-| Cost | Free Apple ID works | Set by whoever runs the certificate | Free |
+- **For your friends as well.** Install apps on a friend's iPhone from yours. They need no computer either
+- **Works with a free Apple ID.** A paid one works too, and its apps last much longer
+- **Everything in one app.** Stores, your own IPAs, tweaks, JIT, backups and a developer portal
+- **Works with AltStore.** AltLoad is an AltServer too, so AltStore can refresh without a computer
+- **Free, with no ads.** Your password goes to Apple only
 
 ## Requirements
 
@@ -85,56 +101,97 @@ You also need:
 
 **4. Install more apps (optional).** In the Install tab's **+** menu, open **Sources** to add a source and install its apps, or choose **IPA from Files** for an IPA you have. See [Sources](docs/SOURCES.md).
 
-## Features
+## All features
 
-### Install
+<details>
+<summary><img src="docs/assets/icons/install.svg" width="20" align="top" alt=""> <b>Install</b></summary>
+<br>
+
 - **Stores:** AltStore Classic and Beta, SideStore and SideStore + LiveContainer, stable or nightly. Also Husk, UTM, MeloNX and Madeira
 - **Your own IPAs:** from Files, a link, or another app's share sheet. They get Increased Memory Limit by themselves
 - **Sources:** add AltStore, ESign, Scarlet and plain app lists. App pages have screenshots, permissions, release notes and older versions
 - **News:** posts from your sources on one page
 - **Checks before installing:** size, version, bundle ID and SHA-256 compared with the source, and what the app may ask for
+- **History:** every version you installed, and a way back to it
 - **Queue:** pick several apps and install them one after another
 - **A friend's iPhone:** pair another iPhone on iOS 27 and install a store or your own IPA on it from yours
 - **In the Dynamic Island:** how far an install is, and when it needs you. It goes on while you use another app
 - **Says early what can't work:** an app that needs a newer iOS or more space stops before it's signed
 
-### Customize
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/customize.svg" width="20" align="top" alt=""> <b>Customize</b></summary>
+<br>
+
 - **Make it yours:** change an IPA's name, icon, bundle ID, version, Info.plist and entitlements, or force Liquid Glass on or off
-- **Tweaks:** add `.dylib`, `.deb` and `.zip` tweaks, and take out the parts you don't need
+- **Tweaks:** add `.dylib`, `.deb` and `.zip` tweaks, frameworks and extensions, and take out the parts you don't need
+- **URL schemes:** add your own, to tell two copies of an app apart
 - **Look inside:** an IPA's files, Info.plist, entitlements and libraries
 - **Export:** save the changed app, or the signed one, as an IPA
 - **Stores too:** SideStore, AltStore and the others keep your changes with every update
 
-### Refresh
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/refresh.svg" width="20" align="top" alt=""> <b>Refresh</b></summary>
+<br>
+
 - **Renew in place:** a new profile in seconds, with no reinstall
 - **AltLoad too:** signed with your own Apple ID, it refreshes and updates itself like any other app
 - **Automatic refresh:** renews apps before they expire and signs revoked ones again, with the tunnel on and the password saved
 - **Notes:** write a line about an app, shown under its name
+- **Progress for every app** while it's refreshed, right in the list
+- **Skip an update** you don't want, until there's a newer one
 - **Refresh All, Update All**, a refresh history, and notifications before an app expires or when it has an update
 - **Widgets:** the days your apps have left, on the Home Screen and Lock Screen. For an AltLoad signed with your own Apple ID
 - **AltServer on your iPhone:** AltStore finds AltLoad the way it finds a computer
 
-### Your apps and their data
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/data.svg" width="20" align="top" alt=""> <b>Your apps and their data</b></summary>
+<br>
+
 - **App data backups:** save an app's data, restore it, or move it as a `.zip`
 - **Deactivate and activate:** free one of a free Apple ID's 3 places and get the app back later with its data
 - **Pairing files:** put this iPhone's pairing file in SideStore, StikDebug and other apps
 
-### Signing and your Apple ID
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/signing.svg" width="20" align="top" alt=""> <b>Signing and your Apple ID</b></summary>
+<br>
+
 - **Developer Portal:** see and manage certificates, App IDs, devices, app groups and profiles
 - **Several Apple IDs and teams:** each app remembers the one that signed it
 - **Certificates you already have:** sign with the one from SideStore, AltStore or a computer tool instead of revoking it
 - **Export:** a password-protected `.p12` and your `.mobileprovision`
 - **Entitlements:** per-app capabilities, with presets for emulators and network tools
 
-### JIT, location and Shortcuts
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/jit.svg" width="20" align="top" alt=""> <b>JIT, location and Shortcuts</b></summary>
+<br>
+
 - **JIT:** from Tools, Shortcuts, Siri, the Home Screen or a link, `stikjit://` included. It follows LiveContainer when that opens itself again. Pin your apps and run scripts
 - **Location:** simulate a place, save favourites, plan a route with several stops, pause it, choose how it ends, and play routes from GPX, KML, GeoJSON, CSV and text files. It can stop by itself after a while
 - **Shortcuts:** refresh, install, set the location, check the VPN, place pairing files, fix SideStore's sign-in and more
 - **Links:** `altload://install?url=…`, `altload://source?url=…`, `altload://refresh`, `altload://portal`, `altload://jit` and more
 
-### Setup and help
+</details>
+
+<details>
+<summary><img src="docs/assets/icons/help.svg" width="20" align="top" alt=""> <b>Setup and help</b></summary>
+<br>
+
 - **Pair on the iPhone:** on iOS 27, enter a code from your Dynamic Island. No computer
 - **Fix My Connection:** checks the internet, VPN, pairing, Developer Mode, Apple ID and anisette server, and helps fix what's wrong
+- **Live Logs:** what an app writes while it runs, for one app or all of them
+- **This iPhone:** battery health and charge cycles, free storage, and a restart
+- **No VPN at home:** for routers set up to send 10.7.0.1 back to the iPhone
+- **Crash Reports:** which of your apps crashed, why in plain words, and the report to share with its developer
 - **Error help and connection details:** what an error means, and what AltLoad sees on your network
 - **Without the VPN (beta):** only for pairing files made on a computer, for example with iloader. AltLoad then connects over Wi-Fi or Personal Hotspot by itself. If you paired in AltLoad itself, you still need the VPN
 - **Server Status:** which anisette servers answer right now, and how fast
@@ -143,7 +200,7 @@ You also need:
 - **Backup and restore:** your settings and sources in a file, with your Apple ID passwords only if you turn that on, locked with a password you choose. A separate, locked account file moves your Apple IDs to another iPhone
 - **Logs:** copy a report or open a filled-in GitHub issue. Emails are masked and passwords are never logged
 
-**Languages:** Arabic, Azerbaijani, Bengali, Chinese (Simplified and Traditional), Czech, Danish, Dutch, English, Filipino, Finnish, French, German, Greek, Gujarati, Hebrew, Hindi, Hungarian, Icelandic, Indonesian, Italian, Japanese, Kannada, Kazakh, Korean, Malay, Malayalam, Marathi, Norwegian, Persian, Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Swahili, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Uzbek and Vietnamese.
+</details>
 
 ## Troubleshooting
 

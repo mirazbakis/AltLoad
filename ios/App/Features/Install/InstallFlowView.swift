@@ -858,6 +858,8 @@ struct InstallFlowView: View {
 
         case .checking, .downloading, .working:
             GlassActionButton(title: "Cancel", systemImage: "xmark") { controller.cancel() }
+                .disabled(controller.isCancelling)
+                .opacity(controller.isCancelling ? 0.55 : 1)
 
         case .needsVPN:
             VStack(spacing: 12) {

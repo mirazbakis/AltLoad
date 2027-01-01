@@ -45,7 +45,7 @@ struct SelfApp {
     /// Goes to the Home Screen. iOS can't replace an app that's in front.
     @MainActor
     static func stepAside() {
-        guard UIApplication.shared.applicationState == .active else { return }
+        guard UIApplication.shared.applicationState != .background else { return }
         UIApplication.shared.perform(NSSelectorFromString("suspend"))
     }
 }

@@ -291,6 +291,7 @@ final class InstallController: ObservableObject {
             logPhase(oldValue)
             InstallActivity.shared.follow(self)
             if case .success = phase { InstallQueue.shared.didInstall() }
+            if !isBusy { isCancelling = false }
         }
     }
     /// The install flow on screen (full-screen cover), or nil.
@@ -358,6 +359,12 @@ final class InstallController: ObservableObject {
     }
 
     private var session: OpaquePointer?
+    /// Cancel was tapped and the install is on its way out.
+    @Published private(set) var isCancelling = false
+    /// The store download of the running install, so Cancel can stop it.
+    private var downloading: Task<URL, Error>?
+    /// The app being refreshed without the install screen, to show its progress in the list.
+    @Published private(set) var refreshingID: String?
     /// The last progress stage written to the log, so repeats aren't.
     private var lastLoggedStage: String?
     /// Install parked at `.needsVPN`, with the IPA already downloaded.
@@ -986,6 +993,9 @@ final class InstallController: ObservableObject {
 
     /// AltLoad is installing itself: it goes to the Home Screen once the install starts.
     @Published private(set) var steppingAside = false
+    private var replacingItself = false
+    /// Makes sure AltLoad is out of iOS's way, see `leaveForNewCopy`.
+    private var leaving: Task<Void, Never>?
 
     /// Set while a refresh runs with nobody watching (AutoRefresh): prompts are
     /// declined instead of shown, and the reason kept here.
@@ -999,8 +1009,10 @@ final class InstallController: ObservableObject {
         guard !isBusy, flow == nil, let target = app.refreshTarget else { return .failure(.busy) }
         quiet = true
         quietStop = nil
+        refreshingID = app.bundleID
         defer {
             quiet = false
+            refreshingID = nil
             pending = nil
             phase = .idle
         }
@@ -1030,7 +1042,18 @@ final class InstallController: ObservableObject {
         twoFactor = nil
         revoke = nil
         endSwitch(false)
+        guard isBusy, moving == nil else { return }
+        isCancelling = true
+        downloading?.cancel()
+        MobileDataLink.shared.cancel()
         if let session { altload_install_session_cancel(session) }
+    }
+
+    /// Ends the install here if Cancel was tapped since the last look.
+    private func endIfCancelled() -> Bool {
+        guard isCancelling else { return false }
+        phase = .idle
+        return true
     }
 
     /// The open flow's install, to start it again with another app's certificate.
@@ -1105,6 +1128,7 @@ final class InstallController: ObservableObject {
         }
 
         let endpoints = await RemotePairingPort.endpoints()
+        if endIfCancelled() { return }
         AppLog.shared.info(.vpn, "Network: \(MobileDataLink.shared.summary) · pairing ports to try: \(endpoints.map { String($0.port) }.joined(separator: ", "))")
         enter(.link)
         phase = .working(String(localized: "Connecting to this device…"), nil)
@@ -1123,8 +1147,10 @@ final class InstallController: ObservableObject {
             unsettled.remove(app.bundleID)
             scheduleExpiryReminder(for: app)
             lastInstallDuration = Date().timeIntervalSince(started)
+            InstallHistory.shared.note(app)
             phase = .success(app)
         case .failed(let message):
+            if endIfCancelled() { return }
             AppLog.shared.error(.install, "Certificate install failed at \(step): \(message)")
             phase = message == "Cancelled." ? .idle : .failed(message)
         }
@@ -1274,6 +1300,7 @@ final class InstallController: ObservableObject {
                 phase = .failed(error.localizedDescription)
                 return
             }
+            if endIfCancelled() { return }
             enter(.link)
             phase = .working(String(localized: "Connecting to this device…"), nil)
             switch await renew(existing, credentials: credentials, pairingPath: pairing.fileURL.path) {
@@ -1282,6 +1309,7 @@ final class InstallController: ObservableObject {
                 apps.insert(app, at: 0)
                 save()
                 setDeactivated(app.bundleID, false)
+                AutoRefresh.shared.signedAgain(app.bundleID)
                 scheduleExpiryReminder(for: app)
                 if case .store(let store) = target { pin(chosen, for: store) }
                 lastInstallDuration = Date().timeIntervalSince(started)
@@ -1289,10 +1317,12 @@ final class InstallController: ObservableObject {
                 phase = .success(app)
                 return
             case .reinstall(let reason):
+                if endIfCancelled() { return }
                 AppLog.shared.info(.install, "\(existing.name) needs a full install: \(reason)")
                 phase = .checking
                 enter(.download)
             case .failed(let message):
+                if endIfCancelled() { return }
                 if needsVPNAfterAll(message) {
                     pending = (credentials, target, nil)
                     phase = .needsVPN
@@ -1312,10 +1342,16 @@ final class InstallController: ObservableObject {
         let keepAlive = KeepAlive()
         if replacesItself { keepAlive.startAudio() }
         steppingAside = replacesItself
+        replacingItself = replacesItself
         defer {
             steppingAside = false
+            replacingItself = false
+            leaving?.cancel()
+            leaving = nil
             if replacesItself { keepAlive.stopAudio() }
         }
+
+        if endIfCancelled() { return }
 
         // 1. The IPA.
         let ipa: URL
@@ -1332,14 +1368,25 @@ final class InstallController: ObservableObject {
             case .store(let store):
                 if chosen == nil, releases[store] == nil { await loadCatalog(store) }
                 if let release = chosen ?? releases[store] {
-                    do {
-                        ipa = try await StoreCatalog.download(store, release, exactly: chosen != nil) { [weak self] fraction in
+                    if endIfCancelled() { return }
+                    let exactly = chosen != nil
+                    let download = Task {
+                        try await StoreCatalog.download(store, release, exactly: exactly) { fraction in
                             Task { @MainActor in
-                                self?.phase = .downloading(fraction)
-                                self?.enter(.download, fraction)
+                                guard self.downloading != nil else { return }
+                                self.phase = .downloading(fraction)
+                                self.enter(.download, fraction)
                             }
                         }
+                    }
+                    downloading = download
+                    defer { downloading = nil }
+                    do {
+                        ipa = try await download.value
+                        downloading = nil
                     } catch {
+                        downloading = nil
+                        if endIfCancelled() { return }
                         // A picked version is never swapped for another one.
                         guard chosen == nil, let cached = StoreCatalog.newestCachedIPA(store) else {
                             phase = .failed(String(localized: "Couldn't download \(store.name): \(error.localizedDescription)"))
@@ -1367,6 +1414,8 @@ final class InstallController: ObservableObject {
             return
         }
 
+        if endIfCancelled() { return }
+
         // 2. the loopback VPN has to be on so 10.7.0.1 loops back into this iPhone.
         if !pauses { enter(.vpn) }
         if other == nil && !pauses && !skipVPNCheck && !LoopbackVPN.canReachDevice {
@@ -1392,6 +1441,8 @@ final class InstallController: ObservableObject {
             }
         }
 
+        if endIfCancelled() { return }
+
         // 3. Rust does the rest.
         if other == nil {
             AppLog.shared.info(.vpn, "Network: \(MobileDataLink.shared.summary) · pairing ports to try: \(endpoints.map { String($0.port) }.joined(separator: ", "))")
@@ -1412,6 +1463,7 @@ final class InstallController: ObservableObject {
                 handsOver: target.store?.takesSignIn == true && SignInHandover.isOn)
         }
         var outcome = await session()
+        if case .failed = outcome, endIfCancelled() { return }
         if other == nil, !pauses, case .failed(let message) = outcome, needsVPNAfterAll(message) {
             pending = (credentials, target, ipa)
             phase = .needsVPN
@@ -1440,6 +1492,7 @@ final class InstallController: ObservableObject {
                 try? await Task.sleep(for: .seconds(1.5))
                 endpoints = await RemotePairingPort.endpoints()
             }
+            if endIfCancelled() { return }
             if LoopbackVPN.isActive || MobileDataLink.shared.isNeeded {
                 enter(.signIn)
                 phase = .working(String(localized: "Connecting to this device…"), nil)
@@ -1498,7 +1551,9 @@ final class InstallController: ObservableObject {
             scheduleExpiryReminder(for: app)
             if let store = app.store { presence[store.base] = .installed(version: app.version) }
             lastInstallDuration = Date().timeIntervalSince(started)
+            AutoRefresh.shared.signedAgain(app.bundleID)
             AppSources.shared.noteInstalled(app)
+            InstallHistory.shared.note(app)
             RefusedSignIns.clear(credentials.email)
             phase = .success(app)
         case .failed(let message):
@@ -1507,6 +1562,7 @@ final class InstallController: ObservableObject {
     }
 
     private func fail(_ message: String, credentials: AppleIDCredentials) {
+        if endIfCancelled() { return }
         AppleIDStore.forgetPasswordIfRejected(message: message, email: credentials.email)
         if message == "Cancelled." {
             phase = .idle
@@ -1923,6 +1979,7 @@ final class InstallController: ObservableObject {
             advance(to: .sign, value)
         } else if lower.hasPrefix("installing") {
             advance(to: .install, value)
+            leaveForNewCopy(value ?? 0)
             if steppingAside {
                 steppingAside = false
                 Task {
@@ -1935,6 +1992,35 @@ final class InstallController: ObservableObject {
             advance(to: .link, value)
         }
         phase = .working(stage, fraction < 0 ? nil : fraction)
+    }
+
+    /// iOS waits for AltLoad to close before it puts the new copy in place, and the install
+    /// stopped at 70% when it stayed open (#71). iOS has all of the app by then and finishes
+    /// without AltLoad.
+    private func leaveForNewCopy(_ fraction: Double) {
+        /// The core's UPLOAD_SHARE: from here on iOS is installing.
+        let uploaded = 0.7
+        guard replacingItself, fraction >= uploaded else {
+            // Sent again in another way.
+            leaving?.cancel()
+            leaving = nil
+            return
+        }
+        guard leaving == nil else { return }
+        leaving = Task { [weak self] in
+            var last = -1.0
+            while let now = self?.stepFraction, now > last {
+                last = now
+                SelfApp.stepAside()
+                try? await Task.sleep(for: .seconds(10))
+                if Task.isCancelled { return }
+            }
+            guard let self, case .working = self.phase, !self.isCancelling else { return }
+            AppLog.shared.info(.install, "iOS is waiting for AltLoad to close, closing it")
+            try? await Task.sleep(for: .milliseconds(500))
+            if Task.isCancelled { return }
+            exit(0)
+        }
     }
 
     fileprivate func presentPrompt(kind: Int32, json: Data) {
@@ -1996,6 +2082,7 @@ final class InstallController: ObservableObject {
         apps.removeAll { $0.bundleID == app.bundleID }
         apps.append(app)
         save()
+        if !renewed { AutoRefresh.shared.signedAgain(app.bundleID) }
         scheduleExpiryReminder(for: app)
         AppLog.shared.info(.install, "AltLoad itself is signed until \(me.expiration.formatted(date: .abbreviated, time: .omitted))")
     }

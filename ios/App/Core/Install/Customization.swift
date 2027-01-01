@@ -84,6 +84,7 @@ struct CustomOptions: Codable, Equatable {
     var gameMode = false
     var fullScreen = false
     var removeUrlSchemes = false
+    var addUrlSchemes: [String] = []
     var removeDeviceLimits = false
     var removeWatch = false
     var hideProfile = false

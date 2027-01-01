@@ -3,7 +3,7 @@
 use super::*;
 
 use super::session::{Origin, SavedSession};
-use isideload::anisette::remote_v3::{ANISETTE_STATE_KEY, SERIAL_NUMBER};
+use isideload::anisette::remote_v3::ANISETTE_STATE_KEY;
 use isideload::anisette::{AnisetteClientInfo, AnisetteDataGenerator, AnisetteDataResponse, AnisetteProvider};
 use isideload::auth::grandslam::GrandSlam;
 use isideload::dev::teams::TeamsApi;
@@ -293,7 +293,7 @@ async fn reopen(apple_id: &str, urls: &[&str], cbs: Callbacks) -> Reopened {
 
 async fn open_saved(saved: &SavedSession, url: &str) -> Result<DeveloperSession, String> {
     let text = |e: rootcause::Report| format!("{e} {e:?}");
-    let provider = AcceptedProvider(provider(url, &saved.folder, SERIAL_NUMBER).map_err(text)?, saved.claim);
+    let provider = AcceptedProvider(provider(url, &saved.folder, true).map_err(text)?, saved.claim);
     let info = provider.get_client_info().await.map_err(text)?;
     let mut session = DeveloperSession::new(
         saved.token(),
@@ -399,7 +399,7 @@ impl Refusals {
 /// Whether a server makes its data with Apple's Android library. Apple takes the password
 /// and the code through those and then refuses the token (-80046).
 async fn runs_android(url: &str) -> bool {
-    let Ok(provider) = provider(url, "anisette", SERIAL_NUMBER) else { return false };
+    let Ok(provider) = provider(url, "anisette", true) else { return false };
     provider.get_client_info().await.is_ok_and(|info| names_android(&info.client_info))
 }
 
@@ -424,8 +424,8 @@ const TOKEN_REFUSED: i64 = -80046;
 /// looks at the account, and never changes its mind about one. The first made with a serial
 /// number is normally taken.
 const MOST_IDENTITIES: u32 = 20;
-/// Refused ones made with the serial number before the next are made without it. Every
-/// sideloader sends the same number, so Apple could stop taking it.
+/// Refused ones made with a serial number before the next are made without one, in case
+/// Apple stops taking the made-up ones.
 const SERIAL_TRIES: u32 = 2;
 
 /// How many new identities one server may make after this error.
@@ -454,12 +454,12 @@ async fn sign_in_at(
     let mut made = 0;
     let mut serial_refusals = 0;
     loop {
-        let serial = if serial_refusals < SERIAL_TRIES { SERIAL_NUMBER } else { "" };
+        let serial = serial_refusals < SERIAL_TRIES;
         let (e, detail) = match sign_in_through(apple_id, password, url, serial, cbs, replies.clone()).await {
             Ok(session) => return Ok(session),
             Err(failed) => failed,
         };
-        let refused_making = provisioning_refused(&detail) && !serial.is_empty();
+        let refused_making = provisioning_refused(&detail) && serial;
         let again = if refused_making {
             // Without the number straight away.
             serial_refusals = SERIAL_TRIES;
@@ -529,12 +529,12 @@ fn adopt_identity(url: &str, claim: Claim, worked: Option<&str>) {
     }
 }
 
-fn provider(url: &str, folder: &str, serial: &str) -> Result<RemoteV3AnisetteProvider, rootcause::Report> {
+fn provider(url: &str, folder: &str, serial: bool) -> Result<RemoteV3AnisetteProvider, rootcause::Report> {
     Ok(RemoteV3AnisetteProvider::default_provider()?
         .set_url(url.trim_end_matches('/'))
         // `AcceptedProvider` decides, from what the server says.
         .set_client_info_override(None)
-        .set_serial_number(serial.to_string())
+        .set_sends_serial_number(serial)
         .set_device_overrides(client_config::current().overrides())
         .set_storage(Box::new(FileStorage::new(folder, None))))
 }
@@ -551,7 +551,7 @@ async fn sign_in_through(
     apple_id: &str,
     password: &str,
     url: &str,
-    serial: &str,
+    serial: bool,
     cbs: Callbacks,
     replies: Replies,
 ) -> Result<DeveloperSession, (String, String)> {
@@ -591,7 +591,7 @@ async fn sign_in_with(
     password: &str,
     anisette_url: &str,
     claim: Claim,
-    serial: &str,
+    serial: bool,
     cbs: Callbacks,
     replies: Replies,
 ) -> Result<DeveloperSession, (String, String)> {
@@ -665,7 +665,7 @@ async fn sign_in_with(
 // AppleIDStore.forgetPasswordIfRejected looks for LOCKED's wording. This one
 // mustn't match it, since the password may well be right.
 const PASSWORD_OR_ANISETTE: &str = "Apple ID sign-in failed: Apple turned down the sign-in. It answers the same way for a wrong password and when it limits sign-ins, so check your Apple ID and password. If they're right, wait a while before you try again. Too many failed tries can lock your account.";
-const UNKNOWN_APPLE_ID: &str = "Apple ID sign-in failed: Apple doesn't know this Apple ID (-20970). Check the address for a typo. Your password wasn't checked, so there's no need to change it.";
+const UNKNOWN_APPLE_ID: &str = "Apple ID sign-in failed: Apple doesn't know this Apple ID (-20970). Check the address for a typo. Your password wasn't checked, so there's no need to change it. If the address is right, Apple may have changed how apps sign in: look for an AltLoad update.";
 const IDENTITIES_REFUSED: &str = "Apple ID sign-in failed: Apple refused all the sign-in data AltLoad made (-29004), before it looked at your Apple ID, so your password isn't the problem. Try again later, or try switching to another anisette server in Settings › Anisette.";
 const LOCKED: &str = "Apple ID sign-in failed: Apple says this Apple ID is locked. Unlock it at iforgot.apple.com, then sign in again.";
 const RATE_LIMITED: &str = "Apple ID sign-in failed: Apple is receiving too many requests from this account (429). Every try can make that last longer, so wait a while.";
@@ -682,7 +682,7 @@ fn now_secs() -> u64 {
 enum SignInFailure {
     /// -22406 and -20101: a wrong password, or Apple refusing the anisette data.
     PasswordOrAnisette,
-    /// -20970: Apple has no account with this address.
+    /// -20970: Apple has no account with this address, or doesn't like how AltLoad asked.
     UnknownAppleID,
     Locked,
     RateLimited,

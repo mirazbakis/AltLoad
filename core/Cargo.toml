@@ -28,6 +28,11 @@ idevice = { version = "0.1.61", default-features = false, features = [
   "dvt",
   "location_simulation",
   "debug_proxy",
+  # Tools › Crash Reports.
+  "crashreportcopymobile",
+  # Tools › Live Logs, and the battery and restart in Tools › This iPhone.
+  "syslog_relay",
+  "diagnostics_relay",
   # Which process an app runs as, for apps that open themselves again under JIT.
   "core_device",
   "tcp",

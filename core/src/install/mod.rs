@@ -62,12 +62,14 @@ mod appdata;
 mod bundle;
 mod cert_sign;
 mod client_config;
+mod crashes;
 mod customize;
 mod device;
 mod direct;
 mod explore;
 mod extensions;
 mod jit;
+mod logs;
 mod macho;
 mod prompts;
 mod refresh;
@@ -75,6 +77,7 @@ mod session;
 mod sign_in;
 mod signin;
 mod slots;
+mod status;
 mod storage;
 mod teams;
 mod tunnel;
@@ -463,7 +466,6 @@ pub unsafe extern "C" fn altload_install_session_run(
     let session = &*session;
     let (tx, rx) = mpsc::unbounded_channel();
     *session.responder.lock().unwrap() = Some(tx);
-    session.cancelled.store(false, Ordering::SeqCst);
     *session.details.lock().unwrap() = None;
     let team_id = session.team_id.lock().unwrap().clone();
     let ask_team = session.ask_team.load(Ordering::SeqCst);
@@ -479,6 +481,7 @@ pub unsafe extern "C" fn altload_install_session_run(
                 return 1;
             }
         },
+        uploading: AtomicBool::new(false),
     };
 
     let cbs = Callbacks {
@@ -592,12 +595,35 @@ struct Extras {
     pause_for_vpn: Option<String>,
     keep_ipa: Option<PathBuf>,
     customize: Option<customize::Customization>,
+    /// The signed app is on its way to the device. From then on the upload stops itself
+    /// when cancelled, so nothing is left behind there.
+    uploading: AtomicBool,
 }
 
 impl AltLoadInstallSession {
     fn customization(&self) -> Result<Option<customize::Customization>, String> {
         let chosen = self.customize.lock().unwrap().clone();
         chosen.map(|(folder, ellekit)| customize::Customization::load(&folder, &ellekit)).transpose()
+    }
+}
+
+const CANCELLED: &str = "Cancelled.";
+
+/// Runs `work` until the user cancels. Steps that wait on Apple or on a tunnel can take
+/// minutes, so Cancel can't wait for the next check between two of them (#72).
+async fn until_cancelled<T>(
+    is_cancelled: impl Fn() -> bool,
+    work: impl std::future::Future<Output = Result<T, String>>,
+) -> Result<T, String> {
+    let mut work = Box::pin(work);
+    loop {
+        tokio::select! {
+            biased;
+            done = &mut work => return done,
+            _ = tokio::time::sleep(Duration::from_millis(200)) => if is_cancelled() {
+                return Err(CANCELLED.to_string());
+            }
+        }
     }
 }
 
@@ -671,7 +697,8 @@ async fn run_install(
     });
     let mut work_dir: Option<PathBuf> = None;
 
-    let result = async {
+    let stop_now = || cancelled.load(Ordering::SeqCst) && !extras.uploading.load(Ordering::SeqCst);
+    let result = until_cancelled(stop_now, async {
         // 1. Apple ID and the tunnel to this device, at the same time. A sign-in
         // problem is still reported first and straight away.
         cbs.progress("Signing in to Apple…", -1.0);
@@ -759,7 +786,7 @@ async fn run_install(
         customize_app(extras.customize.as_ref(), &app_dir, cbs).await?;
         stamp_app(&app_dir, &udid, &cfg.server_id)?;
         sign_and_install(&cfg, team_id.as_deref(), dev_session, &extras, cbs, replies, &check, &udid, app_dir, Link::Open(adapter, handshake)).await
-    }
+    })
     .await;
 
     // If an earlier step ended the run first, wait for the unpack so its temp dir
@@ -1015,6 +1042,8 @@ async fn sign_and_install(
         }
     };
     cert_sign::install_profiles(&mut adapter, &mut handshake, profiles).await?;
+    check()?;
+    extras.uploading.store(true, Ordering::SeqCst);
     cbs.progress("Installing…", 0.0);
     install_signed(
         &mut adapter,
@@ -1022,9 +1051,10 @@ async fn sign_and_install(
         &signed_dir,
         |f| cbs.progress("Installing…", f.clamp(0.0, 1.0)),
         |why| cbs.progress(why, -1.0),
+        check,
     )
-    .await
-    .map_err(|e| err("Install failed", e))?;
+    .await?;
+    extras.uploading.store(false, Ordering::SeqCst);
 
     installed.udid = udid.to_string();
     if installed.team_id.is_empty() {
@@ -1059,6 +1089,18 @@ async fn with_next_free(failed: String, dev: &mut DeveloperSession, team: &Devel
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn cancelling_ends_a_step_that_hangs() {
+        let cancelled = AtomicBool::new(false);
+        let hang = async {
+            cancelled.store(true, Ordering::SeqCst);
+            std::future::pending::<Result<(), String>>().await
+        };
+        assert_eq!(until_cancelled(|| cancelled.load(Ordering::SeqCst), hang).await.unwrap_err(), CANCELLED);
+        // What's done is done, also when the cancel came meanwhile.
+        assert_eq!(until_cancelled(|| true, async { Ok(1) }).await, Ok(1));
+    }
 
     #[test]
     fn only_a_new_certificates_errors_are_tried_again() {

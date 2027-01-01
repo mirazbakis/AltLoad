@@ -176,6 +176,9 @@ final class InstallReview: ObservableObject {
                 found.append(String(localized: "The source doesn't mention these: \(missing.sorted().map(PermissionNames.privacy).joined(separator: ", "))."))
             }
         }
+        if let installed = AppSources.shared.installed(app), AppSources.isNewer(installed.version, than: contents.version) {
+            found.append(String(localized: "You have version \(installed.version), which is newer. An older version may not open your data."))
+        }
         if !contents.minimum.isEmpty, AppSources.isNewer(contents.minimum, than: ProcessInfo.processInfo.versionText) {
             found.append(String(localized: "Needs iOS \(contents.minimum) or later."))
         }

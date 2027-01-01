@@ -38,6 +38,12 @@ enum LoopbackCheck {
         }
     }
 
+    /// Whether a connection to the tunnel's address arrives back here, whoever sends it back.
+    static func comesBack() async -> Bool {
+        let host = LoopbackVPN.targetIP
+        return await Task.detached { roundTrip(host) }.value
+    }
+
     static func run() async -> Result {
         guard LoopbackVPN.isActive else { return log(.vpnOff) }
         LoopbackVPN.startResponder()

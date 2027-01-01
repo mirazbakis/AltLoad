@@ -132,7 +132,7 @@ final class AutoRefresh: ObservableObject {
     /// whose profile names one that's gone.
     private func checkCertificates(_ apps: [InstalledApp]) async {
         var checks = UserDefaults.standard.dictionary(forKey: Self.accountChecksKey) as? [String: Date] ?? [:]
-        var found = revoked
+        var lost: Set<String> = [], fine: Set<String> = []
         let byAccount = Dictionary(grouping: apps.filter { $0.certificates?.isEmpty == false && $0.refreshTarget != nil && $0.signingCertID == nil }) {
             ($0.appleID ?? AppleIDStore.email).lowercased()
         }
@@ -144,12 +144,14 @@ final class AutoRefresh: ObservableObject {
             guard let active = await CertificateCheck.activeSerials(
                 for: AppleIDCredentials(email: account, password: password), anisette: anisette) else { continue }
             checks[account] = .now
-            for app in accountApps where CertificateCheck.lostCertificate(app, active: active) {
-                found.insert(app.bundleID)
+            // As they are now: one may have been signed again during the check.
+            let ids = Set(accountApps.map(\.bundleID))
+            for app in InstallController.shared.apps where ids.contains(app.bundleID) {
+                if CertificateCheck.lostCertificate(app, active: active) { lost.insert(app.bundleID) } else { fine.insert(app.bundleID) }
             }
         }
         UserDefaults.standard.set(checks, forKey: Self.accountChecksKey)
-        setRevoked(found)
+        setRevoked(revoked.union(lost).subtracting(fine))
     }
 
     private func refresh(_ app: InstalledApp) async {
@@ -172,9 +174,6 @@ final class AutoRefresh: ObservableObject {
         let result = await InstallController.shared.refreshQuietly(app, credentials: AppleIDCredentials(email: account, password: password))
         switch result {
         case .success(let refreshed):
-            var remaining = revoked
-            remaining.remove(app.bundleID)
-            setRevoked(remaining)
             notified.remove(app.bundleID)
             let until = refreshed.expiration?.formatted(date: .abbreviated, time: .omitted) ?? ""
             notify(app, title: wasRevoked
@@ -193,6 +192,11 @@ final class AutoRefresh: ObservableObject {
             notifyOnce(app, title: String(localized: "Couldn't refresh \(app.name)"),
                        body: String(localized: "\(reason) Open AltLoad and refresh it there."))
         }
+    }
+
+    /// An app has a new signature or profile, however that came about.
+    func signedAgain(_ bundleID: String) {
+        if revoked.contains(bundleID) { setRevoked(revoked.subtracting([bundleID])) }
     }
 
     private func setRevoked(_ set: Set<String>) {

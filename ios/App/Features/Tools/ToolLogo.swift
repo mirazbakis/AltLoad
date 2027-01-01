@@ -20,6 +20,10 @@ struct ToolLogo: View {
             case .certificates: symbol("signature")
             case .portal: symbol("person.badge.key.fill")
             case .appIDs: symbol("tag.fill")
+            case .crashes: symbol("waveform.path.ecg")
+            case .logs: symbol("text.alignleft")
+            case .thisDevice: symbol("iphone.gen3")
+            case .history: symbol("clock.arrow.circlepath")
             case .entitlements: symbol("checkmark.shield.fill")
             }
         }

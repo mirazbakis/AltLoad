@@ -66,6 +66,8 @@ final class RefreshAll: ObservableObject {
 
     /// The app being refreshed, and how far through the list it is.
     @Published private(set) var current: (name: String, position: Int, total: Int)?
+    /// Apps whose turn is still to come.
+    @Published private(set) var waiting: Set<String> = []
     @Published var summary: String?
 
     private init() {}
@@ -81,8 +83,10 @@ final class RefreshAll: ObservableObject {
         keepAlive.startAudio()
         Task {
             var lines: [String] = []
+            waiting = Set(due.map(\.bundleID))
             for (index, app) in due.enumerated() {
                 current = (app.name, index + 1, due.count)
+                waiting.remove(app.bundleID)
                 let report = await controller.refreshAndReport(app)
                 lines.append((report.worked ? "✓ " : "✗ ") + report.text)
             }

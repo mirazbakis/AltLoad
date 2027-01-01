@@ -287,6 +287,9 @@ void altload_debug_close(AltLoadDebugSession *session);
 void altload_location_update(double latitude, double longitude);
 void altload_location_stop(void);
 
+/* Ends a running {"op":"watch_logs"} (which blocks until stopped). */
+void altload_logs_stop(void);
+
 #ifdef __cplusplus
 }
 #endif

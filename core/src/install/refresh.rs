@@ -65,7 +65,6 @@ pub unsafe extern "C" fn altload_renew_profiles_run(
     let session = &*session;
     let (tx, rx) = mpsc::unbounded_channel();
     *session.responder.lock().unwrap() = Some(tx);
-    session.cancelled.store(false, Ordering::SeqCst);
     let team = session.team_id.lock().unwrap().clone();
     let cbs = Callbacks { progress: progress_cb, prompt: prompt_cb, ctx };
 
@@ -73,7 +72,7 @@ pub unsafe extern "C" fn altload_renew_profiles_run(
         Ok(rt) => rt,
         Err(e) => return fail(format!("failed to start runtime: {e}")),
     };
-    let job = || run(
+    let job = || until_cancelled(|| session.cancelled.load(Ordering::SeqCst), run(
         (pairing, host_name, endpoints),
         account,
         team,
@@ -81,7 +80,7 @@ pub unsafe extern "C" fn altload_renew_profiles_run(
         cbs,
         Arc::new(AsyncMutex::new(rx)),
         &session.cancelled,
-    );
+    ));
     let result = crate::block_on(&rt, job);
     *session.responder.lock().unwrap() = None;
     match result {

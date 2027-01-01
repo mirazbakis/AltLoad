@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="bg" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#58D68D"/><stop offset="1" stop-color="#0E8F6E"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="64" height="64" rx="15" fill="url(#bg)"/>
+<rect x=".75" y=".75" width="62.500" height="62.500" rx="14.250" fill="none" stroke="url(#top)" stroke-width="1.500"/>
+<g opacity=".18" transform="translate(0 2)"><rect fill="#000" x="11" y="17" width="19" height="34" rx="4.500" opacity=".72"/><rect fill="#000" x="34" y="13" width="19" height="34" rx="4.500"/><path fill="none" stroke="#0E8F6E" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round" d="M43.500 22v12M38.800 29.500l4.700 4.700 4.700-4.700"/></g>
+<rect fill="#fff" x="11" y="17" width="19" height="34" rx="4.500" opacity=".72"/><rect fill="#fff" x="34" y="13" width="19" height="34" rx="4.500"/><path fill="none" stroke="#0E8F6E" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round" d="M43.500 22v12M38.800 29.500l4.700 4.700 4.700-4.700"/>
+</svg>

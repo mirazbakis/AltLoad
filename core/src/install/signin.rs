@@ -188,7 +188,7 @@ pub(super) async fn gather(
     if taker.service == Some("com.rileytestut.AltStore") {
         return given;
     }
-    let Some((identity, (identifier, adi_pb, serial))) = identity.and_then(|i| i.identity().and_then(|state| Some((i, (state.keychain_identifier, state.adi_pb?, state.serial_number))))) else {
+    let Some((identity, (identifier, serial, adi_pb))) = identity.and_then(|i| i.identity().and_then(|state| Some((i, (state.keychain_identifier, state.serial_number(), state.adi_pb?))))) else {
         missing("token", "its anisette identity wasn't found");
         return given;
     };
@@ -208,7 +208,7 @@ pub(super) async fn gather(
     given["adsid"] = adsid.into();
     given["identifier"] = BASE64.encode(identifier).into();
     given["adiPb"] = BASE64.encode(adi_pb).into();
-    given["settings"] = sidestore_settings(&identity.server, serial.as_deref().unwrap_or(isideload::anisette::remote_v3::SERIAL_NUMBER));
+    given["settings"] = sidestore_settings(&identity.server, &serial);
     given
 }
 

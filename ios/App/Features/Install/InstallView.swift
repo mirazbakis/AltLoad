@@ -41,6 +41,8 @@ struct InstallView: View {
     @ObservedObject private var appNotes = AppNotes.shared
     @State private var noting: InstalledApp?
     @State private var noteText = ""
+    @State private var appSearch = ""
+    @AppStorage("apps.order") private var appOrder = "newest"
     @State private var vpnActive = LoopbackVPN.canReachDevice
     @Environment(\.scenePhase) private var scenePhase
 
@@ -74,7 +76,10 @@ struct InstallView: View {
                         Button(String(localized: "IPA from Files"), systemImage: "folder") { showImporter = true }
                         Button(String(localized: "IPA from Link"), systemImage: "link") { link.isPresented = true }
                         Divider()
-                        Button(String(localized: "Sources"), systemImage: "square.stack.3d.down.right") { showSources = true }
+                        Button { showSources = true } label: {
+                            Label(String(localized: "Sources"), systemImage: "square.stack.3d.down.right")
+                            if !AppUpdates.fromSources.isEmpty { Text("Updates: \(AppUpdates.fromSources.count)") }
+                        }
                         if #unavailable(iOS 18) {
                             Divider()
                             Button(String(localized: "Refresh"), systemImage: "arrow.clockwise") { Task { await reload() } }
@@ -457,7 +462,8 @@ struct InstallView: View {
                     Text(movingError ?? "")
                 }
             if TeamSettings.shared.isFreeTeam(for: AppleIDStore.email) { places }
-            ForEach(controller.apps) { app in
+            if controller.apps.count > 5 { finder }
+            ForEach(sortedApps) { app in
                 appRow(app)
                     .contextMenu {
                         if let target = app.refreshTarget {
@@ -501,6 +507,13 @@ struct InstallView: View {
                                 .disabled(controller.isBusy)
                             }
                         }
+                        if app.store == nil, let source = sources.sourceApp(for: app) {
+                            if sources.hasUpdate(source) {
+                                Button(String(localized: "Skip This Update"), systemImage: "forward") { sources.skipUpdate(source, true) }
+                            } else if sources.skipsUpdate(source) {
+                                Button(String(localized: "Offer the Update Again"), systemImage: "arrow.uturn.backward") { sources.skipUpdate(source, false) }
+                            }
+                        }
                         Button(appNotes.note(for: app).isEmpty ? String(localized: "Add a Note…") : String(localized: "Edit Note…"), systemImage: "note.text") {
                             noteText = appNotes.note(for: app)
                             noting = app
@@ -526,6 +539,39 @@ struct InstallView: View {
                         .disabled(controller.moving != nil)
                     }
             }
+        }
+    }
+
+    /// Finding an app in a long list.
+    private var finder: some View {
+        HStack(spacing: 10) {
+            TextField(String(localized: "Search"), text: $appSearch)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .cardSurface(radius: 14)
+            Menu {
+                Picker(String(localized: "Sort"), selection: $appOrder) {
+                    Text("Newest").tag("newest")
+                    Text("Name").tag("name")
+                    Text("Expires").tag("expires")
+                }
+            } label: {
+                Image(systemName: "arrow.up.arrow.down").frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(String(localized: "Sort"))
+        }
+    }
+
+    private var sortedApps: [InstalledApp] {
+        guard controller.apps.count > 5 else { return controller.apps }
+        let words = appSearch.trimmingCharacters(in: .whitespaces)
+        let found = words.isEmpty ? controller.apps : controller.apps.filter { $0.name.localizedCaseInsensitiveContains(words) || $0.bundleID.localizedCaseInsensitiveContains(words) }
+        switch appOrder {
+        case "name": return found.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        case "expires": return found.sorted { ($0.expiration ?? .distantFuture) < ($1.expiration ?? .distantFuture) }
+        default: return found
         }
     }
 
@@ -585,7 +631,11 @@ struct InstallView: View {
             app: app,
             symbol: app.store?.fallbackSymbol ?? "app.fill"
         ) {
-            if controller.isDeactivated(app), app.refreshTarget != nil {
+            if controller.refreshingID == app.bundleID {
+                ProgressPill(caption: String(localized: "Refreshing"), value: controller.overallProgress)
+            } else if refreshAll.waiting.contains(app.bundleID) {
+                PillButton(title: String(localized: "Waiting"), prominent: false) {}.disabled(true)
+            } else if controller.isDeactivated(app), app.refreshTarget != nil {
                 PillButton(caption: String(localized: "Inactive"), title: String(localized: "Activate"), prominent: false) { controller.activate(app) }
             } else if let target = app.refreshTarget {
                 if app.isExpired {

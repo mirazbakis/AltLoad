@@ -29,10 +29,6 @@ use crate::util::storage::{SideloadingStorage, new_storage};
 pub const DEFAULT_ANISETTE_V3_URL: &str = "https://ani.iloader.app";
 pub const ANISETTE_STATE_KEY: &str = "ani_state"; // TODO: Incorporate hash of client info
 
-/// The serial number new identities are made with. Without one Apple refuses most of them
-/// with -29004. No real Mac has this one.
-pub const SERIAL_NUMBER: &str = "C02000000000";
-
 /// What the user set by hand of the device Apple is told about. Empty means isideload's own.
 #[derive(Clone, Debug, Default)]
 pub struct DeviceOverrides {
@@ -55,7 +51,7 @@ impl DeviceOverrides {
 
     fn serial_number(&self, state: &AnisetteState) -> String {
         if self.serial_number.is_empty() {
-            state.serial_number.clone().unwrap_or_else(|| SERIAL_NUMBER.to_string())
+            state.serial_number()
         } else {
             self.serial_number.clone()
         }
@@ -80,7 +76,7 @@ pub struct RemoteV3AnisetteProvider {
     pub state: Option<AnisetteState>,
     url: String,
     storage: Box<dyn SideloadingStorage>,
-    serial_number: String,
+    sends_serial_number: bool,
     overrides: DeviceOverrides,
     client: reqwest_middleware::ClientWithMiddleware,
     websocket_proxy: Option<String>,
@@ -93,17 +89,15 @@ impl RemoteV3AnisetteProvider {
     /// # Arguments
     /// - `url`: The URL of the remote anisette service
     /// - `storage`: The storage backend for anisette data
-    /// - `serial_number`: The serial number of the device
     pub fn new(
         url: &str,
         storage: Box<dyn SideloadingStorage>,
-        serial_number: String,
     ) -> Result<Self, Report> {
         Ok(Self {
             state: None,
             url: url.to_string(),
             storage,
-            serial_number,
+            sends_serial_number: true,
             overrides: DeviceOverrides::default(),
             client: Self::build_reqwest_client(None)?,
             websocket_proxy: None,
@@ -149,7 +143,6 @@ impl RemoteV3AnisetteProvider {
         Self::new(
             DEFAULT_ANISETTE_V3_URL,
             Box::new(new_storage()),
-            SERIAL_NUMBER.to_string(),
         )
     }
 
@@ -163,9 +156,10 @@ impl RemoteV3AnisetteProvider {
         self
     }
 
-    /// Set the serial number new identities are made with, empty for none. Each keeps its own.
-    pub fn set_serial_number(mut self, serial_number: String) -> RemoteV3AnisetteProvider {
-        self.serial_number = serial_number;
+    /// Whether new identities get a serial number. Without one Apple refuses most of them
+    /// with -29004.
+    pub fn set_sends_serial_number(mut self, sends: bool) -> RemoteV3AnisetteProvider {
+        self.sends_serial_number = sends;
         self
     }
 
@@ -175,7 +169,7 @@ impl RemoteV3AnisetteProvider {
     }
 
     fn new_state(&self) -> AnisetteState {
-        AnisetteState { serial_number: Some(self.serial_number.clone()), ..AnisetteState::new() }
+        AnisetteState { serial_number: (!self.sends_serial_number).then(String::new), ..AnisetteState::new() }
     }
 
     /// Provide a custom client info string to use for anisette requests.

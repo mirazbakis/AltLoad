@@ -82,8 +82,8 @@ pub enum TwoFactorCallbackResponse {
     Abort,
 }
 
-/// AltLoad's change to isideload 0.6.4: the two password requests say which app they come
-/// from. Since 25 December 2026 Apple answers those that don't with -20970, "entered
+/// AltLoad's change to isideload 0.6.4: the password and token requests say which app they
+/// come from. Since 25 December 2026 Apple answers those that don't with -20970, "entered
 /// incorrectly", without looking the account up.
 fn app_headers() -> HeaderMap {
     HeaderMap::from_iter([
@@ -601,7 +601,7 @@ impl AppleAccount {
 
         let resp = self
             .grandslam_client
-            .plist_request(&gs_service_url, &request, None, self.err_429_retries)
+            .plist_request(&gs_service_url, &request, Some(app_headers()), self.err_429_retries)
             .await
             .context("Failed to send app token request")?
             .check_grandslam_error()

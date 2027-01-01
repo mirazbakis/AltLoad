@@ -336,6 +336,13 @@ struct SourcesView: View {
                         }
                     }
                     Spacer(minLength: 0)
+                    let quiet = sources.quietSources.contains(url.absoluteString)
+                    Button { sources.setQuiet(url, !quiet) } label: {
+                        Image(systemName: quiet ? "bell.slash" : "bell")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(String(localized: "App update notifications"))
+                    .accessibilityValue(quiet ? String(localized: "Off") : String(localized: "On"))
                     Button {
                         UIPasteboard.general.string = url.absoluteString
                     } label: {

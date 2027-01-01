@@ -11,6 +11,9 @@ struct ConnectionDetailsView: View {
     @State private var device: Device?
     @State private var deviceProblem: String?
     @State private var asking = false
+    @State private var usesRouter = RouterLoopback.network != nil
+    @State private var checkingRouter = false
+    @State private var routerProblem: String?
 
     private struct Device: Decodable {
         let product: String
@@ -64,6 +67,20 @@ struct ConnectionDetailsView: View {
             }
             .auroraRow()
 
+            Section {
+                Toggle(isOn: Binding(get: { usesRouter }, set: setRouter)) {
+                    HStack {
+                        Text("My Router Does the VPN's Job")
+                        if checkingRouter { ProgressView().padding(.leading, 6) }
+                    }
+                }
+                .disabled(checkingRouter)
+                if let routerProblem { Text(routerProblem).font(.footnote).foregroundStyle(Aurora.danger) }
+            } footer: {
+                Text("For a home router set up to send \(LoopbackVPN.targetIP) back to this iPhone. Only used on the Wi-Fi where you turn it on. Turn it on only at home.")
+            }
+            .auroraRow()
+
             Section(String(localized: "Network Interfaces")) {
                 ForEach(interfaces) { TwoLineRow(title: "\($0.name) · \($0.kind)", detail: $0.address, mono: true) }
             }
@@ -101,6 +118,25 @@ struct ConnectionDetailsView: View {
         looking = true
         nearby = await RemotePairingPort.nearby()
         looking = false
+    }
+
+    private func setRouter(_ on: Bool) {
+        routerProblem = nil
+        guard on else {
+            RouterLoopback.turnOff()
+            usesRouter = false
+            return
+        }
+        checkingRouter = true
+        Task {
+            defer { checkingRouter = false }
+            do {
+                try await RouterLoopback.turnOn()
+                usesRouter = true
+            } catch {
+                routerProblem = error.localizedDescription
+            }
+        }
     }
 
     private func ask() async {

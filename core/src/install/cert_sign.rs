@@ -20,6 +20,7 @@ use idevice::tcp::handle::AdapterHandle;
 
 use super::customize::{executable_of, Customization};
 use super::device::misagent;
+use super::until_cancelled;
 use super::{
     bundle_id_of, customize_app, macho, profile_from_bytes,
     err, init_once, install_signed, open_tunnel_to, opt, read_installed, remove_extensions,
@@ -276,7 +277,7 @@ async fn run_cert_install(
     let result = async {
         cbs.progress("Connecting to this device…", -1.0);
         let (mut adapter, mut handshake) =
-            open_tunnel_to(&cfg.pairing_file_path, &cfg.host_name, &cfg.endpoints).await?;
+            until_cancelled(|| cancelled.load(Ordering::SeqCst), open_tunnel_to(&cfg.pairing_file_path, &cfg.host_name, &cfg.endpoints)).await?;
         let udid = udid_of(&handshake)?;
         check()?;
 
@@ -321,9 +322,9 @@ async fn run_cert_install(
                 &signed,
                 |f| cbs.progress("Installing…", f.clamp(0.0, 1.0)),
                 |why| cbs.progress(why, -1.0),
+                check,
             )
-            .await
-            .map_err(|e| err("Install failed", e))?;
+            .await?;
 
             let mut installed = read_installed(&signed);
             // From the certificate's own profile: the one in the app may be hidden.
@@ -369,7 +370,6 @@ pub unsafe extern "C" fn altload_cert_install_session_run(
     };
 
     let session = &*session;
-    session.cancelled.store(false, Ordering::SeqCst);
 
     let custom = match session.customization() {
         Ok(custom) => custom,
