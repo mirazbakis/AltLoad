@@ -23,6 +23,14 @@
       "category": "developer",
       "versions": [
         {
+          "version": "3.4.0",
+          "date": "2027-01-01T15:31:57Z",
+          "localizedDescription": "## AltLoad 3.4.0\n\nApple ID sign-in works again, and there are new tools for logs, crashes and older versions.\n\n**If 3.3.0 can't sign in to install this update:** open Settings › Anisette › Client Config there, set the serial number to `C02000010000`, save, and try again. Clear it after the update.\n\n### New\n- **Live Logs.** Tools › Live Logs shows what an app writes while it runs. You can search, show only errors, and share the lines.\n- **Crash Reports.** Tools › Crash Reports lists the apps that crashed, says why in plain words, and lets you share the report.\n- **History.** Tools › History keeps the versions you installed. You can install one again while AltLoad or a source still has it.\n- **This iPhone.** Battery health and charge cycles, free storage, and a restart.\n- **Progress for each app** while apps are refreshed, right in the list ([#73](https://github.com/mirazbakis/AltLoad/issues/73)).\n- **Skip This Update**, in an app's menu, until there's a newer one.\n- **URL schemes and extensions.** Customize can add URL schemes to an app, and extensions from a `.zip` or `.deb`.\n- **Search and sort** in Your Apps, once there are more than five.\n- **A bell for each source** turns its update notifications on or off.\n- **No VPN at home**, for routers set up to send 10.7.0.1 back to the iPhone. It's in Settings › Connection Details.\n- **Discord** is in About.\n\n### Fixed\n- Apple ID sign-in no longer stops at error -20970. Apple stopped accepting the serial number AltLoad used, so each sign-in now has its own ([#76](https://github.com/mirazbakis/AltLoad/issues/76)).\n- An app downloaded from a source no longer loses its IPA before it's installed ([#71](https://github.com/mirazbakis/AltLoad/issues/71)).\n- \"Certificate revoked\" goes away after an app is signed again ([#71](https://github.com/mirazbakis/AltLoad/issues/71)).\n- AltLoad closes by itself when it updates or refreshes itself, instead of stopping at 70% ([#71](https://github.com/mirazbakis/AltLoad/issues/71)).\n- Cancel works in every step of an install ([#72](https://github.com/mirazbakis/AltLoad/issues/72)).\n- Downloading an app no longer deletes the IPA of another app whose name starts the same way.\n\n### Changed\n- An app signed with a revoked certificate says so, and isn't sent to the iPhone a second time ([#75](https://github.com/mirazbakis/AltLoad/issues/75)).\n- AltLoad warns you before you install an older version over a newer one from a source.\n- Pairing files go to the right place in more apps.\n- The new texts are in English for now.\n\n<!-- built:1798817328 -->",
+          "downloadURL": "https://github.com/mirazbakis/AltLoad/releases/download/v3.4.0/AltLoad.ipa",
+          "size": 25773356,
+          "minOSVersion": "27.0"
+        },
+        {
           "version": "3.3.0",
           "date": "2026-12-29T18:24:22Z",
           "localizedDescription": "## AltLoad 3.3.0\n\nAltLoad stays signed in, Sources got better, and there are 35 new languages.\n\n### New\n- **Staying signed in.** AltLoad keeps Apple's token after a sign-in, so installs, refreshes and updates don't need a new sign-in until the token ends or Apple refuses it. You sign in once after this update. Signing out deletes it ([#64](https://github.com/mirazbakis/AltLoad/issues/64)).\n- **Codes by phone call.** Apple can call one of your numbers and read the code out.\n- **Client Config.** Settings › Anisette › Client Config sets what AltLoad tells Apple about the device it signs in from. It reads and writes SideStore's file.\n- **JIT for apps inside LiveContainer.** Tools › JIT lists them and opens them directly.\n- **Betas in Sources.** Test versions have their own section and are never offered as an update.\n- **35 new languages**, 80 in all, including Bulgarian, Croatian, Georgian, Nepali, Serbian, Slovak and Welsh. Native speakers haven't read the new ones yet.\n\n### Fixed\n- Apple ID sign-in stops at the first refused password instead of trying another server, so an Apple ID is less likely to be locked ([#68](https://github.com/mirazbakis/AltLoad/issues/68)).\n- Two sign-ins no longer run at the same time, so it's clear which one a code is for.\n- When Apple won't send a text, you can still get the code another way.\n- A source that doesn't answer keeps its apps in the list, with the date they were last read.\n- Very long sources only build the rows on screen.\n- An app can be refreshed after its IPA was deleted, when it only needs a new profile.\n- The expiry reminder has a short title, with the app, the date and the days left in the text ([#66](https://github.com/mirazbakis/AltLoad/issues/66)).\n- Many corrections in the older languages.\n\n### Changed\n- AltLoad no longer pauses sign-ins for 15 minutes ([#63](https://github.com/mirazbakis/AltLoad/issues/63), [#67](https://github.com/mirazbakis/AltLoad/issues/67)). After a refusal, automatic refresh leaves that Apple ID alone until a refresh you start yourself works.\n- Automatic goes on to every anisette server that may work, not only three. A server you pick in Settings is the only one used.\n- A new build of the same version counts as an update, for apps installed from a source with this version or later.\n- Reset Anisette Data signs you out.\n\n<!-- built:1798568417 -->",
@@ -321,13 +329,13 @@
   ],
   "news": [
     {
-      "identifier": "altload-3.3.0",
-      "title": "AltLoad 3.3.0",
-      "caption": "AltLoad stays signed in, Sources got better, and there are 35 new languages.",
-      "date": "2026-12-29",
+      "identifier": "altload-3.4.0",
+      "title": "AltLoad 3.4.0",
+      "caption": "Apple ID sign-in works again, and there are new tools for logs, crashes and older versions.",
+      "date": "2027-01-01",
       "tintColor": "#4C8DFF",
       "imageURL": "https://raw.githubusercontent.com/mirazbakis/AltLoad/main/docs/assets/news/altload.png",
-      "url": "https://github.com/mirazbakis/AltLoad/releases/tag/v3.3.0",
+      "url": "https://github.com/mirazbakis/AltLoad/releases/tag/v3.4.0",
       "appID": "com.mirazbakis.altload",
       "notify": true
     },
