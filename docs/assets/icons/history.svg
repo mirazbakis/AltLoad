@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
 <defs>
-<linearGradient id="bg" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#FF9F5A"/><stop offset="1" stop-color="#D9480F"/></linearGradient>
-<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="bg" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#09111F"/><stop offset=".55" stop-color="#08261E"/><stop offset="1" stop-color="#064A31"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".46"><stop offset="0" stop-color="#3FBF85" stop-opacity=".34"/><stop offset="1" stop-color="#3FBF85" stop-opacity="0"/></radialGradient>
+<linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="48"><stop offset="0" stop-color="#FFF"/><stop offset="1" stop-color="#E3F3EA"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".12"/><stop offset=".45" stop-color="#FFF" stop-opacity="0"/></linearGradient>
 </defs>
-<rect width="64" height="64" rx="15" fill="url(#bg)"/>
-<rect x=".75" y=".75" width="62.500" height="62.500" rx="14.250" fill="none" stroke="url(#top)" stroke-width="1.500"/>
-<g opacity=".18" transform="translate(0 2)"><circle fill="#000" cx="33" cy="32" r="19"/><path fill="none" stroke="#DB5418" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round" d="M33 21.500V33l7.500 5"/><path fill="#000" d="M8.500 22.500 11 37l12.500-7z"/></g>
-<circle fill="#fff" cx="33" cy="32" r="19"/><path fill="none" stroke="#DB5418" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round" d="M33 21.500V33l7.500 5"/><path fill="#fff" d="M8.500 22.500 11 37l12.500-7z"/>
+<rect width="64" height="64" rx="14.400" fill="url(#bg)"/>
+<rect width="64" height="64" rx="14.400" fill="url(#glow)"/>
+<circle cx="32" cy="32" r="24.500" fill="none" stroke="#FFF" stroke-opacity=".17" stroke-width="1.500"/>
+<g fill="none" stroke="url(#glyph)" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M20.500 27.500A12.500 12.500 0 1 1 19.700 34M20 20v7.500h7.500M32.500 25v7.500l5 3"/></g>
+<path fill="#FFF" d="M50.500 9c.5 3.500 2 5 5.500 5.500-3.500.5-5 2-5.500 5.500-.5-3.500-2-5-5.500-5.500 3.500-.5 5-2 5.500-5.500z"/>
+<rect width="64" height="64" rx="14.400" fill="url(#sheen)"/>
+<rect x=".5" y=".5" width="63" height="63" rx="13.900" fill="none" stroke="#FFF" stroke-opacity=".1"/>
 </svg>

@@ -16,6 +16,8 @@
 
 [Install](https://altload.org/) · [Download the IPA](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [Add the source](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [Releases](https://github.com/mirazbakis/AltLoad/releases) · [Discord](https://discord.gg/KZQFCpcrss)
 
+**[What it does](#what-it-does) · [Requirements](#requirements) · [Get AltLoad](#get-altload) · [First steps](#first-steps) · [Using AltLoad](#using-altload) · [Privacy](#your-apple-id-and-your-privacy) · [Help](#when-something-goes-wrong) · [Building](#for-developers)**
+
 English · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md)
 
 </div>
@@ -23,7 +25,25 @@ English · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) �
 > [!CAUTION]
 > **altload.org** and this repository are the only official sources. AltLoad is free and handles your Apple ID password and pairing data, so a copy from anywhere else could be modified to steal them. Already used one? Delete it and change your Apple ID password at [account.apple.com](https://account.apple.com).
 
-## Everything on your iPhone
+## Your iPhone is all you need
+
+**Pair it once, sign in once, and AltLoad takes it from there.** It signs apps with your own Apple ID, installs them, and can renew them by itself before they run out. No cable, no waiting for a computer, no certificate that stops working overnight.
+
+<table>
+<tr>
+<td width="25%" align="center"><b>0</b><br><sub>computers needed on iOS 27</sub></td>
+<td width="25%" align="center"><b>Seconds</b><br><sub>to refresh an app, with no reinstall</sub></td>
+<td width="25%" align="center"><b>31</b><br><sub>Shortcuts actions to automate it</sub></td>
+<td width="25%" align="center"><b>80</b><br><sub>languages</sub></td>
+</tr>
+</table>
+
+- **For your friends as well.** Install apps on a friend's iPhone from yours. They need no computer either
+- **Works with a free Apple ID.** A paid one works too, and its apps last much longer
+- **Works with AltStore.** AltLoad is an AltServer too, so AltStore can refresh without a computer
+- **Free, with no ads.** Your password goes to Apple only
+
+## What it does
 
 <table>
 <tr>
@@ -48,58 +68,93 @@ English · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) �
 </tr>
 </table>
 
-## Your iPhone is all you need
-
-**Pair it once, sign in once, and AltLoad takes it from there.** It signs apps with your own Apple ID, installs them, and can renew them by itself before they run out. No cable, no waiting for a computer, no certificate that stops working overnight.
-
-<table>
-<tr>
-<td width="25%" align="center"><b>0</b><br><sub>computers needed on iOS 27</sub></td>
-<td width="25%" align="center"><b>Seconds</b><br><sub>to refresh an app, with no reinstall</sub></td>
-<td width="25%" align="center"><b>31</b><br><sub>Shortcuts actions to automate it</sub></td>
-<td width="25%" align="center"><b>80</b><br><sub>languages</sub></td>
-</tr>
-</table>
-
-- **For your friends as well.** Install apps on a friend's iPhone from yours. They need no computer either
-- **Works with a free Apple ID.** A paid one works too, and its apps last much longer
-- **Everything in one app.** Stores, your own IPAs, tweaks, JIT, backups and a developer portal
-- **Works with AltStore.** AltLoad is an AltServer too, so AltStore can refresh without a computer
-- **Free, with no ads.** Your password goes to Apple only
+Every feature is listed under [All features](#all-features).
 
 ## Requirements
 
-AltLoad needs iOS 27 or later to work without a computer. It also works on iOS 17.4 to 26 with an imported pairing file.
-
-| iOS | Installing and signing | Pairing |
+| iOS | Works | Pairing |
 | :-- | :-- | :-- |
-| **27 and later** | Supported | On the iPhone, with no computer |
-| **26.4 to 26.x** | Supported | Import a remote pairing file made once on a computer with [iloader](https://github.com/nab138/iloader) or [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
-| **17.4 to 26.3** | Supported | Import a pairing file made once on a computer with either tool |
-| **17.3 and earlier** | Not supported | Not supported |
+| **27 and later** | Yes | On the iPhone, with no computer |
+| **26.4 to 26.x** | Yes | Import a remote pairing file made once on a computer with [iloader](https://github.com/nab138/iloader) or [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
+| **17.4 to 26.3** | Yes | Import a pairing file made once on a computer with either tool |
+| **17.3 and earlier** | No | Not supported |
 
 You also need:
 
-- [Developer Mode](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) turned on
-- [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) from the App Store. AltLoad adds its "AltLoad" tunnel to it for you
-- The **AltLoad DNS** configuration profile, needed for every install route
-- An Apple ID. With a free one, apps last 7 days
+- **An Apple ID.** With a free one, apps last 7 days and you can have 3 at once. With a paid developer account, they last a year
+- **Developer Mode,** turned on in **Settings › Privacy & Security › Developer Mode**
+- **[WireGuard](https://apps.apple.com/app/wireguard/id1441195209)** from the App Store. It runs the "AltLoad" tunnel, which lets the iPhone connect to itself. [Why it's needed](docs/FAQ.md#why-does-it-need-wireguard)
+- **The AltLoad DNS profile,** needed for every install route. You get it at [altload.org](https://altload.org/)
 
-## Install
+## Get AltLoad
 
-**1. Get AltLoad.** Pick one route:
+Pick one route. Whichever you choose, the apps AltLoad installs afterwards are signed with your own Apple ID.
 
 | Route | Best for | How |
 | :-- | :-- | :-- |
-| **Direct Install** | The fastest route. Uses a shared certificate, so it can be revoked | Open [altload.org](https://altload.org/) in Safari, accept the Terms, add the DNS profile and tap a signed install |
-| **AltStore or SideStore** | You already run one | [Add the source](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) and get updates there |
-| **Your own signer** | You sign IPAs yourself | Download `AltLoad.ipa` from [Releases](https://github.com/mirazbakis/AltLoad/releases) |
+| **[Apple ID Install](https://altload.org/altpair/)** | Your own certificate from the start, on iOS 27 and later | [altpair](https://github.com/mirazbakis/AltPair) runs in the free a-Shell mini app and signs AltLoad on your iPhone |
+| **[Direct Install](https://altload.org/direct)** | The fastest start | Open the page in Safari, add the DNS profile and tap install. It uses a shared certificate, so it can be revoked |
+| **[AltStore or SideStore](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json)** | You already run one | Add the source and get updates there |
+| **[Your own signer](https://github.com/mirazbakis/AltLoad/releases/latest)** | You sign IPAs yourself | Download `AltLoad.ipa` from the latest release |
 
-**2. Pair your iPhone.** On iOS 27 and later, open **Tools › Pair** in AltLoad, then go to **Settings › Privacy & Security › Developer Mode › Pair with AltLoad** and enter the code. On iOS 17.4 to 26, tap **Import Pairing File** in **Tools › Pair** and choose the file you made on a computer.
+If AltLoad won't open, trust its developer in **Settings › General › VPN & Device Management**.
 
-**3. Install a store.** Switch the AltLoad tunnel on in WireGuard (AltLoad adds it from **Settings › VPN** or the Install tab's VPN step), choose a store on the **Install** tab and sign in.
+## First steps
 
-**4. Install more apps (optional).** In the Install tab's **+** menu, open **Sources** to add a source and install its apps, or choose **IPA from Files** for an IPA you have. See [Sources](docs/SOURCES.md).
+**1. Pair your iPhone.** You do this once. If you used Apple ID Install, it's done already.
+
+- **iOS 27 and later:** open **Tools › Pair** in AltLoad, then go to **Settings › Privacy & Security › Developer Mode › Pair with AltLoad** and enter the code
+- **iOS 17.4 to 26:** tap **Import Pairing File** in **Tools › Pair** and choose the file you made on a computer
+
+**2. Turn on the tunnel.** AltLoad adds it to WireGuard from **Settings › VPN**, or from the VPN step on the Install tab. Switch **AltLoad** on in WireGuard.
+
+**3. Install a store.** Choose one on the **Install** tab and sign in with your Apple ID.
+
+**4. Add more apps.** The Install tab's **+** menu has **IPA from Files**, **IPA from Link** and **Sources**.
+
+## Using AltLoad
+
+### Keep apps from expiring
+
+With automatic refresh on, AltLoad renews apps before they run out. It needs the tunnel on and your password saved. A refresh usually only swaps the profile, so it takes seconds and your data stays. You can also use **Refresh All**, a Shortcut, or AltStore, which finds AltLoad the way it finds a computer.
+
+### Install on a friend's iPhone
+
+Your friend's iPhone needs iOS 27 with Developer Mode on, and the same Wi-Fi as yours or your Personal Hotspot.
+
+1. Open **Tools › Another iPhone** and tap **Pair Another iPhone**.
+2. On the other iPhone, open **Settings › Privacy & Security › Developer Mode** and tap **Pair with AltLoad**. Enter the code your iPhone shows.
+3. Sign in with an Apple ID, choose a store or an IPA, and install.
+
+### Turn on JIT
+
+Open **Tools › JIT** and choose the app. Siri, Shortcuts, a Home Screen shortcut and links can do it too. Apps inside LiveContainer work as well.
+
+### Automate with Shortcuts
+
+AltLoad has 31 actions. The main ones:
+
+| For | Actions |
+| :-- | :-- |
+| **Apps** | Refresh All Apps, Refresh App, Get Apps, Get Days Left |
+| **Installing** | Install Store, Install IPA, Install IPA from Link, Add Source |
+| **JIT** | Enable JIT, Open App with JIT |
+| **Location** | Set Location, Go to Saved Place, Travel to Place, Play Route, Reset Location |
+| **Setup** | Turn On AltLoad VPN, Is the AltLoad VPN On, Place Pairing File, Fix SideStore Sign-In |
+
+Siri knows a few by voice, such as *"Refresh my apps with AltLoad"* and *"Reset my location with AltLoad"*.
+
+### Open AltLoad from a link
+
+| Link | What it does |
+| :-- | :-- |
+| `altload://install?url=…` | Shows an IPA for review before anything downloads |
+| `altload://source?url=…` | Offers to add a source |
+| `altload://enable-jit?bundle-id=…` | Asks to turn on JIT for an app. `stikjit://enable-jit` links work too |
+| `altload://refresh` | Starts a refresh right away |
+| `altload://pair`, `jit`, `location`, `certificates`, `portal`, `app-ids`, `apps` | Opens that tool |
+
+Percent-encode an address you put after `url=`.
 
 ## All features
 
@@ -202,9 +257,21 @@ You also need:
 
 </details>
 
-## Troubleshooting
+## Your Apple ID and your privacy
 
-When something fails, open **Settings › Logs** and tap **Copy**, or tap **Copy Log** on the error screen. Paste it into an [issue](https://github.com/mirazbakis/AltLoad/issues). The most common problems are below; [Troubleshooting](docs/TROUBLESHOOTING.md) has the full list.
+- **Your password goes to Apple only.** If you save it, it stays in this iPhone's Keychain
+- **The anisette server never sees it.** That server only supplies data Apple's sign-in asks for
+- **AltStore and SideStore can be signed in for you,** on your iPhone. Turn that off when you install one if you'd rather do it yourself
+- **No analytics and no AltLoad account.** Logs stay on your iPhone until you share them, with emails masked and passwords never written down
+- **The code is public,** so anyone can check all of this
+
+This is true of the builds from **altload.org** and this repository. Nobody can promise it for a copy from anywhere else.
+
+## When something goes wrong
+
+1. Run **Settings › Fix My Connection**. It checks everything an install needs and shows how to fix what's wrong.
+2. Look for your error below, or in the full [Troubleshooting](docs/TROUBLESHOOTING.md) guide.
+3. Still stuck? Tap **Copy** in **Settings › Logs**, or **Copy Log** on the error screen, and paste it into an [issue](https://github.com/mirazbakis/AltLoad/issues). You can also ask on [Discord](https://discord.gg/KZQFCpcrss).
 
 <details>
 <summary><b>"Can't connect to this iPhone" or "Connection refused"</b></summary>
@@ -259,7 +326,7 @@ If a store's sources are all down, get its IPA another way and use **IPA from Fi
 | [altpair](https://github.com/mirazbakis/AltPair) | Installing AltLoad with your Apple ID, without a computer |
 | [Contributing](CONTRIBUTING.md) | Building, the project layout and pull requests |
 
-## Building
+## For developers
 
 You need Xcode, Rust with the `aarch64-apple-ios` and `aarch64-apple-ios-sim` targets, and XcodeGen.
 
@@ -268,8 +335,6 @@ make test   # Rust tests for the core and altpair
 make ipa    # build/AltLoad.ipa, ad-hoc signed like the release builds
 make sim    # a Simulator build
 ```
-
-See [Contributing](CONTRIBUTING.md) before opening a pull request.
 
 | Path | Contents |
 | :-- | :-- |
@@ -280,10 +345,12 @@ See [Contributing](CONTRIBUTING.md) before opening a pull request.
 | `signing/` | Scripts and certificate packs for the signed installs |
 | `docs/` | Guides, [How it works](docs/HOW-IT-WORKS.md) and release notes |
 
+Issues and pull requests are welcome. Read [Contributing](CONTRIBUTING.md) before opening a pull request, and report security issues as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 AltLoad is source-available under its own license (version 6.0). You can read it, change it, build it for yourself and reuse parts in non-commercial projects with the credit *"Based on AltLoad by mirazbakis"*. Builds may only be distributed through this repository and the official website. See [LICENSE.md](LICENSE.md).
 
-Report security issues as described in [SECURITY.md](SECURITY.md). Using AltLoad means agreeing to the [Terms of Service](https://altload.org/terms.html). AltLoad isn't affiliated with Apple or with any app it installs.
+Using AltLoad means agreeing to the [Terms of Service](https://altload.org/terms.html). AltLoad isn't affiliated with Apple or with any app it installs.
 
 See [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md) for the projects AltLoad relies on, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for licenses.
