@@ -16,6 +16,8 @@
 
 [Installer](https://altload.org/) · [Télécharger l'IPA](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [Ajouter la source](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [Versions](https://github.com/mirazbakis/AltLoad/releases) · [Discord](https://discord.gg/KZQFCpcrss)
 
+**[Ce que fait AltLoad](#ce-que-fait-altload) · [Prérequis](#prérequis) · [Obtenir AltLoad](#obtenir-altload) · [Premiers pas](#premiers-pas) · [Utiliser AltLoad](#utiliser-altload) · [Confidentialité](#votre-identifiant-apple-et-votre-vie-privée) · [Aide](#en-cas-de-problème) · [Compilation](#pour-les-développeurs)**
+
 [English](README.md) · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) · Français · [한국어](README.ko.md) · [Türkçe](README.tr.md)
 
 </div>
@@ -23,7 +25,25 @@
 > [!CAUTION]
 > **[altload.org](https://altload.org/) et ce dépôt sont les seules sources officielles.** AltLoad est gratuit et traite le mot de passe de votre identifiant Apple et vos données de jumelage : une copie provenant d'ailleurs pourrait être modifiée pour les voler. Vous en avez déjà utilisé une ? Supprimez-la et changez le mot de passe de votre identifiant Apple sur [account.apple.com](https://account.apple.com).
 
-## Tout sur votre iPhone
+## Votre iPhone suffit
+
+**Jumelez-le une fois, connectez-vous une fois, et AltLoad s'occupe du reste.** Il signe les apps avec votre propre identifiant Apple, les installe et peut les renouveler seul avant leur expiration. Pas de câble, pas d'attente devant un ordinateur, pas de certificat qui cesse de fonctionner du jour au lendemain.
+
+<table>
+<tr>
+<td width="25%" align="center"><b>0</b><br><sub>ordinateur nécessaire sous iOS 27</sub></td>
+<td width="25%" align="center"><b>Secondes</b><br><sub>pour actualiser une app, sans réinstallation</sub></td>
+<td width="25%" align="center"><b>31</b><br><sub>actions Raccourcis pour tout automatiser</sub></td>
+<td width="25%" align="center"><b>80</b><br><sub>langues</sub></td>
+</tr>
+</table>
+
+- **Pour vos amis aussi.** Installez des apps sur l'iPhone d'un ami depuis le vôtre. Eux non plus n'ont pas besoin d'ordinateur
+- **Fonctionne avec un identifiant Apple gratuit.** Un identifiant Apple payant fonctionne aussi, et ses apps durent bien plus longtemps
+- **Compatible avec AltStore.** AltLoad est aussi un AltServer, donc AltStore peut actualiser sans ordinateur
+- **Gratuit, sans publicité.** Votre mot de passe ne va qu'à Apple
+
+## Ce que fait AltLoad
 
 <table>
 <tr>
@@ -48,58 +68,93 @@
 </tr>
 </table>
 
-## Votre iPhone suffit
-
-**Jumelez-le une fois, connectez-vous une fois, et AltLoad s'occupe du reste.** Il signe les apps avec votre propre identifiant Apple, les installe et peut les renouveler seul avant leur expiration. Pas de câble, pas d'attente devant un ordinateur, pas de certificat qui cesse de fonctionner du jour au lendemain.
-
-<table>
-<tr>
-<td width="25%" align="center"><b>0</b><br><sub>ordinateur nécessaire sous iOS 27</sub></td>
-<td width="25%" align="center"><b>Secondes</b><br><sub>pour actualiser une app, sans réinstallation</sub></td>
-<td width="25%" align="center"><b>31</b><br><sub>actions Raccourcis pour tout automatiser</sub></td>
-<td width="25%" align="center"><b>80</b><br><sub>langues</sub></td>
-</tr>
-</table>
-
-- **Pour vos amis aussi.** Installez des apps sur l'iPhone d'un ami depuis le vôtre. Eux non plus n'ont pas besoin d'ordinateur
-- **Fonctionne avec un identifiant Apple gratuit.** Un identifiant Apple payant fonctionne aussi, et ses apps durent bien plus longtemps
-- **Tout dans une seule app.** Magasins, vos propres IPA, tweaks, JIT, sauvegardes et un portail développeur
-- **Compatible avec AltStore.** AltLoad est aussi un AltServer, donc AltStore peut actualiser sans ordinateur
-- **Gratuit, sans publicité.** Votre mot de passe ne va qu'à Apple
+Chaque fonctionnalité est listée dans [Toutes les fonctionnalités](#toutes-les-fonctionnalités).
 
 ## Prérequis
 
-AltLoad nécessite iOS 27 ou une version ultérieure pour fonctionner sans ordinateur. Il fonctionne aussi sous iOS 17.4 à 26 avec un fichier de jumelage importé.
-
-| iOS | Installation et signature | Jumelage |
+| iOS | Fonctionne | Jumelage |
 | :-- | :-- | :-- |
-| **27 et versions ultérieures** | Pris en charge | Sur l'iPhone, sans ordinateur |
-| **26.4 à 26.x** | Pris en charge | Importer un fichier de jumelage distant créé une fois sur un ordinateur avec [iloader](https://github.com/nab138/iloader) ou [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
-| **17.4 à 26.3** | Pris en charge | Importer un fichier de jumelage créé une fois sur un ordinateur avec l'un de ces outils |
-| **17.3 et antérieures** | Non pris en charge | Non pris en charge |
+| **27 et versions ultérieures** | Oui | Sur l'iPhone, sans ordinateur |
+| **26.4 à 26.x** | Oui | Importer un fichier de jumelage distant créé une fois sur un ordinateur avec [iloader](https://github.com/nab138/iloader) ou [idevice_pair](https://github.com/jkcoxson/idevice_pair) |
+| **17.4 à 26.3** | Oui | Importer un fichier de jumelage créé une fois sur un ordinateur avec l'un ou l'autre outil |
+| **17.3 et antérieures** | Non | Non pris en charge |
 
 Vous avez aussi besoin de :
 
-- Du [Mode développeur](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) activé
-- [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) depuis l'App Store. AltLoad y ajoute pour vous le tunnel « AltLoad »
-- Le profil de configuration **AltLoad DNS**, nécessaire pour toutes les méthodes d'installation
-- Un identifiant Apple. Avec un identifiant gratuit, les apps durent 7 jours
+- **Un identifiant Apple.** Avec un identifiant gratuit, les apps durent 7 jours et vous pouvez en avoir 3 à la fois. Avec un compte développeur payant, elles durent un an
+- **Mode développeur,** activé dans **Réglages › Confidentialité et sécurité › Mode développeur**
+- **[WireGuard](https://apps.apple.com/app/wireguard/id1441195209)** depuis l'App Store. Il gère le tunnel « AltLoad », qui permet à l'iPhone de se connecter à lui-même. [Pourquoi c'est nécessaire](docs/FAQ.md#why-does-it-need-wireguard)
+- **Le profil DNS AltLoad,** nécessaire pour toutes les méthodes d'installation. Vous le trouvez sur [altload.org](https://altload.org/)
 
-## Installation
+## Obtenir AltLoad
 
-**1. Obtenir AltLoad.** Choisissez une méthode :
+Choisissez une méthode. Quelle que soit celle retenue, les apps installées ensuite par AltLoad sont signées avec votre propre identifiant Apple.
 
 | Méthode | Idéal pour | Comment |
 | :-- | :-- | :-- |
-| **Installation directe** | La méthode la plus rapide. Utilise un certificat partagé, donc révocable | Ouvrez [altload.org](https://altload.org/) dans Safari, acceptez les Conditions, ajoutez le profil DNS et touchez une installation signée |
-| **AltStore ou SideStore** | Vous en utilisez déjà un | [Ajoutez la source](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) et recevez les mises à jour depuis là |
-| **Votre propre outil de signature** | Vous signez vous-même les IPA | Téléchargez `AltLoad.ipa` depuis les [Versions](https://github.com/mirazbakis/AltLoad/releases) |
+| **[Installation avec Apple ID](https://altload.org/altpair/)** | Votre propre certificat dès le départ, sous iOS 27 et versions ultérieures | [altpair](https://github.com/mirazbakis/AltPair) s'exécute dans l'app gratuite a-Shell mini et signe AltLoad sur votre iPhone |
+| **[Installation directe](https://altload.org/direct)** | Le démarrage le plus rapide | Ouvrez la page dans Safari, ajoutez le profil DNS et touchez le bouton d'installation. Elle utilise un certificat partagé, donc elle peut être révoquée |
+| **[AltStore ou SideStore](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json)** | Vous en utilisez déjà un | Ajoutez la source et recevez les mises à jour depuis là |
+| **[Votre propre outil de signature](https://github.com/mirazbakis/AltLoad/releases/latest)** | Vous signez vous-même les IPA | Téléchargez `AltLoad.ipa` depuis la dernière version |
 
-**2. Jumeler votre iPhone.** Sous iOS 27 et versions ultérieures, ouvrez dans AltLoad **Outils › Jumeler**, puis allez dans **Réglages › Confidentialité et sécurité › Mode développeur › Jumeler avec AltLoad** et saisissez le code. Sous iOS 17.4 à 26, touchez **Importer un fichier de jumelage** dans **Outils › Jumeler** et choisissez le fichier créé sur un ordinateur.
+Si AltLoad ne s'ouvre pas, faites confiance à son développeur dans **Réglages › Général › VPN et gestion de l'appareil**.
 
-**3. Installer un store.** Activez le tunnel AltLoad dans WireGuard (AltLoad l'ajoute depuis **Réglages › VPN** ou depuis l'étape VPN de l'onglet Installer), choisissez un store dans l'onglet **Installer** et connectez-vous.
+## Premiers pas
 
-**4. Installer d'autres apps (facultatif).** Dans le menu **+** de l'onglet Installer, ouvrez **Sources** pour ajouter une source et installer ses apps, ou choisissez **IPA depuis Fichiers** pour un IPA que vous avez déjà. Voir [Sources](docs/SOURCES.md) (en anglais).
+**1. Jumelez votre iPhone.** Vous le faites une seule fois. Si vous avez utilisé l'installation avec Apple ID, c'est déjà fait.
+
+- **iOS 27 et versions ultérieures :** ouvrez **Outils › Jumeler** dans AltLoad, puis allez dans **Réglages › Confidentialité et sécurité › Mode développeur › Pair with AltLoad** et saisissez le code
+- **iOS 17.4 à 26 :** touchez **Importer un fichier de jumelage** dans **Outils › Jumeler** et choisissez le fichier créé sur un ordinateur
+
+**2. Activez le tunnel.** AltLoad l'ajoute à WireGuard depuis **Réglages › VPN**, ou depuis l'étape VPN de l'onglet Installer. Activez **AltLoad** dans WireGuard.
+
+**3. Installez un store.** Choisissez-en un dans l'onglet **Installer** et connectez-vous avec votre identifiant Apple.
+
+**4. Ajoutez d'autres apps.** Le menu **+** de l'onglet Installer contient **IPA depuis Fichiers**, **IPA depuis un lien** et **Sources**.
+
+## Utiliser AltLoad
+
+### Éviter l'expiration des apps
+
+Avec l'actualisation automatique activée, AltLoad renouvelle les apps avant leur expiration. Il a besoin que le tunnel soit activé et que votre mot de passe soit enregistré. Une actualisation ne fait en général que remplacer le profil : elle prend quelques secondes et vos données sont conservées. Vous pouvez aussi utiliser **Tout actualiser**, un raccourci, ou AltStore, qui trouve AltLoad comme il trouve un ordinateur.
+
+### Installer sur l'iPhone d'un ami
+
+L'iPhone de votre ami doit être sous iOS 27 avec le mode développeur activé, et sur le même Wi-Fi que le vôtre ou sur votre Partage de connexion.
+
+1. Ouvrez **Outils › Un autre iPhone** et touchez **Jumeler un autre iPhone**.
+2. Sur l'autre iPhone, ouvrez **Réglages › Confidentialité et sécurité › Mode développeur** et touchez **Pair with AltLoad**. Saisissez le code affiché par votre iPhone.
+3. Connectez-vous avec un identifiant Apple, choisissez un store ou une IPA, puis installez.
+
+### Activer le JIT
+
+Ouvrez **Outils › JIT** et choisissez l'app. Siri, Raccourcis, un raccourci sur l'écran d'accueil et les liens peuvent aussi le faire. Les apps dans LiveContainer fonctionnent également.
+
+### Automatiser avec Raccourcis
+
+AltLoad propose 31 actions. Les principales :
+
+| Pour | Actions |
+| :-- | :-- |
+| **Apps** | Actualiser toutes les apps, Actualiser l'app, Obtenir les apps, Obtenir les jours restants |
+| **Installation** | Installer un store, Installer une IPA, Installer une IPA depuis un lien, Ajouter la source |
+| **JIT** | Activer le JIT, Ouvrir l'app avec JIT |
+| **Position** | Définir la position, Aller au lieu enregistré, Aller à un lieu, Lire l'itinéraire, Réinitialiser la position |
+| **Configuration** | Activer le VPN AltLoad, Le VPN AltLoad est-il activé, Placer le fichier de jumelage, Corriger la connexion à SideStore |
+
+Siri en reconnaît quelques-unes à la voix, comme *"Refresh my apps with AltLoad"* et *"Reset my location with AltLoad"*.
+
+### Ouvrir AltLoad depuis un lien
+
+| Lien | Ce qu'il fait |
+| :-- | :-- |
+| `altload://install?url=…` | Affiche une IPA à vérifier avant tout téléchargement |
+| `altload://source?url=…` | Propose d'ajouter une source |
+| `altload://enable-jit?bundle-id=…` | Demande d'activer le JIT pour une app. Les liens `stikjit://enable-jit` fonctionnent aussi |
+| `altload://refresh` | Lance une actualisation tout de suite |
+| `altload://pair`, `jit`, `location`, `certificates`, `portal`, `app-ids`, `apps` | Ouvre l'outil correspondant |
+
+Encodez en pourcentage l'adresse que vous placez après `url=`.
 
 ## Toutes les fonctionnalités
 
@@ -202,9 +257,21 @@ Vous avez aussi besoin de :
 
 </details>
 
-## Dépannage
+## Votre identifiant Apple et votre vie privée
 
-Quand une opération échoue, ouvrez **Réglages › Journaux** et touchez **Copier**, ou touchez **Copier le journal** sur l'écran d'erreur. Collez-le dans un [ticket](https://github.com/mirazbakis/AltLoad/issues). Les problèmes les plus courants sont ci-dessous ; la liste complète est dans [Dépannage](docs/TROUBLESHOOTING.md) (en anglais).
+- **Votre mot de passe ne va qu'à Apple.** Si vous l'enregistrez, il reste dans le Trousseau de cet iPhone
+- **Le serveur anisette ne le voit jamais.** Ce serveur fournit seulement les données que demande la connexion Apple
+- **AltStore et SideStore peuvent être connectés à votre place,** sur votre iPhone. Désactivez cette option lors de l'installation si vous préférez le faire vous-même
+- **Aucune analyse et aucun compte AltLoad.** Les journaux restent sur votre iPhone jusqu'à ce que vous les partagiez, avec les e-mails masqués et les mots de passe jamais écrits
+- **Le code est public,** donc chacun peut vérifier tout cela
+
+Cela vaut pour les versions de **altload.org** et de ce dépôt. Personne ne peut le garantir pour une copie provenant d'ailleurs.
+
+## En cas de problème
+
+1. Lancez **Réglages › Réparer ma connexion**. Cela vérifie tout ce dont une installation a besoin et indique comment corriger ce qui ne va pas.
+2. Cherchez votre erreur ci-dessous, ou dans le guide complet [Dépannage](docs/TROUBLESHOOTING.md).
+3. Toujours bloqué ? Touchez **Copier** dans **Réglages › Journaux**, ou **Copier le journal** sur l'écran d'erreur, puis collez-le dans un [ticket](https://github.com/mirazbakis/AltLoad/issues). Vous pouvez aussi demander sur [Discord](https://discord.gg/KZQFCpcrss).
 
 <details>
 <summary><b>« Impossible de se connecter à cet iPhone » ou « Connexion refusée »</b></summary>
@@ -261,7 +328,7 @@ Les guides sont en anglais.
 | [altpair](https://github.com/mirazbakis/AltPair) | Installer AltLoad avec votre identifiant Apple, sans ordinateur |
 | [Contribuer](CONTRIBUTING.md) | Compilation, organisation du projet et pull requests |
 
-## Compilation
+## Pour les développeurs
 
 Il vous faut Xcode, Rust avec les cibles `aarch64-apple-ios` et `aarch64-apple-ios-sim`, et XcodeGen.
 
@@ -270,8 +337,6 @@ make test   # Tests Rust pour le cœur et altpair
 make ipa    # build/AltLoad.ipa, signé ad hoc comme les versions publiées
 make sim    # un build pour le Simulator
 ```
-
-Lisez [Contribuer](CONTRIBUTING.md) avant d'ouvrir une pull request.
 
 | Chemin | Contenu |
 | :-- | :-- |
@@ -282,10 +347,12 @@ Lisez [Contribuer](CONTRIBUTING.md) avant d'ouvrir une pull request.
 | `signing/` | Scripts et packs de certificats pour les installations signées |
 | `docs/` | Guides, [Fonctionnement](docs/HOW-IT-WORKS.md) et notes de version |
 
+Les tickets et les demandes de modification sont les bienvenus. Lisez [Contribuer](CONTRIBUTING.md) avant d'ouvrir une demande de modification, et signalez les problèmes de sécurité comme décrit dans [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 AltLoad est open source sous une licence personnalisée basée sur MIT. Vous pouvez lire son code, le modifier, le compiler pour vous-même et réutiliser des parties dans des projets non commerciaux, avec la mention *"Based on AltLoad by mirazbakis"*. Les versions ne peuvent être distribuées que via ce dépôt et le site officiel. Voir [LICENSE.md](LICENSE.md).
 
-Signalez les problèmes de sécurité comme décrit dans [SECURITY.md](SECURITY.md). Utiliser AltLoad implique d'accepter les [Conditions d'utilisation](https://altload.org/terms.html). AltLoad n'est affilié ni à Apple ni à aucune app qu'il installe.
+Utiliser AltLoad implique d'accepter les [Conditions d'utilisation](https://altload.org/terms.html). AltLoad n'est affilié ni à Apple ni à aucune app qu'il installe.
 
 Voir [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md) pour les projets dont AltLoad dépend, et [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) pour les licences.

@@ -16,6 +16,8 @@
 
 [설치](https://altload.org/) · [IPA 다운로드](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [소스 추가](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [릴리스](https://github.com/mirazbakis/AltLoad/releases) · [Discord](https://discord.gg/KZQFCpcrss)
 
+**[AltLoad이 하는 일](#altload이-하는-일) · [요구 사항](#요구-사항) · [AltLoad 받기](#altload-받기) · [첫 단계](#첫-단계) · [AltLoad 사용하기](#altload-사용하기) · [개인정보 보호](#apple-id와-개인정보) · [도움말](#문제가-생겼을-때) · [빌드](#개발자를-위한-정보)**
+
 [English](README.md) · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) · [Français](README.fr.md) · 한국어 · [Türkçe](README.tr.md)
 
 </div>
@@ -23,7 +25,25 @@
 > [!CAUTION]
 > **altload.org**와 이 저장소만 공식 출처입니다. AltLoad는 무료이며 Apple ID 암호와 페어링 데이터를 다루므로, 다른 곳에서 받은 사본은 이를 탈취하도록 변조되었을 수 있습니다. 이미 사용했다면 삭제하고 [account.apple.com](https://account.apple.com)에서 Apple ID 암호를 변경하십시오.
 
-## 모든 것이 iPhone에서
+## iPhone만 있으면 됩니다
+
+**한 번 페어링하고 한 번 로그인하면, 이후는 AltLoad가 처리합니다.** 내 Apple ID로 앱에 서명하고 설치하며, 만료되기 전에 스스로 새로 고칠 수 있습니다. 케이블도, 컴퓨터를 기다릴 필요도, 하룻밤 사이에 작동을 멈추는 인증서도 없습니다.
+
+<table>
+<tr>
+<td width="25%" align="center"><b>0</b><br><sub>iOS 27에서 필요한 컴퓨터</sub></td>
+<td width="25%" align="center"><b>몇 초</b><br><sub>재설치 없이 앱을 새로 고치는 시간</sub></td>
+<td width="25%" align="center"><b>31</b><br><sub>자동화를 위한 단축어 동작</sub></td>
+<td width="25%" align="center"><b>80</b><br><sub>지원 언어</sub></td>
+</tr>
+</table>
+
+- **친구를 위해서도.** 내 iPhone에서 친구의 iPhone에 앱을 설치하세요. 친구도 컴퓨터가 필요 없습니다
+- **무료 Apple ID로 작동합니다.** 유료 Apple ID도 작동하며, 앱이 훨씬 오래 유지됩니다
+- **AltStore와 함께 작동합니다.** AltLoad도 AltServer 역할을 하므로, AltStore가 컴퓨터 없이 새로 고칠 수 있습니다
+- **무료, 광고 없음.** 비밀번호는 Apple에만 전송됩니다
+
+## AltLoad이 하는 일
 
 <table>
 <tr>
@@ -48,58 +68,93 @@
 </tr>
 </table>
 
-## iPhone만 있으면 됩니다
-
-**한 번 페어링하고 한 번 로그인하면, 이후는 AltLoad가 처리합니다.** 내 Apple ID로 앱에 서명하고 설치하며, 만료되기 전에 스스로 새로 고칠 수 있습니다. 케이블도, 컴퓨터를 기다릴 필요도, 하룻밤 사이에 작동을 멈추는 인증서도 없습니다.
-
-<table>
-<tr>
-<td width="25%" align="center"><b>0</b><br><sub>iOS 27에서 필요한 컴퓨터</sub></td>
-<td width="25%" align="center"><b>몇 초</b><br><sub>재설치 없이 앱을 새로 고치는 시간</sub></td>
-<td width="25%" align="center"><b>31</b><br><sub>자동화를 위한 단축어 동작</sub></td>
-<td width="25%" align="center"><b>80</b><br><sub>지원 언어</sub></td>
-</tr>
-</table>
-
-- **친구를 위해서도.** 내 iPhone에서 친구의 iPhone에 앱을 설치하세요. 친구도 컴퓨터가 필요 없습니다
-- **무료 Apple ID로 작동합니다.** 유료 Apple ID도 작동하며, 앱이 훨씬 오래 유지됩니다
-- **앱 하나에 모두.** 스토어, 내 IPA, 트윅, JIT, 백업, 개발자 포털
-- **AltStore와 함께 작동합니다.** AltLoad도 AltServer 역할을 하므로, AltStore가 컴퓨터 없이 새로 고칠 수 있습니다
-- **무료, 광고 없음.** 비밀번호는 Apple에만 전송됩니다
+모든 기능은 [모든 기능](#모든-기능)에 나와 있습니다.
 
 ## 요구 사항
 
-컴퓨터 없이 사용하려면 iOS 27 이상이 필요합니다. iOS 17.4~26에서도 페어링 파일을 가져오면 작동합니다.
-
-| iOS | 설치 및 서명 | 페어링 |
+| iOS | 작동 | 페어링 |
 | :-- | :-- | :-- |
-| **27 이상** | 지원 | iPhone에서 컴퓨터 없이 수행 |
-| **26.4~26.x** | 지원 | 컴퓨터에서 [iloader](https://github.com/nab138/iloader) 또는 [idevice_pair](https://github.com/jkcoxson/idevice_pair)로 한 번 만든 원격 페어링 파일을 가져오기 |
-| **17.4~26.3** | 지원 | 두 도구 중 하나로 컴퓨터에서 한 번 만든 페어링 파일을 가져오기 |
-| **17.3 이하** | 미지원 | 미지원 |
+| **27 이상** | 예 | iPhone에서, 컴퓨터 없이 |
+| **26.4 ~ 26.x** | 예 | 컴퓨터에서 한 번 만든 원격 페어링 파일을 가져옵니다. [iloader](https://github.com/nab138/iloader) 또는 [idevice_pair](https://github.com/jkcoxson/idevice_pair) 사용 |
+| **17.4 ~ 26.3** | 예 | 두 도구 중 하나로 컴퓨터에서 한 번 만든 페어링 파일을 가져옵니다 |
+| **17.3 이하** | 아니요 | 지원되지 않음 |
 
 추가로 필요한 것:
 
-- [개발자 모드](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) 켜기
-- App Store의 [WireGuard](https://apps.apple.com/app/wireguard/id1441195209). AltLoad가 "AltLoad" 터널을 대신 추가합니다
-- 모든 설치 방법에 필요한 구성 프로파일 **AltLoad DNS**
-- Apple ID. 무료 Apple ID를 사용하면 앱이 7일간 유지됩니다
+- **Apple ID.** 무료 Apple ID를 쓰면 앱이 7일간 유지되고, 동시에 3개까지 둘 수 있습니다. 유료 개발자 계정이면 1년간 유지됩니다
+- **개발자 모드,** **설정 › 개인정보 보호 및 보안 › 개발자 모드**에서 켜기
+- App Store의 **[WireGuard](https://apps.apple.com/app/wireguard/id1441195209)**. iPhone이 스스로 연결할 수 있게 해 주는 "AltLoad" 터널을 실행합니다. [필요한 이유](docs/FAQ.md#why-does-it-need-wireguard)
+- **AltLoad DNS 프로필.** 모든 설치 방식에 필요합니다. [altload.org](https://altload.org/)에서 받을 수 있습니다
 
-## 설치
+## AltLoad 받기
 
-**1. AltLoad 받기.** 방법 중 하나를 선택하십시오.
+방식을 하나 고르십시오. 어떤 방식을 고르든 이후 AltLoad가 설치하는 앱은 내 Apple ID로 서명됩니다.
 
 | 방법 | 적합한 경우 | 방법 설명 |
 | :-- | :-- | :-- |
-| **직접 설치** | 가장 빠른 방법. 공유 인증서를 사용하므로 폐기될 수 있습니다 | Safari에서 [altload.org](https://altload.org/)를 열고 약관에 동의한 뒤 DNS 프로파일을 추가하고 서명된 설치를 탭하십시오 |
-| **AltStore 또는 SideStore** | 이미 사용 중인 경우 | [소스를 추가](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json)하고 거기서 업데이트를 받으십시오 |
-| **직접 서명** | IPA에 직접 서명하는 경우 | [릴리스](https://github.com/mirazbakis/AltLoad/releases)에서 `AltLoad.ipa`를 다운로드하십시오 |
+| **[Apple ID로 설치](https://altload.org/altpair/)** | iOS 27 이상에서 처음부터 내 인증서 사용 | [altpair](https://github.com/mirazbakis/AltPair)가 무료 a-Shell mini 앱에서 실행되어 iPhone에서 AltLoad를 서명합니다 |
+| **[직접 설치](https://altload.org/direct)** | 가장 빠른 시작 | Safari에서 페이지를 열고 DNS 프로필을 추가한 뒤 설치를 누르십시오. 공유 인증서를 쓰므로 폐기될 수 있습니다 |
+| **[AltStore 또는 SideStore](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json)** | 이미 하나를 쓰고 있음 | 소스를 추가하고 거기서 업데이트를 받으십시오 |
+| **[직접 서명 도구](https://github.com/mirazbakis/AltLoad/releases/latest)** | IPA를 직접 서명함 | 최신 릴리스에서 `AltLoad.ipa`를 내려받으십시오 |
 
-**2. iPhone 페어링.** iOS 27 이상에서는 AltLoad에서 **도구 › 페어링**을 열고, **설정 › 개인정보 보호 및 보안 › 개발자 모드 › AltLoad와 페어링**으로 이동하여 코드를 입력하십시오. iOS 17.4~26에서는 **도구 › 페어링**에서 **페어링 파일 가져오기**를 탭하고 컴퓨터에서 만든 파일을 선택하십시오.
+AltLoad가 열리지 않으면 **설정 › 일반 › VPN 및 기기 관리**에서 개발자를 신뢰하십시오.
 
-**3. 스토어 설치.** WireGuard에서 AltLoad 터널을 켜고(AltLoad가 **설정 › VPN** 또는 설치 탭의 VPN 단계에서 추가합니다), **설치** 탭에서 스토어를 선택한 뒤 로그인하십시오.
+## 첫 단계
 
-**4. 앱 추가 설치(선택 사항).** 설치 탭의 **+** 메뉴에서 **소스**를 열어 소스를 추가하고 그 앱을 설치하거나, 가지고 있는 IPA는 **파일의 IPA**를 선택해 설치하십시오. [Sources](docs/SOURCES.md)(영어)를 참고하십시오.
+**1. iPhone을 페어링하십시오.** 한 번만 하면 됩니다. Apple ID로 설치를 사용했다면 이미 끝난 것입니다.
+
+- **iOS 27 이상:** AltLoad에서 **도구 › 페어링**을 연 다음, **설정 › 개인정보 보호 및 보안 › 개발자 모드 › AltLoad와 페어링**으로 가서 코드를 입력하십시오
+- **iOS 17.4 ~ 26:** **도구 › 페어링**에서 **페어링 파일 가져오기**를 누르고 컴퓨터에서 만든 파일을 고르십시오
+
+**2. 터널을 켜십시오.** AltLoad는 **설정 › VPN**에서, 또는 설치 탭의 VPN 단계에서 이 터널을 WireGuard에 추가합니다. WireGuard에서 **AltLoad**를 켜십시오.
+
+**3. 스토어를 설치하십시오.** **설치** 탭에서 하나를 고르고 Apple ID로 로그인하십시오.
+
+**4. 앱을 더 설치하십시오.** 설치 탭의 **+** 메뉴에는 **파일의 IPA**, **링크의 IPA**, **소스**가 있습니다.
+
+## AltLoad 사용하기
+
+### 앱 만료 막기
+
+자동 새로 고침을 켜 두면 AltLoad가 앱이 만료되기 전에 갱신합니다. 터널이 켜져 있고 암호가 저장되어 있어야 합니다. 새로 고침은 보통 프로필만 바꾸므로 몇 초밖에 걸리지 않고 데이터도 그대로 남습니다. **모두 새로 고침**, 단축어, 또는 컴퓨터를 찾는 방식으로 AltLoad를 찾는 AltStore를 쓸 수도 있습니다.
+
+### 친구의 iPhone에 설치하기
+
+친구의 iPhone은 개발자 모드가 켜진 iOS 27이어야 하며, 내 것과 같은 Wi-Fi 또는 개인용 핫스팟에 연결되어 있어야 합니다.
+
+1. **도구 › 다른 iPhone**을 열고 **다른 iPhone 페어링**을 누르십시오.
+2. 다른 iPhone에서 **설정 › 개인정보 보호 및 보안 › 개발자 모드**를 열고 **AltLoad와 페어링**을 누르십시오. 내 iPhone에 표시된 코드를 입력하십시오.
+3. Apple ID로 로그인하고, 스토어 또는 IPA를 고른 뒤 설치하십시오.
+
+### JIT 켜기
+
+**도구 › JIT**를 열고 앱을 고르십시오. Siri, 단축어, 홈 화면 바로 가기, 링크로도 할 수 있습니다. LiveContainer 안의 앱도 작동합니다.
+
+### 단축어로 자동화하기
+
+AltLoad에는 31개의 동작이 있습니다. 주요 동작은 다음과 같습니다:
+
+| 대상 | 동작 |
+| :-- | :-- |
+| **앱** | 모든 앱 새로 고침, 앱 새로 고침, 앱 가져오기, 남은 일수 가져오기 |
+| **설치** | 스토어 설치, IPA 설치, 링크에서 IPA 설치, 소스 추가 |
+| **JIT** | JIT 활성화, JIT로 앱 열기 |
+| **위치** | 위치 설정, 저장된 장소로 이동, 장소로 이동, 경로 재생, 위치 재설정 |
+| **설정** | AltLoad VPN 켜기, AltLoad VPN이 켜져 있나요, 페어링 파일 넣기, SideStore 로그인 수정 |
+
+Siri는 *"Refresh my apps with AltLoad"*, *"Reset my location with AltLoad"*처럼 몇 가지를 음성으로 알아들습니다.
+
+### 링크로 AltLoad 열기
+
+| 링크 | 동작 |
+| :-- | :-- |
+| `altload://install?url=…` | 다운로드 전에 IPA를 검토할 수 있도록 보여 줍니다 |
+| `altload://source?url=…` | 소스 추가를 제안합니다 |
+| `altload://enable-jit?bundle-id=…` | 앱의 JIT 활성화를 요청합니다. `stikjit://enable-jit` 링크도 작동합니다 |
+| `altload://refresh` | 바로 새로 고침을 시작합니다 |
+| `altload://pair`, `jit`, `location`, `certificates`, `portal`, `app-ids`, `apps` | 해당 도구를 엽니다 |
+
+`url=` 뒤에 넣는 주소는 퍼센트 인코딩하십시오.
 
 ## 모든 기능
 
@@ -202,9 +257,21 @@
 
 </details>
 
-## 문제 해결
+## Apple ID와 개인정보
 
-문제가 생기면 **설정 › 로그**를 열고 **복사**를 탭하거나, 오류 화면에서 **로그 복사**를 탭하십시오. 이를 [이슈](https://github.com/mirazbakis/AltLoad/issues)에 붙여넣으십시오. 가장 흔한 문제는 아래와 같으며, 전체 목록은 [Troubleshooting](docs/TROUBLESHOOTING.md)(영어)에 있습니다.
+- **암호는 Apple에만 전송됩니다.** 저장하면 이 iPhone의 키체인에 남습니다
+- **anisette 서버는 암호를 보지 않습니다.** 이 서버는 Apple 로그인이 요구하는 데이터만 제공합니다
+- **AltStore와 SideStore는 iPhone에서 대신 로그인될 수 있습니다.** 직접 하고 싶다면 설치할 때 이 옵션을 끄십시오
+- **분석 기능도 AltLoad 계정도 없습니다.** 로그는 공유하기 전까지 iPhone에만 머무르며, 이메일은 가려지고 암호는 기록되지 않습니다
+- **코드는 공개되어 있으므로** 누구나 이 모든 것을 확인할 수 있습니다
+
+이는 **altload.org**와 이 저장소의 빌드에 해당합니다. 다른 곳에서 받은 사본은 누구도 보장할 수 없습니다.
+
+## 문제가 생겼을 때
+
+1. **설정 › 연결 수정**을 실행하십시오. 설치에 필요한 것을 모두 확인하고 잘못된 부분을 고치는 방법을 보여 줍니다.
+2. 아래에서 오류를 찾거나, 전체 [문제 해결](docs/TROUBLESHOOTING.md) 안내서를 보십시오.
+3. 여전히 막혔나요? **설정 › 로그**에서 **복사**를 누르거나 오류 화면의 **로그 복사**를 누른 뒤, [이슈](https://github.com/mirazbakis/AltLoad/issues)에 붙여 넣으십시오. [Discord](https://discord.gg/KZQFCpcrss)에서 물어볼 수도 있습니다.
 
 <details>
 <summary><b>"이 iPhone에 연결할 수 없음" 또는 "Connection refused"</b></summary>
@@ -261,7 +328,7 @@ WireGuard에서 AltLoad 터널이 켜져 있고, 개발자 모드가 켜져 있�
 | [altpair](https://github.com/mirazbakis/AltPair) | 컴퓨터 없이 자신의 Apple ID로 AltLoad 설치 |
 | [Contributing](CONTRIBUTING.md) | 빌드, 프로젝트 구조, pull request |
 
-## 빌드
+## 개발자를 위한 정보
 
 Xcode, `aarch64-apple-ios` 및 `aarch64-apple-ios-sim` 타깃이 포함된 Rust, XcodeGen이 필요합니다.
 
@@ -270,8 +337,6 @@ make test   # 코어와 altpair용 Rust 테스트
 make ipa    # build/AltLoad.ipa, 릴리스 빌드와 같이 ad-hoc 서명됨
 make sim    # 시뮬레이터 빌드
 ```
-
-pull request를 열기 전에 [Contributing](CONTRIBUTING.md)을 읽어 주십시오.
 
 | 경로 | 내용 |
 | :-- | :-- |
@@ -282,10 +347,12 @@ pull request를 열기 전에 [Contributing](CONTRIBUTING.md)을 읽어 주십�
 | `signing/` | 서명된 설치용 스크립트 및 인증서 팩 |
 | `docs/` | 가이드, [How it works](docs/HOW-IT-WORKS.md) 및 릴리스 노트 |
 
+이슈와 풀 리퀘스트를 환영합니다. 풀 리퀘스트를 열기 전에 [기여 안내](CONTRIBUTING.md)를 읽고, 보안 문제는 [SECURITY.md](SECURITY.md)에 설명된 대로 신고하십시오.
+
 ## 라이선스
 
 AltLoad는 MIT 기반의 자체 라이선스로 공개된 오픈 소스입니다. 코드를 읽고, 수정하고, 직접 빌드하고, *"Based on AltLoad by mirazbakis"* 표기와 함께 비상업적 프로젝트에서 일부를 재사용할 수 있습니다. 빌드는 이 저장소와 공식 웹사이트를 통해서만 배포할 수 있습니다. [LICENSE.md](LICENSE.md)를 참고하십시오.
 
-보안 문제는 [SECURITY.md](SECURITY.md)에 설명된 방법으로 신고하십시오. AltLoad를 사용하면 [서비스 약관](https://altload.org/terms.html)에 동의하는 것입니다. AltLoad는 Apple 및 AltLoad가 설치하는 어떤 앱과도 관련이 없습니다.
+AltLoad를 사용하면 [서비스 약관](https://altload.org/terms.html)에 동의하는 것입니다. AltLoad는 Apple이나 AltLoad가 설치하는 어떤 앱과도 관련이 없습니다.
 
 AltLoad가 사용하는 프로젝트는 [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md)를, 라이선스는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하십시오.

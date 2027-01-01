@@ -16,6 +16,8 @@
 
 [安装](https://altload.org/) · [下载 IPA](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [添加源](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [发布版本](https://github.com/mirazbakis/AltLoad/releases) · [Discord](https://discord.gg/KZQFCpcrss)
 
+**[AltLoad 的功能](#altload-的功能) · [系统要求](#系统要求) · [获取 AltLoad](#获取-altload) · [入门](#入门) · [使用 AltLoad](#使用-altload) · [隐私](#你的-apple-id-与隐私) · [帮助](#出现问题时) · [构建](#面向开发者)**
+
 [English](README.md) · 简体中文 · [Русский](README.ru.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md)
 
 </div>
@@ -23,7 +25,25 @@
 > [!CAUTION]
 > **[altload.org](https://altload.org/) 和本仓库是仅有的官方来源。** AltLoad 免费，并会处理你的 Apple ID 密码和配对数据，所以来自其他地方的副本可能被修改以窃取它们。已经用过？请删除它，并在 [account.apple.com](https://account.apple.com) 修改你的 Apple ID 密码。
 
-## 一切尽在你的 iPhone
+## 只需要你的 iPhone
+
+**只需配对一次、登录一次，之后 AltLoad 会自动处理。** 它用你自己的 Apple ID 为应用签名、安装应用，并能在应用过期前自动续期。无需数据线，无需等待电脑，也不会出现一夜之间失效的证书。
+
+<table>
+<tr>
+<td width="25%" align="center"><b>0</b><br><sub>iOS 27 上所需的电脑数量</sub></td>
+<td width="25%" align="center"><b>数秒</b><br><sub>即可刷新一个应用，无需重新安装</sub></td>
+<td width="25%" align="center"><b>31</b><br><sub>快捷指令操作，轻松实现自动化</sub></td>
+<td width="25%" align="center"><b>80</b><br><sub>支持的语言</sub></td>
+</tr>
+</table>
+
+- **也为你的朋友。** 在你的 iPhone 上为朋友的 iPhone 安装应用，对方同样无需电脑
+- **免费 Apple ID 即可使用。** 付费 Apple ID 同样适用，应用的有效期也长得多
+- **兼容 AltStore。** AltLoad 同时也是 AltServer，因此 AltStore 无需电脑即可刷新
+- **免费，无广告。** 你的密码只会发送给 Apple
+
+## AltLoad 的功能
 
 <table>
 <tr>
@@ -48,58 +68,93 @@
 </tr>
 </table>
 
-## 只需要你的 iPhone
-
-**只需配对一次、登录一次，之后 AltLoad 会自动处理。** 它用你自己的 Apple ID 为应用签名、安装应用，并能在应用过期前自动续期。无需数据线，无需等待电脑，也不会出现一夜之间失效的证书。
-
-<table>
-<tr>
-<td width="25%" align="center"><b>0</b><br><sub>iOS 27 上所需的电脑数量</sub></td>
-<td width="25%" align="center"><b>数秒</b><br><sub>即可刷新一个应用，无需重新安装</sub></td>
-<td width="25%" align="center"><b>31</b><br><sub>快捷指令操作，轻松实现自动化</sub></td>
-<td width="25%" align="center"><b>80</b><br><sub>支持的语言</sub></td>
-</tr>
-</table>
-
-- **也为你的朋友。** 在你的 iPhone 上为朋友的 iPhone 安装应用，对方同样无需电脑
-- **免费 Apple ID 即可使用。** 付费 Apple ID 同样适用，应用的有效期也长得多
-- **一个应用全部搞定。** 商店、你自己的 IPA、插件、JIT、备份和开发者门户
-- **兼容 AltStore。** AltLoad 同时也是 AltServer，因此 AltStore 无需电脑即可刷新
-- **免费，无广告。** 你的密码只会发送给 Apple
+所有功能都列在 [全部功能](#全部功能) 中。
 
 ## 系统要求
 
-无需电脑使用 AltLoad 需要 iOS 27 或更高版本。iOS 17.4 至 26 导入配对文件后也可使用。
-
-| iOS | 安装与签名 | 配对 |
+| iOS | 是否可用 | 配对 |
 | :-- | :-- | :-- |
-| **27 及更高版本** | 支持 | 在 iPhone 上完成，无需电脑 |
-| **26.4 至 26.x** | 支持 | 导入一次性在电脑上用 [iloader](https://github.com/nab138/iloader) 或 [idevice_pair](https://github.com/jkcoxson/idevice_pair) 制作的远程配对文件 |
-| **17.4 至 26.3** | 支持 | 导入一次性在电脑上用上述任一工具制作的配对文件 |
-| **17.3 及更早版本** | 不支持 | 不支持 |
+| **27 及更高版本** | 是 | 在 iPhone 上完成，无需电脑 |
+| **26.4 至 26.x** | 是 | 导入在电脑上用 [iloader](https://github.com/nab138/iloader) 或 [idevice_pair](https://github.com/jkcoxson/idevice_pair) 一次性生成的远程配对文件 |
+| **17.4 至 26.3** | 是 | 导入在电脑上用任一工具一次性生成的配对文件 |
+| **17.3 及更早版本** | 否 | 不支持 |
 
 你还需要：
 
-- 开启[开发者模式](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
-- App Store 中的 [WireGuard](https://apps.apple.com/app/wireguard/id1441195209)。AltLoad 会为你添加其中的“AltLoad”隧道
-- 所有安装方式都需要的 **AltLoad DNS** 配置描述文件
-- 一个 Apple ID。使用免费 Apple ID 时，应用有效期为 7 天
+- **一个 Apple ID。** 使用免费 Apple ID 时，应用有效期为 7 天，且同时最多 3 个。使用付费开发者账户时，有效期为一年
+- **开发者模式，** 在 **设置 › 隐私与安全性 › 开发者模式** 中开启
+- App Store 中的 **[WireGuard](https://apps.apple.com/app/wireguard/id1441195209)**。它运行“AltLoad”隧道，使 iPhone 能连接到自身。[为何需要](docs/FAQ.md#why-does-it-need-wireguard)
+- **AltLoad DNS 描述文件，** 所有安装方式都需要。可在 [altload.org](https://altload.org/) 获取
 
-## 安装
+## 获取 AltLoad
 
-**1. 获取 AltLoad。** 选择一种方式：
+选择一种方式。无论选哪种，之后 AltLoad 安装的应用都会使用你自己的 Apple ID 签名。
 
 | 方式 | 适用场景 | 做法 |
 | :-- | :-- | :-- |
-| **直接安装** | 最快的方式。使用共享证书，因此可能被吊销 | 在 Safari 中打开 [altload.org](https://altload.org/)，接受条款，添加 DNS 描述文件，然后点按已签名的安装 |
-| **AltStore 或 SideStore** | 你已经在使用其中之一 | [添加源](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json)并在那里获取更新 |
-| **你自己的签名工具** | 你自己为 IPA 签名 | 从[发布版本](https://github.com/mirazbakis/AltLoad/releases)下载 `AltLoad.ipa` |
+| **[Apple ID 安装](https://altload.org/altpair/)** | 从一开始就使用你自己的证书，iOS 27 及更高版本 | [altpair](https://github.com/mirazbakis/AltPair) 在免费的 a-Shell mini 应用中运行，并在你的 iPhone 上为 AltLoad 签名 |
+| **[直接安装](https://altload.org/direct)** | 最快上手 | 在 Safari 中打开页面，添加 DNS 描述文件，然后点按安装。它使用共享证书，因此可能被撤销 |
+| **[AltStore 或 SideStore](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json)** | 你已在使用其中之一 | 添加源，并在那里获取更新 |
+| **[你自己的签名工具](https://github.com/mirazbakis/AltLoad/releases/latest)** | 你自己签名 IPA | 从最新版本下载 `AltLoad.ipa` |
 
-**2. 配对你的 iPhone。** 在 iOS 27 及更高版本上，在 AltLoad 中打开 **工具 › 配对**，然后前往 **设置 › 隐私与安全性 › 开发者模式 › 与 AltLoad 配对**，输入验证码。在 iOS 17.4 至 26 上，在 **工具 › 配对** 中点按 **导入配对文件**，然后选择你在电脑上制作的文件。
+如果 AltLoad 无法打开，请在 **设置 › 通用 › VPN 与设备管理** 中信任其开发者。
 
-**3. 安装商店。** 在 WireGuard 中打开 AltLoad 隧道（AltLoad 会在 **设置 › VPN** 或“安装”标签页的 VPN 步骤中添加它），在 **安装** 标签页中选择一个商店并登录。
+## 入门
 
-**4. 安装更多应用（可选）。** 在“安装”标签页的 **+** 菜单中，打开 **源** 添加源并安装其中的应用，或选择 **来自“文件”的 IPA** 安装你已有的 IPA。参见 [Sources](docs/SOURCES.md)（英文）。
+**1. 配对你的 iPhone。** 只需做一次。如果你使用了 Apple ID 安装，则已经完成。
+
+- **iOS 27 及更高版本：** 在 AltLoad 中打开 **工具 › 配对**，然后前往 **设置 › 隐私与安全性 › 开发者模式 › Pair with AltLoad** 并输入代码
+- **iOS 17.4 至 26：** 在 **工具 › 配对** 中点按 **导入配对文件**，并选择你在电脑上生成的文件
+
+**2. 开启隧道。** AltLoad 会通过 **设置 › VPN** 或安装标签页中的 VPN 步骤将其添加到 WireGuard。在 WireGuard 中打开 **AltLoad**。
+
+**3. 安装商店。** 在 **安装** 标签页中选择一个，并用你的 Apple ID 登录。
+
+**4. 添加更多应用。** 安装标签页的 **+** 菜单中有 **来自“文件”的 IPA**、**来自链接的 IPA** 和 **源**。
+
+## 使用 AltLoad
+
+### 避免应用过期
+
+开启自动刷新后，AltLoad 会在应用过期前为其续期。它需要隧道已开启且你的密码已保存。刷新通常只是替换描述文件，因此只需几秒，数据也会保留。你也可以使用 **全部刷新**、快捷指令，或者 AltStore，它会像查找电脑一样找到 AltLoad。
+
+### 安装到朋友的 iPhone
+
+你朋友的 iPhone 需要 iOS 27 并开启开发者模式，并且与你连接同一 Wi-Fi 或你的个人热点。
+
+1. 打开 **工具 › 另一台 iPhone**，点按 **配对另一台 iPhone**。
+2. 在另一台 iPhone 上，打开 **设置 › 隐私与安全性 › 开发者模式**，点按 **Pair with AltLoad**。输入你的 iPhone 显示的代码。
+3. 用 Apple ID 登录，选择一个商店或 IPA，然后安装。
+
+### 开启 JIT
+
+打开 **工具 › JIT** 并选择应用。Siri、快捷指令、主屏幕快捷方式和链接也能做到。LiveContainer 中的应用同样可用。
+
+### 用快捷指令自动化
+
+AltLoad 有 31 个操作。主要操作如下：
+
+| 用于 | 操作 |
+| :-- | :-- |
+| **应用** | 全部刷新 App、刷新 App、获取 App、获取剩余天数 |
+| **安装** | 安装商店、安装 IPA、从链接安装 IPA、添加源 |
+| **JIT** | 启用 JIT、使用 JIT 打开 App |
+| **位置** | 设置位置、前往已保存的地点、前往某地、播放路线、重置位置 |
+| **设置** | 打开 AltLoad VPN、AltLoad VPN 是否已打开、放置配对文件、修复 SideStore 登录 |
+
+Siri 能通过语音识别其中几个，例如 *"Refresh my apps with AltLoad"* 和 *"Reset my location with AltLoad"*。
+
+### 从链接打开 AltLoad
+
+| 链接 | 作用 |
+| :-- | :-- |
+| `altload://install?url=…` | 在下载前显示 IPA 以供检查 |
+| `altload://source?url=…` | 提供添加源的选项 |
+| `altload://enable-jit?bundle-id=…` | 请求为某个应用开启 JIT。`stikjit://enable-jit` 链接同样可用 |
+| `altload://refresh` | 立即开始刷新 |
+| `altload://pair`, `jit`, `location`, `certificates`, `portal`, `app-ids`, `apps` | 打开对应的工具 |
+
+请对放在 `url=` 后面的地址进行百分号编码。
 
 ## 全部功能
 
@@ -202,9 +257,21 @@
 
 </details>
 
-## 故障排除
+## 你的 Apple ID 与隐私
 
-出现问题时，打开 **设置 › 日志** 并点按 **拷贝**，或在错误页面点按 **拷贝日志**。然后将其粘贴到[问题反馈](https://github.com/mirazbakis/AltLoad/issues)中。下面是最常见的问题，完整列表见 [Troubleshooting](docs/TROUBLESHOOTING.md)（英文）。
+- **你的密码只发送给 Apple。** 如果你保存它，它会留在此 iPhone 的钥匙串中
+- **anisette 服务器永远看不到它。** 该服务器只提供 Apple 登录所需的数据
+- **AltStore 和 SideStore 可以在你的 iPhone 上替你登录。** 如果你更希望自己操作，安装时可关闭此选项
+- **没有分析功能，也没有 AltLoad 账户。** 日志保留在你的 iPhone 上，直到你分享它们；电子邮件会被遮盖，密码从不被记录
+- **代码是公开的，** 因此任何人都可以核查这一切
+
+这适用于来自 **altload.org** 和本仓库的版本。对于来自其他任何地方的副本，没有人能作出此保证。
+
+## 出现问题时
+
+1. 运行 **设置 › 修复连接**。它会检查安装所需的一切，并说明如何修复出现的问题。
+2. 在下方或完整的 [故障排除](docs/TROUBLESHOOTING.md) 指南中查找你的错误。
+3. 仍然无法解决？在 **设置 › 日志** 中点按 **拷贝**，或在错误界面点按 **拷贝日志**，然后粘贴到 [问题反馈](https://github.com/mirazbakis/AltLoad/issues) 中。你也可以在 [Discord](https://discord.gg/KZQFCpcrss) 上提问。
 
 <details>
 <summary><b>“无法连接到此 iPhone”或“连接被拒绝”</b></summary>
@@ -261,7 +328,7 @@
 | [altpair](https://github.com/mirazbakis/AltPair) | 无需电脑，用你的 Apple ID 安装 AltLoad |
 | [Contributing](CONTRIBUTING.md) | 构建、项目结构和 pull request |
 
-## 构建
+## 面向开发者
 
 你需要 Xcode、安装了 `aarch64-apple-ios` 和 `aarch64-apple-ios-sim` 目标的 Rust，以及 XcodeGen。
 
@@ -270,8 +337,6 @@ make test   # 核心与 altpair 的 Rust 测试
 make ipa    # 生成 build/AltLoad.ipa，采用与发布版本相同的 ad-hoc 签名
 make sim    # 构建模拟器版本
 ```
-
-提交 pull request 前请先阅读 [Contributing](CONTRIBUTING.md)。
 
 | 路径 | 内容 |
 | :-- | :-- |
@@ -282,10 +347,12 @@ make sim    # 构建模拟器版本
 | `signing/` | 已签名安装所用的脚本和证书包 |
 | `docs/` | 指南、[工作原理](docs/HOW-IT-WORKS.md)和发布说明 |
 
+欢迎提交 Issue 和 Pull Request。提交 Pull Request 前请阅读 [贡献指南](CONTRIBUTING.md)，安全问题请按 [SECURITY.md](SECURITY.md) 中的说明报告。
+
 ## 许可证
 
 AltLoad 是基于自定义 MIT 许可证的开源软件。你可以阅读、修改、为自己构建它，并在非商业项目中复用其部分内容，但须注明 *"Based on AltLoad by mirazbakis"*。构建版本只能通过本仓库和官方网站分发。参见 [LICENSE.md](LICENSE.md)。
 
-按照 [SECURITY.md](SECURITY.md) 中的说明报告安全问题。使用 AltLoad 即表示你同意[服务条款](https://altload.org/terms.html)。AltLoad 与 Apple 以及它安装的任何应用均无关联。
+使用 AltLoad 即表示你同意 [服务条款](https://altload.org/terms.html)。AltLoad 与 Apple 及其安装的任何应用均无关联。
 
 有关 AltLoad 所依赖的项目，请参见 [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md)；有关许可证，请参见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

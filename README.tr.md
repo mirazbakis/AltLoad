@@ -16,6 +16,8 @@
 
 [Yükle](https://altload.org/) · [IPA'yı indir](https://github.com/mirazbakis/AltLoad/releases/latest/download/AltLoad.ipa) · [Kaynağı ekle](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) · [Sürümler](https://github.com/mirazbakis/AltLoad/releases) · [Discord](https://discord.gg/KZQFCpcrss)
 
+**[AltLoad ne yapar](#altload-ne-yapar) · [Gereksinimler](#gereksinimler) · [AltLoad'u edinin](#altloadu-edinin) · [İlk adımlar](#ilk-adımlar) · [AltLoad'u kullanma](#altloadu-kullanma) · [Gizlilik](#apple-idniz-ve-gizliliğiniz) · [Yardım](#bir-sorun-çıktığında) · [Derleme](#geliştiriciler-için)**
+
 [English](README.md) · [简体中文](README.zh-Hans.md) · [Русский](README.ru.md) · [Français](README.fr.md) · [한국어](README.ko.md) · Türkçe
 
 </div>
@@ -23,7 +25,25 @@
 > [!CAUTION]
 > **altload.org** ve bu depo tek resmî kaynaklardır. AltLoad ücretsizdir ve Apple ID parolanızı ile eşleştirme verilerinizi işler; bu yüzden başka bir yerden alınan kopya bunları çalmak için değiştirilmiş olabilir. Birini kullandınız mı? Silin ve Apple ID parolanızı [account.apple.com](https://account.apple.com) adresinden değiştirin.
 
-## Her şey iPhone'unuzda
+## iPhone'unuz yeter
+
+**Bir kez eşleştirin, bir kez giriş yapın; gerisini AltLoad halleder.** Uygulamaları kendi Apple ID'nizle imzalar, yükler ve süreleri dolmadan kendiliğinden yenileyebilir. Kablo yok, bilgisayar beklemek yok, bir gecede çalışmayı bırakan sertifika yok.
+
+<table>
+<tr>
+<td width="25%" align="center"><b>0</b><br><sub>iOS 27'de gereken bilgisayar</sub></td>
+<td width="25%" align="center"><b>Saniyeler</b><br><sub>içinde uygulama yenileme, yeniden yüklemeden</sub></td>
+<td width="25%" align="center"><b>31</b><br><sub>Kestirmeler eylemiyle otomatikleştirin</sub></td>
+<td width="25%" align="center"><b>80</b><br><sub>dil</sub></td>
+</tr>
+</table>
+
+- **Arkadaşlarınız için de.** Arkadaşınızın iPhone'una sizin iPhone'unuzdan uygulama yükleyin. Onlara da bilgisayar gerekmez
+- **Ücretsiz Apple ID ile çalışır.** Ücretli olan da çalışır ve uygulamaları çok daha uzun süre kalır
+- **AltStore ile çalışır.** AltLoad da bir AltServer'dır; bu yüzden AltStore bilgisayar olmadan yenileyebilir
+- **Ücretsiz, reklamsız.** Parolanız yalnızca Apple'a gider
+
+## AltLoad ne yapar
 
 <table>
 <tr>
@@ -48,58 +68,93 @@
 </tr>
 </table>
 
-## iPhone'unuz yeter
-
-**Bir kez eşleştirin, bir kez giriş yapın; gerisini AltLoad halleder.** Uygulamaları kendi Apple ID'nizle imzalar, yükler ve süreleri dolmadan kendiliğinden yenileyebilir. Kablo yok, bilgisayar beklemek yok, bir gecede çalışmayı bırakan sertifika yok.
-
-<table>
-<tr>
-<td width="25%" align="center"><b>0</b><br><sub>iOS 27'de gereken bilgisayar</sub></td>
-<td width="25%" align="center"><b>Saniyeler</b><br><sub>içinde uygulama yenileme, yeniden yüklemeden</sub></td>
-<td width="25%" align="center"><b>31</b><br><sub>Kestirmeler eylemiyle otomatikleştirin</sub></td>
-<td width="25%" align="center"><b>80</b><br><sub>dil</sub></td>
-</tr>
-</table>
-
-- **Arkadaşlarınız için de.** Arkadaşınızın iPhone'una sizin iPhone'unuzdan uygulama yükleyin. Onlara da bilgisayar gerekmez
-- **Ücretsiz Apple ID ile çalışır.** Ücretli olan da çalışır ve uygulamaları çok daha uzun süre kalır
-- **Her şey tek uygulamada.** Mağazalar, kendi IPA'larınız, tweak'ler, JIT, yedeklemeler ve bir geliştirici portalı
-- **AltStore ile çalışır.** AltLoad da bir AltServer'dır; bu yüzden AltStore bilgisayar olmadan yenileyebilir
-- **Ücretsiz, reklamsız.** Parolanız yalnızca Apple'a gider
+Her özellik [Tüm özellikler](#tüm-özellikler) bölümünde listelenmiştir.
 
 ## Gereksinimler
 
-AltLoad'un bilgisayarsız çalışması için iOS 27 veya üzeri gerekir. İçe aktarılmış bir eşleştirme dosyasıyla iOS 17.4 ile 26 arasında da çalışır.
-
-| iOS | Yükleme ve imzalama | Eşleştirme |
+| iOS | Çalışır mı | Eşleştirme |
 | :-- | :-- | :-- |
-| **27 ve üzeri** | Desteklenir | iPhone'da, bilgisayarsız |
-| **26.4 ile 26.x** | Desteklenir | [iloader](https://github.com/nab138/iloader) veya [idevice_pair](https://github.com/jkcoxson/idevice_pair) ile bir bilgisayarda bir kez oluşturulmuş uzak eşleştirme dosyasını içe aktarın |
-| **17.4 ile 26.3** | Desteklenir | İki araçtan biriyle bir bilgisayarda bir kez oluşturulmuş eşleştirme dosyasını içe aktarın |
-| **17.3 ve öncesi** | Desteklenmez | Desteklenmez |
+| **27 ve sonrası** | Evet | iPhone'da, bilgisayar olmadan |
+| **26.4 ila 26.x** | Evet | Bir kez bir bilgisayarda [iloader](https://github.com/nab138/iloader) veya [idevice_pair](https://github.com/jkcoxson/idevice_pair) ile oluşturulan uzak eşleştirme dosyasını içe aktarın |
+| **17.4 ila 26.3** | Evet | Bir kez bir bilgisayarda bu araçlardan biriyle oluşturulan eşleştirme dosyasını içe aktarın |
+| **17.3 ve öncesi** | Hayır | Desteklenmiyor |
 
 Ayrıca şunlar gerekir:
 
-- [Geliştirici Modu](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) açık
-- App Store'dan [WireGuard](https://apps.apple.com/app/wireguard/id1441195209). AltLoad "AltLoad" tünelini sizin için ona ekler
-- Her yükleme yolu için gereken **AltLoad DNS** yapılandırma profili
-- Bir Apple ID. Ücretsiz bir Apple ID ile uygulamalar 7 gün dayanır
+- **Bir Apple ID.** Ücretsiz bir Apple ID ile uygulamalar 7 gün dayanır ve aynı anda 3 tane olabilir. Ücretli bir geliştirici hesabıyla bir yıl dayanırlar
+- **Geliştirici Modu,** **Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu** bölümünden açık
+- App Store'dan **[WireGuard](https://apps.apple.com/app/wireguard/id1441195209)**. iPhone'un kendisine bağlanmasını sağlayan "AltLoad" tünelini çalıştırır. [Neden gerekli](docs/FAQ.md#why-does-it-need-wireguard)
+- **AltLoad DNS profili,** her yükleme yöntemi için gerekir. [altload.org](https://altload.org/) adresinden alabilirsiniz
 
-## Yükleme
+## AltLoad'u edinin
 
-**1. AltLoad'u edinin.** Bir yol seçin:
+Bir yol seçin. Hangisini seçerseniz seçin, AltLoad'un sonradan yüklediği uygulamalar kendi Apple ID'nizle imzalanır.
 
 | Yol | En uygun olduğu durum | Nasıl |
 | :-- | :-- | :-- |
-| **Doğrudan Yükleme** | En hızlı yol. Ortak sertifika kullanır, bu yüzden iptal edilebilir | Safari'de [altload.org](https://altload.org/) adresini açın, Şartlar'ı kabul edin, DNS profilini ekleyin ve imzalı bir yüklemeye dokunun |
-| **AltStore veya SideStore** | Zaten birini kullanıyorsunuz | [Kaynağı ekleyin](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json) ve güncellemeleri oradan alın |
-| **Kendi imzalayıcınız** | IPA'ları kendiniz imzalıyorsunuz | `AltLoad.ipa` dosyasını [Sürümler](https://github.com/mirazbakis/AltLoad/releases) sayfasından indirin |
+| **[Apple ID ile Yükleme](https://altload.org/altpair/)** | Baştan kendi sertifikanız, iOS 27 ve sonrası | [altpair](https://github.com/mirazbakis/AltPair) ücretsiz a-Shell mini uygulamasında çalışır ve AltLoad'u iPhone'unuzda imzalar |
+| **[Doğrudan Yükleme](https://altload.org/direct)** | En hızlı başlangıç | Sayfayı Safari'de açın, DNS profilini ekleyin ve yüklemeye dokunun. Ortak bir sertifika kullanır, bu yüzden iptal edilebilir |
+| **[AltStore veya SideStore](https://altdirect.app/?url=https://raw.githubusercontent.com/mirazbakis/AltLoad/main/source.json)** | Zaten birini kullanıyorsunuz | Kaynağı ekleyin ve güncellemeleri oradan alın |
+| **[Kendi imzalayıcınız](https://github.com/mirazbakis/AltLoad/releases/latest)** | IPA'ları kendiniz imzalıyorsunuz | En son sürümden `AltLoad.ipa` dosyasını indirin |
 
-**2. iPhone'unuzu eşleştirin.** iOS 27 ve üzerinde AltLoad'da **Araçlar › Eşleştir** bölümünü açın, ardından **Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu › AltLoad ile Eşleştir** bölümüne gidip kodu girin. iOS 17.4 ile 26'da **Araçlar › Eşleştir** içinde **Eşleştirme Dosyasını İçe Aktar**'a dokunun ve bir bilgisayarda oluşturduğunuz dosyayı seçin.
+AltLoad açılmıyorsa **Ayarlar › Genel › VPN ve Aygıt Yönetimi** bölümünden geliştiricisine güvenin.
 
-**3. Bir mağaza yükleyin.** WireGuard'da AltLoad tünelini açın (AltLoad onu **Ayarlar › VPN** bölümünden veya Yükle sekmesindeki VPN adımından ekler), **Yükle** sekmesinde bir mağaza seçin ve giriş yapın.
+## İlk adımlar
 
-**4. Daha fazla uygulama yükleyin (isteğe bağlı).** Yükle sekmesindeki **+** menüsünde, bir kaynak ekleyip uygulamalarını yüklemek için **Kaynaklar**'ı açın ya da elinizdeki bir IPA için **Dosyalar'dan IPA**'yı seçin. Bkz. [Kaynaklar](docs/SOURCES.md).
+**1. iPhone'unuzu eşleştirin.** Bunu bir kez yaparsınız. Apple ID ile Yükleme kullandıysanız bu adım zaten tamamdır.
+
+- **iOS 27 ve sonrası:** AltLoad'da **Araçlar › Eşleştir**'i açın, sonra **Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu › AltLoad ile Eşleştir**'e gidin ve kodu girin
+- **iOS 17.4 ila 26:** **Araçlar › Eşleştir** içinde **Eşleştirme Dosyasını İçe Aktar**'a dokunun ve bir bilgisayarda oluşturduğunuz dosyayı seçin
+
+**2. Tüneli açın.** AltLoad bunu **Ayarlar › VPN**'den veya Yükle sekmesindeki VPN adımından WireGuard'a ekler. WireGuard'da **AltLoad**'u açın.
+
+**3. Bir mağaza yükleyin.** **Yükle** sekmesinde birini seçin ve Apple ID'nizle giriş yapın.
+
+**4. Daha fazla uygulama ekleyin.** Yükle sekmesinin **+** menüsünde **Dosyalar'dan IPA**, **Bağlantıdan IPA** ve **Kaynaklar** bulunur.
+
+## AltLoad'u kullanma
+
+### Uygulamaların süresinin dolmasını önleyin
+
+Otomatik yenileme açıkken AltLoad, uygulamalar sona ermeden önce onları yeniler. Tünelin açık ve parolanızın kayıtlı olması gerekir. Yenileme genellikle yalnızca profili değiştirir; bu yüzden birkaç saniye sürer ve verileriniz kalır. **Tümünü Yenile**'yi, bir kestirmeyi ya da AltStore'u da kullanabilirsiniz; AltStore, AltLoad'u bir bilgisayarı bulduğu gibi bulur.
+
+### Bir arkadaşınızın iPhone'una yükleyin
+
+Arkadaşınızın iPhone'unda iOS 27 yüklü ve Geliştirici Modu açık olmalı; iPhone'u sizinkiyle aynı Wi-Fi ağına ya da Kişisel Erişim Noktanıza bağlı olmalıdır.
+
+1. **Araçlar › Başka Bir iPhone**'u açın ve **Başka Bir iPhone'u Eşleştir**'e dokunun.
+2. Diğer iPhone'da **Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu**'nu açın ve **AltLoad ile Eşleştir**'e dokunun. Kendi iPhone'unuzun gösterdiği kodu girin.
+3. Bir Apple ID ile giriş yapın, bir mağaza ya da IPA seçin ve yükleyin.
+
+### JIT'i açın
+
+**Araçlar › JIT**'i açın ve uygulamayı seçin. Siri, Kestirmeler, Ana Ekran kısayolu ve bağlantılar da bunu yapabilir. LiveContainer içindeki uygulamalar da çalışır.
+
+### Kestirmelerle otomatikleştirin
+
+AltLoad'un 31 eylemi var. Başlıcaları:
+
+| İçin | Eylemler |
+| :-- | :-- |
+| **Uygulamalar** | Tüm Uygulamaları Yenile, Uygulamayı Yenile, Uygulamaları Al, Kalan Günleri Al |
+| **Yükleme** | Mağazayı Yükle, IPA Yükle, Bağlantıdan IPA Yükle, Kaynak Ekle |
+| **JIT** | JIT'i Etkinleştir, Uygulamayı JIT ile Aç |
+| **Konum** | Konumu Ayarla, Kayıtlı Yere Git, Bir Yere Git, Rotayı Oynat, Konumu Sıfırla |
+| **Kurulum** | AltLoad VPN'i Aç, AltLoad VPN'i Açık mı, Eşleştirme Dosyasını Yerleştir, SideStore Girişini Düzelt |
+
+Siri bazılarını sesle tanır, örneğin *"Refresh my apps with AltLoad"* ve *"Reset my location with AltLoad"*.
+
+### AltLoad'u bir bağlantıdan açın
+
+| Bağlantı | Ne yapar |
+| :-- | :-- |
+| `altload://install?url=…` | İndirme başlamadan önce bir IPA'yı incelemeniz için gösterir |
+| `altload://source?url=…` | Bir kaynak eklemeyi önerir |
+| `altload://enable-jit?bundle-id=…` | Bir uygulama için JIT'in açılmasını ister. `stikjit://enable-jit` bağlantıları da çalışır |
+| `altload://refresh` | Hemen bir yenileme başlatır |
+| `altload://pair`, `jit`, `location`, `certificates`, `portal`, `app-ids`, `apps` | İlgili aracı açar |
+
+`url=` ardına koyduğunuz adresi yüzde kodlayın.
 
 ## Tüm özellikler
 
@@ -202,9 +257,21 @@ Ayrıca şunlar gerekir:
 
 </details>
 
-## Sorun giderme
+## Apple ID'niz ve gizliliğiniz
 
-Bir şey başarısız olduğunda **Ayarlar › Günlükler** bölümünü açıp **Kopyala**'ya dokunun ya da hata ekranında **Günlüğü Kopyala**'ya dokunun. Bunu bir [issue](https://github.com/mirazbakis/AltLoad/issues) içine yapıştırın. En yaygın sorunlar aşağıda; tam liste [Sorun giderme](docs/TROUBLESHOOTING.md) sayfasında.
+- **Parolanız yalnızca Apple'a gider.** Kaydederseniz bu iPhone'un Anahtar Zinciri'nde kalır
+- **anisette sunucusu onu asla görmez.** Bu sunucu yalnızca Apple'ın giriş sırasında istediği verileri sağlar
+- **AltStore ve SideStore, iPhone'unuzda sizin yerinize giriş yapabilir.** Kendiniz yapmak isterseniz birini yüklerken bunu kapatın
+- **Analitik yok, AltLoad hesabı yok.** Günlükler siz paylaşana kadar iPhone'unuzda kalır; e-postalar gizlenir ve parolalar hiçbir zaman yazılmaz
+- **Kod herkese açıktır,** bu yüzden herkes bunların hepsini kontrol edebilir
+
+Bu, **altload.org** ve bu depodan gelen sürümler için geçerlidir. Başka bir yerden alınan bir kopya için kimse bunu garanti edemez.
+
+## Bir sorun çıktığında
+
+1. **Ayarlar › Bağlantımı Düzelt**'i çalıştırın. Bir yüklemenin ihtiyaç duyduğu her şeyi denetler ve sorunu nasıl çözeceğinizi gösterir.
+2. Hatanızı aşağıda ya da tam [Sorun Giderme](docs/TROUBLESHOOTING.md) kılavuzunda arayın.
+3. Hâlâ takıldınız mı? **Ayarlar › Günlükler**'de **Kopyala**'ya ya da hata ekranındaki **Günlüğü Kopyala**'ya dokunun ve bir [sorun bildirimine](https://github.com/mirazbakis/AltLoad/issues) yapıştırın. [Discord](https://discord.gg/KZQFCpcrss) üzerinden de sorabilirsiniz.
 
 <details>
 <summary><b>"Bu iPhone'a bağlanılamıyor" veya "Bağlantı reddedildi"</b></summary>
@@ -259,7 +326,7 @@ Bir mağazanın tüm kaynakları çalışmıyorsa IPA'sını başka bir yoldan a
 | [altpair](https://github.com/mirazbakis/AltPair) | AltLoad'u bilgisayarsız, Apple ID'nizle yüklemek |
 | [Katkıda bulunma](CONTRIBUTING.md) | Derleme, proje yapısı ve pull request'ler |
 
-## Derleme
+## Geliştiriciler için
 
 Xcode, `aarch64-apple-ios` ve `aarch64-apple-ios-sim` hedefleriyle Rust ve XcodeGen gerekir.
 
@@ -268,8 +335,6 @@ make test   # Rust tests for the core and altpair
 make ipa    # build/AltLoad.ipa, ad-hoc signed like the release builds
 make sim    # a Simulator build
 ```
-
-Pull request açmadan önce [Katkıda bulunma](CONTRIBUTING.md) sayfasına bakın.
 
 | Yol | İçerik |
 | :-- | :-- |
@@ -280,10 +345,12 @@ Pull request açmadan önce [Katkıda bulunma](CONTRIBUTING.md) sayfasına bakı
 | `signing/` | İmzalı yüklemeler için betikler ve sertifika paketleri |
 | `docs/` | Kılavuzlar, [Nasıl çalışır](docs/HOW-IT-WORKS.md) ve sürüm notları |
 
+Sorun bildirimleri ve çekme istekleri memnuniyetle karşılanır. Bir çekme isteği açmadan önce [Katkıda Bulunma](CONTRIBUTING.md) bölümünü okuyun ve güvenlik sorunlarını [SECURITY.md](SECURITY.md) dosyasında anlatıldığı gibi bildirin.
+
 ## Lisans
 
 AltLoad, kendi lisansı (sürüm 6.0) altında kaynak koduna açıktır. Okuyabilir, değiştirebilir, kendiniz için derleyebilir ve parçalarını ticari olmayan projelerde *"Based on AltLoad by mirazbakis"* kredisiyle yeniden kullanabilirsiniz. Derlemeler yalnızca bu depo ve resmî web sitesi üzerinden dağıtılabilir. Bkz. [LICENSE.md](LICENSE.md).
 
-Güvenlik sorunlarını [SECURITY.md](SECURITY.md) içinde anlatıldığı gibi bildirin. AltLoad'u kullanmak [Hizmet Şartları](https://altload.org/terms.html)'nı kabul etmek anlamına gelir. AltLoad, Apple ile veya yüklediği herhangi bir uygulamayla bağlantılı değildir.
+AltLoad'u kullanmak, [Hizmet Koşulları](https://altload.org/terms.html)'nı kabul etmek anlamına gelir. AltLoad, Apple ile ya da yüklediği hiçbir uygulamayla bağlantılı değildir.
 
 AltLoad'un dayandığı projeler için [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md), lisanslar için [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dosyasına bakın.
