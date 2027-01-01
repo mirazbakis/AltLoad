@@ -20,12 +20,13 @@
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="./"><img src="AltLoad.png" alt="">AltLoad</a>
-    <nav>
+    <nav id="links">
       <a href="./#faq">Help</a>
       <a href="https://github.com/mirazbakis/AltLoad">GitHub</a>
       <a class="beta-only" href="beta.html" hidden>Beta</a>
-      <a class="go" href="install.html">Install</a>
     </nav>
+    <a class="go" href="install.html">Install</a>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
   </div>
 </header>
 
@@ -91,6 +92,17 @@
     <span>© 2026 mirazbakis. Not affiliated with Apple, AltStore, SideStore or LiveContainer.</span>
   </div>
 </footer>
+
+<script>
+(function(){
+  var b = document.querySelector('.menu'), n = document.getElementById('links');
+  function set(open){ n.classList.toggle('open', open); b.setAttribute('aria-expanded', open); }
+  b.addEventListener('click', function(){ set(!n.classList.contains('open')); });
+  n.addEventListener('click', function(e){ if(e.target.closest('a')) set(false); });
+  document.addEventListener('click', function(e){ if(!e.target.closest('.nav')) set(false); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && n.classList.contains('open')){ set(false); b.focus(); } });
+})();
+</script>
 
 <script>
 (function(){

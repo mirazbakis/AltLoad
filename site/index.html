@@ -20,13 +20,14 @@
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="./"><img src="AltLoad.png" alt="">AltLoad</a>
-    <nav>
+    <nav id="links">
       <a href="how.html">How it works</a>
       <a href="./#faq">Help</a>
       <a href="https://github.com/mirazbakis/AltLoad">GitHub</a>
       <a class="beta-only" href="beta.html" hidden>Beta</a>
-      <a class="go" href="install.html">Install</a>
     </nav>
+    <a class="go" href="install.html">Install</a>
+    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
   </div>
 </header>
 
@@ -54,33 +55,45 @@
     <div class="wrap center">
       <h2>Everything you'd plug in for.</h2>
       <p class="lede">Stores, emulators, or any IPA from Files, a link or a source.</p>
-      <ul class="apps"><li><img src="assets/icon-altstore.png" alt="" width="64" height="64" loading="lazy">AltStore</li><li><img src="assets/icon-sidestore.png" alt="" width="64" height="64" loading="lazy">SideStore</li><li><img src="assets/icon-livecontainer.png" alt="" width="64" height="64" loading="lazy">LiveContainer</li><li><img src="assets/icon-utm.png" alt="" width="64" height="64" loading="lazy">UTM</li><li><img src="assets/icon-melonx.png" alt="" width="64" height="64" loading="lazy">MeloNX</li><li><img src="assets/icon-husk.png" alt="" width="64" height="64" loading="lazy">Husk</li><li><img src="assets/icon-madeira.png" alt="" width="64" height="64" loading="lazy">Madeira</li></ul>
+      <ul class="apps">
+        <li><span class="ico"><img src="assets/icon-altstore.png" alt="" width="64" height="64" loading="lazy"></span><b>AltStore</b><span>The original alternative app store</span></li>
+        <li><span class="ico"><img src="assets/icon-sidestore.png" alt="" width="64" height="64" loading="lazy"></span><b>SideStore</b><span>A store that refreshes your apps by itself</span></li>
+        <li><span class="ico"><img src="assets/icon-livecontainer.png" alt="" width="64" height="64" loading="lazy"></span><b>LiveContainer</b><span>Runs apps without installing them</span></li>
+        <li><span class="ico"><img src="assets/icon-utm.png" alt="" width="64" height="64" loading="lazy"></span><b>UTM</b><span>Windows, Linux and more in virtual machines</span></li>
+        <li><span class="ico"><img src="assets/icon-melonx.png" alt="" width="64" height="64" loading="lazy"></span><b>MeloNX</b><span>Nintendo Switch emulator</span></li>
+        <li><span class="ico"><img src="assets/icon-husk.png" alt="" width="64" height="64" loading="lazy"></span><b>Husk</b><span>Android apps and games</span></li>
+        <li><span class="ico"><img src="assets/icon-madeira.png" alt="" width="64" height="64" loading="lazy"></span><b>Madeira</b><span>Windows PC games</span></li>
+        <li><span class="ico"><img src="assets/icon-ipa.svg" alt="" width="64" height="64" loading="lazy"></span><b>Your own</b><span>Any IPA from Files, a link or a source</span></li>
+      </ul>
     </div>
   </section>
 
   <section id="how" class="line">
     <div class="wrap">
       <h2>Three steps. One phone.</h2>
-      <ol class="steps">
-        <li><h3>Pair it with itself</h3><p>AltLoad shows a code. You type it in Settings, once.</p></li>
-        <li><h3>Turn on the AltLoad tunnel</h3><p>A small WireGuard tunnel that gives the iPhone a route back to itself.</p></li>
-        <li><h3>Pick an app and install</h3><p>AltLoad downloads it, signs it with your Apple ID and puts it on your Home Screen.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="line">
-    <div class="wrap">
-      <h2>Built to stay installed.</h2>
-      <div class="bento">
-        <div class="big rise"><h3>Renews without reinstalling</h3><p>Apps get a fresh profile in place. Nothing to download, and your data stays put.</p><div class="num">0<small>MB downloaded</small></div></div>
-        <div class="big rise"><h3>Paid accounts, first class</h3><p>AltLoad picks your paid team by itself, and those apps last a year instead of a week.</p><div class="num">365<small>days per signing</small></div></div>
-        <div class="rise"><h3>Refreshes itself</h3><p>Apps about to expire are refreshed automatically.</p></div>
-        <div class="rise"><h3>JIT built in</h3><p>Open emulators at full speed, also from Shortcuts.</p></div>
-        <div class="rise"><h3>Set up a friend</h3><p>Install on another iPhone from yours, over Wi-Fi.</p></div>
-        <div class="rise"><h3>Any IPA</h3><p>From Files, a pasted link, or AltStore sources.</p></div>
-        <div class="rise"><h3>Your certificate</h3><p>See it, revoke it, or export it as a .p12.</p></div>
-        <div class="rise"><h3>Any location</h3><p>Drop a pin, save places, or drive a GPX route.</p></div>
+      <div class="demo" id="demo">
+        <div class="phone" aria-hidden="true">
+          <div class="screen">
+            <img class="shot" src="assets/app-home.jpg" alt="" width="589" height="1280" loading="lazy">
+            <div class="ui">
+              <div class="pick">AltStore<svg viewBox="0 0 12 18"><path d="M2 6.5 6 2.5l4 4M2 11.5l4 4 4-4"/></svg></div>
+              <div class="act"><span class="fill"></span><span class="lbl">Pair This iPhone</span></div>
+              <div class="setup">
+                <div class="top"><b>Setup</b><span class="count">0 of 3</span></div>
+                <div class="bar"><i></i></div>
+                <div class="marks"><span><i></i>Pair</span><span><i></i>VPN</span><span><i></i>Apple ID</span></div>
+              </div>
+            </div>
+            <img class="sheet picker" src="assets/app-picker.jpg" alt="" width="589" height="1280" loading="lazy">
+            <div class="sheet code"><b>Pairing code</b><p>Enter this code in Settings</p><div class="digits"><i>4</i><i>0</i><i>7</i><i>2</i><i>9</i><i>5</i></div></div>
+            <div class="sheet tunnel"><b>AltLoad tunnel</b><p>WireGuard</p><span class="switch"></span></div>
+          </div>
+        </div>
+        <ol class="steps">
+          <li><button type="button"><h3>Pair it with itself</h3><p>AltLoad shows a code. You type it in Settings, once.</p><span class="prog"><i></i></span></button></li>
+          <li><button type="button"><h3>Turn on the AltLoad tunnel</h3><p>A small WireGuard tunnel that gives the iPhone a route back to itself.</p><span class="prog"><i></i></span></button></li>
+          <li><button type="button"><h3>Pick an app and install</h3><p>AltLoad downloads it, signs it with your Apple ID and puts it on your Home Screen.</p><span class="prog"><i></i></span></button></li>
+        </ol>
       </div>
     </div>
   </section>
@@ -153,6 +166,56 @@
   </div>
 </footer>
 
+<script>
+(function(){
+  var b = document.querySelector('.menu'), n = document.getElementById('links');
+  function set(open){ n.classList.toggle('open', open); b.setAttribute('aria-expanded', open); }
+  b.addEventListener('click', function(){ set(!n.classList.contains('open')); });
+  n.addEventListener('click', function(e){ if(e.target.closest('a')) set(false); });
+  document.addEventListener('click', function(e){ if(!e.target.closest('.nav')) set(false); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && n.classList.contains('open')){ set(false); b.focus(); } });
+})();
+</script>
+
+<script>
+// Moves the phone through the three install steps as the page scrolls.
+(function(){
+  var how = document.getElementById('how'), demo = document.getElementById('demo'), items = demo.querySelectorAll('.steps li');
+  var lbl = demo.querySelector('.lbl'), count = demo.querySelector('.count');
+  // Each frame: how far into the step it starts (0 to 1), setup steps done, button label, open sheet, extra state
+  var scenes = [
+    [[0,0,'Pair This iPhone',''],[.2,0,'Pair This iPhone','code'],[.8,1,'Turn on the VPN','']],
+    [[0,1,'Turn on the VPN',''],[.15,1,'Turn on the VPN','tunnel'],[.45,1,'Turn on the VPN','tunnel','on'],[.8,2,'Sign In','']],
+    [[0,3,'Install AltStore',''],[.1,3,'Install AltStore','picker'],[.36,3,'Install AltStore',''],[.46,3,'Downloading\u2026','','dl'],[.58,3,'Signing\u2026','','sign'],[.7,3,'Installing\u2026','','put'],[.82,3,'Installed','','done']]
+  ];
+  // Share of the scroll each step gets; the last one has the most to show
+  var starts = [0, .28, .55, 1], queued = false;
+  function room(){ return how.offsetHeight - innerHeight; }
+  function top(){ return how.getBoundingClientRect().top + scrollY; }
+  function draw(){
+    queued = false;
+    var p = Math.max(0, Math.min((scrollY - top()) / room(), 1));
+    var step = p < starts[1] ? 0 : p < starts[2] ? 1 : 2;
+    var t = (p - starts[step]) / (starts[step + 1] - starts[step]), f = scenes[step][0];
+    scenes[step].forEach(function(x){ if(t >= x[0]) f = x; });
+    lbl.textContent = f[2];
+    count.textContent = f[1] === 3 ? 'Ready' : f[1] + ' of 3';
+    demo.dataset.done = f[1]; demo.dataset.sheet = f[3]; demo.dataset.state = f[4] || '';
+    [].forEach.call(items, function(li, i){
+      li.classList.toggle('on', i === step);
+      li.querySelector('button').setAttribute('aria-pressed', i === step);
+      li.querySelector('.prog i').style.transform = 'scaleX(' + (i < step ? 1 : i > step ? 0 : t) + ')';
+    });
+  }
+  function queue(){ if(!queued){ queued = true; requestAnimationFrame(draw); } }
+  [].forEach.call(items, function(li, i){
+    li.querySelector('button').addEventListener('click', function(){ scrollTo({top: top() + room() * (starts[i] + .07)}); });
+  });
+  addEventListener('scroll', queue, {passive:true});
+  addEventListener('resize', queue);
+  draw();
+})();
+</script>
 <script>
 fetch('installs/index.json', {cache:'no-store'})
   .then(function(r){ return r.ok ? r.json() : null; })
